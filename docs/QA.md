@@ -620,6 +620,19 @@ H-9 는 2026-10-16 19:24(서울)에 `Pacific/Kiritimati`(오늘이 이미 10/17)
       규칙 15 `refund` 가 IP 키만이라는 말 빠짐 · `frontend/README.md` 테스트 수(97·14 → 136·20)와 CORS 위치 · QA.md 46(폰 넷은 끝남)·413(테스트 수) ·
       `mermaid/d1~d4.png` 를 아무 문서도 참조하지 않고 d1 의 필터 순서가 옛것
 
+### 2026-11-28 전체 점검
+
+11-02 점검 뒤로 코드 변경이 없어(마지막 커밋 174760b) 같은 파일을 다시 읽었다. 높음·중간은 새로 없고, 위 11-02 의 열린 22건이 그대로 남아 있다.
+자동 검사는 모두 통과: `./gradlew test` 454 · `npm run test` 136 · oxlint · tsc · `npm run build`. E2E 는 돌리지 않았다.
+
+**낮음**
+- [ ] 1. `npm audit --omit=dev` high 2건 — vite 8.2.2(개발 서버의 교차 출처 스크립트 실행·`server.fs` 밖 파일 노출, launch-editor)와
+      source-map-js 1.2.1(빌드 때 DoS). 빌드한 번들에는 안 들어가고 `npm run dev` 를 띄운 동안만 해당. vite 8.4.0 이 나와 있음(`npm audit fix`)
+- [ ] 2. 주유 등록이 저장한 뒤에 가득 여부를 바꿈(`FuelRecordService.register` 67) — 덜 채운 주유는 INSERT(가득) 다음 UPDATE 가 한 번 더 나감.
+      값은 맞다. 가져오기(`AccountRestoreService` 179)는 저장 전에 정해 둘의 순서가 다름
+- [ ] 3. `FuelRecordService.update` 113 의 주석 "자릿수 오타 정정 반영" — `liftOdometerTo` 는 올리기만 해서 기록의 오타를 낮춰 고쳐도 차량 값은 그대로.
+      차량 값 정정은 주행거리 카드의 force 경로뿐(규칙 2)
+
 ---
 
 단계를 완료할 때마다 `HISTORY.md` 맨 위에 항목을 더하고, 해당 줄을 위 체크리스트에서 제거한다.
