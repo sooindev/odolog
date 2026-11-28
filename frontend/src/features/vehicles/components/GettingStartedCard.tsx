@@ -71,7 +71,8 @@ export function GettingStartedCard({
   const order: StepKey[] = ['odometer', 'services', 'fuel', 'efficiency']
   const doneCount = order.filter((key) => done[key]).length
 
-  if (doneCount === order.length) {
+  // 빠른 정비를 연 동안은 남김. 일부 저장 뒤 다 끝난 것으로 읽혀도 폼·실패 문구가 사라지지 않고, 닫을 때 부모가 정비 목록을 다시 읽게
+  if (doneCount === order.length && !quickOpen) {
     return null
   }
 

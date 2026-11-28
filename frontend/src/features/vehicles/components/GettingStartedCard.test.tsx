@@ -104,6 +104,35 @@ describe('GettingStartedCard', () => {
     expect(onServicesSaved).toHaveBeenCalledTimes(1)
   })
 
+  it('빠른 정비를 연 채 네 단계가 다 끝난 것으로 다시 읽혀도 폼이 남고, 닫으면 부모에게 알린 뒤 카드가 사라진다', async () => {
+    // 주유는 이미 2건에 연비까지. 정비만 남은 차
+    vi.mocked(fetchFuelSummary).mockResolvedValue(fuelSummary(2, 15))
+    vi.mocked(registerRecord)
+      .mockResolvedValueOnce(undefined as never)
+      .mockRejectedValueOnce(new Error('network'))
+    const onServicesSaved = vi.fn()
+    const { queryClient } = renderWithProviders(
+      <GettingStartedCard vehicle={vehicle} onServicesSaved={onServicesSaved} />,
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: '적기' }))
+    fireEvent.click(within(screen.getByRole('group', { name: '엔진오일' })).getByRole('button', { name: '3개월 전' }))
+    fireEvent.click(within(screen.getByRole('group', { name: '타이어' })).getByRole('button', { name: '3개월 전' }))
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    await screen.findByText(/1건은 저장했고/)
+
+    // 다른 카드에서 주유를 저장해 다시 읽힘. 저장된 정비 1건으로 네 단계가 모두 끝남
+    vi.mocked(fetchRecords).mockResolvedValue(page(1))
+    await queryClient.invalidateQueries({ queryKey: queryKeys.gettingStarted(vehicle.id) })
+    await waitFor(() => expect(screen.getByText('4단계 중 4단계 완료')).toBeTruthy())
+
+    expect(screen.getByText(/1건은 저장했고/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+    expect(onServicesSaved).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText(/단계 완료/)).toBeNull()
+  })
+
   it('주유가 2건이어도 연비가 아직 없으면 연비 단계는 끝나지 않는다', async () => {
     // 덜 채운 주유가 섞여 구간이 없음
     vi.mocked(fetchRecords).mockResolvedValue(page(1))
