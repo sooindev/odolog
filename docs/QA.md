@@ -576,9 +576,9 @@ H-9 는 2026-10-16 19:24(서울)에 `Pacific/Kiritimati`(오늘이 이미 10/17)
 **중간**
 - [x] 1. (2026-11-02 완료) `ConfigParityTest` 의 로그 레벨 단언 둘은 실패할 수 없다 — `lookup` 이 키를 점마다 잘라 `org.hibernate.SQL` 이 늘 null.
       운영 `application.yml` 에 `org.hibernate.orm.jdbc.bind: trace` 를 넣어도 통과한다
-- [ ] 2. `SchemaDrift` 가 컬럼을 엔티티 → DB 한 방향으로만 본다 — DB 에만 남은 `NOT NULL` 컬럼(V7 금액 BIGINT 때 옛 컬럼을 안 지우면)은
+- [x] 2. (2026-11-28 완료) `SchemaDrift` 가 컬럼을 엔티티 → DB 한 방향으로만 본다 — DB 에만 남은 `NOT NULL` 컬럼(V7 금액 BIGINT 때 옛 컬럼을 안 지우면)은
       운영 INSERT 만 500. 숫자 정밀도·스케일(`DECIMAL(6,2)`)도 안 본다
-- [ ] 3. README 의 터미널 실행 명령에 `SPRING_PROFILES_ACTIVE=dev` 가 없고, 테스트 뒤 남은 `SPRING_SESSION` 표를 지우라는 안내도 없다
+- [x] 3. (2026-11-28 완료) README 의 터미널 실행 명령에 `SPRING_PROFILES_ACTIVE=dev` 가 없고, 테스트 뒤 남은 `SPRING_SESSION` 표를 지우라는 안내도 없다
       (테스트를 돌린 뒤 따라 하면 `baseline-on-migrate` 로 V1 을 건너뛰어 기동 실패). `CLAUDE.md` 쪽 명령은 맞다
 
 **낮음 — 동작**
@@ -626,7 +626,7 @@ H-9 는 2026-10-16 19:24(서울)에 `Pacific/Kiritimati`(오늘이 이미 10/17)
 자동 검사는 모두 통과: `./gradlew test` 454 · `npm run test` 136 · oxlint · tsc · `npm run build`. E2E 는 돌리지 않았다.
 
 **낮음**
-- [ ] 1. `npm audit --omit=dev` high 2건 — vite 8.2.2(개발 서버의 교차 출처 스크립트 실행·`server.fs` 밖 파일 노출, launch-editor)와
+- [x] 1. (2026-11-28 완료) `npm audit --omit=dev` high 2건 — vite 8.2.2(개발 서버의 교차 출처 스크립트 실행·`server.fs` 밖 파일 노출, launch-editor)와
       source-map-js 1.2.1(빌드 때 DoS). 빌드한 번들에는 안 들어가고 `npm run dev` 를 띄운 동안만 해당. vite 8.4.0 이 나와 있음(`npm audit fix`)
 - [ ] 2. 주유 등록이 저장한 뒤에 가득 여부를 바꿈(`FuelRecordService.register` 67) — 덜 채운 주유는 INSERT(가득) 다음 UPDATE 가 한 번 더 나감.
       값은 맞다. 가져오기(`AccountRestoreService` 179)는 저장 전에 정해 둘의 순서가 다름

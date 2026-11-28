@@ -8,7 +8,7 @@ Spring Boot 3.5 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 29개 · 화면 12 라우트가 동작하고, 테스트 590개(백엔드 454 · 프론트 136)와 실제 브라우저 E2E 20개가 통과한다.
+백엔드 API 29개 · 화면 12 라우트가 동작하고, 테스트 592개(백엔드 456 · 프론트 136)와 실제 브라우저 E2E 20개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -571,9 +571,22 @@ DB_PASSWORD=<1단계에서 정한 비밀번호>
 터미널에서 띄워야 한다면 테스트 계정을 쓴다(운영 계정 비밀번호는 IntelliJ 안에만 있다):
 
 ```
-SPRING_DATASOURCE_URL='jdbc:mariadb://localhost:3306/odolog_test' \
+SPRING_PROFILES_ACTIVE=dev SPRING_DATASOURCE_URL='jdbc:mariadb://localhost:3306/odolog_test' \
 SPRING_DATASOURCE_USERNAME=odolog_test SPRING_DATASOURCE_PASSWORD=odolog_test ./gradlew bootRun
 ```
+
+`SPRING_PROFILES_ACTIVE=dev` 를 빼면 쿠키가 `secure` 로 나가 http 에서는 로그인이 유지되지 않는다.
+
+**`./gradlew test` 를 돌린 뒤라면 먼저 남은 표를 지운다.** 테스트는 끝날 때 기록 표를 지우지만 세션 표 둘은 남긴다.
+비어 있지 않은 스키마를 만나면 Flyway 가 V1 을 이미 적용된 것으로 치고(`baseline-on-migrate`) V2 부터 돌아서,
+기록 표가 만들어지지 않은 채 Hibernate 검증에서 기동이 멈춘다.
+
+```
+/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog_test;
+  DROP TABLE IF EXISTS SPRING_SESSION_ATTRIBUTES, SPRING_SESSION, flyway_schema_history;"
+```
+
+`odolog_test` 는 테스트마다 비워지는 로컬 전용 스키마라 지워도 잃는 것이 없다.
 
 ### 3. 프론트엔드
 
@@ -589,7 +602,7 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 454개
+./gradlew test                  # 백엔드 456개
 cd frontend && npm run test     # 프론트 136개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 20개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint

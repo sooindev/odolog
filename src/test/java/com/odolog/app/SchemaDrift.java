@@ -2,6 +2,7 @@ package com.odolog.app;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
@@ -10,6 +11,7 @@ import jakarta.persistence.metamodel.EntityType;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -22,13 +24,14 @@ import java.util.Set;
 import javax.sql.DataSource;
 
 /**
- * 엔티티의 nullable·유니크 제약·문자열 길이·정렬 규칙·외래키·이름 붙은 인덱스와 실제 DB 대조. 마이그레이션 검증용
+ * 엔티티의 컬럼 목록·nullable·유니크 제약·문자열 길이·소수 자릿수·정렬 규칙·외래키·이름 붙은 인덱스와 실제 DB 대조. 마이그레이션 검증용
  * Hibernate validate 는 이것들을 보지 않음. 어긋난 곳마다 고칠 SQL 포함
  */
 final class SchemaDrift {
 
     private static final String COLUMN_QUERY = """
-            SELECT COLUMN_NAME, IS_NULLABLE, COLUMN_TYPE, CHARACTER_MAXIMUM_LENGTH, COLLATION_NAME
+            SELECT COLUMN_NAME, IS_NULLABLE, COLUMN_TYPE, CHARACTER_MAXIMUM_LENGTH, COLLATION_NAME,
+                   COLUMN_DEFAULT, NUMERIC_PRECISION, NUMERIC_SCALE
             FROM information_schema.COLUMNS
             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?
             """;
@@ -79,9 +82,12 @@ final class SchemaDrift {
         return drifts;
     }
 
-    /** 엔티티와 DB 의 nullable 이 서로 다른 컬럼 */
+    /** 컬럼 단위 대조. 엔티티 쪽 컬럼을 하나씩 본 뒤, 엔티티가 모르는 DB 컬럼을 찾음 */
     private static void collectDrifts(Class<?> type, String table, Map<String, DbColumn> actual,
                                List<String> drifts) {
+
+        // 엔티티가 아는 컬럼 이름. 남은 DB 컬럼은 옛 마이그레이션이 남긴 것
+        Set<String> mapped = new LinkedHashSet<>();
 
         for (Class<?> current = type; current != null && current != Object.class;
              current = current.getSuperclass()) {
@@ -97,9 +103,17 @@ final class SchemaDrift {
                     continue;
                 }
 
+                mapped.add(expected.name().toLowerCase());
                 DbColumn column = actual.get(expected.name().toLowerCase());
                 if (column == null) {
                     continue;
+                }
+
+                // 소수 자릿수. 다르면 검증을 통과한 값을 DB 가 말없이 반올림하거나 넘친다고 거절
+                if (expected.precision() != null
+                        && (!expected.precision().equals(column.precision()) || !expected.scale().equals(column.scale()))) {
+                    drifts.add("  %s.%s — 자릿수가 엔티티는 (%d,%d), DB 는 %s"
+                            .formatted(table, expected.name(), expected.precision(), expected.scale(), column.type()));
                 }
 
                 // 문자열 길이. 엔티티보다 짧으면 저장이 잘려 실패, 길면 검증과 DB 가 다른 상한
@@ -126,6 +140,18 @@ final class SchemaDrift {
                 }
             }
         }
+
+        // DB 에만 있는 컬럼. 기본값 없는 NOT NULL 이면 엔티티가 그 칸을 안 채워 INSERT 가 실패(운영만 500)
+        actual.forEach((name, column) -> {
+            if (mapped.contains(name)) {
+                return;
+            }
+            String effect = !column.nullable() && column.defaultValue() == null
+                    ? "기본값 없는 NOT NULL 이라 새 행 INSERT 가 실패한다"
+                    : "엔티티가 읽지도 쓰지도 않는다";
+            drifts.add("  %s.%s — 엔티티에 없는 컬럼이 DB 에 남아 있음(%s)%n      ALTER TABLE %s DROP COLUMN %s;"
+                    .formatted(table, name, effect, table, name));
+        });
     }
 
     /**
@@ -211,7 +237,7 @@ final class SchemaDrift {
         JoinColumn joinColumn = field.getAnnotation(JoinColumn.class);
         if (joinColumn != null) {
             String name = joinColumn.name().isBlank() ? snake(field.getName()) : joinColumn.name();
-            return new ExpectedColumn(name, joinColumn.nullable(), null, null);
+            return new ExpectedColumn(name, joinColumn.nullable(), null, null, null, null);
         }
 
         Column column = field.getAnnotation(Column.class);
@@ -220,7 +246,15 @@ final class SchemaDrift {
             // 길이는 문자열과 문자열로 저장하는 enum 만. 다른 타입의 length 는 기본값(255)이라 의미 없음
             boolean textual = field.getType() == String.class || field.getType().isEnum();
             Integer length = textual ? column.length() : null;
-            return new ExpectedColumn(name, column.nullable(), length, collationOf(column.columnDefinition()));
+            // 자릿수는 적은 경우만. precision 기본값 0 은 "정하지 않음"
+            boolean decimal = field.getType() == BigDecimal.class && column.precision() > 0;
+            return new ExpectedColumn(name, column.nullable(), length, collationOf(column.columnDefinition()),
+                    decimal ? column.precision() : null, decimal ? column.scale() : null);
+        }
+
+        // @Column 없는 PK. 이름은 필드 이름, 언제나 NOT NULL
+        if (field.isAnnotationPresent(Id.class)) {
+            return new ExpectedColumn(snake(field.getName()), false, null, null, null, null);
         }
 
         return null;
@@ -241,7 +275,10 @@ final class SchemaDrift {
                             new DbColumn("YES".equals(rows.getString("IS_NULLABLE")),
                                     rows.getString("COLUMN_TYPE"),
                                     length,
-                                    rows.getString("COLLATION_NAME")));
+                                    rows.getString("COLLATION_NAME"),
+                                    rows.getString("COLUMN_DEFAULT"),
+                                    intOrNull(rows, "NUMERIC_PRECISION"),
+                                    intOrNull(rows, "NUMERIC_SCALE")));
                 }
             }
         }
@@ -267,9 +304,18 @@ final class SchemaDrift {
         return matcher.find() ? matcher.group(1) : null;
     }
 
-    private record ExpectedColumn(String name, boolean nullable, Integer length, String collation) {
+    /** 숫자 칸. 문자열 컬럼은 NULL 이라 Integer 로 */
+    private static Integer intOrNull(ResultSet rows, String column) throws Exception {
+        Object value = rows.getObject(column);
+        return value == null ? null : ((Number) value).intValue();
     }
 
-    private record DbColumn(boolean nullable, String type, Integer length, String collation) {
+    private record ExpectedColumn(String name, boolean nullable, Integer length, String collation,
+                                  Integer precision, Integer scale) {
+    }
+
+    /** defaultValue: MariaDB 는 기본값이 없으면 NULL, 기본값이 NULL 이면 문자열 "NULL" */
+    private record DbColumn(boolean nullable, String type, Integer length, String collation,
+                            String defaultValue, Integer precision, Integer scale) {
     }
 }

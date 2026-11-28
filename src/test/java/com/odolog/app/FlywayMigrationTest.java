@@ -203,6 +203,38 @@ class FlywayMigrationTest {
     }
 
     @Test
+    @DisplayName("엔티티에 없는 컬럼이 DB 에 남아 있으면 잡는다 — 기본값 없는 NOT NULL 이면 INSERT 가 실패한다고 알린다")
+    void detectsLeftoverColumn() throws Exception {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        // 금액 칸을 새 컬럼으로 옮기고 옛 컬럼을 안 지운 모양
+        jdbc.execute("ALTER TABLE fuel_records ADD COLUMN total_cost_old INT NOT NULL");
+
+        try {
+            assertThat(SchemaDrift.find(entityManagerFactory, dataSource))
+                    .anySatisfy(drift -> assertThat(drift)
+                            .contains("fuel_records.total_cost_old")
+                            .contains("INSERT 가 실패")
+                            .contains("ALTER TABLE fuel_records DROP COLUMN total_cost_old;"));
+        } finally {
+            jdbc.execute("ALTER TABLE fuel_records DROP COLUMN total_cost_old");
+        }
+    }
+
+    @Test
+    @DisplayName("소수 자릿수가 엔티티와 다르면 잡는다")
+    void detectsDecimalScaleDrift() throws Exception {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.execute("ALTER TABLE fuel_records MODIFY COLUMN liters DECIMAL(6,1) NULL");
+
+        try {
+            assertThat(SchemaDrift.find(entityManagerFactory, dataSource))
+                    .anySatisfy(drift -> assertThat(drift).contains("fuel_records.liters").contains("자릿수"));
+        } finally {
+            jdbc.execute("ALTER TABLE fuel_records MODIFY COLUMN liters DECIMAL(6,2) NULL");
+        }
+    }
+
+    @Test
     @DisplayName("엔티티의 유니크 제약이 DB 에 없으면 잡는다")
     void detectsMissingUniqueConstraint() throws Exception {
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);

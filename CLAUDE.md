@@ -73,7 +73,8 @@
 - **스키마는 Flyway 가 만든다**(`src/main/resources/db/migration`). Hibernate 는 `ddl-auto: validate` 로
   엔티티와 맞는지 확인만 하고, 다르면 기동을 막는다.
   **엔티티를 바꾸면 V5… 마이그레이션을 같이 더한다** — 안 더하면 `FlywayMigrationTest` 가 실패한다.
-  그 테스트는 nullable·유니크 제약까지 엔티티와 대조한다(`SchemaDrift` 도우미). Hibernate 검증은 그 둘을 보지 않는다.
+  그 테스트는 컬럼 목록(DB 에만 남은 컬럼 포함)·nullable·유니크·길이·소수 자릿수·정렬 규칙·외래키·인덱스까지 엔티티와 대조한다(`SchemaDrift` 도우미).
+  Hibernate 검증은 이것들을 보지 않는다 — 특히 옛 컬럼을 안 지우면 기본값 없는 NOT NULL 이 운영 INSERT 만 500 으로 만든다.
   운영 DB 는 첫 기동 때 V1 을 기준점으로 표시(`baseline-on-migrate`)하고 V2 부터 돌았다.
   **운영 스키마가 V1 과 같은지는 2026-10-06 에 한 번 대조했다**(임시 스키마에 V1~V3 를 돌려 컬럼·유니크·외래키 비교 — 일치).
   런타임 대조기는 없으므로, 운영 DB 를 손으로 고쳤다면 같은 방법으로 다시 대조한다.
@@ -420,13 +421,13 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 454개):
+테스트 종류 (`./gradlew test`, 456개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
   진짜 서비스가 돌지 않는다. 트랜잭션·잠금·FK·데드락·마이그레이션은 이것들만 본다. 잠금 테스트들은 **잠금을 빼고 돌려
   실패하는 것까지 확인**하고 넣었다
-- 루트의 `FlywayMigrationTest`(전용 스키마 `odolog_migration_test` — 빈 스키마·운영 경로 + `SchemaDrift` 로 nullable·유니크 대조와 일부러 어긋낸 네 경우) ·
+- 루트의 `FlywayMigrationTest`(전용 스키마 `odolog_migration_test` — 빈 스키마·운영 경로 + `SchemaDrift` 대조와 일부러 어긋낸 아홉 경우) ·
   `ConfigParityTest` · `DependencyDirectionTest` · `TestOdoLogApplication`(E2E 용 백엔드)
 
 ### 프론트엔드 — 폴더 지도 (`frontend/src/`)

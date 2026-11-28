@@ -20,6 +20,19 @@
 
 ---
 
+- [x] 백로그 1순위 셋 — SchemaDrift 양방향·README 실행 명령·vite (2026-11-28)
+      → **SchemaDrift**(11-02 #2): 컬럼을 엔티티 → DB 한 방향으로만 봐서, DB 에만 남은 컬럼을 못 잡았다. 금액 칸을 BIGINT 로 옮기며(V7) 옛 컬럼을
+        안 지우면 기본값 없는 NOT NULL 이 남고, 엔티티는 그 칸을 모르니 INSERT 가 실패한다 — 테스트(create-drop)는 통과하고 운영만 500 인 모양이다.
+        이제 엔티티가 아는 컬럼 이름을 모은 뒤 남은 DB 컬럼을 전부 알리고, 기본값 없는 NOT NULL 이면 INSERT 가 실패한다고 따로 말한다.
+        `@Column` 이 없는 `@Id` 필드도 엔티티 컬럼으로 셈(안 세면 `id` 가 "DB 에만 있는 컬럼" 으로 나온다). `BigDecimal` 의 `precision`·`scale` 도 대조한다.
+        일부러 어긋낸 경우 둘(옛 NOT NULL 컬럼·`DECIMAL(6,1)`)을 더했다.
+        대안: Hibernate 메타모델로 매핑된 컬럼 목록을 받기 — 정확하지만 내부 API(`MappingMetamodel`)에 기대고, 지금 도우미가 필드·애노테이션으로 읽는 방식과 갈린다
+      → **README**(11-02 #3): 터미널 실행 명령에 `SPRING_PROFILES_ACTIVE=dev` 를 넣고(빠지면 쿠키가 secure 라 http 로그인이 안 됨), 테스트 뒤 남는
+        세션 표 둘을 지우는 명령을 더했다. 테스트를 돌린 직후 `odolog_test` 에 `SPRING_SESSION`·`SPRING_SESSION_ATTRIBUTES` 만 남는 것을 확인했고,
+        적은 명령 그대로 지우고 띄워 V1~V6 이 돌고 `dev` 로 기동하는 것을 확인했다
+      → **vite**(11-28 #1): `npm audit fix` — vite 8.2.2 → 8.4.0, source-map-js 1.2.1 → 1.2.4. 같이 오른 shadcn 4.23 이 MCP 서버 의존성을 떼어
+        lockfile 에서 개발용 패키지 94개가 빠졌다(전부 dev, 번들과 무관). `npm audit` 0건
+
 - [x] 2026-11-02 전체 점검 1번 — `ConfigParityTest` 의 로그 레벨 단언이 실패할 수 없던 것 (2026-11-02)
       → `lookup` 이 키를 점마다 잘라 `logging.level.org.hibernate.SQL` 을 `level → org → hibernate → SQL` 로 찾았다. YAML 에서 로거 이름은
         점이 든 키 하나라 늘 null 이었고, `isNotEqualTo("trace")` 는 null 에도 통과했다. 이제 남은 부분 전체를 키로 먼저 찾고, 없으면 점 앞까지를 키로 내려간다.
