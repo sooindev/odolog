@@ -450,7 +450,7 @@ export const en: Messages = {
     next: {
       title: 'Next service',
       description: (soonDistance: string) =>
-        `Calculated from each type’s recommended interval and your last record. Overdue items come first, then those due soon (within ${soonDistance} or a month).`,
+        `Calculated from each type’s recommended interval and your last record. Overdue items come first, then those due soon (within ${soonDistance} or a month, or the last fifth of a shorter interval).`,
       loadFailed: 'Couldn’t load upcoming services.',
       empty: 'Nothing to calculate yet. Add a service record and we’ll show when that type is due next.',
       overdue: 'Overdue',
