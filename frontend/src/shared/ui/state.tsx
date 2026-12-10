@@ -67,3 +67,16 @@ export function Skeleton({ className }: { className?: string }) {
     />
   )
 }
+
+/**
+ * 바뀌는 버튼 글자의 폭 고정. 두 글자 중 넓은 쪽 자리를 늘 잡아 둠
+ * 삭제 중… 처럼 길어지면 옆 수치 열이 밀려 행끼리 줄이 어긋남
+ */
+export function StableLabel({ shown, widest }: { shown: string; widest: string }) {
+  return (
+    <span className="grid">
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1">{widest}</span>
+      <span className="col-start-1 row-start-1">{shown}</span>
+    </span>
+  )
+}

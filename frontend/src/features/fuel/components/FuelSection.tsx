@@ -5,7 +5,7 @@ import { FuelForm } from '@/features/fuel/components/FuelForm'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { Pagination } from '@/shared/ui/pagination'
-import { ErrorText, NoticeText, Skeleton } from '@/shared/ui/state'
+import { ErrorText, NoticeText, Skeleton, StableLabel } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { usePageInRange } from '@/shared/lib/hooks/usePageInRange'
@@ -237,7 +237,7 @@ export function FuelSection({ vehicleId, currentOdometer, onChanged }: Props) {
                         // 삭제 중에는 보이는 글자 그대로. 이름을 덮어쓰면 삭제 중… 이 안 읽힘
                         aria-label={isDeleting(record.id) ? t.common.deleting : t.common.deleteOf(`${f.date(record.fueledAt)} ${f.distance(record.odometer)}`)}
                       >
-                        {isDeleting(record.id) ? t.common.deleting : t.common.delete}
+                        <StableLabel shown={isDeleting(record.id) ? t.common.deleting : t.common.delete} widest={t.common.deleting} />
                       </Button>
                     </div>
                   </div>

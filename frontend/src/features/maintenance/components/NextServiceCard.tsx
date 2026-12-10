@@ -37,10 +37,12 @@ export function NextServiceCard({ vehicleId }: { vehicleId: string }) {
   })
 
   // 1,000km 를 그대로 바꾸면 621 mi. 안내 문장이라 마일은 100 단위 어림
-  const soonDistance =
+  // 숫자와 단위 사이는 줄바꿈 없는 공백. 좁은 화면에서 1,000 과 km 이 갈리지 않게
+  const soonDistance = (
     i18n.f.distanceUnit === 'mi'
       ? t.maintenance.next.about(i18n.f.distance(Math.round(SOON_KM / KM_PER_MILE / 100) * 100 * KM_PER_MILE))
       : i18n.f.distance(SOON_KM)
+  ).replaceAll(' ', '\u00a0')
 
   // 주기 편집 중인 종류. 한 번에 하나
   const [editing, setEditing] = useState<ServiceType | null>(null)
