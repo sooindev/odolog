@@ -24,8 +24,8 @@ export function MonthlyCostChart({ monthly, currency }: { monthly: MonthlyCost[]
       </CardHeader>
 
       <CardContent className="flex flex-col gap-8">
-        {/* 히어로 숫자. 맞출 상대가 없어 tabular-nums 미사용 */}
-        <div className="flex items-baseline gap-3">
+        {/* 히어로 숫자. 맞출 상대가 없어 tabular-nums 미사용. 좁으면 단위가 다음 줄로 */}
+        <div className="flex flex-wrap items-baseline gap-x-3">
           <span className="text-display text-strong">{hero.value}</span>
           <span className="text-eyebrow text-muted-foreground uppercase">{hero.unit}</span>
         </div>

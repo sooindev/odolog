@@ -26,8 +26,9 @@ public final class InputLimits {
      * 서식 문자 중 ZWJ(U+200D)·태그 문자(U+E0020~E007F)는 합성 이모지(가족·잉글랜드 깃발)에 쓰여 허용
      * \p{Cntrl} 은 ASCII 제어 문자만 뜻해 U+202E·U+2028 이 통과함
      * 짝 없는 서로게이트(Cs)도 거부. DB 가 '?' 로 바꿔 저장해 응답과 다음 조회의 값이 갈림
+     * 문자 클래스 하나(교집합)로 씀. (A|B)* 꼴은 글자마다 재귀해 긴 입력에서 StackOverflowError(500)
      */
-    public static final String SINGLE_LINE_TEXT = "(?:[^\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}\\p{Cs}]|[\\u200D\\x{E0020}-\\x{E007F}])*";
+    public static final String SINGLE_LINE_TEXT = "[\\P{Cc}&&\\P{Zl}&&\\P{Zp}&&\\P{Cs}&&[\\P{Cf}\\u200D\\x{E0020}-\\x{E007F}]]*";
 
     /** 차량별 정비 주기 상한. 주기 변경·가져오기 공용, 화면 limits.ts 와 같은 값 */
     public static final int MAX_INTERVAL_KM = 500_000;

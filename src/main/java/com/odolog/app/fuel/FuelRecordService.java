@@ -1,5 +1,6 @@
 package com.odolog.app.fuel;
 
+import com.odolog.app.common.dto.PageGuard;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.common.validation.InputText;
@@ -77,6 +78,7 @@ public class FuelRecordService {
      * 평소 구간·나눠 넣은 묶음은 이력 전체 기준. 페이지마다 판정이 달라지는 문제 방지
      */
     public Page<FuelRecordResponse> findByVehicle(Long requesterId, String vehicleId, Pageable pageable) {
+        PageGuard.rejectOverflow(pageable);
         Long id = vehicleService.findOwnedVehicle(requesterId, vehicleId).getId();
 
         Page<FuelRecord> page = fuelRecordRepository.findByVehicleId(id,

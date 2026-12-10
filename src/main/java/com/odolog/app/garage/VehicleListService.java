@@ -1,5 +1,6 @@
 package com.odolog.app.garage;
 
+import com.odolog.app.common.dto.PageGuard;
 import com.odolog.app.common.dto.SortGuard;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
 import com.odolog.app.maintenance.ServiceIntervalRepository;
@@ -47,7 +48,8 @@ public class VehicleListService {
     }
 
     public Page<VehicleResponse> findMyVehicles(Long ownerId, Pageable pageable) {
-        Page<Vehicle> page = vehicleRepository.findByOwnerId(ownerId, SortGuard.allowOnly(pageable, SORTABLE));
+        Page<Vehicle> page = vehicleRepository.findByOwnerId(ownerId,
+                SortGuard.allowOnly(PageGuard.rejectOverflow(pageable), SORTABLE));
         if (page.isEmpty()) {
             return page.map(vehicle -> VehicleResponse.of(vehicle, 0, 0));
         }

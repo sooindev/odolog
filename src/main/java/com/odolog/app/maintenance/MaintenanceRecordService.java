@@ -1,5 +1,6 @@
 package com.odolog.app.maintenance;
 
+import com.odolog.app.common.dto.PageGuard;
 import com.odolog.app.common.dto.SortGuard;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
@@ -93,7 +94,7 @@ public class MaintenanceRecordService {
     public Page<MaintenanceRecord> findByVehicle(Long requesterId, String vehicleId,
                                                  ServiceType type, Pageable pageable) {
         Long id = vehicleService.findOwnedVehicle(requesterId, vehicleId).getId();
-        Pageable guarded = SortGuard.allowOnly(pageable, SORTABLE);
+        Pageable guarded = SortGuard.allowOnly(PageGuard.rejectOverflow(pageable), SORTABLE);
 
         return type == null
                 ? maintenanceRecordRepository.findByVehicleId(id, guarded)

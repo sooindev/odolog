@@ -454,6 +454,18 @@ class UserControllerTest {
     }
 
     @Test
+    @DisplayName("아주 긴 닉네임도 500 이 아니라 400 — 정규식이 글자마다 재귀하면 스택이 넘침")
+    void signUpRejectsHugeNicknameWithoutStackOverflow() throws Exception {
+        SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", "x".repeat(200_000), null, null, null, null);
+
+        mockMvc.perform(post("/api/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+        verify(userService, never()).signUp(any());
+    }
+
+    @Test
     @DisplayName("짝 없는 서로게이트가 든 닉네임은 400 — 저장하면 '?' 로 바뀌어 응답과 다음 조회가 달라짐")
     void signUpRejectsLoneSurrogateNickname() throws Exception {
         // JSON 이스케이프로만 보낼 수 있음. 문자열을 UTF-8 로 바꾸는 순간 '?' 가 되므로 본문을 직접 적음

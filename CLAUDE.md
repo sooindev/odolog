@@ -367,7 +367,7 @@
       auth/        세션(LoginUser·SessionConst·리졸버) · CSRF(double submit) · 시도 제한 · 세션 끊기 · ClientIp
       config/      WebConfig(리졸버 + CORS 필터) · JpaAuditingConfig · OpenApiConfig · PasswordEncoderConfig(BCrypt 빈 하나)
       domain/      BaseTimeEntity · PublicId
-      dto/         SortGuard · response/(ErrorResponse · PageResponse)
+      dto/         SortGuard · PageGuard(쪽 × 크기가 int 를 넘으면 400) · response/(ErrorResponse · PageResponse)
       exception/   ErrorCode · GlobalExceptionHandler · type/(상태 코드당 예외 하나)
       validation/  InputText · InputLimits · MaxBytes · CurrencyCode(ISO 4217 + 옛 기록의 KRW)
       web/         요청마다 도는 필터 — SecurityHeadersFilter · RequestSizeLimitFilter
@@ -423,7 +423,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 461개):
+테스트 종류 (`./gradlew test`, 464개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
