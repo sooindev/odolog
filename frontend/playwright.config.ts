@@ -27,7 +27,8 @@ export default defineConfig({
       stdout: 'ignore',
     },
     {
-      command: 'npx vite --port 5174 --strictPort',
+      // --bypass-lock: 평소 개발 서버(5173)가 떠 있어도 E2E 용 서버를 따로 띄움. vite 8.4 부터 같은 프로젝트의 두 번째 서버를 막음
+      command: 'npx vite --port 5174 --strictPort --bypass-lock',
       url: 'http://localhost:5174',
       env: { VITE_API_BASE_URL: 'http://localhost:18080' },
       reuseExistingServer: false,

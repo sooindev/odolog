@@ -41,6 +41,7 @@ export function FuelForm({
   // 판정 기준(km). 열어 둔 사이 차량 값이 바뀌면 아래에서 칸과 함께 따라감
   const [baseOdometer, setBaseOdometer] = useState(defaultOdometer)
   // 갤런은 소수 셋째 자리까지(미국 주유기·영수증 표기). 리터는 저장 정밀도와 같은 둘째 자리
+  // 저장은 0.01L 라 셋째 자리 갤런은 다시 열면 0.001 어긋날 수 있음. 손대지 않은 칸은 저장값 그대로라 값은 안 바뀜
   const volumeDecimals = f.volumeUnit === 'gal' ? 3 : 2
   const volumeScale = 10 ** volumeDecimals
 
@@ -213,8 +214,8 @@ export function FuelForm({
           <Input
             id="fuel-liters"
             type="number"
-            // 0.003gal 이 0.01L 로 반올림되는 가장 작은 갤런
-            min={volumeDecimals === 3 ? 0.003 : 0.01}
+            // 0.002gal(0.0076L) 이 0.01L 로 반올림되는 가장 작은 갤런
+            min={volumeDecimals === 3 ? 0.002 : 0.01}
             max={Math.floor(fromLiters(unitSystem, MAX_LITERS) * volumeScale) / volumeScale}
             step={1 / volumeScale}
             className="tabular-nums"

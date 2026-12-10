@@ -5,6 +5,7 @@ import com.odolog.app.fuel.FuelRecordRepository;
 import com.odolog.app.fuel.FuelRecordService;
 import com.odolog.app.fuel.dto.request.FuelRecordRegisterRequest;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
+import com.odolog.app.maintenance.MaintenanceRecordService;
 import com.odolog.app.maintenance.ServiceIntervalRepository;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceType;
@@ -17,11 +18,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -29,6 +32,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 
 /**
  * 차량을 지우는 동안 그 차에 기록을 넣기. 실제 DB 로
@@ -46,6 +51,10 @@ class VehicleRemovalServiceTransactionTest {
 
     @Autowired
     private FuelRecordService fuelRecordService;
+
+    // 삭제가 차량을 잠그고 자식 기록을 지우기 시작한 순간을 알려 줌
+    @MockitoSpyBean
+    private MaintenanceRecordService maintenanceRecordService;
 
     @Autowired
     private UserRepository userRepository;
@@ -88,9 +97,15 @@ class VehicleRemovalServiceTransactionTest {
 
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
+            CountDownLatch deleting = new CountDownLatch(1);
+            doAnswer(invocation -> {
+                deleting.countDown();
+                return invocation.callRealMethod();
+            }).when(maintenanceRecordService).deleteAllOf(any());
+
             Future<?> removal = pool.submit(() -> vehicleRemovalService.delete(user.getId(), vehicle.getPublicId()));
-            // 삭제가 자식 기록을 지우는 중에 도착
-            Thread.sleep(30);
+            // 삭제가 차량을 잠그고 자식 기록을 지우기 시작한 뒤에 도착. 시간에 기대지 않음
+            assertThat(deleting.await(30, TimeUnit.SECONDS)).isTrue();
             Future<?> insert = pool.submit(() -> fuelRecordService.register(user.getId(), vehicle.getPublicId(),
                     new FuelRecordRegisterRequest(LocalDate.of(2025, 2, 1), 50, new BigDecimal("40.00"), 70000, null)));
 

@@ -60,7 +60,7 @@ export interface FuelRecordResponse {
   pricePerLiter: number | null
   /**
    * 직전 주유 이후 거리(km). 이하 서버 계산값
-   * 구간 미성립이면 null
+   * 첫 기록·기준점·직전과 같은 주행거리면 null. 연비 구간이 안 닫혀도 거리는 채움
    */
   distance: number | null
   /** 연비(km/L) */

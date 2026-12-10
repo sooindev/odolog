@@ -140,4 +140,23 @@ describe('FuelSection', () => {
     expect(rows[0].textContent).not.toContain('앞 주유를 가득 채웠는지 몰라')
     expect(rows[1].textContent).toContain('앞 주유를 가득 채웠는지 몰라')
   })
+
+  it('직전 기록과 주행거리가 같아도 서버가 알린 연비 누락 이유를 보여 준다', async () => {
+    vi.mocked(fetchFuelRecords).mockResolvedValue({
+      items: [
+        { ...record('fuelAAAAAAAA', 46000, '같은 주행거리'), distance: null, efficiency: null, efficiencyGap: 'LITERS_UNKNOWN' },
+        record('fuelBBBBBBBB', 46000, '앞'),
+      ],
+      page: 0,
+      size: 10,
+      totalElements: 3,
+      totalPages: 1,
+      hasNext: true,
+    })
+    renderWithProviders(<FuelSection vehicleId="vehicle00001" currentOdometer={46000} onChanged={() => {}} />)
+
+    const rows = await screen.findAllByRole('listitem')
+    expect(rows[0].textContent).toContain('구간에 주유량을 모르는 기록이 있어')
+    expect(rows[0].textContent).not.toContain('직전 기록과 같은 주행거리')
+  })
 })

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 
@@ -10,6 +10,7 @@ import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { queryKeys } from '@/shared/api/queryKeys'
+import { useFocusReturn } from '@/shared/lib/hooks/useFocusReturn'
 
 /** 닫은 안내를 기억하는 키. 기기별 편의라 서버에 두지 않음 */
 const HIDDEN_KEY = 'odolog-getting-started-hidden:'
@@ -40,6 +41,9 @@ export function GettingStartedCard({
   const [quickOpen, setQuickOpen] = useState(false)
   // 빠른 정비가 일부 저장된 채 열려 있음. 안내 닫기로 폼이 사라져도 재조회
   const [unreported, setUnreported] = useState(false)
+  // 빠른 정비를 닫으면 포커스를 다시 생긴 여는 버튼으로. 단계가 끝나 버튼이 없으면 그대로
+  const servicesButtonRef = useRef<HTMLButtonElement>(null)
+  useFocusReturn(quickOpen, null, servicesButtonRef)
 
   // 정비는 건수만 필요해 한 건, 주유는 연비가 나왔는지까지 요약으로. 정비·주유가 바뀌면 캐시 무효화로 재조회(재조회 중에도 직전 값 유지라 깜빡이지 않음)
   const { data } = useQuery({
@@ -108,7 +112,7 @@ export function GettingStartedCard({
         )
       case 'services':
         return quickOpen ? null : (
-          <Button size="sm" variant="secondary" onClick={() => setQuickOpen(true)}>
+          <Button ref={servicesButtonRef} size="sm" variant="secondary" onClick={() => setQuickOpen(true)}>
             {steps.services.action}
           </Button>
         )

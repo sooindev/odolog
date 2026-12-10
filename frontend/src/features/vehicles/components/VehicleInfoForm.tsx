@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { Button } from '@/shared/ui/base/button'
@@ -9,6 +9,7 @@ import { FormActions } from '@/shared/ui/layout/page'
 import { ErrorText } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
+import { useFocusReturn } from '@/shared/lib/hooks/useFocusReturn'
 import { updateVehicle } from '@/features/vehicles/api/endpoints'
 import type {
   VehicleResponse,
@@ -29,13 +30,16 @@ export function VehicleInfoForm({
 }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
+  // 닫으면 포커스를 다시 생긴 수정 버튼으로. 폼과 함께 사라져 body 로 떨어지지 않게
+  const editButtonRef = useRef<HTMLButtonElement>(null)
+  useFocusReturn(open, null, editButtonRef)
 
   return (
     <Card size="sm">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>{t.vehicles.info.title}</CardTitle>
         {!open && (
-          <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
+          <Button ref={editButtonRef} size="sm" variant="secondary" onClick={() => setOpen(true)}>
             {t.common.edit}
           </Button>
         )}

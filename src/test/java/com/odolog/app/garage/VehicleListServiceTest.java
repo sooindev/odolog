@@ -106,6 +106,8 @@ class VehicleListServiceTest {
                 .thenReturn(new PageImpl<>(List.of(overdueCar, soonCar), pageable, 2));
         when(maintenanceRecordRepository.findByVehicle_Owner_IdOrderByServiceDateDescIdDesc(1L)).thenReturn(List.of(
                 new MaintenanceRecord(overdueCar, ServiceType.ENGINE_OIL, null, null, "KRW", 40000, LocalDate.of(2025, 1, 1)),
+                // 둘째 차의 5,000km 주기가 새어 오면 지남이 되는 타이어. 기본 주기로는 멀었음
+                new MaintenanceRecord(overdueCar, ServiceType.TIRE, null, null, "KRW", 44000, LocalDate.of(2026, 8, 1)),
                 new MaintenanceRecord(soonCar, ServiceType.ENGINE_OIL, null, null, "KRW", 10000, LocalDate.of(2026, 8, 1)),
                 new MaintenanceRecord(soonCar, ServiceType.TIRE, null, null, "KRW", 10000, LocalDate.of(2026, 8, 1))));
         // 둘째 차의 타이어는 주기를 5,000km 로 줄여 곧. 첫 차에는 영향 없어야 함

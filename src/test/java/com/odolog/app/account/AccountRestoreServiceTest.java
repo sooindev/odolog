@@ -254,8 +254,8 @@ class AccountRestoreServiceTest {
     }
 
     @Test
-    @DisplayName("차량 주행거리는 파일의 값까지 따라 오른다 — 내려가지는 않는다")
-    void liftsOdometer() {
+    @DisplayName("있던 차량의 주행거리는 파일 값이 더 작아도 내려가지 않는다")
+    void neverLowersOdometer() {
         Vehicle vehicle = existing("12가1212", 10L);
         vehicle.updateOdometer(50000);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);

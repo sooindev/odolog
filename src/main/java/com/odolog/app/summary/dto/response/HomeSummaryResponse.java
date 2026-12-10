@@ -13,7 +13,7 @@ public record HomeSummaryResponse(
 
         /** 정비 + 주유 건수 */
         int recordCount,
-        /** 아래 금액들의 통화(사용자 설정). 월별·종류별도 같은 통화만 */
+        /** 아래 금액들의 통화(사용자 설정). 월별·종류별 금액도 같은 통화만, 건수에는 금액이 빈 기록도 통화 무관하게 셈 */
         String currency,
         /** 통화가 달라 금액 합계에서 뺀 기록 수. 말없이 빼지 않도록 공개 */
         int otherCurrencyRecordCount,
@@ -37,7 +37,7 @@ public record HomeSummaryResponse(
             long cost,
             long maintenanceCost,
             long fuelCost,
-            /** 사용자 통화 기록 건수. 금액을 안 적은 기록도 셈(금액 합계에는 0) */
+            /** 사용자 통화 기록 + 금액이 빈 기록(통화 무관) 건수. 금액 합계에는 0 */
             int count
     ) {
     }
@@ -80,7 +80,7 @@ public record HomeSummaryResponse(
             /** 공개 id */
             String vehicleId,
             String vehicleName,
-            /** 주유 금액을 안 적었으면 null. 한 건 표시라 0 과 구분 */
+            /** 금액을 안 적었으면 null(정비·주유 모두). 한 건 표시라 0 과 구분 */
             Long cost,
             /** 이 기록의 통화. 한 건 표시라 사용자 통화와 달라도 그대로 */
             String currency,

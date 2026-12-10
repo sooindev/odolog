@@ -19,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -36,7 +37,7 @@ import static org.mockito.Mockito.doAnswer;
 
 /**
  * 탈퇴를 실제 DB 로. 자식 테이블이 전부 찬 계정
- * Mockito 의 InOrder 는 순서만 보고 FK 는 못 봄. 새 자식 테이블이 생기면 여기서 실패
+ * Mockito 의 InOrder 는 순서만 보고 FK 는 못 봄. 새 자식 테이블이 생기면 childTablesAreAllCovered 가 실패
  * 이 클래스에 @Transactional 금지. 서비스 설정이 무시됨
  */
 @SpringBootTest
@@ -62,6 +63,9 @@ class AccountWithdrawalServiceTransactionTest {
 
     @Autowired
     private PasswordResetTokenRepository passwordResetTokenRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     // UserServiceTransactionTest 와 같은 덮어쓰기라 스프링 컨텍스트를 같이 씀
     @MockitoSpyBean
@@ -117,5 +121,22 @@ class AccountWithdrawalServiceTransactionTest {
 
         assertThat(inTransaction).containsExactly(false);
         assertThat(userRepository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 넷뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
+    void childTablesAreAllCovered() {
+        List<String> children = jdbcTemplate.queryForList("""
+                SELECT CONCAT(TABLE_NAME, ' -> ', REFERENCED_TABLE_NAME)
+                FROM information_schema.KEY_COLUMN_USAGE
+                WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IN ('users', 'vehicles')
+                  AND TABLE_NAME <> 'vehicles'
+                """, String.class);
+
+        assertThat(children).containsExactlyInAnyOrder(
+                "password_reset_tokens -> users",
+                "maintenance_records -> vehicles",
+                "service_intervals -> vehicles",
+                "fuel_records -> vehicles");
     }
 }

@@ -85,7 +85,7 @@ public class LoginAttemptLimiter {
     }
 
     /**
-     * 짝 키(계정|IP) 한도 → 계정 전체 한도(SHARED_FACTOR 배) 순서로 집계. 로그인·재설정 요청 공용
+     * 짝 키(계정 IP, 구분자는 공백) 한도 → 계정 전체 한도(SHARED_FACTOR 배) 순서로 집계. 로그인·재설정 요청 공용
      * 계정 쪽이 잠겨 거절되면 짝 키의 이번 시도는 되돌림. 안 그러면 남이 잠근 동안 다시 누른 횟수로 자기 짝까지 잠김
      */
     public void acquirePaired(String accountKey, String clientIp, ErrorCode code, String reason) {

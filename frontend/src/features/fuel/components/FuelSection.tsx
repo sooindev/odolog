@@ -159,8 +159,8 @@ export function FuelSection({ vehicleId, currentOdometer, onChanged }: Props) {
                                 {/* 읽어야 하는 문구라 faint 미사용 */}
                                 <span className="ml-1 text-muted-foreground">{t.fuel.fromNext}</span>
                               </>
-                            ) : record.distance !== null ? (
-                              // 거리·주유량은 있는데 연비가 없음. 이유는 서버가 알림 — 출발이 덜 채움 / 구간 안의 양을 모름
+                            ) : record.distance !== null || record.efficiencyGap !== null ? (
+                              // 연비가 빠진 이유를 서버가 알림 — 출발이 덜 채움 / 구간 안의 양을 모름. 직전과 같은 주행거리여도 이유가 우선
                               <>
                                 {record.efficiencyGap === 'LITERS_UNKNOWN' ? t.fuel.litersUnknown : t.fuel.afterPartial}
                                 <span className="ml-1 text-muted-foreground">{t.fuel.noEfficiency}</span>

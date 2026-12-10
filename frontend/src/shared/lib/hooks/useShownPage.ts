@@ -40,7 +40,9 @@ export function useShownPage<T>({
   const shown = data ?? keptPage
 
   // 고른 쪽을 못 받았으면 보이는 쪽으로 복귀. 실패는 렌더 중에 기억, page 는 부모 상태일 수 있어 effect 에서
-  const moveFailed = isError && data === undefined && keptPage !== undefined && keptPage.page !== page
+  // 범위 밖의 빈 쪽으로는 안 돌아감. usePageInRange 가 다시 앞 쪽으로 보내 두 쪽을 끝없이 오감
+  const keptInRange = keptPage !== undefined && (keptPage.items.length > 0 || keptPage.page === 0)
+  const moveFailed = isError && data === undefined && keptInRange && keptPage.page !== page
   if (moveFailed && moveFailure?.error !== error) {
     setMoveFailure({ error, scope })
   }

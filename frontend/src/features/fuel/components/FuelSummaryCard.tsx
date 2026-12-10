@@ -205,10 +205,10 @@ function EfficiencyTrend({
 
       {/* mt-5: 가장 높은 막대의 말풍선 자리. 없으면 제목과 겹침. padding 이면 평균선 % 기준이 어긋남 */}
       <div className="relative mt-5 h-20">
-        {/* 평균선. 1px 실선 */}
+        {/* 평균선. 1px 실선. h-0 + items-center 로 선이 정확히 평균 높이에(라벨 높이에 밀리지 않게) */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 flex items-center"
+          className="absolute inset-x-0 flex h-0 items-center"
           style={{ top: `${averageTop}%` }}
         >
           <div className="h-px flex-1 bg-border-strong" />
@@ -221,17 +221,19 @@ function EfficiencyTrend({
           {trend.map((point, index) => (
             <div
               key={`${point.fueledAt}-${index}`}
-              // 판정 영역은 칸 전체
-              className="group relative flex h-full flex-1 items-end"
+              // 판정 영역은 칸 전체. role·이름이 없으면 낭독기는 빈 칸을 지나감(홈 월별 막대와 같은 방식)
+              className="group relative flex h-full flex-1 items-end outline-none focus-visible:ring-2 focus-visible:ring-ring"
               tabIndex={0}
+              role="img"
+              aria-label={`${f.date(point.fueledAt)}, ${f.efficiency(point.efficiency)}`}
             >
               <div
                 // 홈 차트와 같은 막대 색. fill 은 입력칸 면이라 카드 위에서 안 보임
                 className="w-full bg-primary transition-opacity duration-200 ease-apple group-hover:opacity-80 group-focus-visible:opacity-80"
                 style={{ height: `${Math.max(((values[index] - floor) / span) * 100, 4)}%` }}
               />
-              {/* 말풍선과 같은 값이 아래 표에도 */}
-              <span className="pointer-events-none absolute -top-1 left-1/2 z-10 -translate-x-1/2 -translate-y-full border border-border bg-card px-2 py-1 text-unit whitespace-nowrap tabular-nums text-strong opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+              {/* 말풍선과 같은 값이 아래 표에도. 이름은 칸이 읽어 줌 */}
+              <span aria-hidden="true" className="pointer-events-none absolute -top-1 left-1/2 z-10 -translate-x-1/2 -translate-y-full border border-border bg-card px-2 py-1 text-unit whitespace-nowrap tabular-nums text-strong opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                 {f.date(point.fueledAt)} · {f.efficiency(point.efficiency)}
               </span>
             </div>
@@ -264,7 +266,7 @@ function Stat({ label, value }: { label: string; value: string }) {
     <div className="flex min-w-0 flex-col gap-1.5 bg-card px-4 py-3.5">
       <dt className="text-unit text-muted-foreground">{label}</dt>
       {/* 폰의 두 칸에서 7자리 금액이 22px 로 안 들어감. 잘리면 틀린 숫자로 읽힘 */}
-      <dd className="text-section font-normal tabular-nums text-strong [overflow-wrap:anywhere] sm:text-figure">
+      <dd className="text-section font-normal text-strong [overflow-wrap:anywhere] sm:text-figure">
         {value}
       </dd>
     </div>

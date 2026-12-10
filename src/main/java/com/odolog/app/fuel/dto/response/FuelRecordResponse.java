@@ -10,7 +10,8 @@ import java.time.LocalDate;
 
 /**
  * 저장값 + 계산값. 계산값은 조회 시 산출(직전 기록 변경에 자동 반영)
- * distance·efficiency null: 첫 기록, 기준점, 구간 미성립
+ * distance null: 첫 기록·기준점·직전과 같은 주행거리. 구간이 안 닫혀도 직전과의 거리는 채움
+ * efficiency null: 구간 미성립(덜 채움·주유량 모름 등, 이유는 gap)
  */
 public record FuelRecordResponse(
         /** 공개 id(12자) */

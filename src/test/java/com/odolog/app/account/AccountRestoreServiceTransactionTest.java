@@ -15,11 +15,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -56,6 +59,9 @@ class AccountRestoreServiceTransactionTest {
 
     @Autowired
     private FuelRecordRepository fuelRecordRepository;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @AfterEach
     void tearDown() {
@@ -109,6 +115,51 @@ class AccountRestoreServiceTransactionTest {
             assertThat(maintenanceRecordRepository.count()).isEqualTo(1);
             assertThat(added).isEqualTo(RECORDS);
             assertThat(skipped).isEqualTo(RECORDS + 1);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("가져오는 사이 뒤쪽 차량이 바뀌어도 기다렸다가 바뀐 값 위에 이어서 넣는다")
+    void laterVehicleChangedDuringRestore() throws Exception {
+        User user = userRepository.save(new User("restore2@odolog.com", "encoded-pw", "가져오기"));
+        vehicleRepository.save(new Vehicle(user, "11가1111", "기아", "카니발", 2020));
+        Vehicle second = vehicleRepository.save(new Vehicle(user, "22나2222", "현대", "아반떼", 2021));
+
+        // 앞 차량의 기록 조회가 스냅숏을 잡게 기록을 하나씩
+        AccountRestoreRequest request = new AccountRestoreRequest(List.of(
+                new AccountRestoreRequest.VehicleData("11가1111", "기아", "카니발", 2020, 0,
+                        List.of(new AccountRestoreRequest.MaintenanceData(ServiceType.ENGINE_OIL, null, null, "KRW",
+                                1000, LocalDate.of(2025, 1, 1))),
+                        List.of(), List.of()),
+                new AccountRestoreRequest.VehicleData("22나2222", "현대", "아반떼", 2021, 0,
+                        List.of(new AccountRestoreRequest.MaintenanceData(ServiceType.TIRE, null, null, "KRW",
+                                2000, LocalDate.of(2025, 1, 1))),
+                        List.of(), List.of())));
+
+        CountDownLatch locked = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            // 다른 탭: 뒤쪽 차량을 잠그고 주행거리를 바꾼 채 잠시 쥐고 있다가 커밋
+            Future<?> other = pool.submit(() -> new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+                Vehicle vehicle = vehicleRepository.findLockedByPublicId(second.getPublicId()).orElseThrow();
+                vehicle.updateOdometer(5000);
+                locked.countDown();
+                try {
+                    Thread.sleep(500);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+            locked.await(10, TimeUnit.SECONDS);
+            Future<AccountRestoreResponse> restore = pool.submit(() -> accountRestoreService.restore(user.getId(), request));
+
+            other.get(30, TimeUnit.SECONDS);
+            AccountRestoreResponse response = restore.get(30, TimeUnit.SECONDS);
+
+            assertThat(response.addedMaintenanceRecords()).isEqualTo(2);
+            assertThat(vehicleRepository.findById(second.getId()).orElseThrow().getOdometer()).isEqualTo(5000);
         } finally {
             pool.shutdownNow();
         }

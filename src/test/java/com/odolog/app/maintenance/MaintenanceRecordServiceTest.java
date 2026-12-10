@@ -26,6 +26,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -418,5 +420,16 @@ class MaintenanceRecordServiceTest {
         maintenanceRecordService.changeInterval(1L, "V10", ServiceType.ENGINE_OIL, null, null);
         verify(serviceIntervalRepository).delete(existing);
         verify(serviceIntervalRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("목록은 허용 목록 밖의 정렬을 400 으로 거절한다 — 연관을 타고 들어가는 정렬 차단")
+    void listRejectsUnknownSort() {
+        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(createVehicle(10L));
+
+        assertThatThrownBy(() -> maintenanceRecordService.findByVehicle(1L, "V10", null,
+                PageRequest.of(0, 10, Sort.by("vehicle.owner.password"))))
+                .isInstanceOf(InvalidRequestException.class);
+        verify(maintenanceRecordRepository, never()).findByVehicleId(any(), any());
     }
 }

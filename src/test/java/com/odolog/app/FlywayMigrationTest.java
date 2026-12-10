@@ -72,7 +72,16 @@ class FlywayMigrationTest {
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
         Flyway clean = Flyway.configure().dataSource(dataSource).cleanDisabled(false).load();
         clean.clean();
+        try {
+            upgradeFromBaseline(jdbc);
+        } finally {
+            // 다른 테스트는 새 DB 경로의 스키마를 봄. 실행 순서와 무관하게 되돌려 둠
+            clean.clean();
+            clean.migrate();
+        }
+    }
 
+    private void upgradeFromBaseline(JdbcTemplate jdbc) {
         // 운영과 같은 상태 만들기: V1 의 표 + ddl-auto 가 붙였던 CHECK, 기록 표는 없음
         Flyway.configure().dataSource(dataSource).target("1").load().migrate();
         jdbc.execute("drop table flyway_schema_history");

@@ -236,7 +236,8 @@ function WheelColumn({
           onClick={() => onChange(entry)}
           className={cn(
             'flex snap-center items-center justify-center text-base tabular-nums transition-colors duration-200 ease-apple',
-            entry === value ? 'text-strong' : 'text-faint',
+            // 고르지 않은 값도 탭으로 고르는 글자라 faint 대신 muted(DESIGN 2번)
+            entry === value ? 'text-strong' : 'text-muted-foreground',
           )}
           style={{ height: ITEM_HEIGHT }}
         >

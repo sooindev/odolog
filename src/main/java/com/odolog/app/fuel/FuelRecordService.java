@@ -58,13 +58,13 @@ public class FuelRecordService {
         userToday.rejectOutOfRange(requesterId, request.fueledAt(), "fueledAt");
 
         // 통화는 기록 시점의 사용자 설정
-        FuelRecord record = fuelRecordRepository.save(new FuelRecord(
+        FuelRecord record = new FuelRecord(
                 vehicle, request.fueledAt(), request.odometer(),
                 request.liters(), request.totalCost(), vehicle.getOwner().getCurrency(),
-                InputText.optional(request.memo())));
-
-        // 덜 채웠다고 밝힌 경우만. 안 보내면 가득
+                InputText.optional(request.memo()));
+        // 덜 채웠다고 밝힌 경우만. 안 보내면 가득. 저장 전에 정해 INSERT 한 번
         record.changeFullTank(!Boolean.FALSE.equals(request.fullTank()));
+        record = fuelRecordRepository.save(record);
 
         // 계기판 값이 더 크면 차량 주행거리도 갱신
         vehicle.liftOdometerTo(request.odometer());
@@ -110,7 +110,7 @@ public class FuelRecordService {
         if (request.fueledAt() != null) record.changeFueledAt(request.fueledAt());
         if (request.odometer() != null) {
             record.changeOdometer(request.odometer());
-            // 수정에도 같은 규칙. 자릿수 오타 정정 반영
+            // 등록과 같은 규칙. 올리기만 하므로 낮춘 정정은 차량 값에 안 닿음(주행거리 카드의 force 경로)
             record.getVehicle().liftOdometerTo(request.odometer());
         }
         // 비움이 값보다 우선

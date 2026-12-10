@@ -267,7 +267,7 @@
       이메일 칸에 `주소|IP` 를 적어 남의 짝 키를 올릴 수 있었다. 재설정 요청도 같다(둘 다 `acquirePaired`).
       계정 쪽 잠금으로 거절된 시도는 짝 키와 IP 키(`login-ip:`·`password-reset-ip:`)에서 되돌린다 — 안 그러면 남이 잠근 동안 다시 누른 횟수로 자기 짝·IP 까지 잠긴다. 재설정을 마치면 짝 키까지 지운다(`forgetWithPairs`).
       대가로 같은 주소로 가는 재설정 메일 상한이 10통에서 IP 여럿이면 50통이 됐다.
-      **성공한 로그인은 그 한 번만 되돌린다**(`refund`). `recordSuccess` 로 통째로 지우면 계정 하나로 성공을 끼워 실패 집계를 비운다.
+      **성공한 로그인은 IP 키(`login-ip:`)에서 그 한 번만 되돌린다**(`refund`). `recordSuccess` 로 통째로 지우면 계정 하나로 성공을 끼워 실패 집계를 비운다.
       창은 **첫 시도부터 10분**(고정 창)이다.
       잠겼을 때의 문구는 부르는 쪽이 넘긴다(안 그러면 가입 화면에 "로그인 시도가 너무 많습니다"가 뜬다).
     - **로그인은 세션을 저장한 뒤 비밀번호가 그대로인지 다시 본다**(`LoginService`, 규칙 13 의 예외). 맞춰 보는 60ms 사이에
@@ -421,7 +421,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 456개):
+테스트 종류 (`./gradlew test`, 461개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -498,8 +498,8 @@
 - `index.html` 의 테마 스크립트와 `ThemeContext.ts` 가 `'odolog-theme'` 를, `index.css`·`index.html`·`ThemeProvider.tsx` 가
   다크 배경색을 중복으로 가진다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 137개(파일 21개) — 순수 함수, 사전 누락,
-의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelForm`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`OdometerForm`·`MonthlyCostChart`.
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 140개(파일 22개) — 순수 함수, 사전 누락,
+의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`.
 실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 20개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
@@ -538,11 +538,12 @@
 
 ## 진행 상황
 
-코드는 끝났고 브라우저 확인(6-B~6-E·7-H)도 2026-10-10 에 한 바퀴 돌았다. **남은 눈 확인은 2026-10-29~11-28 에 고친 화면 열넷(R-23~R-36)과
+코드는 끝났고 브라우저 확인(6-B~6-E·7-H)도 2026-10-10 에 한 바퀴 돌았다. **남은 눈 확인은 2026-10-29~12-10 에 고친 화면 열여덟(R-23~R-40)과
 Windows 글꼴(H-14)이다**(`docs/QA.md` 6-B).
 2026-10-28 전체 점검(모든 파일)에서 찾은 열여섯 건 중 열다섯은 10-28·29 에 고쳤고, 고치지 않은 하나와 감수한 대가는
 `docs/QA.md` 백로그의 "2026-10-28 전체 점검에서 남은 것" 에 있다.
 2026-10-31 전체 점검(높음 없음, 중간 1·낮음 18묶음)은 1번(중간)~8번을 그날, 9~19번을 11-01 에 모두 고쳤다(`docs/QA.md` 백로그 "2026-10-31 전체 점검").
+2026-12-10 전체 점검은 11-02·11-28 점검에서 열려 있던 22건과 E2E 기동 실패(vite 8.4 의 중복 서버 잠금)를 고쳤다(`docs/QA.md` 백로그 "2026-12-10 전체 점검").
 폰 넷(C-17·C-19·C-21·D-4)은 2026-10-22 에 휴대폰 흉내로 봤다(iOS Safari 는 못 봄). 맥 브라우저로 보는 R-1~R-22 는 2026-10-20 에 끝났고, 그때 찾은 6-F 56 은 2026-10-21 에 고쳤다.
 H-9 와 6-G 는 2026-10-16 에 끝냈다.
 2026-10-17 두 번째 점검에서 찾은 것(그날 고친 것의 회귀 둘 포함)은 `docs/QA.md` 백로그의 "2026-10-17 점검에서 남은 것" 에 있다.

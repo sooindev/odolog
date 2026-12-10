@@ -97,6 +97,9 @@ class UserControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value("test@odolog.com"))
                 .andExpect(jsonPath("$.nickname").value("닉네임"));
+
+        // 용도 접두사가 빠지면 다른 용도의 키와 섞임(규칙 15)
+        verify(attemptLimiter).acquire(eq("signup:127.0.0.1"), eq(ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS), any());
     }
 
     @Test
@@ -430,6 +433,24 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
         }
         verify(userService, never()).signUp(any());
+    }
+
+    @Test
+    @DisplayName("합성 이모지 닉네임은 통과한다 — 가족(ZWJ)·잉글랜드 깃발(태그 문자)")
+    void signUpAcceptsComposedEmojiNickname() throws Exception {
+        User user = new User("test@odolog.com", "encoded", "닉네임");
+        ReflectionTestUtils.setField(user, "id", 1L);
+        when(userService.signUp(any())).thenReturn(user);
+
+        String england = "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F";
+        for (String nickname : new String[]{"👨\u200D👩\u200D👧", england}) {
+            SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", nickname, null, null, null, null);
+
+            mockMvc.perform(post("/api/users")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isCreated());
+        }
     }
 
     @Test

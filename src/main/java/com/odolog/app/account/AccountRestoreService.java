@@ -73,6 +73,8 @@ public class AccountRestoreService {
     public AccountRestoreResponse restore(Long userId, AccountRestoreRequest request) {
         // 가장 먼저 잠금. 같은 파일을 동시에 두 번 넣어도 두 번째는 첫 번째가 넣은 기록을 보고 건너뜀
         User owner = userService.findByIdForUpdate(userId);
+        // 있던 차량도 기록을 읽기 전에 한 번에 잠금. 루프 안에서 잠그면 뒤쪽 차량은 앞선 조회의 스냅숏에 묶임
+        vehicleRepository.findLockedByOwnerId(userId);
         rejectOversized(request);
         rejectOutOfRangeDates(userToday.of(owner), request);
 

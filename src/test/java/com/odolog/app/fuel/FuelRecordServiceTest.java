@@ -28,6 +28,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Sort;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -742,5 +743,21 @@ class FuelRecordServiceTest {
 
         assertThat(full.fullTank()).isTrue();
         assertThat(partial.fullTank()).isFalse();
+    }
+
+    @Test
+    @DisplayName("목록은 요청의 sort 를 버리고 주행거리·id 내림차순으로 고정한다 — 연비 계산의 전제")
+    void listIgnoresRequestedSort() {
+        Vehicle vehicle = vehicle(11000);
+        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(fuelRecordRepository.findByVehicleId(eq(10L), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        fuelRecordService.findByVehicle(1L, "V10", PageRequest.of(1, 5, Sort.by(Sort.Direction.ASC, "fueledAt")));
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(fuelRecordRepository).findByVehicleId(eq(10L), captor.capture());
+        assertThat(captor.getValue().getPageNumber()).isEqualTo(1);
+        assertThat(captor.getValue().getSort()).isEqualTo(Sort.by(Sort.Direction.DESC, "odometer", "id"));
     }
 }

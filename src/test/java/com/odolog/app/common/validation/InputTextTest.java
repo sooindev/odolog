@@ -52,7 +52,7 @@ class InputTextTest {
     @Test
     @DisplayName("보이지 않는 글자만 있는 필수 입력은 거절한다 — 한글 채움 문자·ZWJ·이형 선택자·점자 빈칸")
     void requiredRejectsOnlyInvisibleCharacters() {
-        for (String invisible : new String[]{"\u3164", "\uFFA0", "\u115F", "\u2800", "\u200D", "\uFE0F", "\u3164\u200D\u3164"}) {
+        for (String invisible : new String[]{"\u3164", "\uFFA0", "\u115F", "\u2800", "\u200D", "\uFE0F", "\u3164\u200D\u3164", "\uDB40\uDC67\uDB40\uDC7F"}) {
             assertThatThrownBy(() -> InputText.required(invisible, "nickname"))
                     .isInstanceOf(InvalidRequestException.class);
             assertThatThrownBy(() -> InputText.plateNumber(invisible, "plateNumber"))

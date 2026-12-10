@@ -71,8 +71,12 @@ class NextServiceTest {
         assertThat(compute(List.of(oil(20000, LocalDate.of(2026, 9, 1))), 25000)
                 .get(0).overdue()).isTrue();
 
-        assertThat(compute(List.of(oil(20000, LocalDate.of(2026, 3, 1))), 20100)
-                .get(0).overdue()).isTrue();
+        // 6개월 주기라 다음 날짜가 정확히 오늘
+        assertThat(compute(List.of(oil(20000, LocalDate.of(2026, 3, 25))), 20100))
+                .singleElement().satisfies(next -> {
+                    assertThat(next.nextDate()).isEqualTo(TODAY);
+                    assertThat(next.overdue()).isTrue();
+                });
     }
 
     @Test
