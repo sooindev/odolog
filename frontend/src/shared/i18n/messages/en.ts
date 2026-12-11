@@ -53,6 +53,8 @@ export const en: Messages = {
     light: 'Light',
     system: 'Match system',
     dark: 'Dark',
+    switchToLight: 'Switch to light mode',
+    switchToDark: 'Switch to dark mode',
   },
 
   header: {

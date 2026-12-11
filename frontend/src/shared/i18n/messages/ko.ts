@@ -49,6 +49,8 @@ export const ko = {
     light: '라이트 모드',
     system: '시스템 설정 따름',
     dark: '다크 모드',
+    switchToLight: '라이트 모드로 바꾸기',
+    switchToDark: '다크 모드로 바꾸기',
   },
 
   header: {

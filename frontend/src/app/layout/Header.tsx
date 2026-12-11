@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { useOnline } from '@/shared/lib/hooks/useOnline'
+import { ThemeQuickToggle } from '@/shared/theme/ThemeQuickToggle'
 import { ThemeToggle } from '@/shared/theme/ThemeToggle'
 import { Button } from '@/shared/ui/base/button'
 import { GaugeMark } from '@/shared/ui/mark'
@@ -42,10 +43,11 @@ export function Header() {
 
         <div className="flex min-w-0 items-center gap-1.5">
           {/*
-            좁은 화면에서는 테마 토글 숨김(프로필에도 있음)
+            넓은 화면은 세 칸 토글, 좁은 화면은 반대 모드로 바꾸는 버튼 하나(세 칸은 폭이 모자람)
             로그인 전에도 표시
           */}
           <ThemeToggle className="hidden shrink-0 sm:flex" />
+          <ThemeQuickToggle className="shrink-0 sm:hidden" />
 
           {user === null && !onAuthPage && (
             <Button variant="ghost" size="sm" className="shrink-0" render={<Link to="/login" />}>
@@ -55,8 +57,8 @@ export function Header() {
 
           {user !== null && (
             <>
-              {/* 닉네임 폭 제한. 로그아웃 버튼 밀림 방지 */}
-              <Button variant="ghost" size="sm" className="max-w-24" render={<Link to="/me" />}>
+              {/* 닉네임 폭 제한. 로그아웃 버튼 밀림 방지. 320px 에서는 더 줄어듦(shrink·min-w-0) */}
+              <Button variant="ghost" size="sm" className="max-w-24 min-w-0 shrink" render={<Link to="/me" />}>
                 <span className="min-w-0 truncate">{user.nickname}</span>
               </Button>
               <Button variant="ghost" size="sm" className="shrink-0" onClick={handleLogout}>
