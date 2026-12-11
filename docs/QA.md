@@ -396,7 +396,7 @@ H-9 는 2026-10-16 19:24(서울)에 `Pacific/Kiritimati`(오늘이 이미 10/17)
 - [x] 차량 삭제 시 정비 이력·주유 기록도 함께 사라짐 — B-110
 - [x] 로그인 안 한 상태로 `/vehicles` 직접 접근 시 로그인 페이지로 이동 — B-107
 - [x] 다른 계정으로 로그인했을 때 남의 차량이 안 보임 — B-108, B-109
-- [x] 백엔드 테스트 전체 통과 — `./gradlew test` (464개)
+- [x] 백엔드 테스트 전체 통과 — `./gradlew test` (465개)
 - [x] 프론트엔드 테스트 전체 통과 — `npm run test` (140개, 파일 22개)
 - [x] 실제 브라우저 E2E 통과 — `npm run e2e` (20개)
 
@@ -634,7 +634,7 @@ E2E 용 서버 명령에 `--bypass-lock` 을 더해 고쳤다(`playwright.config
 코드 읽기 대신 앱을 띄워 두드렸다. API 33개에 경계값·이상한 값 2,690번 → 500 이 11번 나와 둘 다 고쳤다. 화면 11개 × 폭 넷 × 언어 둘 × 테마 둘을
 허용 최대값(이름·금액·주행거리)으로 채워 훑었다 → 넘침 하나를 고쳤다. `npm audit` 의 셋(개발 도구·라우터)은 `npm audit fix` 로 잠금 파일만 올렸다. 남긴 것 하나:
 
-- [ ] **서버가 없어진 옛 통화 코드도 받는다** — `CurrencyCode` 는 JDK `Currency` 목록이라 ESP·ITL·VEF 같은 폐지 통화 50여 개가 통과한다.
+- [x] (2026-12-11 — 막지 않고 화면 표를 맞춤. HRK 처럼 실제로 쓰던 옛 통화 기록을 복원할 수 있어야 해서. `CurrencyMinorUnitsSyncTest` 가 지킨다) **서버가 없어진 옛 통화 코드도 받는다** — `CurrencyCode` 는 JDK `Currency` 목록이라 ESP·ITL·VEF 같은 폐지 통화 50여 개가 통과한다.
       화면은 브라우저 목록에서만 고르게 해 손으로 API 를 부르거나 가져오기 파일을 고쳐야 닿는다. 닿으면 화면이 소수 자리를 2 로 봐서
       0자리 통화(ESP·ITL 등)는 금액이 100배로 보인다. 자기 데이터만 어긋나 낮음. 고치려면 서버·화면이 같은 "현행 ISO 4217" 표를 갖는다
 
@@ -645,15 +645,16 @@ E2E 용 서버 명령에 `--bypass-lock` 을 더해 고쳤다(`playwright.config
 기능·데이터 쪽 새 결함은 없다. 찾은 것은 전부 **배포·유지보수** 쪽이다:
 
 - [x] **Spring Boot 3.5.6 → 3.5.16** — 3.5 계열의 마지막 무료 판보다 열 단계 뒤였다. 같은 계열 안의 패치라 테스트·E2E 그대로 통과
-- [ ] **Spring Boot 3.5 는 2026-06-30 에 무료 지원이 끝났다** — 3.5.16 이 마지막이라 이후 보안 패치가 없다. 공개 배포 전에 4.x 로 옮길지 정한다
-      (Jackson 3·Spring Framework 7 등 큰 변경. springdoc 은 직접 적은 2.8.6 이라 같이 올린다). 개인용 비공개 배포까지는 3.5.16 으로 충분
+- [x] **Spring Boot 3.5 는 2026-06-30 에 무료 지원이 끝났다** — 2026-12-11 에 4.2.0 으로 옮겼다(Hibernate 7.4·Jackson 3·springdoc 3.2.1).
+      옮기다 드러난 것 둘: Hibernate 7 이 MariaDB 오류 1020 을 동시 수정으로 분류하지 않아 409 가 500 이 됨 → `OdoLogMariaDBDialect`.
+      웹 서버 없는 테스트에서 세션 쿠키 설정이 안 붙음 → `LoginSessionFlowTest` 를 `RANDOM_PORT` 로(운영 쿠키는 curl 로 확인)
 - [x] **보내는 주소가 SMTP 로그인 이름이었다**(`spring.mail.username`) — Gmail 은 같지만 SES·Postmark 는 로그인 이름이 주소가 아니라
       메일이 거절된다. `MAIL_FROM`(`odolog.mail.from`, 없으면 로그인 이름)을 더했다
-- [ ] git 원격 주소가 옛 저장소 이름(`CarTree`)이다 — GitHub 가 `sooindev/odolog` 로 넘겨줘서 지금은 동작한다. 같은 이름의 저장소를 새로 만들면 끊긴다
+- [x] (2026-12-11 고침) git 원격 주소가 옛 저장소 이름(`CarTree`)이다 — GitHub 가 `sooindev/odolog` 로 넘겨줘서 지금은 동작한다. 같은 이름의 저장소를 새로 만들면 끊긴다
       (`git remote set-url origin https://github.com/sooindev/odolog.git`)
-- [ ] 배포 때 화면 쪽 보안 헤더 — API 응답에는 `SecurityHeadersFilter` 가 붙지만 `index.html`·JS 를 내주는 쪽(정적 호스팅·프록시)에는 없다.
+- [x] (2026-12-11 — 빌드한 `index.html` 에 CSP 메타. 빌드 결과물로 E2E 20 통과) 배포 때 화면 쪽 보안 헤더 — API 응답에는 `SecurityHeadersFilter` 가 붙지만 `index.html`·JS 를 내주는 쪽(정적 호스팅·프록시)에는 없다.
       CSP 를 걸려면 `index.html` 의 인라인 테마 스크립트에 해시가 필요하다
-- [ ] 프론트 의존성 마이너 판 뒤처짐(react 19.3·vite 8.4.2·TanStack Query 등) — `npm audit` 0건이라 급하지 않다. 배포 준비 때 한 번에
+- [x] (2026-12-11 — 전부 최신. 큰 판은 TypeScript 7·jsdom 31·cn 0.5·@types/node 26. React 19.3 에서 첫 번들이 448→482kB) 프론트 의존성 마이너 판 뒤처짐(react 19.3·vite 8.4.2·TanStack Query 등) — `npm audit` 0건이라 급하지 않다. 배포 준비 때 한 번에
 
 ---
 

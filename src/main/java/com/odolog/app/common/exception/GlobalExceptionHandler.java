@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.data.mapping.PropertyReferenceException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -124,12 +124,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /** 실패한 필드 경로. 깨진 JSON 은 null */
     private String fieldOf(HttpMessageNotReadableException e) {
-        if (!(e.getCause() instanceof com.fasterxml.jackson.databind.JsonMappingException cause)) {
+        // 매핑 실패만(DatabindException). 깨진 JSON(읽기 실패)은 경로가 없음
+        if (!(e.getCause() instanceof tools.jackson.databind.DatabindException cause)) {
             return null;
         }
 
         return cause.getPath().stream()
-                .map(com.fasterxml.jackson.databind.JsonMappingException.Reference::getFieldName)
+                .map(tools.jackson.core.JacksonException.Reference::getPropertyName)
                 .filter(name -> name != null)
                 .reduce((first, second) -> first + "." + second)
                 .orElse(null);

@@ -1,13 +1,51 @@
+import { createHash } from 'node:crypto'
 import { fileURLToPath, URL } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { loadEnv } from 'vite'
+import type { Plugin } from 'vite'
 // vitest 설정도 여기에. '@' 별칭 중복 방지
 import { defineConfig } from 'vitest/config'
 
+/**
+ * 빌드한 index.html 에 CSP meta. 화면 파일을 내주는 쪽(정적 호스팅)이 헤더를 못 붙여도 걸리게
+ * 인라인 테마 스크립트는 해시로만 허용. 개발 서버는 HMR 인라인 스크립트가 있어 빌드에만
+ * frame-ancestors 는 meta 에서 무시되고 콘솔 오류를 내므로 넣지 않음(API 의 X-Frame-Options 가 맡음)
+ */
+function contentSecurityPolicy(apiBaseUrl: string): Plugin {
+  return {
+    name: 'odolog-csp',
+    apply: 'build',
+    transformIndexHtml(html) {
+      const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+        (match) => `'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`,
+      )
+      // API 가 다른 출처면 그 출처만 더함. 비어 있으면 같은 출처
+      const api = apiBaseUrl ? ` ${new URL(apiBaseUrl).origin}` : ''
+      const policy = [
+        "default-src 'self'",
+        `script-src 'self' ${hashes.join(' ')}`,
+        // 라이브러리가 넣는 style 요소·속성
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        `connect-src 'self'${api}`,
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join('; ')
+      return html.replace(
+        '<meta charset="UTF-8" />',
+        `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`,
+      )
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), contentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE_URL ?? '')],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -25,4 +63,4 @@ export default defineConfig({
     // 테스트는 대상 파일 옆
     include: ['src/**/*.test.{ts,tsx}'],
   },
-})
+}))

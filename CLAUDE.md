@@ -49,14 +49,17 @@
 ## 기술 스택
 
 ### 백엔드
-- Spring Boot 3.5.16 / Java 17 / Gradle (3.5 계열의 마지막 무료 판. 3.5 무료 지원은 2026-06-30 에 끝났다 — 공개 전에 4.x 로 옮길지 정한다)
-- Spring Data JPA (Hibernate 6.6.x), **Flyway**(스키마), **Spring Session JDBC**(세션을 DB 에)
+- Spring Boot 4.2 / Java 17 / Gradle — 스타터가 기능별로 나뉘었다(`starter-webmvc`·`starter-flyway`·`starter-session-jdbc`, 테스트는 `starter-webmvc-test`·`starter-data-jpa-test`).
+  **Flyway 는 스타터가 있어야 자동 설정이 돈다** — `flyway-core` 만 두면 마이그레이션 없이 뜬다
+- Spring Data JPA (Hibernate 7.4), **Jackson 3**(`tools.jackson` — 애노테이션만 `com.fasterxml.jackson.annotation`), **Flyway**(스키마), **Spring Session JDBC**(세션을 DB 에)
+- **방언은 `common/config/OdoLogMariaDBDialect`** — MariaDB 오류 1020(읽은 뒤 바뀐 행, 스냅숏 격리)을 잠금 실패로 분류해 409 로 보낸다.
+  Hibernate 7 기본 방언은 이걸 일반 오류(500)로 둔다. 운영·테스트 설정 둘 다 적고 `ConfigParityTest` 가 같은지 본다
 - **MariaDB 12.3.2** (MySQL 아님 — 아래 주의사항 참고)
 - `spring-security-crypto`(BCrypt)만 쓴다. Spring Security 는 쓰지 않는다 — 세션·CSRF·시도 제한·보안 헤더는 직접 만들었다
 - 패키지 루트: `com.odolog.app`
 
 ### 프론트엔드 (`frontend/`)
-- Node 26 (Homebrew, `.nvmrc`) / React 19 / Vite 8 / TypeScript 6
+- Node 26 (Homebrew, `.nvmrc`) / React 19 / Vite 8 / TypeScript 7
 - Tailwind CSS v4 (`@tailwindcss/vite` 플러그인) + shadcn/ui (Base UI)
 - **TanStack Query**(`@tanstack/react-query`) — 모든 조회. 홈·차량 목록은 여러 차량을 합친 화면이라 떠나면 바로 버린다(`gcTime: 0`)
 - 테스트: vitest + Testing Library(jsdom), 실제 브라우저 E2E 는 Playwright
@@ -365,7 +368,7 @@
     summary/       조율 ② — 홈 요약 GET /api/summary(HomeSummary*). 읽어서 합치기만 해서 리포지토리 주입. 쿼리 4번
     common/
       auth/        세션(LoginUser·SessionConst·리졸버) · CSRF(double submit) · 시도 제한 · 세션 끊기 · ClientIp
-      config/      WebConfig(리졸버 + CORS 필터) · JpaAuditingConfig · OpenApiConfig · PasswordEncoderConfig(BCrypt 빈 하나)
+      config/      WebConfig(리졸버 + CORS 필터) · JpaAuditingConfig · OpenApiConfig · PasswordEncoderConfig(BCrypt 빈 하나) · OdoLogMariaDBDialect(1020 → 409)
       domain/      BaseTimeEntity · PublicId
       dto/         SortGuard · PageGuard(쪽 × 크기가 int 를 넘으면 400) · response/(ErrorResponse · PageResponse)
       exception/   ErrorCode · GlobalExceptionHandler · type/(상태 코드당 예외 하나)
@@ -423,12 +426,15 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 464개):
+테스트 종류 (`./gradlew test`, 465개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
   진짜 서비스가 돌지 않는다. 트랜잭션·잠금·FK·데드락·마이그레이션은 이것들만 본다. 잠금 테스트들은 **잠금을 빼고 돌려
-  실패하는 것까지 확인**하고 넣었다
+  실패하는 것까지 확인**하고 넣었다. **세션 쿠키를 보는 `LoginSessionFlowTest` 는 실제 포트로 띄운다**(`RANDOM_PORT`) —
+  웹 서버 없이 뜨면 `server.servlet.session.cookie.*` 가 세션 쿠키에 안 붙어 이름이 `SESSION` 이 된다(운영은 붙는다)
+- 화면 파일을 읽는 동기화 테스트 둘 — `ErrorCodeSyncTest`(오류 코드)·`CurrencyMinorUnitsSyncTest`(서버가 받는 통화마다 화면
+  `money.ts` 의 소수 자리가 JDK 와 같은지). 두 화면 파일은 `build.gradle` 에 테스트 입력으로 등록돼 화면만 고쳐도 다시 돈다
 - 루트의 `FlywayMigrationTest`(전용 스키마 `odolog_migration_test` — 빈 스키마·운영 경로 + `SchemaDrift` 대조와 일부러 어긋낸 아홉 경우) ·
   `ConfigParityTest` · `DependencyDirectionTest` · `TestOdoLogApplication`(E2E 용 백엔드)
 

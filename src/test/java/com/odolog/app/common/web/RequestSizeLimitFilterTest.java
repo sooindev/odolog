@@ -2,7 +2,7 @@ package com.odolog.app.common.web;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.web.servlet.filter.OrderedFormContentFilter;
+import org.springframework.boot.servlet.filter.OrderedFormContentFilter;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.mock.web.MockFilterChain;

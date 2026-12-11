@@ -1,6 +1,6 @@
 package com.odolog.app.account;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.odolog.app.account.dto.request.AccountRestoreRequest;
 import com.odolog.app.account.dto.response.AccountRestoreResponse;
 import com.odolog.app.fuel.FuelRecordRepository;

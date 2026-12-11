@@ -6,12 +6,16 @@ import { MAX_AMOUNT } from '@/shared/lib/limits'
 /**
  * ISO 4217 의 소수 자리 중 2 가 아닌 것. 브라우저 ICU 에 묻지 않음
  * 브라우저마다 값이 달라(크롬은 IDR·HUF 를 0, ISO 는 2) 같은 저장값이 브라우저에 따라 100배로 읽힘
+ * 서버가 받는 폐지 통화도 포함(옛 기록 복원용). 서버 목록과 다르면 CurrencyMinorUnitsSyncTest 실패
  */
 const MINOR_UNITS: Record<string, number> = {
   BIF: 0, CLP: 0, DJF: 0, GNF: 0, ISK: 0, JPY: 0, KMF: 0, KRW: 0, PYG: 0, RWF: 0,
   UGX: 0, UYI: 0, VND: 0, VUV: 0, XAF: 0, XOF: 0, XPF: 0,
   BHD: 3, IQD: 3, JOD: 3, KWD: 3, LYD: 3, OMR: 3, TND: 3,
   CLF: 4, UYW: 4,
+  // 폐지 통화
+  ADP: 0, BEF: 0, BYB: 0, BYR: 0, ESP: 0, GRD: 0, ITL: 0, LUF: 0, MGF: 0, PTE: 0,
+  ROL: 0, TPE: 0, TRL: 0,
 }
 
 /**

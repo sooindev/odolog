@@ -30,6 +30,7 @@ class ConfigParityTest {
             "spring.data.web.pageable.max-page-size",
             "spring.jpa.open-in-view",
             "spring.jpa.properties.hibernate.default_batch_fetch_size",
+            "spring.jpa.properties.hibernate.dialect",
             "spring.jackson.deserialization.accept-float-as-int",
             "spring.jackson.mapper.allow-coercion-of-scalars",
             "spring.session.jdbc.initialize-schema",

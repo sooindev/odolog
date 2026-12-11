@@ -6,7 +6,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -29,8 +29,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * 진짜 세션 저장소(Spring Session JDBC)와 필터를 거친 로그인·로그아웃·다른 기기 끊기
  * 단위 테스트는 세션 색인을 손으로 옮겨서, 필터가 색인을 실제로 다는지는 여기서만 드러남
+ * 실제 포트로 띄움. 웹 서버가 없으면 server.servlet.session.cookie 설정이 세션 쿠키에 안 붙음(이름이 SESSION)
  */
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 class LoginSessionFlowTest {
 

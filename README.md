@@ -3,12 +3,12 @@
 차량 정비 이력과 주유 기록을 관리하는 웹 앱. 기록이 쌓이면 **연비(km/L)** 와
 **다음 정비 시점**(주행거리 기준·날짜 기준)이 계산된다.
 
-Spring Boot 3.5 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인증은 **세션 쿠키**다.
+Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인증은 **세션 쿠키**다.
 한국어·영어 두 벌이고, 계정마다 언어·시간대·통화·단위(km/L · L/100km · mpg)를 따로 가진다.
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 29개 · 화면 12 라우트가 동작하고, 테스트 604개(백엔드 464 · 프론트 140)와 실제 브라우저 E2E 20개가 통과한다.
+백엔드 API 29개 · 화면 12 라우트가 동작하고, 테스트 605개(백엔드 465 · 프론트 140)와 실제 브라우저 E2E 20개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -510,11 +510,11 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 
 ## 기술 스택
 
-**백엔드** — Spring Boot 3.5.16 / Java 17 / Gradle · Spring Data JPA (Hibernate 6.6) ·
-MariaDB 12.3 (`mariadb-java-client`) · **Flyway** · **Spring Session JDBC** · springdoc-openapi 2.8 ·
+**백엔드** — Spring Boot 4.2 / Java 17 / Gradle · Spring Data JPA (Hibernate 7.4) · Jackson 3 ·
+MariaDB 12.3 (`mariadb-java-client`) · **Flyway** · **Spring Session JDBC** · springdoc-openapi 3.2 ·
 `spring-boot-starter-mail`(비밀번호 재설정)
 
-**프론트엔드** — React 19 / TypeScript 6 / Vite 8 · Tailwind CSS v4 + shadcn/ui · **TanStack Query** ·
+**프론트엔드** — React 19 / TypeScript 7 / Vite 8 · Tailwind CSS v4 + shadcn/ui · **TanStack Query** ·
 vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니라 **oxlint**
 
 **일부러 안 쓴 것 넷**이 이 저장소의 성격을 말해 준다.
@@ -603,7 +603,7 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 464개
+./gradlew test                  # 백엔드 465개
 cd frontend && npm run test     # 프론트 140개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 20개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
@@ -768,7 +768,7 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 | 사용자 열거 | 로그인 실패 문구 통일, 없는 계정도 BCrypt 한 번(응답 시간 맞춤)·횟수 집계. 재설정은 늘 204, 토큰·메일은 다른 스레드(대기 200개 상한). 남의 차량은 404(문구까지 같게). **회원가입만 409 로 알려 주고** 대신 IP 로 속도를 막는다. 이메일은 출력 가능한 ASCII 만 |
 | 재설정 토큰 | 256비트 난수를 메일로, DB 에는 SHA-256 해시. 30분·1회용, 재발급·비밀번호 변경 시 삭제. 쓴·만료된 토큰은 BCrypt 전에 거절. 성공해도 자동 로그인하지 않는다 |
 | 본문 크기 | 10MB(`RequestSizeLimitFilter`) — 검증 애노테이션은 Jackson 이 다 읽은 뒤에야 돌아서 그 앞에서 끊는다 |
-| 응답 헤더 | `nosniff` · `X-Frame-Options: DENY` · `Referrer-Policy: no-referrer` · HSTS(`request.isSecure()` 일 때만). CORS 바로 뒤에서 붙여 앞에서 끝나는 413·CSRF 403 에도 나간다. 프런트 `index.html` 에도 `no-referrer` 메타 |
+| 응답 헤더 | `nosniff` · `X-Frame-Options: DENY` · `Referrer-Policy: no-referrer` · HSTS(`request.isSecure()` 일 때만). CORS 바로 뒤에서 붙여 앞에서 끝나는 413·CSRF 403 에도 나간다. 프런트 `index.html` 에도 `no-referrer` 메타. 빌드한 `index.html` 에는 CSP 메타(`vite.config.ts` — 인라인 테마 스크립트는 해시로만, API 출처는 `VITE_API_BASE_URL`) |
 | 숫자 id | URL·API 에는 12자 무작위 공개 id 만 나간다 — 연속 id 는 서비스 규모와 등록 순서를 말한다 |
 
 **아직 안 한 것** — 시도 잠금 기록은 메모리에 있어 재시작하면 풀리고 서버를 두 대 띄우면 따로 센다.

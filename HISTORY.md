@@ -20,6 +20,21 @@
 
 ---
 
+- [x] 점검에서 남은 것 전부 — Spring Boot 4.2 · CSP · 옛 통화 · 의존성 (2026-12-11)
+      → **Spring Boot 3.5.16 → 4.2.0**(Hibernate 7.4·Jackson 3·springdoc 3.2.1). 4.1 이 아니라 4.2 를 고른 이유: 무료 지원이 가장 길다.
+        스타터 이름(`webmvc`·`flyway`·`session-jdbc`·테스트 스타터 둘)과 테스트 애노테이션 패키지, `PropertyReferenceException`(Spring Data `core`),
+        Jackson 예외 경로(`DatabindException`·`getPropertyName`)를 옮겼다. 설정 이름은 Boot 4.2 메타데이터 918개와 대조해 없어진 것이 없었다.
+        옮기며 드러난 실제 변화 하나: Hibernate 7 방언이 MariaDB 오류 1020(스냅숏 격리가 막은 동시 수정)을 일반 오류로 둬 409 가 500 이 됐다
+        (`UserConcurrentUpdateTest` 가 잡음) → 1020 을 잠금 실패로 분류하는 `OdoLogMariaDBDialect`.
+        테스트 도구 쪽 변화 하나: 웹 서버 없는 `@SpringBootTest` 에선 세션 쿠키 설정이 안 붙어 `LoginSessionFlowTest` 를 실제 포트로. 운영 쿠키는 curl 로 확인
+      → 화면 CSP: 빌드한 `index.html` 에 meta(인라인 테마 스크립트는 해시, API 출처는 `VITE_API_BASE_URL`). 개발 서버는 HMR 인라인 스크립트 때문에 뺐다.
+        빌드 결과물로 E2E 20 을 돌려 위반 0 을 확인
+      → 옛 통화: 서버에서 막지 않았다 — HRK 처럼 실제로 쓰던 통화의 옛 기록을 복원하지 못하게 된다. 대신 화면 소수 자리 표에 JDK 의 폐지 통화 0자리 13개를
+        더하고, 서버가 받는 모든 통화를 화면 표와 대조하는 `CurrencyMinorUnitsSyncTest` 를 더했다(표에서 빼면 실패하는 것을 확인)
+      → 프론트 의존성 전부 최신(TypeScript 7·jsdom 31·cn 0.5·@types/node 26 포함). React 19.3 에서 react-dom 이 커져 첫 번들이 448→482kB(500kB 아래)
+      → git 원격을 바뀐 저장소 이름(`sooindev/odolog`)으로
+      `./gradlew test` 465 · `npm run test` 140 · oxlint · tsc · build · `npm run e2e` 20
+
 - [x] 전체 점검 — 완성 여부 (2026-12-11)
       → 자동 검사 전부와 백엔드 본 코드를 다시 봤다. 기능·데이터 쪽 새 결함은 없고, 찾은 것은 배포·유지보수 쪽이다(`docs/QA.md` "2026-12-11 전체 점검"):
         - Spring Boot 를 3.5.6 에서 3.5 계열의 마지막 무료 판 3.5.16 으로 올렸다. 3.5 무료 지원은 2026-06-30 에 끝나 4.x 이전은 공개 전에 정한다
