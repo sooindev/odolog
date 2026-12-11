@@ -510,7 +510,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 
 ## 기술 스택
 
-**백엔드** — Spring Boot 3.5.6 / Java 17 / Gradle · Spring Data JPA (Hibernate 6.6) ·
+**백엔드** — Spring Boot 3.5.16 / Java 17 / Gradle · Spring Data JPA (Hibernate 6.6) ·
 MariaDB 12.3 (`mariadb-java-client`) · **Flyway** · **Spring Session JDBC** · springdoc-openapi 2.8 ·
 `spring-boot-starter-mail`(비밀번호 재설정)
 
@@ -621,6 +621,8 @@ cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단�
 ```
 MAIL_USERNAME=<보내는 주소>
 MAIL_PASSWORD=<앱 비밀번호>      # Gmail 이면 2단계 인증 후 발급
+MAIL_FROM=<보내는 주소>          # 로그인 이름이 주소가 아닌 서비스(SES·Postmark 등)만. 없으면 MAIL_USERNAME
+MAIL_HOST=<SMTP 서버>            # 없으면 smtp.gmail.com
 ```
 
 안 넣어도 앱은 뜬다. 발송만 실패하고 로그에 `ERROR` 로 남는다 — 실패를 올려보내면 가입된 주소에서만 500 이 나서

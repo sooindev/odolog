@@ -49,7 +49,7 @@
 ## 기술 스택
 
 ### 백엔드
-- Spring Boot 3.5.6 / Java 17 / Gradle
+- Spring Boot 3.5.16 / Java 17 / Gradle (3.5 계열의 마지막 무료 판. 3.5 무료 지원은 2026-06-30 에 끝났다 — 공개 전에 4.x 로 옮길지 정한다)
 - Spring Data JPA (Hibernate 6.6.x), **Flyway**(스키마), **Spring Session JDBC**(세션을 DB 에)
 - **MariaDB 12.3.2** (MySQL 아님 — 아래 주의사항 참고)
 - `spring-security-crypto`(BCrypt)만 쓴다. Spring Security 는 쓰지 않는다 — 세션·CSRF·시도 제한·보안 헤더는 직접 만들었다

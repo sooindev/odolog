@@ -87,6 +87,8 @@ odolog:
   # 발송 실패 시 링크를 로그에 남기지 않음. 토큰이 로그에 남으면 로그를 보는 사람이 남의 비밀번호를 바꿈
   mail:
     log-link-on-failure: false
+    # 보내는 주소. SES·Postmark 처럼 로그인 이름이 주소가 아닌 서비스는 MAIL_FROM 필수
+    from: ${MAIL_FROM:${MAIL_USERNAME:}}
 
 # API 문서 기본 끔. 인증 없이 엔드포인트 구조 노출 방지. dev 프로파일이 켬
 # Swagger UI 의 CSRF 헤더 전송은 켜질 때 대비

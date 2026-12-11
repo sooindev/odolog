@@ -36,7 +36,7 @@ public class PasswordResetMailer {
     public PasswordResetMailer(JavaMailSender mailSender,
                                @Qualifier(TaskExecutionAutoConfiguration.APPLICATION_TASK_EXECUTOR_BEAN_NAME) TaskExecutor taskExecutor,
                                @Value("${odolog.app.base-url}") String baseUrl,
-                               @Value("${spring.mail.username:}") String from,
+                               @Value("${odolog.mail.from:${spring.mail.username:}}") String from,
                                @Value("${odolog.mail.log-link-on-failure:false}") boolean logLinkOnFailure) {
         this.mailSender = mailSender;
         this.taskExecutor = taskExecutor;
@@ -67,7 +67,7 @@ public class PasswordResetMailer {
     /** 받는 사람의 언어로 제목·본문. 발송과 분리해 테스트 가능 */
     SimpleMailMessage compose(String email, String token, int validMinutes, Language language) {
         SimpleMailMessage message = new SimpleMailMessage();
-        // from 은 spring.mail.username 기본값. 둘 다 비면 메일 서버가 로그인 계정으로 채움
+        // from 은 MAIL_FROM, 없으면 로그인 이름. 둘 다 비면 메일 서버가 로그인 계정으로 채움
         if (!from.isBlank()) {
             message.setFrom(from);
         }

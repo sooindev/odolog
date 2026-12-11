@@ -638,6 +638,23 @@ E2E 용 서버 명령에 `--bypass-lock` 을 더해 고쳤다(`playwright.config
       화면은 브라우저 목록에서만 고르게 해 손으로 API 를 부르거나 가져오기 파일을 고쳐야 닿는다. 닿으면 화면이 소수 자리를 2 로 봐서
       0자리 통화(ESP·ITL 등)는 금액이 100배로 보인다. 자기 데이터만 어긋나 낮음. 고치려면 서버·화면이 같은 "현행 ISO 4217" 표를 갖는다
 
+### 2026-12-11 전체 점검 (완성 여부)
+
+자동 검사 전부(`./gradlew test` 464 · `npm run test` 140 · oxlint · tsc · build · `npm run e2e` 20 · GitHub CI 최근 6회 성공)와
+백엔드 본 코드(인증·리미터·CSRF·재설정·주유 구간·다음 정비·가져오기·탈퇴·홈 요약·예외 처리기·필터·설정)를 다시 읽었다.
+기능·데이터 쪽 새 결함은 없다. 찾은 것은 전부 **배포·유지보수** 쪽이다:
+
+- [x] **Spring Boot 3.5.6 → 3.5.16** — 3.5 계열의 마지막 무료 판보다 열 단계 뒤였다. 같은 계열 안의 패치라 테스트·E2E 그대로 통과
+- [ ] **Spring Boot 3.5 는 2026-06-30 에 무료 지원이 끝났다** — 3.5.16 이 마지막이라 이후 보안 패치가 없다. 공개 배포 전에 4.x 로 옮길지 정한다
+      (Jackson 3·Spring Framework 7 등 큰 변경. springdoc 은 직접 적은 2.8.6 이라 같이 올린다). 개인용 비공개 배포까지는 3.5.16 으로 충분
+- [x] **보내는 주소가 SMTP 로그인 이름이었다**(`spring.mail.username`) — Gmail 은 같지만 SES·Postmark 는 로그인 이름이 주소가 아니라
+      메일이 거절된다. `MAIL_FROM`(`odolog.mail.from`, 없으면 로그인 이름)을 더했다
+- [ ] git 원격 주소가 옛 저장소 이름(`CarTree`)이다 — GitHub 가 `sooindev/odolog` 로 넘겨줘서 지금은 동작한다. 같은 이름의 저장소를 새로 만들면 끊긴다
+      (`git remote set-url origin https://github.com/sooindev/odolog.git`)
+- [ ] 배포 때 화면 쪽 보안 헤더 — API 응답에는 `SecurityHeadersFilter` 가 붙지만 `index.html`·JS 를 내주는 쪽(정적 호스팅·프록시)에는 없다.
+      CSP 를 걸려면 `index.html` 의 인라인 테마 스크립트에 해시가 필요하다
+- [ ] 프론트 의존성 마이너 판 뒤처짐(react 19.3·vite 8.4.2·TanStack Query 등) — `npm audit` 0건이라 급하지 않다. 배포 준비 때 한 번에
+
 ---
 
 단계를 완료할 때마다 `HISTORY.md` 맨 위에 항목을 더하고, 해당 줄을 위 체크리스트에서 제거한다.
