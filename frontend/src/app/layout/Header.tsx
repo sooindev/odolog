@@ -10,7 +10,7 @@ import { Button } from '@/shared/ui/base/button'
 import { GaugeMark } from '@/shared/ui/mark'
 
 /**
- * 상단 고정 바. 유리(바닥색 80% + 흐림) + 아래 1px 괘선
+ * 위에 떠 있는 유리 캡슐. 바닥색 80% + 흐림, 화면 가장자리에서 떨어져 내용 폭에 맞춤
  * 밑으로 내용이 지나가므로 글자는 strong·foreground 만(muted 는 대비 부족)
  */
 export function Header() {
@@ -33,8 +33,9 @@ export function Header() {
   }
 
   return (
-    <header className="glass sticky top-0 z-50 border-b border-border bg-glass-bar">
-      <div className="mx-auto flex h-14 max-w-[76rem] items-center justify-between gap-3 px-5 sm:h-[4.5rem] sm:px-8 lg:px-10">
+    // 바깥은 투명한 여백. 캡슐 폭은 본문 폭(76rem)에서 본문 좌우 여백만큼 안쪽
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4 lg:px-7">
+      <div className="glass mx-auto flex h-14 max-w-[74rem] items-center justify-between gap-3 rounded-full border border-border bg-glass-bar pr-2 pl-5 shadow-glass sm:h-16 sm:pr-3 sm:pl-6">
         {/* 로고는 로그인 여부와 무관하게 항상 홈 */}
         <Link
           to="/"
@@ -76,14 +77,13 @@ export function Header() {
         오프라인 안내. 조회가 실패하지 않고 멈추므로 버튼이 안 먹는 것처럼 보이지 않게
         상자는 늘 두고 글만 바꿈. 처음부터 있던 status 라야 읽어 줌
       */}
-      <div role="status">
+      <div role="status" className="flex justify-center">
         {!online && (
-          <div className="border-t border-border bg-sunken">
-            <p className="mx-auto flex max-w-[76rem] items-center gap-2 px-5 py-2.5 text-caption text-foreground sm:px-8 lg:px-10">
-              <WifiOff className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              {t.header.offline}
-            </p>
-          </div>
+          // 캡슐 아래 작은 유리 알약. 밑으로 내용이 지나가므로 글자는 foreground
+          <p className="glass mt-2 flex items-center gap-2 rounded-full border border-border bg-glass-bar px-4 py-2 text-caption text-foreground shadow-glass">
+            <WifiOff className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            {t.header.offline}
+          </p>
         )}
       </div>
     </header>

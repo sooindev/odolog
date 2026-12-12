@@ -164,7 +164,7 @@ export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, o
   return (
     // 한 겹 안쪽 면(sunken). 카드 중첩 대신
     <form
-      className="flex flex-col gap-5 border border-border bg-sunken p-4 sm:gap-6 sm:p-6"
+      className="flex flex-col gap-5 rounded-xl border border-border bg-sunken p-4 sm:gap-6 sm:p-6"
       onSubmit={handleSubmit}
     >
       {/* 짝이 되는 값끼리 2열. sm 미만은 1열 */}

@@ -65,7 +65,7 @@ function Highlights() {
   return (
     // gap-px 격자로 칸 사이 1px
     // 칸 4개라 sm 2×2, lg 한 줄
-    <section className="reveal grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+    <section className="reveal grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:rounded-2xl sm:grid-cols-2 lg:grid-cols-4">
       {HIGHLIGHTS.map(({ key, Icon }) => (
         <div key={key} className="flex flex-col gap-4 bg-background p-8">
           <Icon className="size-5 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
@@ -101,8 +101,8 @@ function Preview() {
       </div>
 
       {/* 캡처 대신 같은 토큰으로 다시 그린 미리보기. 디자인 변경에 자동 반영 */}
-      <div className="mx-auto w-full max-w-2xl border border-border bg-card p-3 sm:p-4">
-        <div className="flex flex-col gap-8 border border-border bg-sunken p-6 sm:p-8">
+      <div className="mx-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-3 shadow-glass sm:rounded-3xl sm:p-4">
+        <div className="flex flex-col gap-8 rounded-xl border border-border bg-sunken p-6 sm:p-8">
           <div className="flex flex-col gap-1.5">
             <p className="text-eyebrow text-muted-foreground uppercase">{t.landing.previewPlate}</p>
             <p className="text-section text-strong">{t.landing.previewModel}</p>

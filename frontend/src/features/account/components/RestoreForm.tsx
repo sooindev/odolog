@@ -79,8 +79,8 @@ export function RestoreForm() {
           />
           <span
             className={
-              'inline-flex h-9 cursor-pointer items-center border border-border bg-fill px-4 ' +
-              'text-caption text-strong transition-colors duration-200 ease-apple hover:bg-card-hover ' +
+              'glass press inline-flex h-9 cursor-pointer items-center rounded-full border border-border bg-glass-control px-4 shadow-glass ' +
+              'text-caption text-strong hover:bg-glass-control-hover ' +
               'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 ' +
               'peer-focus-visible:ring-offset-background'
             }

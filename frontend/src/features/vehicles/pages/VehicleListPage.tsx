@@ -74,8 +74,8 @@ export function VehicleListPage() {
               <Link
                 to={`/vehicles/${vehicle.id}`}
                 // 행 전체가 판정 영역
-                // before: 호버·포커스 때 왼쪽 1px 세로 표식. 포커스 외곽선 대신
-                className="group relative -mx-3 flex items-center outline-none gap-4 px-3 py-5 transition-colors duration-200 ease-apple sm:-mx-4 sm:gap-10 sm:px-4 sm:py-7 before:absolute before:top-0 before:bottom-0 before:left-0 before:w-px before:origin-top before:scale-y-0 before:bg-strong before:transition-transform before:duration-300 before:ease-apple hover:bg-wash hover:before:scale-y-100 focus-visible:before:scale-y-100"
+                // 호버는 둥근 면. before: 호버·포커스 때 왼쪽 안쪽의 3px 캡슐 표식. 포커스 외곽선 대신
+                className="group relative -mx-3 flex items-center rounded-xl outline-none gap-4 px-3 py-5 transition-colors duration-200 ease-apple sm:-mx-4 sm:gap-10 sm:px-4 sm:py-7 before:absolute before:top-4 before:bottom-4 before:left-0 before:w-[3px] before:rounded-full before:origin-top before:scale-y-0 before:bg-strong before:transition-transform before:duration-300 before:ease-apple hover:bg-wash hover:before:scale-y-100 focus-visible:before:scale-y-100"
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <p className="truncate text-eyebrow text-muted-foreground uppercase">
@@ -88,12 +88,12 @@ export function VehicleListPage() {
                     </span>
                     {/* 지난 정비 표시. 빨강 대신 테두리(NextServiceCard 참고) */}
                     {vehicle.overdueServiceCount !== null && vehicle.overdueServiceCount > 0 && (
-                      <span className="shrink-0 border border-strong/30 px-1.5 py-0.5 text-unit font-medium text-strong">
+                      <span className="shrink-0 rounded-full border border-strong/30 px-2 py-0.5 text-unit font-medium text-strong">
                         {t.vehicles.overdue(f.count(vehicle.overdueServiceCount))}
                       </span>
                     )}
                     {vehicle.dueSoonServiceCount !== null && vehicle.dueSoonServiceCount > 0 && (
-                      <span className="shrink-0 border border-border px-1.5 py-0.5 text-unit text-muted-foreground">
+                      <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-unit text-muted-foreground">
                         {t.vehicles.dueSoon(f.count(vehicle.dueSoonServiceCount))}
                       </span>
                     )}

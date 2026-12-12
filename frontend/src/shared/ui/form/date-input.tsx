@@ -110,11 +110,11 @@ function DateWheel({
           }}
         >
           <div>
-            <div ref={wheelRef} className="relative mt-2 flex border border-border bg-fill">
+            <div ref={wheelRef} className="relative mt-2 flex rounded-xl border border-border bg-fill">
               {/* 가운데 선택 띠. pointer-events 없음 */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 border-y border-border-strong bg-wash"
+                className="pointer-events-none absolute inset-x-1.5 top-1/2 -translate-y-1/2 rounded-lg border border-border bg-wash"
                 style={{ height: ITEM_HEIGHT }}
               />
 

@@ -140,7 +140,7 @@ export function FuelSummaryCard({ vehicleId }: { vehicleId: string }) {
 
             {/* gap-px 격자. 칸 사이 1px. 기록이 없으면 0 만 늘어선 칸이라 숨김 */}
             {data.recordCount > 0 && (
-              <dl className="grid grid-cols-2 gap-px overflow-hidden border border-border bg-border sm:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4">
                 <Stat label={t.fuel.summary.records} value={t.common.count(f.number(data.recordCount))} />
                 <Stat
                   label={t.fuel.summary.distance}
@@ -229,11 +229,11 @@ function EfficiencyTrend({
             >
               <div
                 // 홈 차트와 같은 막대 색. fill 은 입력칸 면이라 카드 위에서 안 보임
-                className="w-full bg-primary transition-opacity duration-200 ease-apple group-hover:opacity-80 group-focus-visible:opacity-80"
+                className="w-full rounded-t-sm bg-primary transition-opacity duration-200 ease-apple group-hover:opacity-80 group-focus-visible:opacity-80"
                 style={{ height: `${Math.max(((values[index] - floor) / span) * 100, 4)}%` }}
               />
               {/* 말풍선과 같은 값이 아래 표에도. 이름은 칸이 읽어 줌 */}
-              <span aria-hidden="true" className="pointer-events-none absolute -top-1 left-1/2 z-10 -translate-x-1/2 -translate-y-full border border-border bg-card px-2 py-1 text-unit whitespace-nowrap tabular-nums text-strong opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span aria-hidden="true" className="pointer-events-none absolute -top-1 left-1/2 z-10 -translate-x-1/2 -translate-y-full rounded-md border border-border bg-card px-2 py-1 text-unit whitespace-nowrap tabular-nums text-strong opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                 {f.date(point.fueledAt)} · {f.efficiency(point.efficiency)}
               </span>
             </div>

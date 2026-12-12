@@ -157,7 +157,7 @@ export function GettingStartedCard({
                 {/* 끝난 단계는 체크, 남은 단계는 번호. 색이 아니라 모양으로 구분 */}
                 <span
                   aria-hidden="true"
-                  className={`flex size-6 shrink-0 items-center justify-center border text-unit tabular-nums ${
+                  className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-unit tabular-nums ${
                     done[key] ? 'border-border text-muted-foreground' : 'border-strong/30 text-strong'
                   }`}
                 >

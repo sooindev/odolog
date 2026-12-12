@@ -177,7 +177,7 @@ function MonthColumn({
     >
       {entry.cost > 0 && (
         <div
-          className="min-h-[3px] w-full max-w-5 animate-grow-up bg-primary transition-opacity duration-200 ease-apple group-hover:opacity-80 group-focus-visible:opacity-80"
+          className="min-h-[3px] w-full max-w-5 animate-grow-up rounded-t-sm bg-primary transition-opacity duration-200 ease-apple group-hover:opacity-80 group-focus-visible:opacity-80"
           // 칸마다 지연. 왼쪽에서 오른쪽으로
           style={{ height: `${percent}%`, animationDelay: `${index * 45}ms` }}
         />
@@ -195,7 +195,7 @@ function MonthColumn({
 
       {/* 값 먼저, 달 이름 나중 */}
       <div
-        className={`pointer-events-none absolute bottom-full z-20 mb-2 hidden border border-border bg-background px-2.5 py-1.5 whitespace-nowrap group-hover:block group-focus-visible:block ${align}`}
+        className={`pointer-events-none absolute bottom-full z-20 mb-2 hidden rounded-md border border-border bg-background px-2.5 py-1.5 whitespace-nowrap group-hover:block group-focus-visible:block ${align}`}
       >
         <p className="text-caption font-medium tabular-nums text-strong">
           {f.money(entry.cost, currency)}
@@ -265,9 +265,9 @@ export function TypeCostChart({
                 </div>
 
                 {/* 옅은 트랙. 끝 위치만으로 비율 파악 */}
-                <div className="h-2 w-full overflow-hidden bg-sunken">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-sunken">
                   <div
-                    className="h-full animate-grow-right bg-primary"
+                    className="h-full animate-grow-right rounded-full bg-primary"
                     style={{
                       width: `${(entry.cost / max) * 100}%`,
                       animationDelay: `${index * 70}ms`,

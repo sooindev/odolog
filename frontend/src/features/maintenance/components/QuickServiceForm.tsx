@@ -130,7 +130,7 @@ export function QuickServiceForm({
   }
 
   return (
-    <form className="flex flex-col gap-5 border border-border bg-sunken p-4 sm:p-6" onSubmit={handleSubmit}>
+    <form className="flex flex-col gap-5 rounded-xl border border-border bg-sunken p-4 sm:p-6" onSubmit={handleSubmit}>
       <p className="text-caption leading-relaxed text-muted-foreground">{t.maintenance.quick.intro}</p>
 
       <ul className="divide-y divide-border">

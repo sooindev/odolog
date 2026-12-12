@@ -16,7 +16,7 @@ export function LoadingText({ className }: { className?: string }) {
       role="status"
       className={cn('flex items-center gap-2.5 text-caption text-muted-foreground', className)}
     >
-      <span className="size-1.5 animate-breathe bg-current" aria-hidden="true" />
+      <span className="size-1.5 animate-breathe rounded-full bg-current" aria-hidden="true" />
       <span>{t.common.loading}</span>
     </div>
   )
@@ -31,7 +31,7 @@ export function ErrorText({ message, className }: { message: string; className?:
     <p
       role="alert"
       className={cn(
-        'animate-alert border border-destructive/20 bg-destructive/[0.07] px-3.5 py-2.5 text-caption leading-relaxed text-destructive',
+        'animate-alert rounded-lg border border-destructive/20 bg-destructive/[0.07] px-3.5 py-2.5 text-caption leading-relaxed text-destructive',
         className,
       )}
     >
@@ -46,7 +46,7 @@ export function NoticeText({ message, className }: { message: string; className?
     <p
       role="status"
       className={cn(
-        'animate-alert border border-border bg-sunken px-3.5 py-2.5 text-caption leading-relaxed text-muted-foreground',
+        'animate-alert rounded-lg border border-border bg-sunken px-3.5 py-2.5 text-caption leading-relaxed text-muted-foreground',
         className,
       )}
     >
@@ -61,7 +61,7 @@ export function Skeleton({ className }: { className?: string }) {
     <div
       aria-hidden="true"
       className={cn(
-        'animate-shimmer bg-wash bg-[linear-gradient(90deg,transparent,var(--shimmer),transparent)] bg-[length:200%_100%]',
+        'animate-shimmer rounded-lg bg-wash bg-[linear-gradient(90deg,transparent,var(--shimmer),transparent)] bg-[length:200%_100%]',
         className,
       )}
     />

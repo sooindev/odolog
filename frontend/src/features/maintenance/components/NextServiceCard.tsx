@@ -94,13 +94,13 @@ export function NextServiceCard({ vehicleId }: { vehicleId: string }) {
                   </span>
                   {/* 지남 표시. 빨강(실패) 대신 테두리 + strong */}
                   {result.overdue && (
-                    <span className="shrink-0 border border-strong/30 px-1.5 py-0.5 text-unit font-medium text-strong">
+                    <span className="shrink-0 rounded-full border border-strong/30 px-2 py-0.5 text-unit font-medium text-strong">
                       {t.maintenance.next.overdue}
                     </span>
                   )}
                   {/* 곧. 지남보다 한 단계 낮은 대비(기본 괘선 + 보조 글자) */}
                   {result.dueSoon && (
-                    <span className="shrink-0 border border-border px-1.5 py-0.5 text-unit text-muted-foreground">
+                    <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-unit text-muted-foreground">
                       {t.maintenance.next.dueSoon}
                     </span>
                   )}
@@ -206,7 +206,7 @@ function IntervalForm({
     <form className="form-open" onSubmit={handleSubmit}>
       {/* 감싸는 div: 잘리는 선을 바깥으로 미는 여백이 면 안쪽에 들어가지 않게 */}
       <div>
-        <div className="flex flex-col gap-4 bg-sunken p-4">
+        <div className="flex flex-col gap-4 rounded-xl bg-sunken p-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
               label={t.maintenance.next.intervalDistance(f.distanceUnit)}

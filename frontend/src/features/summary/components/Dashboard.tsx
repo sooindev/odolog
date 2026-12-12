@@ -81,7 +81,7 @@ function StatTiles({ data }: { data: HomeData }) {
   return (
     // gap-px 격자. 1px 틈으로 선 색이 비침
     // 칸이 투명해지는 등장 연출 금지
-    <dl className="grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:rounded-2xl sm:grid-cols-2 lg:grid-cols-4">
       {tiles.map(({ label, value, unit, note }) => (
         <div key={label} className="flex flex-col gap-4 bg-background p-5 sm:gap-5 sm:p-8">
           <dt className="text-eyebrow text-muted-foreground uppercase">{label}</dt>
@@ -124,12 +124,12 @@ function VehicleBreakdown({ vehicles }: { vehicles: HomeData['vehicles'] }) {
                     </span>
                     {/* 지난 정비 표시. 빨강 대신 테두리(NextServiceCard 참고) */}
                     {line.overdueServiceCount > 0 && (
-                      <span className="shrink-0 border border-strong/30 px-1.5 py-0.5 text-unit font-medium text-strong">
+                      <span className="shrink-0 rounded-full border border-strong/30 px-2 py-0.5 text-unit font-medium text-strong">
                         {t.vehicles.overdue(f.count(line.overdueServiceCount))}
                       </span>
                     )}
                     {line.dueSoonServiceCount > 0 && (
-                      <span className="shrink-0 border border-border px-1.5 py-0.5 text-unit text-muted-foreground">
+                      <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-unit text-muted-foreground">
                         {t.vehicles.dueSoon(f.count(line.dueSoonServiceCount))}
                       </span>
                     )}
