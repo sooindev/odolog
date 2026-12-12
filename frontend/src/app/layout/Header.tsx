@@ -9,7 +9,10 @@ import { ThemeToggle } from '@/shared/theme/ThemeToggle'
 import { Button } from '@/shared/ui/base/button'
 import { GaugeMark } from '@/shared/ui/mark'
 
-/** 상단 고정 바. 불투명 바닥색 + 아래 1px 괘선 */
+/**
+ * 상단 고정 바. 유리(바닥색 80% + 흐림) + 아래 1px 괘선
+ * 밑으로 내용이 지나가므로 글자는 strong·foreground 만(muted 는 대비 부족)
+ */
 export function Header() {
   const { user, logout } = useAuth()
   const { t } = useI18n()
@@ -30,7 +33,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background">
+    <header className="glass sticky top-0 z-50 border-b border-border bg-glass-bar">
       <div className="mx-auto flex h-14 max-w-[76rem] items-center justify-between gap-3 px-5 sm:h-[4.5rem] sm:px-8 lg:px-10">
         {/* 로고는 로그인 여부와 무관하게 항상 홈 */}
         <Link
@@ -50,7 +53,7 @@ export function Header() {
           <ThemeQuickToggle className="shrink-0 sm:hidden" />
 
           {user === null && !onAuthPage && (
-            <Button variant="ghost" size="sm" className="shrink-0" render={<Link to="/login" />}>
+            <Button variant="ghost" size="sm" className="shrink-0 text-foreground" render={<Link to="/login" />}>
               {t.header.login}
             </Button>
           )}
@@ -58,10 +61,10 @@ export function Header() {
           {user !== null && (
             <>
               {/* 닉네임 폭 제한. 로그아웃 버튼 밀림 방지. 320px 에서는 더 줄어듦(shrink·min-w-0) */}
-              <Button variant="ghost" size="sm" className="max-w-24 min-w-0 shrink" render={<Link to="/me" />}>
+              <Button variant="ghost" size="sm" className="max-w-24 min-w-0 shrink text-foreground" render={<Link to="/me" />}>
                 <span className="min-w-0 truncate">{user.nickname}</span>
               </Button>
-              <Button variant="ghost" size="sm" className="shrink-0" onClick={handleLogout}>
+              <Button variant="ghost" size="sm" className="shrink-0 text-foreground" onClick={handleLogout}>
                 {t.header.logout}
               </Button>
             </>
