@@ -347,6 +347,38 @@ class LoginAttemptLimiterTest {
     }
 
     @Test
+    @DisplayName("키가 만 개를 넘으면 창보다 오래 쉰 키를 정리하고, 최근에 잠긴 키는 남긴다")
+    void purgesIdleKeysButKeepsRecentLock() {
+        MovableClock clock = new MovableClock();
+        LoginAttemptLimiter limiter = new LoginAttemptLimiter(clock);
+        for (int i = 0; i < 10_000; i++) {
+            limiter.acquire("password-reset:flood" + i + "@x.com", ErrorCode.TOO_MANY_RESET_REQUESTS, "많음.");
+        }
+
+        // 9분 뒤 잠긴 키. 정리 시점(11분)에는 마지막 시도가 2분 전
+        clock.advance(Duration.ofMinutes(9));
+        for (int i = 0; i < 11; i++) {
+            try {
+                attempt(limiter, "login:victim@x.com");
+            } catch (TooManyRequestsException expected) {
+                // 11번째에 잠김
+            }
+        }
+
+        Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "attempts");
+        // 9분째에도 정리는 돌지만 창(10분) 안의 키는 남김
+        assertThat(map).hasSize(10_001);
+
+        clock.advance(Duration.ofMinutes(2));
+        attempt(limiter, "login:trigger@x.com");
+
+        // 11분 쉰 만 개는 정리, 잠긴 키와 방금 시도한 키만 남음
+        assertThat(map).hasSize(2);
+        assertThatThrownBy(() -> attempt(limiter, "login:victim@x.com"))
+                .isInstanceOf(TooManyRequestsException.class);
+    }
+
+    @Test
     @DisplayName("재설정을 마치면 그 계정 키와 모든 IP 짝 키를 지우고, 접두사만 같은 다른 계정은 남긴다")
     void forgetWithPairsClearsAccountAndPairsOnly() {
         LoginAttemptLimiter limiter = new LoginAttemptLimiter(Clock.systemUTC(), 1);

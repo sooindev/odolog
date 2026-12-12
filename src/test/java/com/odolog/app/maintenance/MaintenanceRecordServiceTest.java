@@ -85,6 +85,24 @@ class MaintenanceRecordServiceTest {
     }
 
     @Test
+    @DisplayName("수정으로 미래 날짜를 넣어도 저장하지 않는다 — 등록과 같은 날짜 범위")
+    void updateRejectsFutureDate() {
+        LocalDate tomorrow = LocalDate.of(2026, 9, 30);
+        Vehicle vehicle = createVehicle(10L);
+        MaintenanceRecord record = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, null,
+                50000, "KRW", 40000, LocalDate.of(2026, 1, 1));
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(record));
+        doThrow(new InvalidRequestException(ErrorCode.FUTURE_DATE, "serviceDate: 오늘 이후 날짜는 입력할 수 없습니다."))
+                .when(userToday).rejectOutOfRange(1L, tomorrow, "serviceDate");
+
+        assertThatThrownBy(() -> maintenanceRecordService.update(1L, "V10", "R1",
+                new MaintenanceRecordUpdateRequest(null, null, null, null, tomorrow, null, null)))
+                .isInstanceOf(InvalidRequestException.class);
+        assertThat(record.getServiceDate()).isEqualTo(LocalDate.of(2026, 1, 1));
+    }
+
+    @Test
     @DisplayName("기록의 통화는 등록 시점 소유자의 통화")
     void registerTakesOwnerCurrency() {
         Vehicle vehicle = createVehicle(10L);

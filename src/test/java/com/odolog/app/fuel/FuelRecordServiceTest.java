@@ -99,6 +99,24 @@ class FuelRecordServiceTest {
     }
 
     @Test
+    @DisplayName("수정으로 미래 날짜를 넣어도 저장하지 않는다 — 등록과 같은 날짜 범위")
+    void updateRejectsFutureDate() {
+        LocalDate tomorrow = LocalDate.of(2026, 9, 30);
+        Vehicle vehicle = vehicle(10000);
+        FuelRecord existing = record(1L, vehicle, 10000, "30.00", 60000);
+        LocalDate before = existing.getFueledAt();
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(existing));
+        doThrow(new InvalidRequestException(ErrorCode.FUTURE_DATE, "fueledAt: 오늘 이후 날짜는 입력할 수 없습니다."))
+                .when(userToday).rejectOutOfRange(1L, tomorrow, "fueledAt");
+
+        assertThatThrownBy(() -> fuelRecordService.update(1L, "V10", "R1",
+                new FuelRecordUpdateRequest(tomorrow, null, null, null, null, null, null, null)))
+                .isInstanceOf(InvalidRequestException.class);
+        assertThat(existing.getFueledAt()).isEqualTo(before);
+    }
+
+    @Test
     @DisplayName("직전 기록이 없으면 연비와 주행거리가 null 이다")
     void firstRecordHasNoEfficiency() {
         Vehicle vehicle = vehicle(0);

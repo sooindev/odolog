@@ -127,4 +127,41 @@ class FuelAnomalyTest {
 
         assertThat(baseline.suspectsMissingRecord(9999, null)).isFalse();
     }
+
+    @Test
+    @DisplayName("50km/L·2km/L 딱 그 값은 아직 가능한 연비다")
+    void impossibleRangeBoundaryIsPossible() {
+        assertThat(FuelAnomaly.isImpossible(new BigDecimal("50.00"))).isFalse();
+        assertThat(FuelAnomaly.isImpossible(new BigDecimal("2.00"))).isFalse();
+    }
+
+    @Test
+    @DisplayName("기준은 정렬한 중앙값의 1.8배 — 구간이 짝수면 가운데 둘의 평균")
+    void baselineUsesSortedMedianOfEvenCount() {
+        // 구간 400·800·300·500km(전부 40L). 정렬하면 300·400·500·800 → 중앙값 450km, 11.25km/L
+        Baseline baseline = FuelAnomaly.baselineOf(records(10000, 10400, 11200, 11500, 12000));
+
+        assertThat(baseline.distanceThreshold()).isEqualByComparingTo("810");
+        assertThat(baseline.efficiencyThreshold()).isEqualByComparingTo("20.25");
+    }
+
+    @Test
+    @DisplayName("구간이 홀수면 정렬한 가운데 값 하나")
+    void baselineUsesSortedMedianOfOddCount() {
+        // 구간 400·800·300km. 정렬하면 300·400·800 → 중앙값 400km, 10km/L
+        Baseline baseline = FuelAnomaly.baselineOf(records(10000, 10400, 11200, 11500));
+
+        assertThat(baseline.distanceThreshold()).isEqualByComparingTo("720");
+        assertThat(baseline.efficiencyThreshold()).isEqualByComparingTo("18");
+    }
+
+    @Test
+    @DisplayName("거리·연비가 기준과 딱 같으면 의심하지 않는다 — 넘어야 의심")
+    void thresholdItselfIsNotSuspected() {
+        Baseline baseline = new Baseline(new BigDecimal("720"), new BigDecimal("18"));
+
+        assertThat(baseline.suspectsMissingRecord(720, new BigDecimal("30"))).isFalse();
+        assertThat(baseline.suspectsMissingRecord(1000, new BigDecimal("18"))).isFalse();
+        assertThat(baseline.suspectsMissingRecord(721, new BigDecimal("18.01"))).isTrue();
+    }
 }

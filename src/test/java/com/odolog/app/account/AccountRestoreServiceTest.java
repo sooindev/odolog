@@ -33,6 +33,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -157,6 +158,19 @@ class AccountRestoreServiceTest {
                 new AccountRestoreRequest(List.of(vehicleData("12가1212",
                         List.of(oilData(LocalDate.of(2026, 5, 1), 30000)),
                         List.of(fuelData(tomorrow, 30100)))))))
+                .isInstanceOf(InvalidRequestException.class);
+        verify(vehicleRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("정비 기록 하나라도 미래 날짜면 아무것도 들어가지 않는다 — 주유만 보는 게 아니다")
+    void rejectsWholeFileWithFutureMaintenanceDate() {
+        when(userService.findByIdForUpdate(1L)).thenReturn(owner);
+
+        assertThatThrownBy(() -> accountRestoreService.restore(1L,
+                new AccountRestoreRequest(List.of(vehicleData("12가1212",
+                        List.of(oilData(TODAY.plusDays(1), 30000)),
+                        List.of(fuelData(LocalDate.of(2026, 5, 2), 30100)))))))
                 .isInstanceOf(InvalidRequestException.class);
         verify(vehicleRepository, never()).save(any());
     }
@@ -309,6 +323,39 @@ class AccountRestoreServiceTest {
     }
 
     @Test
+    @DisplayName("있던 차량은 이번에 넣은 정비 기록의 주행거리로도 오른다 — 주유만이 아니다")
+    void mergedVehicleLiftsToAddedMaintenance() {
+        Vehicle vehicle = existing("12가1212", 10L);
+        vehicle.updateOdometer(40000);
+        when(userService.findByIdForUpdate(1L)).thenReturn(owner);
+        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L)).thenReturn(List.of());
+        when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of());
+
+        accountRestoreService.restore(1L, new AccountRestoreRequest(List.of(vehicleData("12가1212",
+                List.of(oilData(LocalDate.of(2026, 5, 2), 42000)), List.of()))));
+
+        assertThat(vehicle.getOdometer()).isEqualTo(42000);
+    }
+
+    @Test
+    @DisplayName("덜 채운 주유는 덜 채운 그대로, 칸이 없는 옛 파일은 가득으로 넣는다 — 연비 구간이 바뀌지 않게")
+    void restoresFullTankFlag() {
+        emptyAccount();
+        AccountRestoreRequest.FuelData partial = new AccountRestoreRequest.FuelData(LocalDate.of(2026, 5, 2), 30100,
+                new BigDecimal("20.00"), 40000, null, null, false, false);
+        AccountRestoreRequest.FuelData legacy = new AccountRestoreRequest.FuelData(LocalDate.of(2026, 5, 3), 30200,
+                new BigDecimal("50.00"), 90000, null, null, false, null);
+
+        accountRestoreService.restore(1L, new AccountRestoreRequest(List.of(vehicleData("12가1212",
+                List.of(), List.of(partial, legacy)))));
+
+        ArgumentCaptor<FuelRecord> saved = ArgumentCaptor.forClass(FuelRecord.class);
+        verify(fuelRecordRepository, times(2)).save(saved.capture());
+        assertThat(saved.getAllValues()).extracting(FuelRecord::isFullTank).containsExactly(false, true);
+    }
+
+    @Test
     @DisplayName("금액이 같아도 통화가 다르면 다른 기록이다")
     void currencyIsPartOfDuplicateKey() {
         Vehicle vehicle = existing("12가1212", 10L);
@@ -445,6 +492,30 @@ class AccountRestoreServiceTest {
     }
 
     @Test
+    @DisplayName("상한과 딱 같으면 받는다 — 차량 50대, 차량 하나에 정비·주유 각 5,000건, 파일 전체 20,000건")
+    void acceptsExactlyAtLimits() {
+        emptyAccount();
+        List<AccountRestoreRequest.VehicleData> fiftyVehicles = IntStream.range(0, 50)
+                .mapToObj(i -> vehicleData("12가" + (1000 + i), List.of(), List.of()))
+                .toList();
+        List<AccountRestoreRequest.MaintenanceData> oils = IntStream.range(0, 5000)
+                .mapToObj(i -> oilData(LocalDate.of(2026, 5, 1), 30000 + i))
+                .toList();
+        List<AccountRestoreRequest.FuelData> fuels = IntStream.range(0, 5000)
+                .mapToObj(i -> fuelData(LocalDate.of(2026, 5, 1), 30000 + i))
+                .toList();
+        // 차량 둘 × (정비 5,000 + 주유 5,000) = 20,000
+        List<AccountRestoreRequest.VehicleData> twentyThousand = IntStream.range(0, 2)
+                .mapToObj(i -> vehicleData("34나" + (1000 + i), oils, fuels))
+                .toList();
+
+        assertThatCode(() -> accountRestoreService.restore(1L, new AccountRestoreRequest(fiftyVehicles)))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> accountRestoreService.restore(1L, new AccountRestoreRequest(twentyThousand)))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
     @DisplayName("파일 전체의 기록이 상한을 넘으면 아무것도 넣지 않고 400")
     void rejectsOversizedFile() {
         // 차량별 상한(5,000)은 지키되 차량 수로 곱해 커지는 경우
@@ -576,6 +647,24 @@ class AccountRestoreServiceTest {
         accountRestoreService.restore(1L,
                 new AccountRestoreRequest(List.of(vehicleData("12가1212",
                         List.of(oilData(day, 2000), oilData(day, 1000), oilData(LocalDate.of(2026, 8, 1), 500)),
+                        List.of()))));
+
+        ArgumentCaptor<MaintenanceRecord> saved = ArgumentCaptor.forClass(MaintenanceRecord.class);
+        verify(maintenanceRecordRepository, times(3)).save(saved.capture());
+        assertThat(saved.getAllValues()).extracting(MaintenanceRecord::getServiceOdometer)
+                .containsExactly(500, 1000, 2000);
+    }
+
+    @Test
+    @DisplayName("손으로 고쳐 순서가 섞인 파일도 날짜 오름차순으로 넣는다 — 뒤집기만으로는 안 된다")
+    void insertsMaintenanceOldestFirstFromShuffledFile() {
+        emptyAccount();
+        LocalDate day = LocalDate.of(2026, 9, 1);
+
+        // 옛 기록이 맨 앞. 같은 날 둘은 내보내기 순서(나중 것 먼저) 그대로
+        accountRestoreService.restore(1L,
+                new AccountRestoreRequest(List.of(vehicleData("12가1212",
+                        List.of(oilData(LocalDate.of(2026, 8, 1), 500), oilData(day, 2000), oilData(day, 1000)),
                         List.of()))));
 
         ArgumentCaptor<MaintenanceRecord> saved = ArgumentCaptor.forClass(MaintenanceRecord.class);

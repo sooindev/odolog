@@ -298,4 +298,71 @@ class NextServiceTest {
         assertThat(counts.overdue()).isEqualTo(1);
         assertThat(counts.dueSoon()).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("날짜로만 지난 것끼리는 주기 중 더 많이 넘긴 쪽이 먼저 — 넘긴 날수가 아니라 주기 대비 비율")
+    void overdueByDateOrderedByShareOfInterval() {
+        List<MaintenanceRecord> records = List.of(
+                // 냉각수 24개월 → 2026. 6. 17. 100일 지남(주기의 약 14%). km 로는 25% 남아 타이어보다 급함
+                record(ServiceType.COOLANT, 20000, LocalDate.of(2024, 6, 17), 1L),
+                // 타이어 위치 교환 6개월 → 2026. 7. 27. 60일 지남(주기의 약 33%)
+                record(ServiceType.TIRE_ROTATION, 49000, LocalDate.of(2026, 1, 27), 2L));
+
+        List<NextService> results = compute(records, 50000);
+
+        assertThat(results).allMatch(NextService::overdue);
+        // 선언 순서·넘긴 날수·km 비율 모두 냉각수가 앞이지만 급한 쪽(날짜 비율)으로는 타이어 위치 교환
+        assertThat(results).extracting(NextService::type)
+                .containsExactly(ServiceType.TIRE_ROTATION, ServiceType.COOLANT);
+    }
+
+    @Test
+    @DisplayName("곧인 것끼리도 급한 순 — 남은 km 가 아니라 주기 대비 남은 비율")
+    void dueSoonOrderedByShareOfInterval() {
+        List<MaintenanceRecord> records = List.of(
+                // 엔진오일 5,000km → 50,500km. 500km 남음(주기의 10%)
+                record(ServiceType.ENGINE_OIL, 45500, LocalDate.of(2026, 9, 1), 1L),
+                // 에어컨 필터 15,000km → 51,000km. 1,000km 남음(주기의 약 7%)
+                record(ServiceType.CABIN_FILTER, 36000, LocalDate.of(2026, 9, 1), 2L));
+
+        List<NextService> results = compute(records, 50000);
+
+        assertThat(results).allMatch(NextService::dueSoon);
+        assertThat(results).extracting(NextService::type)
+                .containsExactly(ServiceType.CABIN_FILTER, ServiceType.ENGINE_OIL);
+    }
+
+    @Test
+    @DisplayName("같은 종류는 목록 순서·id 와 무관하게 날짜가 늦은 기록을 본다")
+    void latestPerTypeByDateRegardlessOfIdOrOrder() {
+        List<MaintenanceRecord> records = List.of(
+                record(ServiceType.ENGINE_OIL, 30000, LocalDate.of(2026, 9, 1), 1L),
+                record(ServiceType.ENGINE_OIL, 10000, LocalDate.of(2020, 1, 1), 2L));
+
+        assertThat(compute(records, 31000)).singleElement()
+                .satisfies(next -> assertThat(next.lastOdometer()).isEqualTo(30000));
+    }
+
+    @Test
+    @DisplayName("같은 날 같은 종류가 둘이면 나중에 넣은 것(id 가 큰 쪽)을 본다")
+    void sameDateTakesLaterInserted() {
+        LocalDate day = LocalDate.of(2026, 9, 1);
+        List<MaintenanceRecord> records = List.of(
+                record(ServiceType.ENGINE_OIL, 30000, day, 5L),
+                record(ServiceType.ENGINE_OIL, 29000, day, 3L));
+
+        assertThat(compute(records, 31000)).singleElement()
+                .satisfies(next -> assertThat(next.lastOdometer()).isEqualTo(30000));
+    }
+
+    @Test
+    @DisplayName("주기가 길면 곧은 다음 시점 1,000km 전부터다 — 주기의 4/5 지점은 짧은 주기에서만 쓴다")
+    void dueSoonStartsAtSoonKmForLongInterval() {
+        // 타이어 위치 교환 10,000km → 다음 50,000km. 4/5 지점은 48,000km, 1,000km 전은 49,000km
+        List<MaintenanceRecord> records = List.of(
+                record(ServiceType.TIRE_ROTATION, 40000, LocalDate.of(2026, 9, 1), 1L));
+
+        assertThat(compute(records, 48500).get(0).dueSoon()).isFalse();
+        assertThat(compute(records, 49000).get(0).dueSoon()).isTrue();
+    }
 }
