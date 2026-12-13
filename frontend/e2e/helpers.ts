@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { expect, type Browser, type Page } from '@playwright/test'
 
 /** 테스트마다 새 계정. 같은 DB 를 쓰는 흐름끼리 섞이지 않게 */
@@ -7,13 +10,40 @@ export function uniqueEmail(label: string) {
 
 export const PASSWORD = 'password1234'
 
-export async function signUp(page: Page, email: string, nickname = 'e2e') {
+/** E2E 백엔드의 로그 파일(TestOdoLogApplication). 메일 서버가 없어 가입 링크가 여기에만 남음 */
+const BACKEND_LOG = resolve(import.meta.dirname, '../../build/e2e-backend.log')
+
+/** 그 주소로 보낸 가장 최근 가입 링크. 발송은 다른 스레드라 나타날 때까지 기다림 */
+export async function signUpLink(email: string) {
+  let link: string | null = null
+  await expect
+    .poll(() => {
+      const marker = `(${email}): `
+      const line = readFileSync(BACKEND_LOG, 'utf8')
+        .split('\n')
+        .findLast((entry) => entry.includes(marker))
+      link = line === undefined ? null : line.slice(line.indexOf(marker) + marker.length).trim()
+      return link
+    }, { timeout: 15_000 })
+    .not.toBeNull()
+  return link as unknown as string
+}
+
+/** 주소만 넣고 링크 요청. 버튼 이름 대신 submit 으로 찾아 언어와 무관하게 */
+export async function requestSignUp(page: Page, email: string) {
   await page.goto('/signup')
   await page.locator('#email').fill(email)
+  await page.locator('form button[type="submit"]').click()
+  await expect(page.getByRole('status').filter({ hasText: email })).toBeVisible()
+}
+
+/** 링크 요청 → 메일 링크 → 비밀번호·닉네임. 가입을 마치면 그대로 로그인 */
+export async function signUp(page: Page, email: string, nickname = 'e2e') {
+  await requestSignUp(page, email)
+  await page.goto(await signUpLink(email))
   await page.locator('#password').fill(PASSWORD)
   await page.locator('#nickname').fill(nickname)
-  await page.getByRole('button', { name: '회원가입', exact: true }).click()
-  // 가입 뒤 이어서 로그인까지 자동
+  await page.locator('form button[type="submit"]').click()
   await expect(page).toHaveURL(/\/vehicles$/)
 }
 

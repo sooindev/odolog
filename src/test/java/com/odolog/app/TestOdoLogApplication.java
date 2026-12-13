@@ -23,6 +23,8 @@ public class TestOdoLogApplication {
                 "--odolog.csrf.enabled=true",
                 "--odolog.app.base-url=http://localhost:5174",
                 "--odolog.mail.log-link-on-failure=true",
+                // 메일 서버가 없어 가입 링크는 로그에만. E2E 가 이 파일에서 자기 주소의 링크를 찾음
+                "--logging.file.name=build/e2e-backend.log",
                 // 한 IP 에서 테스트마다 새 계정을 만듦. 운영 한도(10)면 열한 번째 가입부터 429
                 "--odolog.rate-limit.max-attempts=1000",
                 // 화면이 보내는 요청마다 SQL 이 찍히면 실패 로그를 읽기 어려움

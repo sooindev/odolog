@@ -47,13 +47,7 @@ public class LoginService {
             throw e;
         }
 
-        // id 를 먼저 바꾸고 사용자 id 를 저장. 반대면 로그인 전 세션 id(고정 공격으로 심어 둔 것일 수 있음)에
-        // 사용자 id 가 먼저 기록됨(세션 저장이 immediate)
-        HttpSession session = httpRequest.getSession();
-        httpRequest.changeSessionId();
-        session.setAttribute(SessionConst.LOGIN_USER_ID, user.getId());
-        // 비밀번호 변경 시 다른 기기 세션 종료용 등록
-        sessionRegistry.register(user.getId(), session);
+        HttpSession session = startSession(user, httpRequest);
 
         // 저장 뒤 재확인. 맞춰 보는 동안 재설정·변경·탈퇴가 끝났으면 그쪽의 세션 끊기를 이미 지나친 세션
         if (!userService.isPasswordCurrent(user.getId(), user.getPassword())) {
@@ -64,5 +58,17 @@ public class LoginService {
         // 성공은 IP 한도에서 제외. 공유 IP 가 정상 로그인만으로 잠기지 않게
         attemptLimiter.refund(ipKey);
         return user;
+    }
+
+    /** 세션 시작. 로그인·가입 완료 공용 */
+    public HttpSession startSession(User user, HttpServletRequest httpRequest) {
+        // id 를 먼저 바꾸고 사용자 id 를 저장. 반대면 로그인 전 세션 id(고정 공격으로 심어 둔 것일 수 있음)에
+        // 사용자 id 가 먼저 기록됨(세션 저장이 immediate)
+        HttpSession session = httpRequest.getSession();
+        httpRequest.changeSessionId();
+        session.setAttribute(SessionConst.LOGIN_USER_ID, user.getId());
+        // 비밀번호 변경 시 다른 기기 세션 종료용 등록
+        sessionRegistry.register(user.getId(), session);
+        return session;
     }
 }

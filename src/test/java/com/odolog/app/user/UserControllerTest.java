@@ -6,27 +6,22 @@ import com.odolog.app.common.auth.LoginSessionRegistry;
 import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
-import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.TooManyRequestsException;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.user.dto.request.ChangePasswordRequest;
 import com.odolog.app.user.dto.request.LoginRequest;
-import com.odolog.app.user.dto.request.SignUpRequest;
 import jakarta.servlet.http.HttpSession;
-import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.sql.SQLException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -61,72 +56,6 @@ class UserControllerTest {
 
     @MockitoBean
     private LoginSessionRegistry sessionRegistry;
-
-    @Test
-    @DisplayName("가입 시도가 한도를 넘으면 429를 반환한다")
-    void signUpTooManyAttempts() throws Exception {
-        // 가입 409 로 인한 주소 대량 조회를 IP 로 차단
-        doThrow(new TooManyRequestsException(ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS, "회원가입 시도가 너무 많습니다. 10분 후 다시 시도해 주세요.", 10))
-                .when(attemptLimiter).acquire(any(), any(), any());
-
-        SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", "닉네임", null, null, null, null);
-
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.message").value(
-                        "회원가입 시도가 너무 많습니다. 10분 후 다시 시도해 주세요."))
-                // 화면은 문장이 아니라 코드와 분으로 자기 언어의 문구를 만듦
-                .andExpect(jsonPath("$.code").value("TOO_MANY_SIGNUP_ATTEMPTS"))
-                .andExpect(jsonPath("$.retryAfterMinutes").value(10));
-    }
-
-    @Test
-    @DisplayName("회원가입 성공 시 201과 사용자 정보를 반환한다")
-    void signUpSuccess() throws Exception {
-        User user = new User("test@odolog.com", "encoded", "닉네임");
-        ReflectionTestUtils.setField(user, "id", 1L);
-        when(userService.signUp(any())).thenReturn(user);
-
-        SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", "닉네임", null, null, null, null);
-
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.email").value("test@odolog.com"))
-                .andExpect(jsonPath("$.nickname").value("닉네임"));
-
-        // 용도 접두사가 빠지면 다른 용도의 키와 섞임(규칙 15)
-        verify(attemptLimiter).acquire(eq("signup:127.0.0.1"), eq(ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS), any());
-    }
-
-    @Test
-    @DisplayName("줄바꿈이 든 닉네임은 가입에서도 400 — 수정과 같은 규칙")
-    void signUpRejectsNewlineNickname() throws Exception {
-        SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", "첫줄\n둘째줄", null, null, null, null);
-
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
-
-        verify(userService, never()).signUp(any());
-    }
-
-    @Test
-    @DisplayName("이미 가입된 이메일이면 409")
-    void signUpDuplicateEmail() throws Exception {
-        when(userService.signUp(any())).thenThrow(new ConflictException(ErrorCode.EMAIL_DUPLICATE, "이미 가입된 이메일입니다."));
-
-        SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", "닉네임", null, null, null, null);
-
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isConflict());
-    }
 
     @Test
     @DisplayName("로그인 성공 시 세션에 사용자 id가 저장되고 세션 id가 바뀐다")
@@ -298,25 +227,6 @@ class UserControllerTest {
     }
 
     @Test
-    @DisplayName("중복 검사를 통과한 뒤 DB 유니크 제약에 막히면 500이 아니라 409")
-    void signUpLosesRaceToUniqueConstraint() throws Exception {
-        // existsByEmail 과 save 사이에 다른 요청이 끼어든 상황
-        ConstraintViolationException unique = new ConstraintViolationException(
-                "Duplicate entry", new SQLException("duplicate"),
-                ConstraintViolationException.ConstraintKind.UNIQUE, "uk_users_email");
-
-        when(userService.signUp(any()))
-                .thenThrow(new DataIntegrityViolationException("could not execute statement", unique));
-
-        SignUpRequest request = new SignUpRequest("test@odolog.com", "password123", "닉네임", null, null, null, null);
-
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isConflict());
-    }
-
-    @Test
     @DisplayName("비밀번호 변경에 성공하면 204이고 본문이 없다")
     void changePasswordSuccess() throws Exception {
         MockHttpSession session = new MockHttpSession();
@@ -375,37 +285,6 @@ class UserControllerTest {
     }
 
     @Test
-    @DisplayName("가입 비밀번호가 72바이트를 넘으면 400을 반환한다")
-    void signUpRejectsPasswordOverByteLimit() throws Exception {
-        // BCrypt 72바이트 상한. 글자 수 제한으로는 한글 25자를 막지 못함
-        String password = "가".repeat(25);
-        SignUpRequest request = new SignUpRequest("test@odolog.com", password, "닉네임", null, null, null, null);
-
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("72바이트")));
-    }
-
-    @Test
-    @DisplayName("가입 비밀번호가 정확히 72바이트면 통과한다")
-    void signUpAcceptsPasswordAtByteLimit() throws Exception {
-        // 경계값: 한글 24자는 통과
-        User user = new User("test@odolog.com", "encoded", "닉네임");
-        ReflectionTestUtils.setField(user, "id", 1L);
-        when(userService.signUp(any())).thenReturn(user);
-
-        String password = "가".repeat(24);
-        SignUpRequest request = new SignUpRequest("test@odolog.com", password, "닉네임", null, null, null, null);
-
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated());
-    }
-
-    @Test
     @DisplayName("비밀번호 변경도 72바이트를 넘으면 400을 반환한다")
     void changePasswordRejectsPasswordOverByteLimit() throws Exception {
         // 변경에도 가입과 같은 제한
@@ -419,62 +298,5 @@ class UserControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    @DisplayName("글자 방향을 뒤집는 문자·줄 구분자가 든 닉네임은 400 — ASCII 밖의 제어 문자도")
-    void signUpRejectsUnicodeControlNickname() throws Exception {
-        for (String nickname : new String[]{"ab\u202Ecd", "ab\u2028cd", "ab\u0085cd"}) {
-            SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", nickname, null, null, null, null);
-
-            mockMvc.perform(post("/api/users")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isBadRequest());
-        }
-        verify(userService, never()).signUp(any());
-    }
-
-    @Test
-    @DisplayName("합성 이모지 닉네임은 통과한다 — 가족(ZWJ)·잉글랜드 깃발(태그 문자)")
-    void signUpAcceptsComposedEmojiNickname() throws Exception {
-        User user = new User("test@odolog.com", "encoded", "닉네임");
-        ReflectionTestUtils.setField(user, "id", 1L);
-        when(userService.signUp(any())).thenReturn(user);
-
-        String england = "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F";
-        for (String nickname : new String[]{"👨\u200D👩\u200D👧", england}) {
-            SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", nickname, null, null, null, null);
-
-            mockMvc.perform(post("/api/users")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isCreated());
-        }
-    }
-
-    @Test
-    @DisplayName("아주 긴 닉네임도 500 이 아니라 400 — 정규식이 글자마다 재귀하면 스택이 넘침")
-    void signUpRejectsHugeNicknameWithoutStackOverflow() throws Exception {
-        SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", "x".repeat(200_000), null, null, null, null);
-
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
-        verify(userService, never()).signUp(any());
-    }
-
-    @Test
-    @DisplayName("짝 없는 서로게이트가 든 닉네임은 400 — 저장하면 '?' 로 바뀌어 응답과 다음 조회가 달라짐")
-    void signUpRejectsLoneSurrogateNickname() throws Exception {
-        // JSON 이스케이프로만 보낼 수 있음. 문자열을 UTF-8 로 바꾸는 순간 '?' 가 되므로 본문을 직접 적음
-        String body = "{\"email\":\"test@odolog.com\",\"password\":\"password1234\",\"nickname\":\"\\uD800abc\"}";
-
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isBadRequest());
-        verify(userService, never()).signUp(any());
     }
 }

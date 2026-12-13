@@ -1,0 +1,231 @@
+package com.odolog.app.user;
+
+import com.odolog.app.common.auth.LoginAttemptLimiter;
+import com.odolog.app.common.exception.ErrorCode;
+import com.odolog.app.common.exception.type.AuthenticationFailedException;
+import com.odolog.app.common.exception.type.ConflictException;
+import com.odolog.app.common.exception.type.InvalidRequestException;
+import com.odolog.app.common.exception.type.TooManyRequestsException;
+import com.odolog.app.user.domain.Language;
+import com.odolog.app.user.domain.SignUpToken;
+import com.odolog.app.user.domain.UnitSystem;
+import com.odolog.app.user.domain.User;
+import com.odolog.app.user.dto.request.SignUpRequest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.PlatformTransactionManager;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class SignUpServiceTest {
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private SignUpTokenRepository tokenRepository;
+
+    @Mock
+    private SignUpMailer mailer;
+
+    @Mock
+    private LoginAttemptLimiter rateLimiter;
+
+    /** 콜백을 그냥 실행하는 가짜. 트랜잭션 자체는 UserServiceTransactionTest 가 봄 */
+    @Mock
+    private PlatformTransactionManager transactionManager;
+
+    /** 다른 스레드 대신 넘겨받은 작업을 모아 두는 실행기 */
+    private final List<Runnable> scheduled = new ArrayList<>();
+
+    private final PasswordEncoder passwordEncoder = spy(new BCryptPasswordEncoder());
+
+    private SignUpService service;
+
+    private static final Instant FIXED = Instant.parse("2026-12-13T00:00:00Z");
+    private static final LocalDateTime NOW = LocalDateTime.ofInstant(FIXED, ZoneOffset.UTC);
+    private static final String TOKEN = "raw-token";
+
+    @BeforeEach
+    void setUp() {
+        service = new SignUpService(userRepository, tokenRepository, mailer, rateLimiter, scheduled::add,
+                transactionManager, passwordEncoder, Clock.fixed(FIXED, ZoneOffset.UTC));
+    }
+
+    // 링크 요청
+
+    @Test
+    @DisplayName("요청 스레드는 횟수만 센다 — 조회·저장·메일은 실행기로 넘겨 가입 여부와 무관하게 같은 응답 시간")
+    void requestOnlyCountsOnCallerThread() {
+        service.request("new@odolog.com", Language.EN, "10.0.0.1");
+
+        verify(rateLimiter).acquirePaired(eq("signup:new@odolog.com"), eq("10.0.0.1"),
+                eq(ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS), any());
+        verifyNoInteractions(userRepository, tokenRepository, mailer);
+        assertThat(scheduled).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("주소 쪽 한도에 걸리면 429 이고 발급을 맡기지 않는다")
+    void requestLimited() {
+        doThrow(new TooManyRequestsException(ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS, "잠김", 10))
+                .when(rateLimiter).acquirePaired(any(), any(), any(), any());
+
+        assertThatThrownBy(() -> service.request("new@odolog.com", null, "10.0.0.1"))
+                .isInstanceOf(TooManyRequestsException.class);
+        assertThat(scheduled).isEmpty();
+    }
+
+    @Test
+    @DisplayName("대기 작업이 상한에 닿으면 조용히 버린다 — 응답은 그대로 204")
+    void requestDropsWhenQueueFull() {
+        for (int i = 0; i < SignUpService.MAX_PENDING + 5; i++) {
+            service.request("a" + i + "@odolog.com", null, "10.0.0.1");
+        }
+
+        assertThat(scheduled).hasSize(SignUpService.MAX_PENDING);
+    }
+
+    @Test
+    @DisplayName("새 주소면 옛 링크를 지우고 해시만 저장한 뒤 원본 토큰을 메일로 보낸다")
+    void issueForNewAddress() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+
+        service.issue("new@odolog.com", Language.EN);
+
+        verify(tokenRepository).deleteByEmail("new@odolog.com");
+        ArgumentCaptor<SignUpToken> saved = ArgumentCaptor.forClass(SignUpToken.class);
+        verify(tokenRepository).save(saved.capture());
+        ArgumentCaptor<String> mailed = ArgumentCaptor.forClass(String.class);
+        verify(mailer).sendVerification(eq("new@odolog.com"), mailed.capture(), eq(SignUpService.VALID_HOURS), eq(Language.EN));
+
+        assertThat(saved.getValue().getEmail()).isEqualTo("new@odolog.com");
+        assertThat(saved.getValue().getExpiresAt()).isEqualTo(NOW.plusHours(SignUpService.VALID_HOURS));
+        // DB 에는 원본이 아니라 해시
+        assertThat(saved.getValue().getTokenHash()).isEqualTo(LinkToken.hash(mailed.getValue()));
+        assertThat(saved.getValue().getTokenHash()).isNotEqualTo(mailed.getValue());
+    }
+
+    @Test
+    @DisplayName("이미 가입된 주소면 링크를 만들지 않고 그 계정의 언어로 안내 메일만 보낸다")
+    void issueForExistingAddress() {
+        User existing = new User("me@odolog.com", "hash", "나");
+        existing.changeLanguage(Language.EN);
+        when(userRepository.findByEmail("me@odolog.com")).thenReturn(Optional.of(existing));
+
+        service.issue("me@odolog.com", Language.KO);
+
+        verify(mailer).sendAlreadyRegistered("me@odolog.com", Language.EN);
+        verify(mailer, never()).sendVerification(anyString(), anyString(), anyInt(), any());
+        verify(tokenRepository, never()).save(any());
+    }
+
+    // 가입 완료
+
+    @Test
+    @DisplayName("링크의 주소로 계정을 만들고 비밀번호는 암호화해 저장한다, 설정도 보낸 대로")
+    void completeCreatesUser() {
+        givenUsableToken("new@odolog.com");
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User saved = service.complete(new SignUpRequest(TOKEN, "password1234", "  닉네임 ",
+                Language.EN, "America/Chicago", "USD", UnitSystem.MPG_US));
+
+        assertThat(saved.getEmail()).isEqualTo("new@odolog.com");
+        assertThat(saved.getNickname()).isEqualTo("닉네임");
+        assertThat(new BCryptPasswordEncoder().matches("password1234", saved.getPassword())).isTrue();
+        assertThat(saved.getLanguage()).isEqualTo(Language.EN);
+        assertThat(saved.getTimeZone()).isEqualTo("America/Chicago");
+        assertThat(saved.getCurrency()).isEqualTo("USD");
+        assertThat(saved.getUnitSystem()).isEqualTo(UnitSystem.MPG_US);
+        // 그 주소의 링크 전부 폐기. 같은 링크로 두 번 가입하지 못하게
+        verify(tokenRepository).deleteByEmail("new@odolog.com");
+    }
+
+    @Test
+    @DisplayName("쓸 수 없는 링크면 401 이고 BCrypt 까지 가지 않는다 — 리미터 없는 경로라 BCrypt 를 끝없이 돌리지 못하게")
+    void completeInvalidLinkSkipsBcrypt() {
+        when(tokenRepository.findUsableEmail(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "닉네임",
+                null, null, null, null)))
+                .isInstanceOfSatisfying(AuthenticationFailedException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.SIGNUP_LINK_INVALID));
+
+        verify(passwordEncoder, never()).encode(any());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("기다리는 사이 같은 링크로 가입이 끝났으면 401 — 계정은 하나")
+    void completeTokenUsedWhileWaiting() {
+        when(tokenRepository.findUsableEmail(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.of("new@odolog.com"));
+        when(tokenRepository.findByTokenHash(LinkToken.hash(TOKEN))).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "닉네임",
+                null, null, null, null)))
+                .isInstanceOf(AuthenticationFailedException.class);
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("그 사이 다른 링크로 가입을 마친 주소면 409")
+    void completeAlreadyRegistered() {
+        givenUsableToken("new@odolog.com");
+        when(userRepository.existsByEmail("new@odolog.com")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "닉네임",
+                null, null, null, null)))
+                .isInstanceOf(ConflictException.class);
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("없는 시간대·전각 공백 닉네임은 400 이고 BCrypt·저장 전에 거른다")
+    void completeRejectsBadInputBeforeBcrypt() {
+        when(tokenRepository.findUsableEmail(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.of("new@odolog.com"));
+
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "닉네임",
+                null, "Mars/Olympus", null, null)))
+                .isInstanceOf(InvalidRequestException.class);
+        assertThatThrownBy(() -> service.complete(new SignUpRequest(TOKEN, "password1234", "　",
+                null, null, null, null)))
+                .isInstanceOf(InvalidRequestException.class);
+
+        verify(passwordEncoder, never()).encode(any());
+        verify(userRepository, never()).save(any());
+    }
+
+    private void givenUsableToken(String email) {
+        String hash = LinkToken.hash(TOKEN);
+        when(tokenRepository.findUsableEmail(hash, NOW)).thenReturn(Optional.of(email));
+        when(tokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(new SignUpToken(email, hash, NOW.plusHours(1))));
+    }
+}

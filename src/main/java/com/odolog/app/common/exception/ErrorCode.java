@@ -23,6 +23,7 @@ public enum ErrorCode {
     LOGIN_FAILED,
     WRONG_PASSWORD,
     RESET_LINK_INVALID,
+    SIGNUP_LINK_INVALID,
 
     // 403
     FORBIDDEN,

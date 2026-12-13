@@ -118,11 +118,11 @@ class LoginAttemptLimiterTest {
     void usesCallerSuppliedReason() {
         LoginAttemptLimiter limiter = new LoginAttemptLimiter(new MovableClock());
         for (int i = 0; i < 10; i++) {
-            limiter.acquire("signup:10.0.0.1", ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS, "회원가입 시도가 너무 많습니다.");
+            limiter.acquire("signup-ip:10.0.0.1", ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS, "회원가입 시도가 너무 많습니다.");
         }
 
         // 잠금 문구는 호출하는 쪽이 결정
-        assertThatThrownBy(() -> limiter.acquire("signup:10.0.0.1", ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS, "회원가입 시도가 너무 많습니다."))
+        assertThatThrownBy(() -> limiter.acquire("signup-ip:10.0.0.1", ErrorCode.TOO_MANY_SIGNUP_ATTEMPTS, "회원가입 시도가 너무 많습니다."))
                 .isInstanceOf(TooManyRequestsException.class)
                 .hasMessageContaining("회원가입 시도가 너무 많습니다.");
     }

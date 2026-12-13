@@ -3,7 +3,6 @@ package com.odolog.app.user;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
-import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.TooManyRequestsException;
 import com.odolog.app.user.domain.Language;
@@ -11,7 +10,6 @@ import com.odolog.app.user.domain.UnitSystem;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.user.dto.request.ChangePasswordRequest;
 import com.odolog.app.user.dto.request.LoginRequest;
-import com.odolog.app.user.dto.request.SignUpRequest;
 import com.odolog.app.user.dto.request.UpdateProfileRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -84,59 +82,6 @@ class UserServiceTest {
         verify(loginAttemptLimiter).acquirePaired(eq("login:password-check:1"), eq("127.0.0.1"),
                 eq(ErrorCode.TOO_MANY_LOGIN_ATTEMPTS), any());
         verify(loginAttemptLimiter, never()).acquire(eq("password-check:1"), any(), any());
-    }
-
-    @Test
-    @DisplayName("회원가입 시 비밀번호는 암호화되어 저장된다")
-    void signUpEncodesPassword() {
-        SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", "닉네임", null, null, null, null);
-        when(userRepository.existsByEmail(request.email())).thenReturn(false);
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        User saved = userService.signUp(request);
-
-        assertThat(saved.getPassword()).isNotEqualTo("password1234");
-        assertThat(new BCryptPasswordEncoder().matches("password1234", saved.getPassword())).isTrue();
-    }
-
-    @Test
-    @DisplayName("가입 때 보낸 설정으로 시작한다 — 미국 사용자가 Asia/Seoul 로 시작하지 않게")
-    void signUpWithSettings() {
-        SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", "닉네임",
-                Language.EN, "America/Chicago", "USD", UnitSystem.MPG_US);
-        when(userRepository.existsByEmail(request.email())).thenReturn(false);
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        User saved = userService.signUp(request);
-
-        assertThat(saved.getLanguage()).isEqualTo(Language.EN);
-        assertThat(saved.getTimeZone()).isEqualTo("America/Chicago");
-        assertThat(saved.getCurrency()).isEqualTo("USD");
-        assertThat(saved.getUnitSystem()).isEqualTo(UnitSystem.MPG_US);
-    }
-
-    @Test
-    @DisplayName("가입 때 없는 시간대를 보내면 400 이고 저장하지 않는다")
-    void signUpUnknownTimeZone() {
-        SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", "닉네임",
-                null, "Mars/Olympus", null, null);
-        when(userRepository.existsByEmail(request.email())).thenReturn(false);
-
-        assertThatThrownBy(() -> userService.signUp(request))
-                .isInstanceOf(InvalidRequestException.class);
-        verify(userRepository, never()).save(any());
-    }
-
-    @Test
-    @DisplayName("이미 가입된 이메일이면 예외가 발생하고 저장하지 않는다")
-    void signUpDuplicateEmail() {
-        SignUpRequest request = new SignUpRequest("test@odolog.com", "password1234", "닉네임", null, null, null, null);
-        when(userRepository.existsByEmail(request.email())).thenReturn(true);
-
-        assertThatThrownBy(() -> userService.signUp(request))
-                .isInstanceOf(ConflictException.class);
-
-        verify(userRepository, never()).save(any());
     }
 
     @Test
@@ -263,16 +208,6 @@ class UserServiceTest {
 
         // 잠긴 동안은 비밀번호 비교까지 가지 않음
         verify(userRepository, never()).findById(any());
-    }
-
-    @Test
-    @DisplayName("전각 공백만 적은 닉네임은 400 — strip 뒤 빈 문자열이 저장되지 않게")
-    void signUpFullWidthSpaceNickname() {
-        assertThatThrownBy(() -> userService.signUp(new SignUpRequest(
-                "new@odolog.com", "password1234", "\u3000", null, null, null, null)))
-                .isInstanceOf(InvalidRequestException.class);
-
-        verify(userRepository, never()).save(any());
     }
 
     @Test

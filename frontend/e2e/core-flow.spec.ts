@@ -1,6 +1,6 @@
 import { expect, test, type Browser } from '@playwright/test'
 
-import { PASSWORD, errorGuard, registerVehicle, signUp, uniqueEmail } from './helpers.ts'
+import { PASSWORD, errorGuard, registerVehicle, requestSignUp, signUp, signUpLink, uniqueEmail } from './helpers.ts'
 
 // 확인 창은 전부 "확인". 취소 경로는 각 테스트에서 따로
 // 콘솔 오류·처리 안 된 예외가 하나라도 나면 실패(확인 목록 A-3 "콘솔에 빨간 줄이 새로 생기지 않는다")
@@ -176,6 +176,33 @@ test('새로고침해도 로그인이 유지된다 — 세션은 DB 에 있다',
   await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible()
   const cookies = await page.context().cookies()
   expect(cookies.map((cookie) => cookie.name)).toContain('JSESSIONID')
+})
+
+test('가입 링크는 한 번만 쓴다 — 쓴 링크를 다른 브라우저에서 다시 열면 다시 가입하기로 안내', async ({ page, browser }) => {
+  const email = uniqueEmail('link-once')
+  await signUp(page, email)
+  const link = await signUpLink(email)
+
+  const other = await guard.open(browser)
+  await other.goto(link)
+  // 주소창에서 토큰을 지움. 새로고침에는 남음
+  await expect(other).toHaveURL(/\/signup\/complete$/)
+  await other.locator('#password').fill(PASSWORD)
+  await other.locator('#nickname').fill('again')
+  await other.getByRole('button', { name: '가입 완료' }).click()
+
+  await expect(other.getByText('가입 링크가 만료되었거나 이미 사용되었습니다. 다시 가입해 주세요.')).toBeVisible()
+  await expect(other.getByText('다시 가입하기')).toBeVisible()
+})
+
+test('이미 가입된 주소로 가입해도 처음과 같은 안내다 — 가입 여부를 화면으로 알리지 않는다', async ({ page }) => {
+  const email = uniqueEmail('taken')
+  await signUp(page, email)
+  await page.getByRole('button', { name: '로그아웃' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+
+  await requestSignUp(page, email)
+  await expect(page.getByText(`${email} 로 가입 링크를 보냈습니다.`, { exact: false })).toBeVisible()
 })
 
 test('로그인한 채 가입·로그인 주소를 열면 폼 대신 목록으로 — 가입하면 말없이 계정이 바뀌어서', async ({ page }) => {

@@ -38,7 +38,7 @@
 - `CLAUDE.md`(이 파일) — 지금 지켜야 할 것. 진행 방식, 개발 환경, 코드 설계 원칙, 구조 지도, 의존 방향.
 - `docs/DESIGN.md` — 프론트엔드 디자인 시스템. 색·글자·모션·레이아웃 규칙.
 - `docs/QA.md` — 로드맵, 눈 확인 체크리스트(Phase 6·7), 완료 판정 기준, 백로그.
-- `docs/ESSENTIALS.md` — 주인(사용자)이 알아야 할 것만. 2분 설명·요청 흐름·표 여섯·설계 결정 다섯·면접 질문 (2026-12-10).
+- `docs/ESSENTIALS.md` — 주인(사용자)이 알아야 할 것만. 2분 설명·요청 흐름·표 일곱·설계 결정 다섯·면접 질문 (2026-12-10).
   사용자의 목표가 실사용 + 포트폴리오라 둔다. 설계 결정이나 구조가 바뀌면 여기 요약도 고친다.
 - `HISTORY.md` — 작업 일지. 이미 끝난 것: 무엇을 왜 그렇게 정했는지. 최신순으로 쌓는다.
 
@@ -211,8 +211,8 @@
     쓰기가 실패해서 바로 드러난다. 반대로 하면 아무 일도 안 일어나 영영 모른다.
     **예외는 BCrypt 를 도는 경로다.** `user/LoginService` 는 트랜잭션을 걸지 않는다 — 로그인은 세션을 저장한 **뒤**
     비밀번호가 그대로인지 다시 보는데, 그 재확인이 **새 트랜잭션**이어야 그 사이 커밋된 재설정·변경·탈퇴가 보인다
-    (REPEATABLE READ 는 첫 조회 때 스냅숏을 잡는다). `UserService` 의 `signUp`·`login`·`verifyPassword`·`changePassword`,
-    `AccountWithdrawalService.withdraw`, `PasswordResetService` 의 `request`·`confirm` 은 `Propagation.NOT_SUPPORTED` — BCrypt(수십 ms) 동안 커넥션(풀 10)·사용자 행 잠금을 쥐지 않게.
+    (REPEATABLE READ 는 첫 조회 때 스냅숏을 잡는다). `UserService` 의 `login`·`verifyPassword`·`changePassword`,
+    `AccountWithdrawalService.withdraw`, `PasswordResetService` 의 `request`·`confirm`, `SignUpService` 의 `request`·`complete` 는 `Propagation.NOT_SUPPORTED` — BCrypt(수십 ms) 동안 커넥션(풀 10)·사용자 행 잠금을 쥐지 않게.
     비밀번호 변경과 탈퇴는 BCrypt 를 먼저 하고 `TransactionTemplate` 안에서 `lockIfPasswordUnchanged` 로 잠그며 **맞춰 본 해시가 그대로인지만**
     본다(재설정 확정도 새 해시를 잠그기 전에 만든다). BCrypt 를 부를 때 트랜잭션이 없는지는 `UserServiceTransactionTest` 가 본다.
     **잠금이 필요한 경로는 첫 조회를 잠금 조회로 한다**(`findOwnedVehicleForUpdate`·`findByIdForUpdate`·`findLockedBy…`).
@@ -245,7 +245,7 @@
     - **"같은 번호판인가"는 DB 가 판단한다.** DB(unicode_ci)는 뒤 공백·대소문자·전각 숫자·악센트까지 같게 보는데,
       자바로 그 정렬 규칙을 흉내 내면 언젠가 갈린다. 차량 수정은 `existsBy…AndIdNot`(자기 자신 제외),
       가져오기는 `findLockedByOwnerIdAndPlateNumber` 로 묻는다.
-15. **계정 존재 여부를 응답으로 알려주지 않는다 — 단, 회원가입은 예외다.**
+15. **계정 존재 여부를 응답으로 알려주지 않는다.** 로그인·재설정·회원가입 모두.
     - 로그인은 실패 사유를 통일한다(없는 이메일도 "이메일 또는 비밀번호가 올바르지 않습니다").
       없는 계정의 실패도 횟수를 센다 — 안 세면 "빨리 답하는 쪽"이 곧 없는 계정이다.
     - **응답 시간도 같게 맞춘다.** 없는 이메일이어도 `dummyHash` 와 BCrypt 비교를 한 번 돌린다.
@@ -258,19 +258,21 @@
     - **이메일은 출력 가능한 ASCII 만 받는다**(`InputLimits.EMAIL_CHARS`, 가입·로그인·재설정). DB(unicode_ci)는
       `kím@x.com` 을 `kim@x.com` 과 같게 봐서, 받으면 철자만 바꾼 주소가 같은 계정으로 로그인되면서 시도 횟수는 따로 세어진다.
     - **시도는 비교 전에 센다**(`acquire` 가 확인과 집계를 한 번에). 둘이 따로면 BCrypt 동안 동시 요청이 전부 확인을 통과한다.
-    - **회원가입만 409 로 존재를 알려준다.** 가입하려는 사람에게 "이미 있습니다"는 맞는 안내이고, 없애려면
-      가입을 메일 확인 흐름으로 바꿔야 하는데 **메일 설정이 없으면 아무도 가입을 끝내지 못한다.**
-      대신 한 곳에서 주소를 쓸어 보는 것을 **IP 를 키로** 막는다(이메일로 세면 매번 다른 주소를 넣는 열거자는 늘 1이다).
-      성공한 가입도 센다 — 409 만 세면 아직 없는 주소를 찔러 보는 쪽이 안 걸린다.
+    - **회원가입은 메일 링크를 눌러야 계정이 생긴다**(`user/SignUpService`). 링크 요청은 재설정처럼 늘 204, 일은 다른 스레드가 한다.
+      이미 가입된 주소면 링크 대신 "이미 가입돼 있다" 메일만 그 주소로 간다 — 그래서 가입 화면도 존재를 알려 주지 않는다.
+      **비밀번호는 링크를 연 뒤에 받는다**(`/signup/complete`). 폼에서 먼저 받으면 남이 내 주소로 자기 비밀번호를 건 링크를 보낼 수 있다(가입 전 탈취).
+      가입 완료(`POST /api/users`)는 재설정 확정처럼 리미터 없이 **쓸 수 있는 토큰만 BCrypt 까지** 간다(`findUsableEmail`). 성공하면 그대로 세션을 만든다.
+      대가: **운영에 메일 설정(SMTP)이 없으면 아무도 가입할 수 없다.** 409 `EMAIL_DUPLICATE` 는 링크를 받은 사이 다른 링크로 가입을 마친 경우에만 난다
+      (링크를 연 사람은 주소의 주인이라 알려도 된다).
     - **`X-Forwarded-For` 는 읽지 않는다** — 보내는 쪽이 적는 값이라, 그 값을 덮어써 주는 프록시가 앞에 있기 전에는
       헤더 한 줄로 제한을 빠져나가게 만들 뿐이다. IPv6 는 **앞 64비트로 묶어** 센다(`ClientIp`).
     - **리미터 키에는 반드시 용도 접두사를 붙인다.** 접두사가 없던 로그인 키에 `password-check:1` 을 넣어
       남의 비밀번호 변경·탈퇴를 잠글 수 있었다. 지금은 `login:`·`login-ip:`·`password-reset:`·`password-reset-ip:`·
-      `signup:`·`password-check:` 여섯이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
+      `signup:`·`signup-ip:`·`password-check:` 일곱이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
       **이메일 키는 IP 와의 짝(`login:이메일 IP`, 구분자는 이메일에 못 오는 공백)으로 10번, 계정 전체는 다섯 배**다 — 남의 주소로 한 곳에서 틀려도 잠기는 건
       그 짝뿐이고, 계정 전체를 잠그려면 다섯 곳 이상이 필요하다. **짝 구분자는 이메일에 올 수 없는 공백**이다 — `|` 였을 때는
-      이메일 칸에 `주소|IP` 를 적어 남의 짝 키를 올릴 수 있었다. 재설정 요청도 같다(둘 다 `acquirePaired`).
-      계정 쪽 잠금으로 거절된 시도는 짝 키와 IP 키(`login-ip:`·`password-reset-ip:`)에서 되돌린다 — 안 그러면 남이 잠근 동안 다시 누른 횟수로 자기 짝·IP 까지 잠긴다. 재설정을 마치면 짝 키까지 지운다(`forgetWithPairs`).
+      이메일 칸에 `주소|IP` 를 적어 남의 짝 키를 올릴 수 있었다. 재설정 요청·가입 링크 요청도 같다(셋 다 `acquirePaired`).
+      계정 쪽 잠금으로 거절된 시도는 짝 키와 IP 키(`login-ip:`·`password-reset-ip:`·`signup-ip:`)에서 되돌린다 — 안 그러면 남이 잠근 동안 다시 누른 횟수로 자기 짝·IP 까지 잠긴다. 재설정을 마치면 짝 키까지 지운다(`forgetWithPairs`).
       대가로 같은 주소로 가는 재설정 메일 상한이 10통에서 IP 여럿이면 50통이 됐다.
       **성공한 로그인은 IP 키(`login-ip:`)에서 그 한 번만 되돌린다**(`refund`). `recordSuccess` 로 통째로 지우면 계정 하나로 성공을 끼워 실패 집계를 비운다.
       창은 **첫 시도부터 10분**(고정 창)이다.
@@ -357,7 +359,8 @@
 ### 백엔드 — 폴더 지도 (`src/main/java/com/odolog/app/`)
 
     OdoLogApplication.java   컴포넌트 스캔 기점. 앱 시간대 Asia/Seoul 고정(run() 보다 먼저 — 커넥션 풀이 뜰 때 읽는다)
-    user/          회원가입·로그인(LoginService)·프로필·설정 넷(언어·시간대·통화·단위)·비밀번호 변경·재설정·UserToday
+    user/          회원가입(SignUpService — 메일 링크 → 계정)·로그인(LoginService)·프로필·설정 넷(언어·시간대·통화·단위)·비밀번호 변경·재설정·UserToday.
+                   메일 링크 토큰(256비트·SHA-256)은 재설정·가입이 LinkToken 하나를 쓴다
     vehicle/       차량 등록·조회·수정·주행거리. user 밖의 기능을 모른다. Vehicle 에 @Version(동시 수정 409)
     maintenance/   정비 이력 · 정비 종류 15종(ServiceType) · 차량별 권장 주기(ServiceInterval) · 다음 정비/지남/곧(NextService)
     fuel/          주유 기록 · 연비(FuelSegment → FuelEfficiency, FuelAnomaly) · 연비 초기화 기준점
@@ -393,8 +396,9 @@
   주행거리 올리기, 통화 판정, `InputText.optional`)을 그 안에서 다시 적용한다. **등록 규칙을 바꾸면 여기도 같이 본다.**
   첫 조회가 사용자 행 잠금, 이미 있던 기록과만 **개수로** 비교(파일 안끼리는 비교하지 않음), 정비는 날짜 오름차순으로 넣는다.
   주행거리는 새 차면 파일의 차량 값 그대로(기록보다 작으면 정정한 값), 있던 차면 넣은 기록만 따라 올린다
-- **재설정 메일**: 링크는 프런트 주소(`odolog.app.base-url`). 발송은 커밋 뒤 다른 스레드, SMTP 시간 제한 5초.
-  실패 시 `odolog.mail.log-link-on-failure` 가 켜져 있으면 링크를 WARN 으로(`dev` 프로파일만 true — 토큰이 로그에 남으면 안 된다)
+- **재설정·가입 메일**(`PasswordResetMailer`·`SignUpMailer`): 링크는 프런트 주소(`odolog.app.base-url`). 발송은 커밋 뒤 다른 스레드, SMTP 시간 제한 5초.
+  실패 시 `odolog.mail.log-link-on-failure` 가 켜져 있으면 링크를 WARN 으로(`dev` 프로파일과 E2E 만 true — 토큰이 로그에 남으면 안 된다).
+  가입 링크 줄에는 주소가 같이 찍힌다 — **E2E 가 `build/e2e-backend.log` 에서 그 줄을 찾아 가입을 마친다**(`TestOdoLogApplication` 이 로그 파일을 켠다)
 - **차량 행 잠금**: 정비·주유의 등록·수정·삭제, 주기 변경, 차량 정보 수정·주행거리 갱신, 차량 삭제가 첫 조회로
   `findOwnedVehicleForUpdate` 를 부른다. 안 잠그면 삭제 중에 들어온 기록 때문에 마지막 차량 DELETE 가 FK 로 500 이다.
   **사용자 행 잠금**(`findByIdForUpdate`): 비밀번호 변경·탈퇴·가져오기의 첫 조회
@@ -418,7 +422,7 @@
                                              DB_USERNAME·DB_PASSWORD·APP_BASE_URL·CORS_ALLOWED_ORIGINS 는 기본값이 없어 빠지면 기동 실패
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank). 다음은 V7
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens). 다음은 V8
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -426,7 +430,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 482개):
+테스트 종류 (`./gradlew test`, 496개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -446,10 +450,10 @@
 
     main.tsx        진입점. ThemeProvider > QueryClientProvider > BrowserRouter > AuthProvider > I18nProvider > App
     index.css       디자인 토큰 전부(docs/DESIGN.md). 테스트 파일은 @source not 으로 Tailwind 스캔에서 뺀다
-    app/            조립층 — 라우트 12개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
+    app/            조립층 — 라우트 13개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
                     LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider(사용자를 알아야 해서 여기), layout/(Header·Footer·AuthLayout)
     features/
-      auth/         로그인·가입·재설정 화면, AuthContext(세션 복구·로그인·로그아웃·탈퇴·401)
+      auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정 화면, AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
       account/      프로필 화면(/me)과 그 구역 — 계정·비밀번호·언어/단위·화면·내보내기/가져오기·탈퇴
       vehicles/     목록·등록·상세. 상세가 정비·주유 카드를 얹는다. OdometerHero·OdometerForm·VehicleInfoForm·GettingStartedCard
       maintenance/  정비 이력 목록·폼·빠른 정비·다음 정비 카드(자기 라우트 없음)
@@ -506,9 +510,9 @@
 - `index.html` 의 테마 스크립트와 `ThemeContext.ts` 가 `'odolog-theme'` 를, `index.css`·`index.html`·`ThemeProvider.tsx` 가
   다크 배경색을 중복으로 가진다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 148개(파일 23개) — 순수 함수, 사전 누락,
-의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`.
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 21개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 151개(파일 24개) — 순수 함수, 사전 누락,
+의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`.
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 23개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### 의존 방향
@@ -555,7 +559,7 @@ Windows 글꼴(H-14)이다**(`docs/QA.md` 6-B).
 폰 넷(C-17·C-19·C-21·D-4)은 2026-10-22 에 휴대폰 흉내로 봤다(iOS Safari 는 못 봄). 맥 브라우저로 보는 R-1~R-22 는 2026-10-20 에 끝났고, 그때 찾은 6-F 56 은 2026-10-21 에 고쳤다.
 H-9 와 6-G 는 2026-10-16 에 끝냈다.
 2026-10-17 두 번째 점검에서 찾은 것(그날 고친 것의 회귀 둘 포함)은 `docs/QA.md` 백로그의 "2026-10-17 점검에서 남은 것" 에 있다.
-배포 준비(PWA·프록시·CI 정렬 규칙·시도 잠금 저장소)는 프로젝트를 완성한 뒤에 따로 한다(사용자 결정).
+배포 준비(PWA·프록시·CI 정렬 규칙·시도 잠금 저장소)는 프로젝트를 완성한 뒤에 따로 한다(사용자 결정). **운영 메일(SMTP) 설정은 배포의 필수 항목이다** — 없으면 가입을 끝낼 수 없다(2026-12-13 가입 메일 확인).
 **배포 전에 "이해하기" 단계를 둔다**(2026-10-24). 사용자가 구성·코드를 아직 이해하지 못한 상태라, 새 기능 없이 README 의 지도와
 흐름을 따라 기존 코드를 함께 읽는다 — 진행 방식(파일 1~2개, 한 줄씩 설명, 대안 비교)을 이 단계에서 다시 지킨다.
 운영 DB 는 V1~V6 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17).

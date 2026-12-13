@@ -91,6 +91,7 @@ export const ko = {
       LOGIN_FAILED: '이메일 또는 비밀번호가 올바르지 않습니다.',
       WRONG_PASSWORD: '현재 비밀번호가 올바르지 않습니다.',
       RESET_LINK_INVALID: '링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요.',
+      SIGNUP_LINK_INVALID: '가입 링크가 만료되었거나 이미 사용되었습니다. 다시 가입해 주세요.',
       FORBIDDEN: '권한이 없습니다.',
       CSRF_REJECTED: '요청을 확인할 수 없습니다. 새로고침 후 다시 시도해 주세요.',
       VEHICLE_NOT_FOUND: '존재하지 않는 차량입니다.',
@@ -166,7 +167,6 @@ export const ko = {
     signUp: '회원가입',
     forgot: '비밀번호를 잊으셨나요?',
     notices: {
-      signedUp: '가입했습니다. 로그인해 주세요.',
       passwordReset: '비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.',
       sessionEnded: '로그인이 끝났습니다. 다른 곳에서 비밀번호를 바꿨거나 오래 쓰지 않으면 이렇게 됩니다. 다시 로그인해 주세요.',
     },
@@ -175,12 +175,30 @@ export const ko = {
   signUp: {
     title: '회원가입',
     description: '차량 한 대만 있으면 바로 시작할 수 있습니다.',
+    /** 위 설명과 다른 정보. 칸에 포커스가 가면 낭독기는 이것만 읽음 */
+    hint: '이 주소로 가입 링크를 보냅니다. 비밀번호는 링크에서 정합니다.',
     submit: '회원가입',
-    submitting: '가입 중…',
+    submitting: '보내는 중…',
     failed: '회원가입에 실패했습니다.',
+    sent: (email: string) => `${email} 로 가입 링크를 보냈습니다. 메일의 링크를 눌러 가입을 마쳐 주세요.`,
+    sentDetail:
+      '링크는 24시간 동안만 쓸 수 있고, 한 번 쓰면 사라집니다. 메일이 오지 않으면 스팸함을 확인하거나 잠시 후 다시 요청해 주세요.',
+    otherEmail: '다른 주소로 가입하기',
     haveAccount: '이미 계정이 있으신가요?',
     login: '로그인',
     agreement: (terms: string, privacy: string) => `가입하면 ${terms}과 ${privacy}에 동의하게 됩니다.`,
+  },
+
+  signUpComplete: {
+    title: '가입 마치기',
+    description: '비밀번호와 닉네임을 정하면 바로 시작합니다.',
+    noTokenDescription: '메일로 받은 링크에서만 들어올 수 있습니다.',
+    invalidLink: '가입 링크가 올바르지 않습니다.',
+    invalidLinkDetail: '메일에 있는 링크를 그대로 눌러 주세요. 링크가 만료됐다면 다시 가입하면 새 링크를 보냅니다.',
+    signUpAgain: '다시 가입하기',
+    submit: '가입 완료',
+    submitting: '가입 중…',
+    failed: '가입을 마치지 못했습니다.',
   },
 
   forgotPassword: {

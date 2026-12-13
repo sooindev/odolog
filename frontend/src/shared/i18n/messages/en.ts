@@ -94,6 +94,7 @@ export const en: Messages = {
       LOGIN_FAILED: 'Wrong email or password.',
       WRONG_PASSWORD: 'Your current password is incorrect.',
       RESET_LINK_INVALID: 'This link has expired or was already used. Please request a new one.',
+      SIGNUP_LINK_INVALID: 'This sign-up link has expired or was already used. Please sign up again.',
       FORBIDDEN: 'You don’t have access to that.',
       CSRF_REJECTED: 'We couldn’t verify this request. Refresh the page and try again.',
       VEHICLE_NOT_FOUND: 'Vehicle not found.',
@@ -168,7 +169,6 @@ export const en: Messages = {
     signUp: 'Sign up',
     forgot: 'Forgot your password?',
     notices: {
-      signedUp: 'Your account is ready. Please log in.',
       passwordReset: 'Password changed. Log in with your new password.',
       sessionEnded: 'You’ve been logged out — your password was changed elsewhere, or the session expired. Please log in again.',
     },
@@ -177,12 +177,29 @@ export const en: Messages = {
   signUp: {
     title: 'Sign up',
     description: 'All you need is one car.',
+    hint: 'We’ll email a sign-up link here. You’ll choose your password from the link.',
     submit: 'Create account',
-    submitting: 'Creating…',
+    submitting: 'Sending…',
     failed: 'Couldn’t create your account.',
+    sent: (email: string) => `We’ve sent a sign-up link to ${email}. Open it to finish signing up.`,
+    sentDetail:
+      'The link works for 24 hours and only once. If nothing arrives, check your spam folder or try again in a little while.',
+    otherEmail: 'Use a different email',
     haveAccount: 'Already have an account?',
     login: 'Log in',
     agreement: (terms: string, privacy: string) => `By signing up you agree to the ${terms} and the ${privacy} Policy.`,
+  },
+
+  signUpComplete: {
+    title: 'Finish signing up',
+    description: 'Choose a password and a nickname, and you’re in.',
+    noTokenDescription: 'You can only get here from the link in your email.',
+    invalidLink: 'This sign-up link isn’t valid.',
+    invalidLinkDetail: 'Open the link exactly as it appears in the email. If it has expired, sign up again for a new one.',
+    signUpAgain: 'Sign up again',
+    submit: 'Finish signing up',
+    submitting: 'Creating…',
+    failed: 'Couldn’t finish signing up.',
   },
 
   forgotPassword: {

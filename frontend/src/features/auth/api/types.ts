@@ -2,9 +2,15 @@
 
 import type { Language, Preferences, UnitSystem } from '@/shared/lib/preferences'
 
-/** 설정 넷은 선택. 화면이 브라우저 값으로 채움 */
-export interface SignUpRequest extends Preferences {
+/** 가입 확인 링크 요청. 가입 여부와 무관하게 같은 응답. 언어는 메일의 언어 */
+export interface SignUpVerificationRequest {
   email: string
+  language?: Language
+}
+
+/** 가입 완료. 주소는 링크의 토큰이 정함. 설정 넷은 선택, 화면이 브라우저 값으로 채움 */
+export interface SignUpRequest extends Preferences {
+  token: string
   password: string
   nickname: string
 }

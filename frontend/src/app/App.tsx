@@ -14,6 +14,9 @@ import { LoadingText } from '@/shared/ui/state'
 // 화면 파일은 이름으로 내보내서 lazy 가 원하는 default 로 바꿔 줌
 const LegalPage = lazy(() => import('@/app/LegalPage').then((m) => ({ default: m.LegalPage })))
 const SignUpPage = lazy(() => import('@/features/auth/pages/SignUpPage').then((m) => ({ default: m.SignUpPage })))
+const SignUpCompletePage = lazy(() =>
+  import('@/features/auth/pages/SignUpCompletePage').then((m) => ({ default: m.SignUpCompletePage })),
+)
 const ForgotPasswordPage = lazy(() =>
   import('@/features/auth/pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })),
 )
@@ -82,6 +85,7 @@ function App() {
                 <Route element={<AuthLayout />}>
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/signup" element={<SignUpPage />} />
+                  <Route path="/signup/complete" element={<SignUpCompletePage />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                 </Route>

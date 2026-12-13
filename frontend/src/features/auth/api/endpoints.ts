@@ -4,6 +4,7 @@ import type {
   PasswordResetRequest,
   LoginRequest,
   SignUpRequest,
+  SignUpVerificationRequest,
   UserResponse,
   WithdrawRequest,
 } from '@/features/auth/api/types'
@@ -15,7 +16,12 @@ export function fetchMe() {
   return api.get<UserResponse>('/api/users/me')
 }
 
-/** 가입은 세션을 만들지 않음. 호출부에서 로그인까지 */
+// 204. 가입 여부와 무관. 이미 가입된 주소면 서버가 그 주소로 안내 메일만
+export function requestSignUpVerification(request: SignUpVerificationRequest) {
+  return api.post<void>('/api/users/signup-verification', request)
+}
+
+/** 링크의 토큰으로 가입 완료. 서버가 세션까지 만듦 */
 export function signUp(request: SignUpRequest) {
   return api.post<UserResponse>('/api/users', request)
 }

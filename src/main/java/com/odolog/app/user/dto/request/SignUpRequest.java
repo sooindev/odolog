@@ -4,18 +4,17 @@ import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.common.validation.MaxBytes;
 import com.odolog.app.user.domain.Language;
 import com.odolog.app.user.domain.UnitSystem;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/** 가입 완료. 이메일은 받지 않음, 링크의 토큰이 정함 */
 public record SignUpRequest(
 
+        // 발급 토큰은 43자. 넉넉히 두되 수 MB 를 해시하지 않게
         @NotBlank
-        @Email
-        @Size(max = InputLimits.MAX_EMAIL_LENGTH)
-        @Pattern(regexp = InputLimits.EMAIL_CHARS)
-        String email,
+        @Size(max = 100)
+        String token,
 
         // 바이트 기준 상한. BCrypt 72바이트, 글자 수 기준이면 한글에서 초과
         @NotBlank

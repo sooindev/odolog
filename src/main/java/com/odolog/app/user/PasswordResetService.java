@@ -23,14 +23,8 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Optional;
 import java.util.concurrent.Semaphore;
 
@@ -62,7 +56,6 @@ public class PasswordResetService {
     private final TransactionTemplate transactionTemplate;
     private final Semaphore pending = new Semaphore(MAX_PENDING);
     private final PasswordEncoder passwordEncoder;
-    private final SecureRandom random = new SecureRandom();
     private final Clock clock;
 
     // 스프링이 쓸 생성자 지정. 아래 생성자는 테스트의 시계 주입용
@@ -172,9 +165,9 @@ public class PasswordResetService {
         // 재발급 시 이전 토큰 폐기
         tokenRepository.deleteByUserId(user.getId());
 
-        String token = generateToken();
+        String token = LinkToken.generate();
         LocalDateTime expiresAt = LocalDateTime.now(clock).plusMinutes(VALID_MINUTES);
-        tokenRepository.save(new PasswordResetToken(user, hash(token), expiresAt));
+        tokenRepository.save(new PasswordResetToken(user, LinkToken.hash(token), expiresAt));
 
         try {
             mailer.send(user.getEmail(), token, VALID_MINUTES, user.getLanguage());
@@ -190,7 +183,7 @@ public class PasswordResetService {
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void confirm(PasswordResetConfirmRequest request) {
-        String tokenHash = hash(request.token());
+        String tokenHash = LinkToken.hash(request.token());
 
         // 주인 확인은 잠금 없이 따로. 잠그는 트랜잭션의 첫 조회가 사용자 행 잠금이 되게
         // 쓸 수 없는 토큰은 BCrypt 전에 거절
@@ -243,27 +236,5 @@ public class PasswordResetService {
                 action.run();
             }
         });
-    }
-
-    /** 256비트 난수 */
-    private String generateToken() {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
-
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    /**
-     * SHA-256. 256비트 난수라 사전 공격 대상 아님
-     * BCrypt 는 같은 값도 매번 다른 해시라 조회 키 불가
-     */
-    private String hash(String token) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-
-            return HexFormat.of().formatHex(digest.digest(token.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 을 쓸 수 없습니다", e);
-        }
     }
 }

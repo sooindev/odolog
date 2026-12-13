@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 
 import type {
   LoginRequest,
+  SignUpRequest,
   UserResponse,
   WithdrawRequest,
 } from '@/features/auth/api/types'
@@ -18,6 +19,8 @@ export interface AuthContextValue {
   /** 로그인 화면이 끊김 안내를 보여 준 뒤 끔 */
   acknowledgeSessionEnded: () => void
   login: (request: LoginRequest) => Promise<void>
+  /** 메일 링크로 가입 완료. 서버가 세션을 만들어 로그인과 같은 상태가 됨 */
+  completeSignUp: (request: SignUpRequest) => Promise<void>
   /**
    * 로그아웃. 성공 시 leave 로 이동하며 로그인 상태 제거
    * 서버 세션을 못 끊었으면(네트워크 등) 던지고 로그인 상태 유지

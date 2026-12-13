@@ -1,6 +1,7 @@
 package com.odolog.app.user;
 
 import com.odolog.app.user.domain.PasswordResetToken;
+import com.odolog.app.user.domain.SignUpToken;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.user.dto.request.ChangePasswordRequest;
 import com.odolog.app.user.dto.request.LoginRequest;
@@ -47,6 +48,12 @@ class UserServiceTransactionTest {
     @Autowired
     private PasswordResetTokenRepository passwordResetTokenRepository;
 
+    @Autowired
+    private SignUpService signUpService;
+
+    @Autowired
+    private SignUpTokenRepository signUpTokenRepository;
+
     @MockitoSpyBean
     private PasswordEncoder passwordEncoder;
 
@@ -67,23 +74,28 @@ class UserServiceTransactionTest {
 
     @AfterEach
     void tearDown() {
+        signUpTokenRepository.deleteAll();
         passwordResetTokenRepository.deleteAll();
         userRepository.deleteAll();
     }
 
     @Test
-    @DisplayName("회원가입의 BCrypt 는 트랜잭션 밖이다")
-    void signUpHashesOutsideTransaction() {
-        userService.signUp(new SignUpRequest("signup@odolog.com", "password1234", "가입자", null, null, null, null));
+    @DisplayName("가입 완료의 BCrypt 는 트랜잭션 밖이다")
+    void signUpHashesOutsideTransaction() throws Exception {
+        signUpTokenRepository.save(new SignUpToken("signup@odolog.com", sha256("raw-token"), LocalDateTime.now().plusHours(1)));
+
+        signUpService.complete(new SignUpRequest("raw-token", "password1234", "가입자", null, null, null, null));
 
         assertThat(inTransaction).containsExactly(false);
         assertThat(userRepository.findByEmail("signup@odolog.com")).isPresent();
+        // 쓴 링크는 지움
+        assertThat(signUpTokenRepository.count()).isZero();
     }
 
     @Test
     @DisplayName("비밀번호 변경의 BCrypt 셋은 트랜잭션 밖이다")
     void changePasswordHashesOutsideTransaction() {
-        User user = userService.signUp(new SignUpRequest("change@odolog.com", "password1234", "변경자", null, null, null, null));
+        User user = saveUser("change@odolog.com", "변경자");
         inTransaction.clear();
 
         userService.changePassword(user.getId(), new ChangePasswordRequest("password1234", "newpassword1234"));
@@ -94,7 +106,7 @@ class UserServiceTransactionTest {
     @Test
     @DisplayName("로그인의 BCrypt 는 트랜잭션 밖이다")
     void loginMatchesOutsideTransaction() {
-        userService.signUp(new SignUpRequest("login@odolog.com", "password1234", "로그인", null, null, null, null));
+        saveUser("login@odolog.com", "로그인");
         inTransaction.clear();
 
         userService.login(new LoginRequest("login@odolog.com", "password1234"), "127.0.0.1");
@@ -105,13 +117,20 @@ class UserServiceTransactionTest {
     @Test
     @DisplayName("재설정 확정의 BCrypt 는 트랜잭션 밖이다")
     void resetConfirmHashesOutsideTransaction() throws Exception {
-        User user = userService.signUp(new SignUpRequest("reset@odolog.com", "password1234", "재설정", null, null, null, null));
+        User user = saveUser("reset@odolog.com", "재설정");
         passwordResetTokenRepository.save(new PasswordResetToken(user, sha256("raw-token"), LocalDateTime.now().plusMinutes(10)));
         inTransaction.clear();
 
         passwordResetService.confirm(new PasswordResetConfirmRequest("raw-token", "newpassword1234"));
 
         assertThat(inTransaction).containsExactly(false);
+    }
+
+    /** 가입은 메일 링크를 거쳐서라 준비 단계는 바로 저장. BCrypt 기록은 지움 */
+    private User saveUser(String email, String nickname) {
+        User user = userRepository.save(new User(email, passwordEncoder.encode("password1234"), nickname));
+        inTransaction.clear();
+        return user;
     }
 
     private static String sha256(String raw) throws Exception {

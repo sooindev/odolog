@@ -3,7 +3,6 @@ package com.odolog.app.user;
 import com.odolog.app.common.auth.LoginAttemptLimiter;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
-import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.validation.InputText;
 import com.odolog.app.user.domain.Language;
@@ -11,7 +10,6 @@ import com.odolog.app.user.domain.UnitSystem;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.user.dto.request.ChangePasswordRequest;
 import com.odolog.app.user.dto.request.LoginRequest;
-import com.odolog.app.user.dto.request.SignUpRequest;
 import com.odolog.app.user.dto.request.UpdateProfileRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -52,22 +50,8 @@ public class UserService {
         this.dummyHash = passwordEncoder.encode("no-such-account");
     }
 
-    /** BCrypt 는 트랜잭션 밖. 저장은 리포지토리의 트랜잭션, 동시 가입은 이메일 유니크가 409 로 막음 */
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public User signUp(SignUpRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
-            throw new ConflictException(ErrorCode.EMAIL_DUPLICATE, "이미 가입된 이메일입니다: " + request.email());
-        }
-
-        String encodedPassword = passwordEncoder.encode(request.password());
-        User user = new User(request.email(), encodedPassword, InputText.required(request.nickname(), "nickname"));
-        applySettings(user, request.language(), request.timeZone(), request.currency(), request.unitSystem());
-
-        return userRepository.save(user);
-    }
-
-    /** null 이 아닌 설정만 반영. 가입·프로필 수정 공용 */
-    private void applySettings(User user, Language language, String timeZone,
+    /** null 이 아닌 설정만 반영. 가입 완료(SignUpService)·프로필 수정 공용 */
+    static void applySettings(User user, Language language, String timeZone,
                                String currency, UnitSystem unitSystem) {
         if (language != null) {
             user.changeLanguage(language);

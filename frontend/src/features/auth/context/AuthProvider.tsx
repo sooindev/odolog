@@ -8,10 +8,12 @@ import {
   fetchMe,
   login as requestLogin,
   logout as requestLogout,
+  signUp as requestSignUp,
   withdraw as requestWithdraw,
 } from '@/features/auth/api/endpoints'
 import type {
   LoginRequest,
+  SignUpRequest,
   UserResponse,
   WithdrawRequest,
 } from '@/features/auth/api/types'
@@ -67,8 +69,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
   }, [queryClient])
 
-  const login = useCallback(async (request: LoginRequest) => {
-    const me = await requestLogin(request)
+  // 새 세션의 사용자로 교체. 로그인·가입 완료 공용
+  const adopt = useCallback((me: UserResponse) => {
     sessionDecided.current = true
     // 다른 계정으로 바꿔 로그인해도 앞 계정의 캐시가 남지 않게
     queryClient.clear()
@@ -76,6 +78,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setEndedEmail(null)
     setUser(me)
   }, [queryClient])
+
+  const login = useCallback(async (request: LoginRequest) => {
+    adopt(await requestLogin(request))
+  }, [adopt])
+
+  const completeSignUp = useCallback(async (request: SignUpRequest) => {
+    adopt(await requestSignUp(request))
+  }, [adopt])
 
   // 서버 세션이 남았을 수 있으면(네트워크 등) 던지고 로그인 상태 유지. 화면만 비우면 새로고침 때 다시 로그인된 채
   // 401 은 이미 끊긴 세션이라 성공으로 봄
@@ -128,12 +138,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionEnded,
       endedEmail,
       login,
+      completeSignUp,
       logout,
       withdraw,
       acknowledgeSessionEnded,
       replaceUser: setUser,
     }),
-    [user, loading, sessionEnded, endedEmail, login, logout, withdraw, acknowledgeSessionEnded],
+    [user, loading, sessionEnded, endedEmail, login, completeSignUp, logout, withdraw, acknowledgeSessionEnded],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

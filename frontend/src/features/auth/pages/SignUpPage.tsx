@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { Button } from '@/shared/ui/base/button'
@@ -8,21 +8,19 @@ import { Card, CardContent } from '@/shared/ui/base/card'
 import { Field } from '@/shared/ui/form/field'
 import { Input } from '@/shared/ui/base/input'
 import { FormActions, Page } from '@/shared/ui/layout/page'
-import { ErrorText, LoadingText } from '@/shared/ui/state'
+import { ErrorText, LoadingText, NoticeText } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
-import { MAX_EMAIL_LENGTH, MAX_NICKNAME_LENGTH, MAX_PASSWORD_BYTES, passwordHint } from '@/shared/lib/limits'
-import { signUp } from '@/features/auth/api/endpoints'
+import { MAX_EMAIL_LENGTH } from '@/shared/lib/limits'
+import { requestSignUpVerification } from '@/features/auth/api/endpoints'
 
 export function SignUpPage() {
-  const { user, loading, login } = useAuth()
-  // 로그인 전 화면이 쓰던 설정 그대로. 추정 못 한 값의 대비책까지 같아야 가입 뒤 단위·통화가 안 바뀜
-  const { t, language, timeZone, currency, unitSystem } = useI18n()
-  const navigate = useNavigate()
+  const { user, loading } = useAuth()
+  const { t, language } = useI18n()
 
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [nickname, setNickname] = useState('')
+  // 보낸 주소. 있으면 폼 대신 메일 확인 안내
+  const [sentTo, setSentTo] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -31,7 +29,7 @@ export function SignUpPage() {
     return <LoadingText className="justify-center py-24" />
   }
 
-  // 이미 로그인했으면 가입 폼 대신 목록으로. 가입하면 말없이 새 계정으로 바뀜
+  // 이미 로그인했으면 가입 폼 대신 목록으로
   if (user !== null) {
     return <Navigate to="/vehicles" replace />
   }
@@ -42,21 +40,14 @@ export function SignUpPage() {
     setPending(true)
 
     try {
-      // 설정은 입력칸 없이 지금 화면의 값
-      await signUp({ email, password, nickname, language, timeZone, currency, unitSystem })
+      // 메일은 지금 화면의 언어로. 이미 가입된 주소여도 같은 응답
+      await requestSignUpVerification({ email, language })
+      setSentTo(email)
     } catch (caught) {
-      // 409 = 이메일 중복, 400 = 검증 실패
+      // 400 = 검증 실패, 429 = 요청 과다
       setError(errorMessage(caught, t, t.signUp.failed))
+    } finally {
       setPending(false)
-      return
-    }
-
-    // 가입은 세션을 만들지 않아 로그인까지 이어서. 로그인 실패는 가입 실패와 별도 처리
-    try {
-      await login({ email, password })
-      navigate('/vehicles', { replace: true })
-    } catch {
-      navigate('/login', { replace: true, state: { notice: 'signedUp' } })
     }
   }
 
@@ -66,59 +57,46 @@ export function SignUpPage() {
       <div className="flex flex-col gap-6">
         <Card>
           <CardContent>
-            <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-              <Field label={t.common.email} htmlFor="email">
-                <Input
-                  id="email"
-                  type="email"
-                  required
-                  maxLength={MAX_EMAIL_LENGTH}
-                  autoComplete="email"
-                  placeholder={t.common.emailPlaceholder}
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-              </Field>
+            {sentTo !== null ? (
+              <div className="flex flex-col gap-4">
+                {/* 가입 여부 비공개. 이미 가입된 주소도 같은 안내 */}
+                <NoticeText message={t.signUp.sent(sentTo)} />
+                <p className="text-caption leading-relaxed text-muted-foreground">{t.signUp.sentDetail}</p>
+                <FormActions>
+                  <Button variant="secondary" onClick={() => setSentTo(null)}>
+                    {t.signUp.otherEmail}
+                  </Button>
+                </FormActions>
+              </div>
+            ) : (
+              <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+                <Field label={t.common.email} htmlFor="email" hint={t.signUp.hint}>
+                  <Input
+                    id="email"
+                    type="email"
+                    required
+                    maxLength={MAX_EMAIL_LENGTH}
+                    autoComplete="email"
+                    placeholder={t.common.emailPlaceholder}
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </Field>
 
-              {/* 규칙 안내를 미리 */}
-              <Field label={t.common.password} htmlFor="password" hint={passwordHint(password, t)}>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  minLength={8}
-                  // 글자 수 상한은 대략적인 천장. 실제 판정은 hint 와 서버 @MaxBytes
-                  maxLength={MAX_PASSWORD_BYTES}
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-              </Field>
+                {error !== null && <ErrorText message={error} />}
 
-              <Field label={t.common.nickname} htmlFor="nickname">
-                <Input
-                  id="nickname"
-                  required
-                  maxLength={MAX_NICKNAME_LENGTH}
-                  autoComplete="nickname"
-                  value={nickname}
-                  onChange={(event) => setNickname(event.target.value)}
-                />
-              </Field>
+                <FormActions>
+                  <Button type="submit" disabled={pending}>
+                    {pending ? t.signUp.submitting : t.signUp.submit}
+                  </Button>
+                </FormActions>
 
-              {error !== null && <ErrorText message={error} />}
-
-              <FormActions>
-                <Button type="submit" disabled={pending}>
-                  {pending ? t.signUp.submitting : t.signUp.submit}
-                </Button>
-              </FormActions>
-
-              {/* 가입 전에 읽을 수 있게 버튼 바로 아래 */}
-              <p className="text-caption leading-relaxed text-muted-foreground">
-                <AgreementLine />
-              </p>
-            </form>
+                {/* 가입 전에 읽을 수 있게 버튼 바로 아래 */}
+                <p className="text-caption leading-relaxed text-muted-foreground">
+                  <AgreementLine />
+                </p>
+              </form>
+            )}
           </CardContent>
         </Card>
 
