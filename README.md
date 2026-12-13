@@ -4,11 +4,11 @@
 **다음 정비 시점**(주행거리 기준·날짜 기준)이 계산된다.
 
 Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인증은 **세션 쿠키**다.
-한국어·영어 두 벌이고, 계정마다 언어·시간대·통화·단위(km/L · L/100km · mpg)를 따로 가진다.
+화면은 한국어·영어·일본어·중국어(간체)이고, 계정마다 언어·시간대·통화·단위(km/L · L/100km · mpg)를 따로 가진다.
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 30개 · 화면 13 라우트가 동작하고, 테스트 666개(백엔드 499 · 프론트 167)와 실제 브라우저 E2E 24개가 통과한다.
+백엔드 API 30개 · 화면 13 라우트가 동작하고, 테스트 670개(백엔드 501 · 프론트 169)와 실제 브라우저 E2E 26개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -131,7 +131,7 @@ erDiagram
         varchar email UK "로그인 아이디, ASCII 만"
         varchar password "BCrypt 해시"
         varchar nickname
-        varchar language "KO 또는 EN"
+        varchar language "KO·EN·JA·ZH"
         varchar time_zone "오늘 판정 기준"
         varchar currency "새 기록에 붙는 통화"
         varchar unit_system "KM_PER_L 등 넷"
@@ -251,7 +251,7 @@ flowchart TB
 로그인했는데 차가 없으면 등록 권유, 차가 있으면 대시보드. 화면은 라우트 단위로 나눠 받는다 — 첫 화면에 필요한 것만 먼저 내려온다(`App.tsx` 의 `lazy`).
 
 언어는 처음엔 브라우저에서 추정하고, **헤더의 지구본 메뉴**(`LanguageMenu`)로 언제든 바꾼다. 버튼은 지구본과 지금 언어를 보이고,
-펼치면 언어마다 **자기 글자로**(`한국어`·`English`) 나온다 — 지금 화면 언어를 못 읽어도 자기 언어 이름은 읽는다. 이름표(`언어 · Language`)도 두 언어를 함께 적는다.
+펼치면 언어마다 **자기 글자로**(`한국어`·`English`·`日本語`·`简体中文`) 나온다 — 지금 화면 언어를 못 읽어도 자기 언어 이름은 읽는다. 이름표(`언어 · Language`)도 두 언어를 함께 적는다.
 로그인 전에 고르면 브라우저에 남고(`odolog-language`), 그대로 가입하면 가입 메일과 계정의 언어가 된다. 로그인 뒤에는 같은 자리에서 고르면 계정 설정에 바로 저장된다.
 로그아웃해도 마지막 계정의 언어가 유지된다(`I18nProvider`)
 
@@ -501,7 +501,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 
 **오류가 응답이 되는 과정**: 서비스가 `throw new ResourceNotFoundException(ErrorCode.VEHICLE_NOT_FOUND, "…")` →
 `GlobalExceptionHandler` 가 받아 404 와 `{"code":"VEHICLE_NOT_FOUND","message":"…"}` 로 → 화면이 `code` 로 사전에서 "존재하지 않는 차량입니다."를 고른다.
-오류 코드를 더하면 세 곳을 같이 고친다(백엔드 `ErrorCode`, 프론트 `ERROR_CODES`, 사전 두 벌) — 빠지면 테스트가 잡는다.
+오류 코드를 더하면 세 곳을 같이 고친다(백엔드 `ErrorCode`, 프론트 `ERROR_CODES`, 사전 네 벌) — 빠지면 테스트가 잡는다.
 
 ### 프론트엔드 — 폴더별
 
@@ -516,7 +516,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `features/fuel/` | 주유 목록·폼, 연비 카드(자기 라우트 없음) |
 | `features/summary/` | 홈 대시보드와 차트(라이브러리 없이 HTML/CSS) |
 | `shared/api/` | `client.ts`(fetch 래퍼 — 쿠키 포함, CSRF 헤더, 오류를 `ApiError` 로, 401 전역 처리), `queryKeys.ts`(캐시 키와 "저장 뒤 다시 읽을 것") |
-| `shared/i18n/` | 사전 두 벌(`messages/ko.ts`·`en.ts`), `useI18n`(`t` 문구, `f` 숫자·날짜·거리·연비·금액 표기), `errorMessage`(오류 코드 → 문구) |
+| `shared/i18n/` | 사전 네 벌(`messages/ko.ts`·`en.ts`·`ja.ts`·`zh.ts` — 일본어·중국어는 고를 때 받음), 언어 표(`languages.ts`), `useI18n`(`t` 문구, `f` 숫자·날짜·거리·연비·금액 표기), `errorMessage`(오류 코드 → 문구) |
 | `shared/lib/` | 단위 변환(`units`), 통화 소수 자리(`money`), 표기(`format`), 상한(`limits` — 서버와 같은 숫자), 훅(`useRecordList`·`useShownPage` 등) |
 | `shared/theme/`·`shared/ui/` | 라이트/다크/시스템 테마, 버튼·입력칸·카드 같은 공용 부품(shadcn 기반) |
 
@@ -620,9 +620,9 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 499개
-cd frontend && npm run test     # 프론트 167개 (vitest)
-cd frontend && npm run e2e      # 실제 브라우저 24개 (Playwright). 처음엔 npx playwright install chromium
+./gradlew test                  # 백엔드 501개
+cd frontend && npm run test     # 프론트 169개 (vitest)
+cd frontend && npm run e2e      # 실제 브라우저 26개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)
 ```

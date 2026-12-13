@@ -81,6 +81,21 @@ class SignUpMailerTest {
     }
 
     @Test
+    @DisplayName("모든 언어의 메일에 그 언어의 제목과 유효 시간, 가입 링크·로그인 주소가 실린다")
+    void composesEveryLanguage() {
+        for (Language language : Language.values()) {
+            SimpleMailMessage verification = mailer.composeVerification("new@odolog.com", "a+b", 24, language);
+            SimpleMailMessage already = mailer.composeAlreadyRegistered("me@odolog.com", language);
+
+            assertThat(verification.getSubject()).as(language.name()).startsWith("[").isNotBlank();
+            assertThat(verification.getText()).as(language.name())
+                    .contains("24", "http://localhost:5173/signup/complete?token=a%2Bb");
+            assertThat(already.getText()).as(language.name())
+                    .contains("http://localhost:5173/login", "http://localhost:5173/forgot-password");
+        }
+    }
+
+    @Test
     @DisplayName("이미 가입된 주소의 안내 메일에는 가입 링크가 없고 로그인·재설정으로 안내한다")
     void composesAlreadyRegistered() {
         SimpleMailMessage korean = mailer.composeAlreadyRegistered("me@odolog.com", Language.KO);

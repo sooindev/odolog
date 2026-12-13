@@ -34,14 +34,18 @@ export function createFormatter(settings: FormatSettings) {
     ).format(value)
   }
 
-  // 한국어는 붙여 씀(45,000km). 영어는 띄움(45,000 mi)
+  // 한국어·일본어·중국어는 붙여 씀(45,000km). 영어는 띄움(45,000 mi)
   function withUnit(value: string, unit: string) {
-    return language === 'KO' ? `${value}${unit}` : `${value} ${unit}`
+    return language === 'EN' ? `${value} ${unit}` : `${value}${unit}`
   }
 
   // 원화를 한국어로 볼 때만 "50,000원". 그 밖은 Intl 기호(₩50,000·$45.67)
-  function wonStyle(currency: string) {
-    return language === 'KO' && currency === 'KRW'
+  // 자기 나라 돈을 자기 말로 볼 때만 숫자 뒤 글자(50,000원 · 8,000円). 그 밖은 Intl 기호(₩50,000·$45.67·¥80.00)
+  // 위안은 소수 둘째 자리까지라 '8,000.00元' 이 어색해 기호 그대로
+  function nativeUnit(currency: string) {
+    if (language === 'KO' && currency === 'KRW') return '원'
+    if (language === 'JA' && currency === 'JPY') return '円'
+    return undefined
   }
 
   function compact(value: number) {
@@ -90,8 +94,9 @@ export function createFormatter(settings: FormatSettings) {
 
     /** 최소 단위 금액. 통화 생략 시 사용자 통화 */
     money: (minor: number, currency = settings.currency) => {
-      if (wonStyle(currency)) {
-        return `${number(minor)}원`
+      const unit = nativeUnit(currency)
+      if (unit !== undefined) {
+        return `${number(minor)}${unit}`
       }
       // 소수 자리는 우리 표로. 브라우저 기본값을 쓰면 IDR 이 반올림돼 저장값과 다르게 보임
       const digits = fractionDigits(currency)
@@ -106,7 +111,7 @@ export function createFormatter(settings: FormatSettings) {
     /** 히어로 숫자와 작은 단위를 따로 그릴 때 */
     moneyParts: (minor: number, currency = settings.currency) => ({
       value: number(fromMinor(minor, currency), fractionDigits(currency)),
-      unit: wonStyle(currency) ? '원' : currency,
+      unit: nativeUnit(currency) ?? currency,
     }),
 
     /** 차트 축 눈금. 최소 단위를 주 단위로 바꿔 줄임 */

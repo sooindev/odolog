@@ -3,16 +3,16 @@ import type { ReactNode } from 'react'
 
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { I18nContext } from '@/shared/i18n/I18nContext'
-import { en } from '@/shared/i18n/messages/en'
-import { ko } from '@/shared/i18n/messages/ko'
+import { LANGUAGE_INFO, bundledMessages, loadMessages } from '@/shared/i18n/languages'
+import type { Messages } from '@/shared/i18n/messages/ko'
 import { createFormatter } from '@/shared/lib/format'
 import { detectPreferences, readStoredLanguage, storeLanguage } from '@/shared/lib/preferences'
 import type { Language } from '@/shared/lib/preferences'
 
 /** 브라우저 태그가 같은 언어면 그 지역 표기(en-GB 의 날짜 순서)를 살림 */
 function localeFor(language: Language, browserTag: string) {
-  const wanted = language === 'KO' ? 'ko' : 'en'
-  return browserTag.toLowerCase().startsWith(wanted) ? browserTag : language === 'KO' ? 'ko-KR' : 'en-US'
+  const { tag, locale } = LANGUAGE_INFO[language]
+  return browserTag.toLowerCase().startsWith(tag) ? browserTag : locale
 }
 
 /**
@@ -45,29 +45,57 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const language = accountLanguage ?? chosen ?? detected.language ?? 'EN'
   const timeZone = user?.timeZone ?? detected.timeZone ?? 'UTC'
   // 추정 못 한 지역은 언어의 기본 조합
-  const currency = user?.currency ?? detected.currency ?? (language === 'KO' ? 'KRW' : 'USD')
-  const unitSystem = user?.unitSystem ?? detected.unitSystem ?? (language === 'KO' ? 'KM_PER_L' : 'L_PER_100KM')
+  const currency = user?.currency ?? detected.currency ?? LANGUAGE_INFO[language].currency
+  const unitSystem = user?.unitSystem ?? detected.unitSystem ?? LANGUAGE_INFO[language].unitSystem
 
+  // 첫 번들 밖의 사전은 고를 때 받음. 받는 동안은 앞서 보이던 사전 그대로(빈 화면 대신)
+  const [loaded, setLoaded] = useState<Partial<Record<Language, Messages>>>(bundledMessages)
+  const ready = loaded[language]
+  const [shown, setShown] = useState<{ language: Language; t: Messages } | undefined>(
+    ready === undefined ? undefined : { language, t: ready },
+  )
+  if (ready !== undefined && (shown?.language !== language || shown.t !== ready)) {
+    setShown({ language, t: ready })
+  }
+  useEffect(() => {
+    if (ready !== undefined) return
+    let current = true
+    void loadMessages(language).then((messages) => {
+      if (current) setLoaded((before) => ({ ...before, [language]: messages }))
+    })
+    return () => {
+      current = false
+    }
+  }, [language, ready])
+
+  // 말(사전)과 표기(단위 띄어쓰기·로케일)는 같은 언어로. 받는 동안 둘이 갈리지 않게
+  const shownLanguage = shown?.language
+  const shownT = shown?.t
   const value = useMemo(() => {
-    const locale = localeFor(language, navigator.language)
+    if (shownLanguage === undefined || shownT === undefined) return undefined
+    const locale = localeFor(shownLanguage, navigator.language)
     return {
-      language,
+      language: shownLanguage,
       locale,
       timeZone,
       currency,
       unitSystem,
-      t: language === 'KO' ? ko : en,
-      f: createFormatter({ locale, language, unitSystem, currency }),
+      t: shownT,
+      f: createFormatter({ locale, language: shownLanguage, unitSystem, currency }),
       chooseLanguage,
     }
-  }, [language, timeZone, currency, unitSystem, chooseLanguage])
+  }, [shownLanguage, shownT, timeZone, currency, unitSystem, chooseLanguage])
 
-  // 문서 언어·제목. 스크린리더 발음과 번역 제안의 기준
+  // 문서 언어·제목. 스크린리더 발음과 번역 제안, 한자 글꼴의 기준
   useEffect(() => {
-    document.documentElement.lang = language === 'KO' ? 'ko' : 'en'
+    if (value === undefined) return
+    document.documentElement.lang = LANGUAGE_INFO[value.language].tag
     document.title = value.t.app.name
     document.querySelector('meta[name="description"]')?.setAttribute('content', value.t.app.description)
-  }, [language, value.t])
+  }, [value])
+
+  // 첫 화면이 아직 받지 못한 언어일 때만. 아주 잠깐
+  if (value === undefined) return null
 
   return <I18nContext value={value}>{children}</I18nContext>
 }

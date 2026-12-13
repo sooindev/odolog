@@ -9,7 +9,9 @@ import jakarta.persistence.AttributeConverter;
 public enum Language {
 
     KO,
-    EN;
+    EN,
+    JA,
+    ZH;
 
     /** 이름 그대로 문자열 저장. CHECK 제약 없는 varchar 를 얻기 위한 변환기 */
     public static class Converter implements AttributeConverter<Language, String> {

@@ -8,7 +8,7 @@ import { useAuth } from '@/features/auth/context/AuthContext'
 import { queryKeys } from '@/shared/api/queryKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { useDialog } from '@/shared/ui/dialog/dialog-context'
-import { LANGUAGES } from '@/shared/i18n/languages'
+import { LANGUAGE_INFO, LANGUAGES } from '@/shared/i18n/languages'
 import type { Language } from '@/shared/lib/preferences'
 import { cn } from '@/shared/ui/cn'
 
@@ -71,7 +71,7 @@ export function LanguageMenu({ className }: { className?: string }) {
                   value={code}
                   closeOnClick
                   // 언어 이름은 그 언어로 읽게
-                  lang={code === 'KO' ? 'ko' : 'en'}
+                  lang={LANGUAGE_INFO[code].tag}
                   className="flex cursor-default items-center justify-between gap-6 rounded-xl px-3 py-2 outline-none select-none data-[highlighted]:bg-glass-control-hover data-[highlighted]:text-strong"
                 >
                   {t.languages[code]}

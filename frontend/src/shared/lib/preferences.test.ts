@@ -23,6 +23,19 @@ describe('브라우저 설정 추정', () => {
     })
   })
 
+  it('일본어·중국어는 그 언어, 번역이 없는 언어는 영어', () => {
+    expect(preferencesFrom('ja-JP', 'Asia/Tokyo')).toEqual({
+      language: 'JA',
+      timeZone: 'Asia/Tokyo',
+      currency: 'JPY',
+      unitSystem: 'KM_PER_L',
+    })
+    expect(preferencesFrom('zh-CN', 'Asia/Shanghai')).toMatchObject({ language: 'ZH', currency: 'CNY' })
+    // 번체 지역도 간체 화면. 통화는 그 지역
+    expect(preferencesFrom('zh-TW', 'Asia/Taipei')).toMatchObject({ language: 'ZH', currency: 'TWD' })
+    expect(preferencesFrom('fr-FR', 'Europe/Paris').language).toBe('EN')
+  })
+
   it('지역이 없으면 통화·단위를 추측하지 않는다', () => {
     // en 만으로 US 를 고르면 영국 사용자가 달러·US 갤런으로 시작
     const result = preferencesFrom('en', 'Europe/London')
@@ -55,11 +68,16 @@ describe('로그인 전 언어 기억', () => {
   it('저장한 언어를 다시 읽는다', () => {
     storeLanguage('EN')
     expect(readStoredLanguage()).toBe('EN')
+    storeLanguage('ZH')
+    expect(readStoredLanguage()).toBe('ZH')
   })
 
   it('모르는 값·빈 값은 없는 것으로 — 브라우저 추정으로 돌아간다', () => {
     expect(readStoredLanguage()).toBeUndefined()
+    // 코드는 대문자. 언어 태그(ja)·지원하지 않는 언어는 버림
     localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ja')
+    expect(readStoredLanguage()).toBeUndefined()
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'FR')
     expect(readStoredLanguage()).toBeUndefined()
   })
 })

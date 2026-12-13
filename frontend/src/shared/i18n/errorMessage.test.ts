@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { ApiError, NETWORK_ERROR_STATUS } from '@/shared/api/client'
 import { ERROR_CODES } from '@/shared/api/types'
 import { en } from '@/shared/i18n/messages/en'
+import { ja } from '@/shared/i18n/messages/ja'
 import { ko } from '@/shared/i18n/messages/ko'
+import { zh } from '@/shared/i18n/messages/zh'
 
 import { errorMessage } from './errorMessage'
 
@@ -53,6 +55,8 @@ describe('번역 누락', () => {
     for (const code of ERROR_CODES) {
       expect(ko.errors.codes[code], code).toBeDefined()
       expect(en.errors.codes[code], code).toBeDefined()
+      expect(ja.errors.codes[code], code).toBeDefined()
+      expect(zh.errors.codes[code], code).toBeDefined()
     }
   })
 

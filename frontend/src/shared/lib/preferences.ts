@@ -1,7 +1,12 @@
 // 가입 시 브라우저에서 읽는 초기 설정. 백엔드 User 설정 넷과 짝
 // 모르는 값은 undefined. 보내지 않으면 서버 기본값
 
-export type Language = 'KO' | 'EN'
+/** 고를 수 있는 언어. 백엔드 Language 와 짝. 메뉴 순서도 이 순서 */
+export const LANGUAGE_CODES = ['KO', 'EN', 'JA', 'ZH'] as const
+export type Language = (typeof LANGUAGE_CODES)[number]
+
+/** 언어 태그의 앞부분(ko·ja) → 언어. 목록 밖은 영어 */
+const LANGUAGE_BY_TAG: Record<string, Language> = { ko: 'KO', en: 'EN', ja: 'JA', zh: 'ZH' }
 export type UnitSystem = 'KM_PER_L' | 'L_PER_100KM' | 'MPG_US' | 'MPG_UK'
 
 export interface Preferences {
@@ -11,9 +16,14 @@ export interface Preferences {
   unitSystem?: UnitSystem
 }
 
-/** 지역별 통화·단위. 영어권 우선, 목록 밖은 추정하지 않음 */
+/** 지역별 통화·단위. 지원 언어권 우선, 목록 밖은 추정하지 않음 */
 const REGIONS: Record<string, { currency: string; unitSystem: UnitSystem }> = {
   KR: { currency: 'KRW', unitSystem: 'KM_PER_L' },
+  JP: { currency: 'JPY', unitSystem: 'KM_PER_L' },
+  CN: { currency: 'CNY', unitSystem: 'L_PER_100KM' },
+  TW: { currency: 'TWD', unitSystem: 'KM_PER_L' },
+  HK: { currency: 'HKD', unitSystem: 'L_PER_100KM' },
+  SG: { currency: 'SGD', unitSystem: 'L_PER_100KM' },
   US: { currency: 'USD', unitSystem: 'MPG_US' },
   GB: { currency: 'GBP', unitSystem: 'MPG_UK' },
   CA: { currency: 'CAD', unitSystem: 'L_PER_100KM' },
@@ -38,8 +48,8 @@ export function preferencesFrom(languageTag: string, timeZone: string | undefine
   const regional = region ? REGIONS[region] : undefined
 
   return {
-    // 한국어 외에는 영어. 번역이 두 벌뿐
-    language: language === undefined ? undefined : language === 'ko' ? 'KO' : 'EN',
+    // 번역이 없는 언어는 영어
+    language: language === undefined ? undefined : (LANGUAGE_BY_TAG[language] ?? 'EN'),
     timeZone: timeZone || undefined,
     currency: regional?.currency,
     unitSystem: regional?.unitSystem,
@@ -58,8 +68,9 @@ export const LANGUAGE_STORAGE_KEY = 'odolog-language'
 export function readStoredLanguage(): Language | undefined {
   try {
     const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY)
-    if (stored === 'KO' || stored === 'EN') {
-      return stored
+    const known = LANGUAGE_CODES.find((code) => code === stored)
+    if (known !== undefined) {
+      return known
     }
   } catch {
     // 읽기 실패 시 브라우저 추정값으로

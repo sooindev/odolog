@@ -79,6 +79,26 @@ public class SignUpMailer {
                     이 링크는 %d시간 동안만 쓸 수 있고, 한 번 쓰면 사라집니다.
                     본인이 요청한 것이 아니라면 이 메일을 무시하세요. 계정은 만들어지지 않습니다.
                     """.formatted(link, validHours));
+            case JA -> new Mail(
+                    "[OdoLog] 登録を完了してください",
+                    """
+                    下のリンクを開いてパスワードを設定すると、登録が完了します。
+
+                    %s
+
+                    このリンクは%d時間有効で、一度しか使えません。
+                    心当たりがない場合は、このメールを無視してください。アカウントは作成されません。
+                    """.formatted(link, validHours));
+            case ZH -> new Mail(
+                    "[OdoLog] 请完成注册",
+                    """
+                    打开下面的链接设置密码，即可完成注册。
+
+                    %s
+
+                    该链接 %d 小时内有效，且只能使用一次。
+                    如果这不是你本人的操作，请忽略此邮件。不会创建账户。
+                    """.formatted(link, validHours));
         };
         return message(email, mail);
     }
@@ -106,6 +126,26 @@ public class SignUpMailer {
                     비밀번호를 잊었다면: %s
 
                     본인이 요청한 것이 아니라면 이 메일을 무시하세요. 바뀐 것은 없습니다.
+                    """.formatted(login, reset));
+            case JA -> new Mail(
+                    "[OdoLog] このアドレスはすでに登録されています",
+                    """
+                    このアドレスで登録の申し込みがありましたが、すでに登録済みのアドレスです。
+
+                    ログイン: %s
+                    パスワードを忘れた場合: %s
+
+                    心当たりがない場合は、このメールを無視してください。何も変更されていません。
+                    """.formatted(login, reset));
+            case ZH -> new Mail(
+                    "[OdoLog] 该邮箱已注册",
+                    """
+                    有人用这个邮箱申请注册，但该邮箱已经注册过了。
+
+                    登录：%s
+                    忘记密码：%s
+
+                    如果这不是你本人的操作，请忽略此邮件。没有任何更改。
                     """.formatted(login, reset));
         };
         return message(email, mail);

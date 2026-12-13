@@ -286,12 +286,12 @@
     생성자가 `ErrorCode` 를 **필수로** 받는다. 응답은 `{ code, message, field?, retryAfterMinutes? }` 이고
     화면은 `code` 로 자기 언어의 문구를 고른다. `message` 는 로그·개발자용 한국어 원문이라
     **화면에 그대로 내보내지 않는다**(영어 사용자에게 한국어가 뜬다).
-    코드를 더하면 세 곳을 같이 고친다: 백엔드 `ErrorCode`, 프론트 `shared/api/types.ts` 의 `ERROR_CODES`, 사전 두 벌의
+    코드를 더하면 세 곳을 같이 고친다: 백엔드 `ErrorCode`, 프론트 `shared/api/types.ts` 의 `ERROR_CODES`, 사전 네 벌의
     `errors.codes` — 앞의 둘은 `ErrorCodeSyncTest`, 마지막은 `errorMessage.test.ts` 가 빠진 것을 잡는다.
     여러 칸이 틀리면 `field` 는 **요청 레코드의 칸 순서로 첫 칸**이다(검증기는 순서 없는 집합을 줘서 그냥 고르면 실행마다 달라진다).
     **숫자 칸은 소수·문자열을 받지 않는다**(`spring.jackson` 의 `accept-float-as-int`·`allow-coercion-of-scalars` 끔) —
     기본값이면 `0.5` 가 0원으로 저장돼 규칙 8 이 깨진다. 화면의 단위 변환은 전부 반올림해서 보낸다.
-17. **화면에 문구를 직접 적지 않는다.** 문구는 `shared/i18n/messages/{ko,en}.ts` 에만 있고
+17. **화면에 문구를 직접 적지 않는다.** 문구는 `shared/i18n/messages/{ko,en,ja,zh}.ts` 에만 있고
     화면은 `useI18n().t` 로 읽는다. 숫자·금액·날짜·거리·연비는 **반드시 `f`** 로 — `toLocaleString()`·
     `toFixed()` 로 직접 적으면 그 자리만 한국어 표기·km 로 남는다.
     **저장 단위는 km·L·통화의 최소 단위다.** 변환은 화면이 하고, 서버의 계산·임계값(연비 50km/L·주행거리 상한·
@@ -432,7 +432,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 499개):
+테스트 종류 (`./gradlew test`, 501개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -464,7 +464,7 @@
     shared/
       api/          client(fetch 래퍼·ApiError·401 전역 처리) · types(PageResponse·ErrorResponse·ERROR_CODES) ·
                     queryClient · queryKeys
-      i18n/         사전 두 벌(messages/ko·en — en 이 Messages 타입이라 모양이 다르면 컴파일 실패) · useI18n · errorMessage
+      i18n/         사전 네 벌(messages/ko·en·ja·zh — ko 가 Messages 타입이라 모양이 다르면 컴파일 실패) · languages(언어 표) · useI18n · errorMessage
       lib/          units·money·format·preferences·odometer·limits · renderWithProviders(테스트) · hooks/
       theme/        라이트/다크/시스템. ui 와 같은 층이라 ThemeToggle 은 Button 대신 평범한 <button>
       ui/           cn.ts(프로젝트 cn — docs/DESIGN.md) · base/(shadcn 자리) · form/ · layout/(Page·Section) · state · pagination · mark ·
@@ -515,15 +515,19 @@
 - **화면 언어는 계정 설정 > 로그인 전에 고른 언어(`'odolog-language'`) > 브라우저 추정** 순이다(`I18nProvider`). 헤더의 `LanguageMenu`(지구본)는
   로그인 전후 같은 자리다 — 전에는 브라우저에, 뒤에는 `PATCH /api/users/me` 로 계정에 저장(내 정보의 설정 저장과 같이 차량 캐시를 버린다).
   메뉴의 언어 이름은 각자 자기 글자(`languages`), 이름표(`header.language`)는 두 언어를 함께 — 지금 언어를 못 읽는 사람용. 고를 수 있는 언어 목록은 `shared/i18n/languages.ts` 하나다.
+  **언어마다 다른 것(lang 태그·로케일·사전·기본 통화·단위)은 `LANGUAGE_INFO` 표 하나에 있다.** 언어를 더하면 이 표, `preferences.ts` 의 `LANGUAGE_CODES`,
+  백엔드 `Language`(값만 — varchar 라 마이그레이션 없음)와 두 메일러의 `switch`(빠지면 컴파일이 깨진다)를 같이 고친다.
+  **한국어·영어만 첫 번들**이고 일본어·중국어 사전은 고를 때 받는다(받는 동안은 앞 언어 그대로, 못 받으면 영어).
+  한자 글꼴은 문서 언어(`<html lang>`)를 따라 `index.css` 의 `--font-stack` 이 바꾼다 — 안 바꾸면 일본어·중국어 한자가 한국식 글자 모양으로 나온다
   `RegionForm` 은 헤더에서 바뀐 언어를 따라간다(안 따라가면 다음 저장이 옛 언어로 되돌린다) 로그인하면 계정 언어를 그 키에 기억한다 — 로그아웃해도 언어가 안 바뀌게.
   가입 화면·링크 화면은 이 언어를 가입 메일과 계정 설정으로 보낸다
 - `index.html` 의 테마 스크립트와 `ThemeContext.ts` 가 `'odolog-theme'` 를, `index.css`·`index.html`·`ThemeProvider.tsx` 가
   다크 배경색을 중복으로 가진다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 167개(파일 28개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 169개(파일 28개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`.
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 24개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 26개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### 의존 방향

@@ -309,6 +309,8 @@ export const en: Messages = {
   languages: {
     KO: '한국어',
     EN: 'English',
+    JA: '日本語',
+    ZH: '简体中文',
   },
 
   vehicles: {

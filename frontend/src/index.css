@@ -16,11 +16,8 @@
 */
 
 @theme inline {
-  /* 시스템 폰트만. 애플 → 윈도(Segoe UI·맑은 고딕) → 안드로이드·리눅스(Roboto·Noto) 순 */
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-    "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", Roboto, "Noto Sans",
-    "Noto Sans KR", "Helvetica Neue", system-ui, sans-serif;
+  /* 시스템 폰트만. 실제 목록은 아래 --font-stack(문서 언어마다 한자 글꼴이 다름) */
+  --font-sans: var(--font-stack);
   --font-heading: var(--font-sans);
 
   /*
@@ -406,6 +403,30 @@
   }
 }
 
+/*
+  글꼴 목록. 애플 → 윈도 → 안드로이드·리눅스(Roboto·Noto) 순
+  한자는 언어마다 모양이 달라 그 언어의 글꼴을 한국어 글꼴보다 앞에 둠
+  안 그러면 일본어·중국어 한자가 한국식 글자 모양(Apple SD Gothic Neo)으로 나옴
+*/
+:root {
+  --font-stack:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", Roboto, "Noto Sans",
+    "Noto Sans KR", "Helvetica Neue", system-ui, sans-serif;
+}
+:root:lang(ja) {
+  --font-stack:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Segoe UI", "Yu Gothic UI", Meiryo,
+    Roboto, "Noto Sans", "Noto Sans JP", "Helvetica Neue", system-ui, sans-serif;
+}
+:root:lang(zh) {
+  --font-stack:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "PingFang SC", "Hiragino Sans GB", "Segoe UI", "Microsoft YaHei",
+    Roboto, "Noto Sans", "Noto Sans SC", "Helvetica Neue", system-ui, sans-serif;
+}
+
 @layer base {
   html {
     background-color: var(--background);
@@ -422,6 +443,16 @@
     word-break: keep-all;
     overflow-wrap: break-word;
     margin: 0;
+  }
+
+  /* 일본어·중국어는 띄어쓰기가 없어 keep-all 이면 문장 전체가 한 덩어리. 글자 사이에서 끊음
+     일본어는 되는 브라우저에서 구 단위(auto-phrase), 못 알아들으면 앞 줄의 normal */
+  :lang(ja) body,
+  :lang(zh) body {
+    word-break: normal;
+  }
+  :lang(ja) body {
+    word-break: auto-phrase;
   }
 
   /* 미세 노이즈는 다크 전용. 어두운 면의 색 띠(banding) 완화 */
@@ -549,10 +580,12 @@
   }
 }
 
-/* 한글 이름표는 자간을 좁게. 0.2em 은 영문 대문자용이라 한글은 '주 행 거 리' 로 흩어짐
+/* 한국어·일본어·중국어 이름표는 자간을 좁게. 0.2em 은 영문 대문자용이라 '주 행 거 리' 로 흩어짐
    유틸리티 층이어야 text-eyebrow 의 자간을 이김(components 층은 utilities 보다 약함) */
 @layer utilities {
-  :lang(ko) .text-eyebrow {
+  :lang(ko) .text-eyebrow,
+  :lang(ja) .text-eyebrow,
+  :lang(zh) .text-eyebrow {
     letter-spacing: 0.06em;
   }
 }

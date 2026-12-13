@@ -96,6 +96,26 @@ public class PasswordResetMailer {
                     이 링크는 %d분 동안만 쓸 수 있고, 한 번 쓰면 사라집니다.
                     본인이 요청한 것이 아니라면 이 메일을 무시하세요. 비밀번호는 그대로입니다.
                     """.formatted(link, validMinutes));
+            case JA -> new Mail(
+                    "[OdoLog] パスワードの再設定",
+                    """
+                    下のリンクから新しいパスワードを設定してください。
+
+                    %s
+
+                    このリンクは%d分間有効で、一度しか使えません。
+                    心当たりがない場合は、このメールを無視してください。パスワードは変わりません。
+                    """.formatted(link, validMinutes));
+            case ZH -> new Mail(
+                    "[OdoLog] 重置密码",
+                    """
+                    请通过下面的链接设置新密码。
+
+                    %s
+
+                    该链接 %d 分钟内有效，且只能使用一次。
+                    如果这不是你本人的操作，请忽略此邮件。密码不会改变。
+                    """.formatted(link, validMinutes));
         };
         message.setSubject(mail.subject());
         message.setText(mail.text());

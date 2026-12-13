@@ -25,6 +25,22 @@ describe('숫자·단위 표기', () => {
     expect(british.efficiencyUnit).toBe('mpg')
   })
 
+  it('일본어는 엔을 円 로 붙여 쓰고, 중국어는 위안을 기호로', () => {
+    const japanese = createFormatter({ locale: 'ja-JP', language: 'JA', unitSystem: 'KM_PER_L', currency: 'JPY' })
+    const chinese = createFormatter({ locale: 'zh-CN', language: 'ZH', unitSystem: 'L_PER_100KM', currency: 'CNY' })
+
+    expect(japanese.distance(45000)).toBe('45,000km')
+    expect(japanese.money(8000)).toBe('8,000円')
+    expect(japanese.moneyParts(8000)).toEqual({ value: '8,000', unit: '円' })
+    expect(japanese.compact(320_000)).toBe('32万')
+    // 위안은 소수 둘째 자리. 저장은 펀(최소 단위)
+    expect(chinese.money(800000)).toBe('¥8,000.00')
+    expect(chinese.distance(45000)).toBe('45,000km')
+    // 한국어 화면의 엔은 기호
+    expect(korean.money(8000, 'JPY')).toContain('8,000')
+    expect(korean.money(8000, 'JPY')).not.toContain('円')
+  })
+
   it('기록의 통화가 사용자 통화와 달라도 그 기록의 통화로', () => {
     // 한국어 화면에서 달러 기록
     expect(korean.money(4567, 'USD')).toContain('45.67')

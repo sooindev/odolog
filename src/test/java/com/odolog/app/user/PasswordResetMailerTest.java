@@ -91,6 +91,18 @@ class PasswordResetMailerTest {
     }
 
     @Test
+    @DisplayName("모든 언어의 메일에 유효 시간과 재설정 링크가 실린다")
+    void composesEveryLanguage() {
+        for (Language language : Language.values()) {
+            SimpleMailMessage message = mailer.compose("me@odolog.com", "a+b", 30, language);
+
+            assertThat(message.getSubject()).as(language.name()).isNotBlank();
+            assertThat(message.getText()).as(language.name())
+                    .contains("30", "http://localhost:5173/reset-password?token=a%2Bb");
+        }
+    }
+
+    @Test
     @DisplayName("발송이 실패하면 개발 설정에서만 링크를 로그에 남긴다 — 운영은 토큰이 로그에 남지 않게")
     void logsLinkOnFailureOnlyWhenEnabled(CapturedOutput output) {
         doThrow(new MailSendException("SMTP 실패")).when(mailSender).send(any(SimpleMailMessage.class));
