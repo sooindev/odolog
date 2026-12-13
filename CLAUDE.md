@@ -101,6 +101,7 @@
 
 - **앱이 쓰는 계정은 `odolog`@localhost**. `odolog.*` 에만 권한이 있다.
   비밀번호는 어떤 파일에도 적지 않는다 — IntelliJ 실행 구성의 환경변수 `DB_USERNAME` / `DB_PASSWORD` 에만 있다.
+  메일도 같다 — 개발용 전용 Gmail 주소와 앱 비밀번호가 같은 실행 구성의 `MAIL_USERNAME` / `MAIL_PASSWORD` 에만 있다(2026-12-13).
   `application.yml` 에는 `${DB_USERNAME:root}` / `${DB_PASSWORD:}` 형태로만 존재한다.
 - 드라이버: `org.mariadb.jdbc:mariadb-java-client`, URL은 `jdbc:mariadb://`
 - 실행: **IntelliJ IDEA**에서 `OdoLogApplication` 을 직접 실행한다. 실행 구성의 환경변수에 **`SPRING_PROFILES_ACTIVE=dev`**.
