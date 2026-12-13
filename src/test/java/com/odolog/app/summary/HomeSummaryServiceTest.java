@@ -337,4 +337,67 @@ class HomeSummaryServiceTest {
         assertThat(summary.otherCurrencyRecordCount()).isEqualTo(1);
         assertThat(summary.totalCost()).isEqualTo(80000 + 70000 + 70000 + 50000 + 40000);
     }
+
+    @Test
+    @DisplayName("다가오는 정비는 모든 차량을 섞어 지남 → 곧 → 남은 몫 순이고, 남은 km·날을 오늘 기준으로 준다 — 주기 없는 종류는 뺀다")
+    void upcomingAcrossVehicles() {
+        Vehicle overdueCar = vehicle(10L, "12가3456", 50000);
+        Vehicle soonCar = vehicle(20L, "34나5678", 14500);
+        ReflectionTestUtils.setField(overdueCar, "publicId", "V10");
+        ReflectionTestUtils.setField(soonCar, "publicId", "V20");
+        // 기록은 모두 10,000km 에서 함
+        MaintenanceRecord farFilter = record(1L, soonCar, ServiceType.AIR_FILTER, 20000, LocalDate.of(2026, 9, 1));
+        MaintenanceRecord soonOil = record(2L, soonCar, ServiceType.ENGINE_OIL, 70000, LocalDate.of(2026, 8, 1));
+        MaintenanceRecord other = record(3L, soonCar, ServiceType.OTHER, 10000, LocalDate.of(2026, 7, 1));
+        MaintenanceRecord oldOil = record(4L, overdueCar, ServiceType.ENGINE_OIL, 80000, LocalDate.of(2025, 1, 1));
+        given(List.of(soonCar, overdueCar), List.of(farFilter, soonOil, other, oldOil), List.of());
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.upcomingTotal()).isEqualTo(3);
+        assertThat(summary.upcoming())
+                .extracting(HomeSummaryResponse.UpcomingService::vehicleId, HomeSummaryResponse.UpcomingService::type,
+                        HomeSummaryResponse.UpcomingService::overdue, HomeSummaryResponse.UpcomingService::dueSoon,
+                        HomeSummaryResponse.UpcomingService::remainingKm, HomeSummaryResponse.UpcomingService::remainingDays)
+                .containsExactly(
+                        // 15,000km·2025-07-01 를 지남
+                        tuple("V10", ServiceType.ENGINE_OIL, true, false, -35000, -443),
+                        // 15,000km 까지 500km
+                        tuple("V20", ServiceType.ENGINE_OIL, false, true, 500, 137),
+                        tuple("V20", ServiceType.AIR_FILTER, false, false, 15500, 349));
+        assertThat(summary.upcoming().get(0).vehicleName()).isEqualTo("현대 아반떼");
+    }
+
+    @Test
+    @DisplayName("다가오는 정비는 다섯 건까지만 싣고 전체 수는 따로 준다")
+    void upcomingLimitedToFive() {
+        Vehicle car = vehicle(10L, "12가3456", 10000);
+        List<ServiceType> types = List.of(ServiceType.ENGINE_OIL, ServiceType.COOLANT, ServiceType.BRAKE_PAD,
+                ServiceType.TIRE, ServiceType.BATTERY, ServiceType.WIPER);
+        List<MaintenanceRecord> records = new java.util.ArrayList<>();
+        for (int i = 0; i < types.size(); i++) {
+            records.add(record((long) i + 1, car, types.get(i), 10000, LocalDate.of(2026, 9, 1)));
+        }
+        given(List.of(car), records, List.of());
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.upcoming()).hasSize(5);
+        assertThat(summary.upcomingTotal()).isEqualTo(6);
+    }
+
+    @Test
+    @DisplayName("다가오는 정비 중 여유 있는 것은 주기의 비율이 아니라 남은 날이 짧은 순이다")
+    void upcomingRestByDaysLeft() {
+        Vehicle car = vehicle(10L, "12가3456", 10000);
+        // 배터리 36개월 주기 중 1년 지남(2/3 남음, 약 2년) · 에어컨 필터 12개월 주기 중 3개월 지남(3/4 남음, 약 9개월)
+        MaintenanceRecord battery = record(1L, car, ServiceType.BATTERY, 10000, TODAY.minusYears(1));
+        MaintenanceRecord cabin = record(2L, car, ServiceType.CABIN_FILTER, 10000, TODAY.minusMonths(3));
+        given(List.of(car), List.of(cabin, battery), List.of());
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.upcoming()).extracting(HomeSummaryResponse.UpcomingService::type)
+                .containsExactly(ServiceType.CABIN_FILTER, ServiceType.BATTERY);
+    }
 }

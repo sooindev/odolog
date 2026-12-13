@@ -49,6 +49,14 @@ test('가입 → 차량 등록 → 기억나는 정비 → 주유 두 번으로 
   await expect(page.getByText(/20\.00/).first()).toBeVisible()
   // 주유가 차량 주행거리를 따라 올림
   await expect(page.getByText('45,600').first()).toBeVisible()
+
+  // 홈 맨 위에서 지난 엔진오일이 보이고, 누르면 그 차로
+  await page.goto('/')
+  const upcoming = page.locator('[data-slot=card]').filter({ hasText: '다가오는 정비' })
+  await expect(upcoming.getByRole('link').first()).toContainText('엔진오일')
+  await expect(upcoming.getByRole('link').first()).toContainText('지남')
+  await upcoming.getByRole('link').first().click()
+  await expect(page).toHaveURL(/\/vehicles\/[A-Za-z0-9]{12}$/)
 })
 
 test('남의 차량은 404 와 같은 화면 — 존재 여부를 알려주지 않는다', async ({ browser }) => {

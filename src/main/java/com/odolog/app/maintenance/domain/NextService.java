@@ -133,8 +133,8 @@ public record NextService(
                 intervalKm, intervalMonths, override != null, customKm, customMonths);
     }
 
-    /** 주기 중 남은 몫. 지났으면 음수, 작을수록 급함. km·날짜 중 급한 쪽 */
-    private double remainingShare(int currentOdometer, LocalDate today) {
+    /** 주기 중 남은 몫. 지났으면 음수, 작을수록 급함. km·날짜 중 급한 쪽. 홈이 여러 차량을 섞어 줄 세울 때도 씀 */
+    public double remainingShare(int currentOdometer, LocalDate today) {
         double share = Double.MAX_VALUE;
         if (nextOdometer != null && intervalKm != null && intervalKm > 0) {
             share = (double) (nextOdometer - currentOdometer) / intervalKm;

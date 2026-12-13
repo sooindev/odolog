@@ -369,7 +369,8 @@
                    URL 은 /api/vehicles 인데 패키지는 garage
     account/       조율 ① — 탈퇴(서비스 주입) · 내보내기(리포지토리) · 가져오기(RestoreKeys 로 중복 판정).
                    URL 은 /api/users/me/… 인데 패키지는 account — user 에 두면 순환
-    summary/       조율 ② — 홈 요약 GET /api/summary(HomeSummary*). 읽어서 합치기만 해서 리포지토리 주입. 쿼리 4번
+    summary/       조율 ② — 홈 요약 GET /api/summary(HomeSummary*). 읽어서 합치기만 해서 리포지토리 주입. 쿼리 4번.
+                   다가오는 정비(모든 차량, 급한 순 5건)는 차량 상세와 같은 NextService — 여유 있는 것만 남은 날 순(홈은 "언제"를 보는 자리)
     common/
       auth/        세션(LoginUser·SessionConst·리졸버) · CSRF(double submit) · 시도 제한 · 세션 끊기 · ClientIp
       config/      WebConfig(리졸버 + CORS 필터) · JpaAuditingConfig · OpenApiConfig · PasswordEncoderConfig(BCrypt 빈 하나) · OdoLogMariaDBDialect(1020 → 409)
@@ -431,7 +432,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 496개):
+테스트 종류 (`./gradlew test`, 499개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -518,7 +519,7 @@
 - `index.html` 의 테마 스크립트와 `ThemeContext.ts` 가 `'odolog-theme'` 를, `index.css`·`index.html`·`ThemeProvider.tsx` 가
   다크 배경색을 중복으로 가진다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 161개(파일 26개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 163개(파일 27개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`.
 실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 24개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.

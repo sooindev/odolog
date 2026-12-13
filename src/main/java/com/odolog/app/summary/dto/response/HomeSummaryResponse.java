@@ -28,8 +28,29 @@ public record HomeSummaryResponse(
         List<TypeCost> byType,
         List<VehicleLine> vehicles,
         /** 정비·주유를 섞은 최근 5건 */
-        List<RecentActivity> recent
+        List<RecentActivity> recent,
+        /** 모든 차량의 다음 정비 중 급한 순 5건. 지남 → 곧 → 주기 중 남은 몫이 작은 순 */
+        List<UpcomingService> upcoming,
+        /** 다음 시점이 있는 정비 전체 수. 5건 밖의 수를 밝히려고 */
+        int upcomingTotal
 ) {
+
+    /** 홈의 다가오는 정비 한 줄. 남은 양은 서버의 오늘·현재 주행거리 기준 */
+    public record UpcomingService(
+            /** 공개 id */
+            String vehicleId,
+            String vehicleName,
+            ServiceType type,
+            boolean overdue,
+            boolean dueSoon,
+            /** 다음 주행거리까지 남은 km. 지났으면 음수, 주행거리 기준이 없으면 null */
+            Integer remainingKm,
+            /** 다음 날짜까지 남은 날. 지났으면 음수, 기간 기준이 없으면 null */
+            Integer remainingDays,
+            Integer nextOdometer,
+            LocalDate nextDate
+    ) {
+    }
 
     public record MonthlyCost(
             /** 'YYYY-MM' */

@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 
 import { MonthlyCostChart, TypeCostChart } from '@/features/summary/components/charts/HomeCharts'
 import type { HomeData } from '@/features/summary/api/types'
+import { UpcomingServices } from '@/features/summary/components/UpcomingServices'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { Page } from '@/shared/ui/layout/page'
@@ -30,6 +31,9 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
         </Button>
       }
     >
+      {/* 첫눈에 할 일. 통계보다 위 */}
+      <UpcomingServices data={data} />
+
       <StatTiles data={data} />
 
       {/* 통화가 다른 기록은 더할 수 없어 뺌. 말없이 빼지 않음 */}

@@ -60,6 +60,22 @@ export interface RecentActivity {
   liters: number | null
 }
 
+/** 다가오는 정비 한 줄. 남은 양은 서버의 오늘·현재 주행거리 기준 */
+export interface UpcomingService {
+  vehicleId: string
+  vehicleName: string
+  type: ServiceType
+  overdue: boolean
+  dueSoon: boolean
+  /** 지났으면 음수, 주행거리 기준이 없으면 null */
+  remainingKm: number | null
+  /** 지났으면 음수, 기간 기준이 없으면 null */
+  remainingDays: number | null
+  nextOdometer: number | null
+  /** 'YYYY-MM-DD' */
+  nextDate: string | null
+}
+
 export interface HomeData {
   vehicleCount: number
   totalOdometer: number
@@ -77,4 +93,8 @@ export interface HomeData {
   byType: TypeCost[]
   vehicles: VehicleLine[]
   recent: RecentActivity[]
+  /** 모든 차량에서 급한 순 5건 */
+  upcoming: UpcomingService[]
+  /** 다음 시점이 있는 정비 전체 수 */
+  upcomingTotal: number
 }

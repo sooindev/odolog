@@ -12,6 +12,7 @@ import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.MonthlyCost;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.RecentActivity;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.TypeCost;
+import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingService;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.VehicleLine;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse;
 import com.odolog.app.vehicle.VehicleRepository;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -38,6 +40,7 @@ public class HomeSummaryService {
 
     private static final int MONTHS_SHOWN = 12;
     private static final int RECENT_LIMIT = 5;
+    private static final int UPCOMING_LIMIT = 5;
 
     private final VehicleRepository vehicleRepository;
     private final MaintenanceRecordRepository maintenanceRecordRepository;
@@ -80,6 +83,15 @@ public class HomeSummaryService {
         // 금액을 안 적은 기록은 합계에서 0
         long fuelCost = pricedFuels.stream().mapToLong(FuelRecord::totalCostOrZero).sum();
 
+        List<ServiceInterval> overrides = serviceIntervalRepository.findByVehicle_Owner_Id(ownerId);
+        // 차량마다 한 번 계산해 차량 줄과 다가오는 정비가 같이 씀
+        Map<Long, List<NextService>> nextByVehicle = new LinkedHashMap<>();
+        for (Vehicle vehicle : vehicles) {
+            nextByVehicle.put(vehicle.getId(), NextService.of(recordsOf(records, vehicle.getId()),
+                    intervalsOf(overrides, vehicle.getId()), vehicle.getOdometer(), today));
+        }
+        List<UpcomingService> upcoming = upcoming(vehicles, nextByVehicle, today);
+
         return new HomeSummaryResponse(
                 vehicles.size(),
                 vehicles.stream().mapToLong(Vehicle::getOdometer).sum(),
@@ -91,9 +103,10 @@ public class HomeSummaryService {
                 fuelCost,
                 monthly(pricedRecords, pricedFuels, today),
                 byType(pricedRecords),
-                vehicleLines(vehicles, records, fuels,
-                        serviceIntervalRepository.findByVehicle_Owner_Id(ownerId), today),
-                recent(records, fuels, vehicles));
+                vehicleLines(vehicles, records, fuels, nextByVehicle),
+                recent(records, fuels, vehicles),
+                upcoming.stream().limit(UPCOMING_LIMIT).toList(),
+                upcoming.size());
     }
 
     /** 빈 달도 0 으로 채움. 가로축 등간격 유지 */
@@ -154,23 +167,69 @@ public class HomeSummaryService {
                 .toList();
     }
 
-    private List<VehicleLine> vehicleLines(List<Vehicle> vehicles, List<MaintenanceRecord> records,
-                                           List<FuelRecord> fuels, List<ServiceInterval> overrides,
+    /** 한 차량의 정비 이력. getId() 는 LAZY 프록시 초기화 없이 조회 */
+    private List<MaintenanceRecord> recordsOf(List<MaintenanceRecord> records, Long vehicleId) {
+        return records.stream()
+                .filter(record -> record.getVehicle().getId().equals(vehicleId))
+                .toList();
+    }
+
+    /** 다음 시점이 있는 정비 전부, 급한 순. 차량 상세의 정렬을 여러 차량에 걸쳐 적용 */
+    private List<UpcomingService> upcoming(List<Vehicle> vehicles, Map<Long, List<NextService>> nextByVehicle,
                                            LocalDate today) {
+        record Candidate(UpcomingService service, double share) {
+        }
+
+        List<Candidate> all = new ArrayList<>();
+        for (Vehicle vehicle : vehicles) {
+            String name = vehicle.getManufacturer() + " " + vehicle.getModelName();
+            for (NextService next : nextByVehicle.get(vehicle.getId())) {
+                // 권장 주기가 없는 종류는 알릴 시점이 없음
+                if (next.nextOdometer() == null && next.nextDate() == null) {
+                    continue;
+                }
+                all.add(new Candidate(new UpcomingService(
+                        vehicle.getPublicId(), name, next.type(), next.overdue(), next.dueSoon(),
+                        next.nextOdometer() == null ? null : next.nextOdometer() - vehicle.getOdometer(),
+                        next.nextDate() == null ? null : (int) ChronoUnit.DAYS.between(today, next.nextDate()),
+                        next.nextOdometer(), next.nextDate()),
+                        next.remainingShare(vehicle.getOdometer(), today)));
+            }
+        }
+
+        // 지남·곧은 주기 중 남은 몫으로(차량 상세와 같은 급함), 나머지는 남은 날이 짧은 순(홈은 "언제"를 보는 자리)
+        // 날짜 기준이 없는 종류는 나머지의 끝. 같으면 차량 순서·종류 순서 그대로
+        Comparator<Candidate> byGroup = Comparator.comparing((Candidate candidate) -> candidate.service().overdue())
+                .thenComparing(candidate -> candidate.service().dueSoon()).reversed();
+        Comparator<Candidate> withinGroup = (left, right) -> {
+            boolean urgent = left.service().overdue() || left.service().dueSoon();
+            if (urgent) {
+                return Double.compare(left.share(), right.share());
+            }
+            Integer leftDays = left.service().remainingDays();
+            Integer rightDays = right.service().remainingDays();
+            int byDays = Comparator.nullsLast(Comparator.<Integer>naturalOrder()).compare(leftDays, rightDays);
+            return byDays != 0 ? byDays : Double.compare(left.share(), right.share());
+        };
+        return all.stream()
+                .sorted(byGroup.thenComparing(withinGroup))
+                .map(Candidate::service)
+                .toList();
+    }
+
+    private List<VehicleLine> vehicleLines(List<Vehicle> vehicles, List<MaintenanceRecord> records,
+                                           List<FuelRecord> fuels, Map<Long, List<NextService>> nextByVehicle) {
         List<VehicleLine> lines = new ArrayList<>(vehicles.size());
 
         for (Vehicle vehicle : vehicles) {
-            // getId() 는 LAZY 프록시 초기화 없이 조회
-            List<MaintenanceRecord> mine = records.stream()
-                    .filter(record -> record.getVehicle().getId().equals(vehicle.getId()))
-                    .toList();
+            List<MaintenanceRecord> mine = recordsOf(records, vehicle.getId());
             List<FuelRecord> myFuels = fuels.stream()
                     .filter(record -> record.getVehicle().getId().equals(vehicle.getId()))
                     .toList();
 
-            // 이미 읽은 이력으로 계산. 추가 쿼리 없음
-            NextService.Counts counts = NextService.count(mine, intervalsOf(overrides, vehicle.getId()),
-                    vehicle.getOdometer(), today);
+            List<NextService> next = nextByVehicle.get(vehicle.getId());
+            int overdue = (int) next.stream().filter(NextService::overdue).count();
+            int dueSoon = (int) next.stream().filter(NextService::dueSoon).count();
 
             lines.add(new VehicleLine(
                     vehicle.getPublicId(), vehicle.getPlateNumber(), vehicle.getManufacturer(),
@@ -179,7 +238,7 @@ public class HomeSummaryService {
                     // serviceDate 내림차순이라 첫 줄이 최근
                     mine.isEmpty() ? null : mine.get(0).getServiceDate(),
                     FuelEfficiency.of(myFuels).average(),
-                    counts.overdue(), counts.dueSoon()));
+                    overdue, dueSoon));
         }
 
         return lines;
