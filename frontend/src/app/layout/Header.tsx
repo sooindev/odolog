@@ -1,13 +1,14 @@
 import { WifiOff } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 
-import { LanguageToggle } from '@/app/layout/LanguageToggle'
+import { LanguageMenu } from '@/app/layout/LanguageMenu'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { useOnline } from '@/shared/lib/hooks/useOnline'
 import { ThemeQuickToggle } from '@/shared/theme/ThemeQuickToggle'
 import { ThemeToggle } from '@/shared/theme/ThemeToggle'
 import { Button } from '@/shared/ui/base/button'
+import { cn } from '@/shared/ui/cn'
 import { GaugeMark } from '@/shared/ui/mark'
 
 /**
@@ -43,7 +44,15 @@ export function Header() {
           className="flex shrink-0 items-center gap-2.5 transition-opacity duration-200 ease-apple hover:opacity-70"
         >
           <GaugeMark />
-          <span className="text-body font-semibold tracking-[-0.03em] text-strong">{t.app.name}</span>
+          {/* 로그인 뒤 360px 미만은 마크만. 테마·언어·닉네임·로그아웃이 한 줄에 들어가게(이름은 낭독기에 남김) */}
+          <span
+            className={cn(
+              'text-body font-semibold tracking-[-0.03em] text-strong',
+              user !== null && 'max-[359px]:sr-only',
+            )}
+          >
+            {t.app.name}
+          </span>
         </Link>
 
         <div className="flex min-w-0 items-center gap-1.5">
@@ -54,8 +63,8 @@ export function Header() {
           <ThemeToggle className="hidden shrink-0 sm:flex" />
           <ThemeQuickToggle className="shrink-0 sm:hidden" />
 
-          {/* 로그인 전에만. 로그인·가입 화면에서도 보임(가입 메일·계정의 언어가 이걸 따름) */}
-          {user === null && <LanguageToggle className="shrink-0" />}
+          {/* 로그인 전후 같은 자리. 전에는 브라우저에, 뒤에는 계정 설정에 저장 */}
+          <LanguageMenu className="shrink-0" />
 
           {user === null && !onAuthPage && (
             <Button variant="ghost" size="sm" className="shrink-0 text-foreground" render={<Link to="/login" />}>
@@ -65,8 +74,8 @@ export function Header() {
 
           {user !== null && (
             <>
-              {/* 닉네임 폭 제한. 로그아웃 버튼 밀림 방지. 320px 에서는 더 줄어듦(shrink·min-w-0) */}
-              <Button variant="ghost" size="sm" className="max-w-24 min-w-0 shrink text-foreground" render={<Link to="/me" />}>
+              {/* 닉네임 폭 제한. 로그아웃 버튼 밀림 방지. 좁으면 줄어들되 사라지지는 않게(내 정보로 가는 길) */}
+              <Button variant="ghost" size="sm" className="max-w-24 min-w-14 shrink text-foreground" render={<Link to="/me" />}>
                 <span className="min-w-0 truncate">{user.nickname}</span>
               </Button>
               <Button variant="ghost" size="sm" className="shrink-0 text-foreground" onClick={handleLogout}>

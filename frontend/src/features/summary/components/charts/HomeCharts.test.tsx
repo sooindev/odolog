@@ -1,8 +1,8 @@
 import { cleanup, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { MonthlyCostChart } from '@/features/summary/components/charts/HomeCharts'
-import type { MonthlyCost } from '@/features/summary/api/types'
+import { MonthlyCostChart, TypeCostChart } from '@/features/summary/components/charts/HomeCharts'
+import type { MonthlyCost, TypeCost } from '@/features/summary/api/types'
 import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 
 function month(value: string, maintenanceCost: number, fuelCost: number, count: number): MonthlyCost {
@@ -26,5 +26,27 @@ describe('MonthlyCostChart', () => {
     expect(columns).toHaveLength(2)
     expect(columns[0].getAttribute('aria-label')).toBe('2026년 9월 · 3건, 50,000원, 정비 30,000원 · 주유 20,000원')
     expect(columns[1].getAttribute('aria-label')).toBe('2026년 10월 · 0건, 0원')
+  })
+})
+
+describe('TypeCostChart', () => {
+  afterEach(cleanup)
+
+  const entry = (type: TypeCost['type'], cost: number, count: number, pricedCount: number): TypeCost => ({ type, cost, count, pricedCount })
+
+  it('금액을 안 적은 종류는 기호 대신 글자로 말하고, 전부 그렇다면 채우는 법을 알린다', () => {
+    renderWithProviders(<TypeCostChart byType={[entry('ENGINE_OIL', 0, 1, 0)]} currency="KRW" hasRecords />)
+
+    expect(screen.getByText('금액 미입력')).toBeTruthy()
+    expect(screen.queryByText('—')).toBeNull()
+    expect(screen.getByText('정비 기록에 비용을 적으면 여기서 종류별로 더해 보여 드립니다.')).toBeTruthy()
+  })
+
+  it('일부만 금액이 있으면 합계에서 뺀 건수를 밝히고 안내는 숨긴다', () => {
+    renderWithProviders(<TypeCostChart byType={[entry('ENGINE_OIL', 80000, 3, 1)]} currency="KRW" hasRecords />)
+
+    expect(screen.getByText('80,000원')).toBeTruthy()
+    expect(screen.getByText(/금액 미입력 2건 제외/)).toBeTruthy()
+    expect(screen.queryByText(/비용을 적으면/)).toBeNull()
   })
 })

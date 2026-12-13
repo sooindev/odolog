@@ -193,10 +193,12 @@ function RecentActivities({ recent }: { recent: HomeData['recent'] }) {
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <p className="text-body tabular-nums text-strong">
-                    {/* 금액 없음은 —. 주유 목록과 같은 표기. 기록마다 자기 통화 */}
-                    {item.cost === null ? '—' : f.money(item.cost, item.currency)}
-                  </p>
+                  {/* 금액 없음은 기호 대신 글자로, 흐린 색. 기록마다 자기 통화 */}
+                  {item.cost === null ? (
+                    <p className="text-caption text-muted-foreground">{t.home.recent.noCost}</p>
+                  ) : (
+                    <p className="text-body tabular-nums text-strong">{f.money(item.cost, item.currency)}</p>
+                  )}
                   <p className="text-caption tabular-nums text-muted-foreground">
                     {f.date(item.date)}
                   </p>

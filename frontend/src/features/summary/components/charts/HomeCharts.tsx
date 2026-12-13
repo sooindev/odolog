@@ -232,6 +232,7 @@ export function TypeCostChart({
 }) {
   const { t, f } = useI18n()
   const max = Math.max(...byType.map((entry) => entry.cost), 1)
+  const nothingPriced = byType.every((entry) => entry.pricedCount === 0)
 
   return (
     <Card>
@@ -256,12 +257,17 @@ export function TypeCostChart({
                     {t.serviceTypes[entry.type]}
                     <span className="ml-2 text-unit tabular-nums text-muted-foreground">
                       {t.common.records(f.count(entry.count))}
+                      {/* 일부만 금액이 있으면 합계가 무엇을 뺐는지 */}
+                      {entry.pricedCount > 0 && entry.pricedCount < entry.count &&
+                        ` · ${t.home.byType.unpriced(f.count(entry.count - entry.pricedCount))}`}
                     </span>
                   </span>
-                  <span className="shrink-0 text-caption tabular-nums text-strong">
-                    {/* 금액을 하나도 안 적었으면 0원이 아니라 모름 */}
-                    {entry.pricedCount === 0 ? '—' : f.money(entry.cost, currency)}
-                  </span>
+                  {/* 금액을 하나도 안 적었으면 0원이 아니라 모름 */}
+                  {entry.pricedCount === 0 ? (
+                    <span className="shrink-0 text-caption text-muted-foreground">{t.home.byType.noCost}</span>
+                  ) : (
+                    <span className="shrink-0 text-caption tabular-nums text-strong">{f.money(entry.cost, currency)}</span>
+                  )}
                 </div>
 
                 {/* 옅은 트랙. 끝 위치만으로 비율 파악 */}
@@ -277,6 +283,10 @@ export function TypeCostChart({
               </li>
             ))}
           </ul>
+        )}
+        {/* 전부 금액 없음이면 막대가 다 비어 고장처럼 보임. 채우는 법 안내 */}
+        {byType.length > 0 && nothingPriced && (
+          <p className="mt-6 text-caption text-muted-foreground">{t.home.byType.noCostHint}</p>
         )}
       </CardContent>
     </Card>

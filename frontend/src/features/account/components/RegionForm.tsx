@@ -15,10 +15,10 @@ import { ErrorText, NoticeText } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { queryKeys } from '@/shared/api/queryKeys'
+import { LANGUAGES } from '@/shared/i18n/languages'
 import type { Language, UnitSystem } from '@/shared/lib/preferences'
 import { isMoney } from '@/shared/lib/money'
 
-const LANGUAGES: Language[] = ['KO', 'EN']
 const UNIT_SYSTEMS: UnitSystem[] = ['KM_PER_L', 'L_PER_100KM', 'MPG_US', 'MPG_UK']
 
 /** 목록은 브라우저가 아는 값 전부. 지금 값이 목록에 없으면 앞에 붙임(UTC 등) */
@@ -33,6 +33,12 @@ export function RegionForm({ user }: { user: UserResponse }) {
   const { t, locale } = useI18n()
 
   const [language, setLanguage] = useState(user.language)
+  // 헤더의 언어 메뉴로 바뀌면 고르는 칸도 따라감. 안 그러면 다음 저장이 옛 언어로 되돌림
+  const [seenLanguage, setSeenLanguage] = useState(user.language)
+  if (user.language !== seenLanguage) {
+    setSeenLanguage(user.language)
+    setLanguage(user.language)
+  }
   const [unitSystem, setUnitSystem] = useState(user.unitSystem)
   const [currency, setCurrency] = useState(user.currency)
   const [timeZone, setTimeZone] = useState(user.timeZone)

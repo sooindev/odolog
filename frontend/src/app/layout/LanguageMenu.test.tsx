@@ -1,0 +1,66 @@
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { LanguageMenu } from '@/app/layout/LanguageMenu'
+import type { UserResponse } from '@/features/auth/api/types'
+import { renderWithProviders } from '@/shared/lib/renderWithProviders'
+
+vi.mock('@/features/account/api/endpoints', () => ({
+  updateProfile: vi.fn(),
+}))
+
+const auth = { user: null as UserResponse | null, replaceUser: vi.fn() }
+vi.mock('@/features/auth/context/AuthContext', () => ({
+  useAuth: () => auth,
+}))
+
+const { updateProfile } = await import('@/features/account/api/endpoints')
+
+function open() {
+  // 이름표는 두 언어를 함께 + 지금 언어
+  fireEvent.click(screen.getByRole('button', { name: '언어 · Language: 한국어' }))
+}
+
+describe('LanguageMenu — 헤더의 지구본 메뉴', () => {
+  afterEach(cleanup)
+
+  beforeEach(() => {
+    auth.user = null
+    auth.replaceUser.mockReset()
+    vi.mocked(updateProfile).mockReset()
+  })
+
+  it('펼치면 언어마다 자기 글자로 보이고 지금 언어에 표시가 있다', async () => {
+    renderWithProviders(<LanguageMenu />)
+    open()
+
+    const korean = await screen.findByRole('menuitemradio', { name: '한국어' })
+    const english = screen.getByRole('menuitemradio', { name: 'English' })
+    expect(korean.getAttribute('aria-checked')).toBe('true')
+    expect(english.getAttribute('aria-checked')).toBe('false')
+    // 화면 낭독기가 언어 이름을 그 언어로 읽게
+    expect(english.getAttribute('lang')).toBe('en')
+  })
+
+  it('로그인 전에는 서버에 보내지 않고 화면 언어만 바꾼다', async () => {
+    const chooseLanguage = vi.fn()
+    renderWithProviders(<LanguageMenu />, { chooseLanguage })
+    open()
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'English' }))
+
+    expect(chooseLanguage).toHaveBeenCalledWith('EN')
+    expect(updateProfile).not.toHaveBeenCalled()
+  })
+
+  it('로그인 뒤에는 계정 설정에 바로 저장한다', async () => {
+    auth.user = { language: 'KO' } as UserResponse
+    const saved = { language: 'EN' } as UserResponse
+    vi.mocked(updateProfile).mockResolvedValue(saved)
+    renderWithProviders(<LanguageMenu />)
+    open()
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'English' }))
+
+    await waitFor(() => expect(auth.replaceUser).toHaveBeenCalledWith(saved))
+    expect(updateProfile).toHaveBeenCalledWith({ language: 'EN' })
+  })
+})

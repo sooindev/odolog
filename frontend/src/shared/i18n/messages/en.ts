@@ -58,8 +58,9 @@ export const en: Messages = {
   },
 
   header: {
-    /** The current language. The label names both languages so people who can’t read English find it */
-    language: { name: 'English', short: 'EN', label: 'Language · 언어' },
+    /** Both languages, so people who can’t read English find it */
+    language: 'Language · 언어',
+    languageFailed: 'Couldn’t change the language. Check your connection and pick again.',
     login: 'Log in',
     logout: 'Log out',
     logoutFailed: 'Couldn’t log out. Check your connection and try again.',
@@ -591,6 +592,7 @@ export const en: Messages = {
       title: 'Recent activity',
       empty: 'No records yet.',
       fuel: 'Fill-up',
+      noCost: 'No cost entered',
     },
     empty: {
       title: 'My garage',
@@ -617,6 +619,9 @@ export const en: Messages = {
       empty: 'No service records yet.',
       otherCurrencyOnly: (currency: string) =>
         `No service costs in ${currency}. Services logged in other currencies aren’t added here.`,
+      noCost: 'No cost entered',
+      unpriced: (c: Count) => `excluding ${c.text} without a cost`,
+      noCostHint: 'Add a cost to your service records and they’ll be totaled here by type.',
     },
   },
 

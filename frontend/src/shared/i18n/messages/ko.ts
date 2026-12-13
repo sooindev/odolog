@@ -54,8 +54,9 @@ export const ko = {
   },
 
   header: {
-    /** 지금 언어. 이름은 두 언어를 함께 적어 한국어를 못 읽는 사람도 찾게 */
-    language: { name: '한국어', short: 'KO', label: '언어 · Language' },
+    /** 두 언어를 함께. 한국어를 못 읽는 사람도 찾게 */
+    language: '언어 · Language',
+    languageFailed: '언어를 바꾸지 못했습니다. 연결을 확인하고 다시 골라 주세요.',
     login: '로그인',
     logout: '로그아웃',
     logoutFailed: '로그아웃하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.',
@@ -590,6 +591,7 @@ export const ko = {
       title: '최근 활동',
       empty: '아직 등록된 기록이 없습니다.',
       fuel: '주유',
+      noCost: '금액 미입력',
     },
     empty: {
       title: '내 차고',
@@ -616,6 +618,9 @@ export const ko = {
       empty: '아직 등록된 정비 이력이 없습니다.',
       otherCurrencyOnly: (currency: string) =>
         `통화가 ${currency} 인 정비 비용이 없습니다. 다른 통화로 적은 정비는 더하지 않습니다.`,
+      noCost: '금액 미입력',
+      unpriced: (c: Count) => `금액 미입력 ${c.text}건 제외`,
+      noCostHint: '정비 기록에 비용을 적으면 여기서 종류별로 더해 보여 드립니다.',
     },
   },
 

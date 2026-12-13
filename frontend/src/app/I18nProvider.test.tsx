@@ -2,7 +2,6 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/app/I18nProvider'
-import { LanguageToggle } from '@/app/layout/LanguageToggle'
 import type { UserResponse } from '@/features/auth/api/types'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { LANGUAGE_STORAGE_KEY } from '@/shared/lib/preferences'
@@ -12,21 +11,28 @@ vi.mock('@/features/auth/context/AuthContext', () => ({
   useAuth: () => auth,
 }))
 
-function LoginWord() {
-  const { t } = useI18n()
-  return <p>{t.header.login}</p>
+/** 지금 언어의 '로그인' 과 영어로 바꾸는 단추 */
+function Probe() {
+  const { t, chooseLanguage } = useI18n()
+  return (
+    <>
+      <p>{t.header.login}</p>
+      <button type="button" onClick={() => chooseLanguage('EN')}>
+        choose-en
+      </button>
+    </>
+  )
 }
 
 function renderApp() {
   return render(
     <I18nProvider>
-      <LoginWord />
-      <LanguageToggle />
+      <Probe />
     </I18nProvider>,
   )
 }
 
-describe('로그인 전 언어 고르기', () => {
+describe('화면 언어 — 계정 설정 > 고른 언어 > 브라우저 추정', () => {
   beforeEach(() => {
     auth.user = null
     // 브라우저는 한국어
@@ -39,18 +45,15 @@ describe('로그인 전 언어 고르기', () => {
     vi.restoreAllMocks()
   })
 
-  it('버튼은 지금 언어를 보이고, 누르면 다른 언어가 되며 기억된다', () => {
+  it('로그인 전에 고르면 화면이 그 언어가 되고 기억된다', () => {
     renderApp()
     expect(screen.getByText('로그인')).toBeTruthy()
 
-    // 이름표는 두 언어를 함께. 한국어를 못 읽는 사람도 찾게
-    const toggle = screen.getByRole('button', { name: '언어 · Language: 한국어' })
-    fireEvent.click(toggle)
+    fireEvent.click(screen.getByText('choose-en'))
 
     expect(screen.getByText('Log in')).toBeTruthy()
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('EN')
     expect(document.documentElement.lang).toBe('en')
-    expect(screen.getByRole('button', { name: 'Language · 언어: English' })).toBeTruthy()
   })
 
   it('다시 와도 고른 언어로 열린다 — 브라우저 추정보다 우선', () => {
@@ -70,8 +73,7 @@ describe('로그인 전 언어 고르기', () => {
     auth.user = null
     rerender(
       <I18nProvider>
-        <LoginWord />
-        <LanguageToggle />
+        <Probe />
       </I18nProvider>,
     )
     expect(screen.getByText('Log in')).toBeTruthy()
