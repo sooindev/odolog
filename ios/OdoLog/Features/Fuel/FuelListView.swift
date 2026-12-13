@@ -17,14 +17,14 @@ struct FuelListView: View {
     var body: some View {
         Group {
             if !loaded, let error {
-                EmptyState(symbol: "exclamationmark.circle", title: String(localized: "주유 기록을 불러오지 못했습니다."), message: error.displayMessage) {
+                EmptyState(symbol: "exclamationmark.circle", title: String(localized: "주유 기록을 불러오지 못했습니다.", bundle: .app), message: error.displayMessage) {
                     Button("다시 시도") { Task { await reload() } }
                         .buttonStyle(.glass(.small))
                 }
             } else if !loaded {
                 ProgressView()
             } else if records.isEmpty {
-                EmptyState(symbol: "fuelpump", title: String(localized: "아직 주유 기록이 없습니다"), message: String(localized: "두 번째 기록부터 연비가 계산됩니다."))
+                EmptyState(symbol: "fuelpump", title: String(localized: "아직 주유 기록이 없습니다", bundle: .app), message: String(localized: "두 번째 기록부터 연비가 계산됩니다.", bundle: .app))
             } else {
                 OdoList {
                     ForEach(records) { record in
@@ -138,7 +138,7 @@ struct FuelSummaryCard: View {
                         }
                     }
                 } else {
-                    note(emptyMessage)
+                    note(verbatim: emptyMessage)
                 }
 
                 if summary.excludedSegmentCount > 0 {
@@ -153,10 +153,10 @@ struct FuelSummaryCard: View {
 
                 if summary.recordCount > 0 {
                     StatGrid {
-                        SmallStat(label: String(localized: "기록"), value: String(localized: "\(f.count(summary.recordCount))건"))
-                        SmallStat(label: String(localized: "주행"), value: summary.totalDistance.map(f.distance) ?? "—")
-                        SmallStat(label: String(localized: "주유량"), value: summary.totalLiters.map(f.liters) ?? "—")
-                        SmallStat(label: String(localized: "총 유류비"), value: summary.totalCost.map { f.money($0, currency: summary.currency) } ?? "—")
+                        SmallStat(label: String(localized: "기록", bundle: .app), value: String(localized: "\(f.count(summary.recordCount))건", bundle: .app))
+                        SmallStat(label: String(localized: "주행", bundle: .app), value: summary.totalDistance.map(f.distance) ?? "—")
+                        SmallStat(label: String(localized: "주유량", bundle: .app), value: summary.totalLiters.map(f.liters) ?? "—")
+                        SmallStat(label: String(localized: "총 유류비", bundle: .app), value: summary.totalCost.map { f.money($0, currency: summary.currency) } ?? "—")
                     }
                     note("평균 연비는 계산할 수 있는 구간만으로 냅니다. 위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다.")
                 }
@@ -180,19 +180,28 @@ struct FuelSummaryCard: View {
 
     private var emptyMessage: String {
         if summary.recordCount == 0 {
-            return String(localized: "아직 주유 기록이 없습니다. 두 번째 기록부터 연비가 계산됩니다.")
+            return String(localized: "아직 주유 기록이 없습니다. 두 번째 기록부터 연비가 계산됩니다.", bundle: .app)
         }
         if summary.resetPointId != nil {
-            return String(localized: "연비를 초기화했습니다. 이후 가득 채운 주유부터 다시 계산합니다.")
+            return String(localized: "연비를 초기화했습니다. 이후 가득 채운 주유부터 다시 계산합니다.", bundle: .app)
         }
         if summary.recordCount == 1 {
-            return String(localized: "첫 주유 기록은 기준점이 됩니다. 다음 주유 기록부터 연비를 계산합니다.")
+            return String(localized: "첫 주유 기록은 기준점이 됩니다. 다음 주유 기록부터 연비를 계산합니다.", bundle: .app)
         }
-        return String(localized: "아직 연비를 계산할 수 있는 구간이 없습니다. 주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야 계산됩니다.")
+        return String(localized: "아직 연비를 계산할 수 있는 구간이 없습니다. 주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야 계산됩니다.", bundle: .app)
     }
 
-    private func note(_ text: String) -> some View {
-        Text(text)
+    private func note(_ key: LocalizedStringKey) -> some View {
+        styledNote(Text(key))
+    }
+
+    /// 이미 번역한 문장
+    private func note(verbatim text: String) -> some View {
+        styledNote(Text(verbatim: text))
+    }
+
+    private func styledNote(_ text: Text) -> some View {
+        text
             .type(.caption)
             .foregroundStyle(Odo.muted)
             .lineSpacing(3)
@@ -268,8 +277,8 @@ private struct EfficiencyTrend: View {
             .padding(.top, 20)
 
             Text(f.units == .lPer100km
-                 ? String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다. 이 단위는 숫자가 작을수록 연비가 좋습니다.")
-                 : String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다."))
+                 ? String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다. 이 단위는 숫자가 작을수록 연비가 좋습니다.", bundle: .app)
+                 : String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다.", bundle: .app))
                 .type(.unit)
                 .foregroundStyle(Odo.muted)
                 .fixedSize(horizontal: false, vertical: true)

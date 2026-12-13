@@ -31,16 +31,16 @@ struct VehicleListView: View {
 
     private var content: some View {
         Screen(
-            eyebrow: String(localized: "차고"),
-            title: String(localized: "내 차량"),
-            description: loaded && !vehicles.isEmpty ? String(localized: "\(f.count(vehicles.count))대를 관리 중입니다.") : nil
+            eyebrow: String(localized: "차고", bundle: .app),
+            title: String(localized: "내 차량", bundle: .app),
+            description: loaded && !vehicles.isEmpty ? String(localized: "\(f.count(vehicles.count))대를 관리 중입니다.", bundle: .app) : nil
         ) {
             Button("차량 등록") { registering = true }
                 .buttonStyle(.primary(.small))
         } content: {
             if !loaded, let error {
                 Card {
-                    EmptyState(symbol: "exclamationmark.circle", title: String(localized: "차량 목록을 불러오지 못했습니다."), message: error.displayMessage) {
+                    EmptyState(symbol: "exclamationmark.circle", title: String(localized: "차량 목록을 불러오지 못했습니다.", bundle: .app), message: error.displayMessage) {
                         Button("다시 시도") { Task { await reload() } }
                             .buttonStyle(.glass(.small))
                     }
@@ -53,8 +53,8 @@ struct VehicleListView: View {
                 Card {
                     EmptyState(
                         symbol: "car",
-                        title: String(localized: "아직 등록된 차량이 없습니다"),
-                        message: String(localized: "지금 타는 차를 그대로 등록하세요. 현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로 보입니다.")
+                        title: String(localized: "아직 등록된 차량이 없습니다", bundle: .app),
+                        message: String(localized: "지금 타는 차를 그대로 등록하세요. 현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로 보입니다.", bundle: .app)
                     )
                 }
             } else {
@@ -121,10 +121,10 @@ struct VehicleRow: View {
                 if overdue > 0 || soon > 0 {
                     HStack(spacing: 6) {
                         if overdue > 0 {
-                            Tag(text: String(localized: "정비 \(f.count(overdue))건 지남"), emphasized: true)
+                            Tag(text: String(localized: "정비 \(f.count(overdue))건 지남", bundle: .app), emphasized: true)
                         }
                         if soon > 0 {
-                            Tag(text: String(localized: "정비 \(f.count(soon))건 곧"))
+                            Tag(text: String(localized: "정비 \(f.count(soon))건 곧", bundle: .app))
                         }
                     }
                     .padding(.top, 2)

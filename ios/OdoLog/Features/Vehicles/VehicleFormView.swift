@@ -75,23 +75,23 @@ struct VehicleFormView: View {
 
     private func validate() -> (year: Int, km: Int)? {
         guard !plate.trimmed.isEmpty, !manufacturer.trimmed.isEmpty, !modelName.trimmed.isEmpty else {
-            errorMessage = String(localized: "차량 번호·제조사·모델명을 모두 적어 주세요.")
+            errorMessage = String(localized: "차량 번호·제조사·모델명을 모두 적어 주세요.", bundle: .app)
             return nil
         }
         guard let year = Int(year.trimmed), (1900...2100).contains(year) else {
-            errorMessage = String(localized: "연식은 1900~2100 사이의 연도로 적어 주세요.")
+            errorMessage = String(localized: "연식은 1900~2100 사이의 연도로 적어 주세요.", bundle: .app)
             return nil
         }
         if original != nil {
             return (year, 0)
         }
         guard let value = NumberInput.parse(odometer), value >= 0 else {
-            errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.")
+            errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.", bundle: .app)
             return nil
         }
         let km = Units.toKm(value, f.units)
         guard km <= Limits.maxOdometer else {
-            errorMessage = String(localized: "주행거리가 너무 큽니다.")
+            errorMessage = String(localized: "주행거리가 너무 큽니다.", bundle: .app)
             return nil
         }
         return (year, km)
@@ -192,13 +192,13 @@ struct OdometerSheet: View {
             km = vehicle.odometer
         } else {
             guard let value = NumberInput.parse(text), value >= 0 else {
-                errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.")
+                errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.", bundle: .app)
                 return
             }
             km = Units.toKm(value, f.units)
         }
         guard km <= Limits.maxOdometer else {
-            errorMessage = String(localized: "주행거리가 너무 큽니다.")
+            errorMessage = String(localized: "주행거리가 너무 큽니다.", bundle: .app)
             return
         }
 

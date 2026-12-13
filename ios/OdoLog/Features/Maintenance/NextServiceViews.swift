@@ -36,7 +36,7 @@ struct NextServiceRow: View {
                         .foregroundStyle(Odo.strong)
                     StatusBadge(overdue: service.overdue, dueSoon: service.dueSoon)
                     if service.customized {
-                        Tag(text: String(localized: "주기 변경됨"))
+                        Tag(text: String(localized: "주기 변경됨", bundle: .app))
                     }
                 }
                 Text(next)
@@ -62,8 +62,8 @@ struct NextServiceRow: View {
         var parts: [String] = []
         if let km = service.nextServiceOdometer { parts.append(f.distance(km)) }
         if let date = service.nextServiceDate { parts.append(f.date(date)) }
-        guard !parts.isEmpty else { return String(localized: "권장 주기 없음") }
-        return String(localized: "다음 \(parts.joined(separator: String(localized: " 또는 ")))")
+        guard !parts.isEmpty else { return String(localized: "권장 주기 없음", bundle: .app) }
+        return String(localized: "다음 \(parts.joined(separator: String(localized: " 또는 ", bundle: .app)))", bundle: .app)
     }
 }
 
@@ -87,7 +87,7 @@ struct IntervalSheet: View {
             OdoForm {
                 Section {
                     NumberField(title: "거리", text: $km, unit: f.units.distanceUnit, prompt: service.defaultIntervalKm.map { NumberInput.text(Units.fromKm(Double($0), f.units), digits: 0) } ?? "—")
-                    NumberField(title: "기간", text: $months, unit: String(localized: "개월"), prompt: service.defaultIntervalMonths.map(String.init) ?? "—")
+                    NumberField(title: "기간", text: $months, unit: String(localized: "개월", bundle: .app), prompt: service.defaultIntervalMonths.map(String.init) ?? "—")
                 } header: {
                     Text(ServiceType.name(of: service.type))
                 } footer: {
@@ -129,7 +129,7 @@ struct IntervalSheet: View {
             kmValue = service.customIntervalKm
         } else if !km.trimmed.isEmpty {
             guard let value = NumberInput.parse(km), value > 0 else {
-                errorMessage = String(localized: "거리를 숫자로 적어 주세요.")
+                errorMessage = String(localized: "거리를 숫자로 적어 주세요.", bundle: .app)
                 return
             }
             kmValue = Units.toKm(value, f.units)
@@ -137,17 +137,17 @@ struct IntervalSheet: View {
         var monthValue: Int?
         if !months.trimmed.isEmpty {
             guard let value = Int(months.trimmed), value > 0 else {
-                errorMessage = String(localized: "기간을 개월 수로 적어 주세요.")
+                errorMessage = String(localized: "기간을 개월 수로 적어 주세요.", bundle: .app)
                 return
             }
             monthValue = value
         }
         if let kmValue, kmValue > Limits.maxIntervalKm {
-            errorMessage = String(localized: "거리 주기가 너무 깁니다.")
+            errorMessage = String(localized: "거리 주기가 너무 깁니다.", bundle: .app)
             return
         }
         if let monthValue, monthValue > Limits.maxIntervalMonths {
-            errorMessage = String(localized: "기간 주기가 너무 깁니다.")
+            errorMessage = String(localized: "기간 주기가 너무 깁니다.", bundle: .app)
             return
         }
         save(km: kmValue, months: monthValue)

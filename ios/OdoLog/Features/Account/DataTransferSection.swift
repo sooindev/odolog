@@ -58,7 +58,7 @@ struct DataTransferSection: View {
                     try data.write(to: url, options: .atomic)
                     exportedFile = url
                 } catch {
-                    errorMessage = String(localized: "파일을 만들지 못했습니다.")
+                    errorMessage = String(localized: "파일을 만들지 못했습니다.", bundle: .app)
                 }
             } catch {
                 errorMessage = error.displayMessage
@@ -80,12 +80,12 @@ struct DataTransferSection: View {
               object["vehicles"] is [Any],
               let vehicles = JSONSlice.topLevelValue("vehicles", in: data)
         else {
-            errorMessage = String(localized: "오도로그에서 내보낸 파일이 아닙니다.")
+            errorMessage = String(localized: "오도로그에서 내보낸 파일이 아닙니다.", bundle: .app)
             return
         }
         let body = Data("{\"vehicles\":".utf8) + vehicles + Data("}".utf8)
         guard body.count <= APIClient.maxBodyBytes else {
-            errorMessage = String(localized: "파일이 너무 큽니다. 10MB까지 가져올 수 있습니다.")
+            errorMessage = String(localized: "파일이 너무 큽니다. 10MB까지 가져올 수 있습니다.", bundle: .app)
             return
         }
 
@@ -94,7 +94,7 @@ struct DataTransferSection: View {
             defer { importing = false }
             do throws(APIError) {
                 let r = try await AccountAPI.restore(vehicles: body)
-                message = String(localized: "차량 \(f.count(r.addedVehicles))대, 정비 \(f.count(r.addedMaintenanceRecords))건, 주유 \(f.count(r.addedFuelRecords))건을 더했습니다. 이미 있던 기록 \(f.count(r.skippedRecords))건은 건너뛰었습니다.")
+                message = String(localized: "차량 \(f.count(r.addedVehicles))대, 정비 \(f.count(r.addedMaintenanceRecords))건, 주유 \(f.count(r.addedFuelRecords))건을 더했습니다. 이미 있던 기록 \(f.count(r.skippedRecords))건은 건너뛰었습니다.", bundle: .app)
             } catch {
                 errorMessage = error.displayMessage
             }

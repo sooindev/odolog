@@ -22,21 +22,21 @@ enum ServiceType: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .engineOil: return String(localized: "엔진오일")
-        case .transmissionFluid: return String(localized: "미션오일")
-        case .sparkPlug: return String(localized: "점화 플러그")
-        case .timingBelt: return String(localized: "타이밍 벨트")
-        case .coolant: return String(localized: "냉각수")
-        case .brakePad: return String(localized: "브레이크 패드")
-        case .brakeFluid: return String(localized: "브레이크액")
-        case .tire: return String(localized: "타이어")
-        case .tireRotation: return String(localized: "타이어 위치 교환")
-        case .wheelAlignment: return String(localized: "휠 얼라인먼트")
-        case .airFilter: return String(localized: "에어 필터")
-        case .cabinFilter: return String(localized: "에어컨 필터")
-        case .battery: return String(localized: "배터리")
-        case .wiper: return String(localized: "와이퍼")
-        case .other: return String(localized: "기타")
+        case .engineOil: return String(localized: "엔진오일", bundle: .app)
+        case .transmissionFluid: return String(localized: "미션오일", bundle: .app)
+        case .sparkPlug: return String(localized: "점화 플러그", bundle: .app)
+        case .timingBelt: return String(localized: "타이밍 벨트", bundle: .app)
+        case .coolant: return String(localized: "냉각수", bundle: .app)
+        case .brakePad: return String(localized: "브레이크 패드", bundle: .app)
+        case .brakeFluid: return String(localized: "브레이크액", bundle: .app)
+        case .tire: return String(localized: "타이어", bundle: .app)
+        case .tireRotation: return String(localized: "타이어 위치 교환", bundle: .app)
+        case .wheelAlignment: return String(localized: "휠 얼라인먼트", bundle: .app)
+        case .airFilter: return String(localized: "에어 필터", bundle: .app)
+        case .cabinFilter: return String(localized: "에어컨 필터", bundle: .app)
+        case .battery: return String(localized: "배터리", bundle: .app)
+        case .wiper: return String(localized: "와이퍼", bundle: .app)
+        case .other: return String(localized: "기타", bundle: .app)
         }
     }
 

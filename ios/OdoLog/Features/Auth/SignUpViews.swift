@@ -41,7 +41,7 @@ struct SignUpView: View {
         Task {
             defer { sending = false }
             do throws(APIError) {
-                try await AuthAPI.requestSignUp(.init(email: email.trimmed, language: AppLanguage.device.rawValue))
+                try await AuthAPI.requestSignUp(.init(email: email.trimmed, language: AppLanguage.chosen.rawValue))
                 sent = true
             } catch {
                 errorMessage = error.displayMessage

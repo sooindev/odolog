@@ -1,7 +1,7 @@
 import Foundation
 
 /// 언어. 백엔드 Language 대응
-enum AppLanguage: String, CaseIterable, Identifiable {
+nonisolated enum AppLanguage: String, CaseIterable, Identifiable {
     case ko = "KO", en = "EN", ja = "JA", zh = "ZH"
 
     var id: String { rawValue }

@@ -267,9 +267,9 @@ struct StatusBadge: View {
 
     var body: some View {
         if overdue {
-            Tag(text: overdueText ?? String(localized: "지남"), emphasized: true)
+            Tag(text: overdueText ?? String(localized: "지남", bundle: .app), emphasized: true)
         } else if dueSoon {
-            Tag(text: dueSoonText ?? String(localized: "곧"))
+            Tag(text: dueSoonText ?? String(localized: "곧", bundle: .app))
         }
     }
 }

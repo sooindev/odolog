@@ -100,8 +100,8 @@ struct VehicleDetailView: View {
     }
 
     private var deleteTitle: String {
-        if case .fuel = pendingDelete { return String(localized: "이 주유 기록을 삭제할까요?") }
-        return String(localized: "이 정비 이력을 삭제할까요?")
+        if case .fuel = pendingDelete { return String(localized: "이 주유 기록을 삭제할까요?", bundle: .app) }
+        return String(localized: "이 정비 이력을 삭제할까요?", bundle: .app)
     }
 
     @ViewBuilder
@@ -111,7 +111,7 @@ struct VehicleDetailView: View {
             // 차량 식별은 번호판
             eyebrow: vehicle.plateNumber,
             title: vehicle.displayName,
-            description: vehicle.modelYear.map { String(localized: "\(String($0))년식") } ?? String(localized: "연식 미상")
+            description: vehicle.modelYear.map { String(localized: "\(String($0))년식", bundle: .app) } ?? String(localized: "연식 미상", bundle: .app)
         ) {
             VStack(alignment: .leading, spacing: 40) {
                 OdometerHero(odometer: vehicle.odometer) { sheet = .odometer }
@@ -190,7 +190,7 @@ struct VehicleDetailView: View {
                 NavigationLink {
                     MaintenanceListView(vehicle: vehicle)
                 } label: {
-                    MoreLink(text: String(localized: "전체 \(f.count(detail.maintenance.totalElements))건 보기"))
+                    MoreLink(text: String(localized: "전체 \(f.count(detail.maintenance.totalElements))건 보기", bundle: .app))
                 }
                 .buttonStyle(.row)
             }
@@ -220,7 +220,7 @@ struct VehicleDetailView: View {
                 NavigationLink {
                     FuelListView(vehicle: vehicle)
                 } label: {
-                    MoreLink(text: String(localized: "전체 \(f.count(detail.fuelRecords.totalElements))건 보기"))
+                    MoreLink(text: String(localized: "전체 \(f.count(detail.fuelRecords.totalElements))건 보기", bundle: .app))
                 }
                 .buttonStyle(.row)
             }
@@ -302,7 +302,7 @@ private struct OdometerHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Eyebrow(String(localized: "주행거리"))
+            Eyebrow(String(localized: "주행거리", bundle: .app))
             HeroNumber(value: Double(odometer), text: f.distanceNumber(odometer), unit: f.units.distanceUnit, size: 64)
             Button("주행거리 갱신", action: update)
                 .buttonStyle(.glass(.small))

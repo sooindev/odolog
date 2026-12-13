@@ -19,15 +19,25 @@ struct RootView: View {
 
     @State private var linkSheet: LinkSheet?
     @State private var router = AppRouter()
+    @AppStorage(ThemeChoice.storageKey) private var theme = ThemeChoice.system.rawValue
+    @AppStorage(AppLocalization.storageKey) private var savedLanguage = ""
+
+    /// 계정 언어 > 로그인 전에 고른 언어 > 기기 언어
+    private var language: AppLanguage {
+        if let user = auth.user { return AppLanguage(rawValue: user.language) ?? .ko }
+        return AppLanguage(rawValue: savedLanguage) ?? .device
+    }
 
     var body: some View {
+        // 그리기 전에 문구 묶음부터 바꿈. 아래 id 가 화면을 새로 그림
+        let _ = AppLocalization.apply(language)
         Group {
             switch auth.state {
             case .checking:
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .unreachable:
-                EmptyState(symbol: "wifi.exclamationmark", title: String(localized: "서버에 연결하지 못했습니다")) {
+                EmptyState(symbol: "wifi.exclamationmark", title: String(localized: "서버에 연결하지 못했습니다", bundle: .app)) {
                     Button("다시 시도") {
                         Task { await auth.restore() }
                     }
@@ -43,6 +53,13 @@ struct RootView: View {
                     // 계정이 바뀌면 탭 안의 화면 상태를 통째로 버림
                     .id(user.email)
             }
+        }
+        .id(language)
+        .environment(\.locale, Locale(identifier: language.localeIdentifier))
+        .preferredColorScheme(ThemeChoice(rawValue: theme)?.scheme)
+        // 로그인하면 계정 언어를 기억. 로그아웃해도 언어가 안 바뀌게
+        .onChange(of: auth.user?.language) { _, new in
+            if let new { savedLanguage = new }
         }
         .background(Odo.background)
         // 강조색은 흰색(다크)·검정(라이트) 하나. 시스템 파랑을 쓰지 않음

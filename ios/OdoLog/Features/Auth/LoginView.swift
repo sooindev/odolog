@@ -18,7 +18,11 @@ struct LoginView: View {
                 VStack(alignment: .leading, spacing: 40) {
                     // 웹 AuthLayout 의 왼쪽 칸. 폰은 위로
                     VStack(alignment: .leading, spacing: 24) {
-                        GaugeMark(size: 36)
+                        HStack {
+                            GaugeMark(size: 36)
+                            Spacer()
+                            PreLoginControls()
+                        }
                         Text("마지막 정비가 언제였는지,\n다음은 언제인지.")
                             .font(.system(size: 30, weight: .semibold))
                             .tracking(-1.2)
@@ -26,7 +30,7 @@ struct LoginView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    PageHeader(title: String(localized: "로그인"), description: String(localized: "기록해 둔 차량을 이어서 관리합니다.")) {
+                    PageHeader(title: String(localized: "로그인", bundle: .app), description: String(localized: "기록해 둔 차량을 이어서 관리합니다.", bundle: .app)) {
                         EmptyView()
                     }
 
@@ -86,11 +90,11 @@ struct LoginView: View {
     private func noticeText(_ notice: AuthStore.Notice) -> String {
         switch notice {
         case .sessionEnded:
-            return String(localized: "로그인이 끝났습니다. 다른 곳에서 비밀번호를 바꿨거나 오래 쓰지 않으면 이렇게 됩니다. 다시 로그인해 주세요.")
+            return String(localized: "로그인이 끝났습니다. 다른 곳에서 비밀번호를 바꿨거나 오래 쓰지 않으면 이렇게 됩니다. 다시 로그인해 주세요.", bundle: .app)
         case .passwordReset:
-            return String(localized: "비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.")
+            return String(localized: "비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.", bundle: .app)
         case .withdrawn:
-            return String(localized: "탈퇴했습니다. 그동안 이용해 주셔서 감사합니다.")
+            return String(localized: "탈퇴했습니다. 그동안 이용해 주셔서 감사합니다.", bundle: .app)
         }
     }
 

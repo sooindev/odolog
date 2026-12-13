@@ -300,7 +300,7 @@
 
 웹과 같은 규칙을 SwiftUI 로 옮겼다(`ios/OdoLog/Shared/Design/`). 값은 웹 토큰과 같고, 다른 것은 iOS 에 맞춘 자리뿐이다.
 
-- 색: `Tokens.swift` 의 `Odo` 가 `:root`·`:root.dark` 와 같은 값. 테마는 시스템 설정을 따른다(웹의 `system`)
+- 색: `Tokens.swift` 의 `Odo` 가 `:root`·`:root.dark` 와 같은 값. 테마는 웹처럼 시스템·라이트·다크 셋(`Theme.swift`, 기기에 저장). 기본은 시스템
 - 글자: 타입 스케일을 iOS 글자 크기 단계에 얹었다(body 15 = subheadline, caption 13 = footnote …) — 큰 글자 설정을 따르게. 히어로 숫자는 굵기 300
 - 유리: 탭 막대·내비게이션 막대·`.glass` 버튼만(iOS 26 은 시스템 유리, 그 아래는 얇은 재질). 카드는 흐림 없는 면 + 1px 괘선 + 위 테두리 빛
 - 카드 반경 16(웹의 폰 폭), 입력칸 12, 막대 끝 4

@@ -40,13 +40,13 @@ struct DashboardView: View {
     private var nickname: String { auth.user?.nickname ?? "" }
 
     private var empty: some View {
-        Screen(eyebrow: String(localized: "차고"), title: String(localized: "내 차고"),
-             description: String(localized: "차량을 등록하면 여기에 통계가 모입니다.")) {
+        Screen(eyebrow: String(localized: "차고", bundle: .app), title: String(localized: "내 차고", bundle: .app),
+             description: String(localized: "차량을 등록하면 여기에 통계가 모입니다.", bundle: .app)) {
             Card {
                 EmptyState(
                     symbol: "car",
-                    title: String(localized: "아직 등록된 차량이 없습니다"),
-                    message: String(localized: "새 차가 아니어도 됩니다. 지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에 쌓입니다.")
+                    title: String(localized: "아직 등록된 차량이 없습니다", bundle: .app),
+                    message: String(localized: "새 차가 아니어도 됩니다. 지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에 쌓입니다.", bundle: .app)
                 ) {
                     Button("첫 차량 등록하기") { registering = true }
                         .buttonStyle(.primary)
@@ -57,9 +57,9 @@ struct DashboardView: View {
 
     private func content(_ s: HomeSummary) -> some View {
         Screen(
-            eyebrow: String(localized: "개요"),
-            title: String(localized: "\(nickname)님의 차고"),
-            description: String(localized: "차량과 정비·주유 기록, 들어간 유지비를 한눈에 봅니다.")
+            eyebrow: String(localized: "개요", bundle: .app),
+            title: String(localized: "\(nickname)님의 차고", bundle: .app),
+            description: String(localized: "차량과 정비·주유 기록, 들어간 유지비를 한눈에 봅니다.", bundle: .app)
         ) {
             // 한 대면 그 차로, 여러 대면 목록으로
             Button(s.vehicles.count == 1 ? "기록하러 가기" : "내 차량") {
@@ -193,7 +193,7 @@ private struct UpcomingRow: View {
         var parts: [String] = []
         if let km = item.nextOdometer { parts.append(f.distance(km)) }
         if let date = item.nextDate { parts.append(f.date(date)) }
-        return String(localized: "다음 \(parts.joined(separator: String(localized: " 또는 ")))")
+        return String(localized: "다음 \(parts.joined(separator: String(localized: " 또는 ", bundle: .app)))", bundle: .app)
     }
 
     /// 남은(지난) 양. 지났으면 지난 기준만, 아니면 둘 다 "또는" 으로(웹 UpcomingServices 와 같은 규칙)
@@ -204,21 +204,21 @@ private struct UpcomingRow: View {
             var parts: [String] = []
             if let km, km < 0 { parts.append(f.distance(-km)) }
             if let days, days < 0 { parts.append(duration(-days)) }
-            return parts.isEmpty ? String(localized: "오늘이 교환 시점") : String(localized: "\(parts.joined(separator: " · ")) 지남")
+            return parts.isEmpty ? String(localized: "오늘이 교환 시점", bundle: .app) : String(localized: "\(parts.joined(separator: " · ")) 지남", bundle: .app)
         }
         var parts: [String] = []
         if let km { parts.append(f.distance(km)) }
         if let days { parts.append(duration(days)) }
         guard !parts.isEmpty else { return "" }
-        return String(localized: "\(parts.joined(separator: String(localized: " 또는 "))) 남음")
+        return String(localized: "\(parts.joined(separator: String(localized: " 또는 ", bundle: .app))) 남음", bundle: .app)
     }
 
     /// 2주 미만은 일, 두 달 미만은 주, 2년 미만은 개월
     private func duration(_ days: Int) -> String {
-        if days < 14 { return String(localized: "\(f.count(days))일") }
-        if days < 60 { return String(localized: "\(f.count(Int((Double(days) / 7).rounded())))주") }
-        if days < 730 { return String(localized: "\(f.count(Int((Double(days) / 30.44).rounded())))개월") }
-        return String(localized: "\(f.count(days / 365))년")
+        if days < 14 { return String(localized: "\(f.count(days))일", bundle: .app) }
+        if days < 60 { return String(localized: "\(f.count(Int((Double(days) / 7).rounded())))주", bundle: .app) }
+        if days < 730 { return String(localized: "\(f.count(Int((Double(days) / 30.44).rounded())))개월", bundle: .app) }
+        return String(localized: "\(f.count(days / 365))년", bundle: .app)
     }
 }
 
@@ -232,13 +232,13 @@ private struct StatTiles: View {
         let s = summary
         let cost = f.moneyParts(s.totalCost, currency: s.currency)
         StatGrid {
-            StatTile(label: String(localized: "차량"), value: f.count(s.vehicleCount), unit: String(localized: "대"))
-            StatTile(label: String(localized: "주행거리"), value: f.distanceNumber(s.totalOdometer),
-                     unit: f.units.distanceUnit, note: String(localized: "전체 차량 합계"))
-            StatTile(label: String(localized: "기록"), value: f.count(s.recordCount), unit: String(localized: "건"))
+            StatTile(label: String(localized: "차량", bundle: .app), value: f.count(s.vehicleCount), unit: String(localized: "대", bundle: .app))
+            StatTile(label: String(localized: "주행거리", bundle: .app), value: f.distanceNumber(s.totalOdometer),
+                     unit: f.units.distanceUnit, note: String(localized: "전체 차량 합계", bundle: .app))
+            StatTile(label: String(localized: "기록", bundle: .app), value: f.count(s.recordCount), unit: String(localized: "건", bundle: .app))
             StatTile(
-                label: String(localized: "유지비"), value: cost.value, unit: cost.unit,
-                note: String(localized: "정비 \(f.moneyParts(s.maintenanceCost, currency: s.currency).value) · 주유 \(f.moneyParts(s.fuelCost, currency: s.currency).value)")
+                label: String(localized: "유지비", bundle: .app), value: cost.value, unit: cost.unit,
+                note: String(localized: "정비 \(f.moneyParts(s.maintenanceCost, currency: s.currency).value) · 주유 \(f.moneyParts(s.fuelCost, currency: s.currency).value)", bundle: .app)
             )
         }
     }
@@ -306,9 +306,9 @@ private struct MonthlyCostCard: View {
 
     /// 말풍선과 낭독기의 이름. 달 먼저
     private func detail(_ entry: HomeSummary.MonthlyCost) -> String {
-        var parts = [String(localized: "\(f.month(entry.month)) · \(f.count(entry.count))건"), f.money(entry.cost, currency: currency)]
+        var parts = [String(localized: "\(f.month(entry.month)) · \(f.count(entry.count))건", bundle: .app), f.money(entry.cost, currency: currency)]
         if entry.cost > 0 {
-            parts.append(String(localized: "정비 \(f.money(entry.maintenanceCost, currency: currency)) · 주유 \(f.money(entry.fuelCost, currency: currency))"))
+            parts.append(String(localized: "정비 \(f.money(entry.maintenanceCost, currency: currency)) · 주유 \(f.money(entry.fuelCost, currency: currency))", bundle: .app))
         }
         return parts.joined(separator: ", ")
     }
@@ -357,8 +357,8 @@ private struct TypeCostCard: View {
             if byType.isEmpty {
                 // 기록은 있는데 비었으면 전부 다른 통화. 없다고 말하면 거짓
                 Text(hasRecords
-                     ? String(localized: "통화가 \(currency) 인 정비 비용이 없습니다. 다른 통화로 적은 정비는 더하지 않습니다.")
-                     : String(localized: "아직 등록된 정비 이력이 없습니다."))
+                     ? String(localized: "통화가 \(currency) 인 정비 비용이 없습니다. 다른 통화로 적은 정비는 더하지 않습니다.", bundle: .app)
+                     : String(localized: "아직 등록된 정비 이력이 없습니다.", bundle: .app))
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
             } else {
@@ -375,7 +375,7 @@ private struct TypeCostCard: View {
                                     .foregroundStyle(Odo.muted)
                                 Spacer(minLength: 12)
                                 // 금액을 하나도 안 적었으면 0원이 아니라 모름
-                                Text(entry.pricedCount == 0 ? String(localized: "금액 미입력") : f.money(entry.cost, currency: currency))
+                                Text(entry.pricedCount == 0 ? String(localized: "금액 미입력", bundle: .app) : f.money(entry.cost, currency: currency))
                                     .type(.caption)
                                     .monospacedDigit()
                                     .foregroundStyle(entry.pricedCount == 0 ? Odo.muted : Odo.strong)
@@ -396,9 +396,9 @@ private struct TypeCostCard: View {
 
     /// 일부만 금액이 있으면 합계가 무엇을 뺐는지
     private func countNote(_ entry: HomeSummary.TypeCost) -> String {
-        var note = String(localized: "\(f.count(entry.count))건")
+        var note = String(localized: "\(f.count(entry.count))건", bundle: .app)
         if entry.pricedCount > 0 && entry.pricedCount < entry.count {
-            note += " · " + String(localized: "금액 미입력 \(f.count(entry.count - entry.pricedCount))건 제외")
+            note += " · " + String(localized: "금액 미입력 \(f.count(entry.count - entry.pricedCount))건 제외", bundle: .app)
         }
         return note
     }
@@ -431,7 +431,7 @@ private struct RecentCard: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(item.type.map { ServiceType.name(of: $0) } ?? String(localized: "주유"))
+                    Text(item.type.map { ServiceType.name(of: $0) } ?? String(localized: "주유", bundle: .app))
                         .type(.body)
                         .foregroundStyle(Odo.strong)
                     // 주유는 넣은 양
@@ -498,11 +498,11 @@ private struct VehicleBreakdownCard: View {
                     HStack(spacing: 6) {
                         if line.overdueServiceCount > 0 {
                             StatusBadge(overdue: true, dueSoon: false,
-                                        overdueText: String(localized: "정비 \(f.count(line.overdueServiceCount))건 지남"))
+                                        overdueText: String(localized: "정비 \(f.count(line.overdueServiceCount))건 지남", bundle: .app))
                         }
                         if line.dueSoonServiceCount > 0 {
                             StatusBadge(overdue: false, dueSoon: true,
-                                        dueSoonText: String(localized: "정비 \(f.count(line.dueSoonServiceCount))건 곧"))
+                                        dueSoonText: String(localized: "정비 \(f.count(line.dueSoonServiceCount))건 곧", bundle: .app))
                         }
                     }
                 }
@@ -516,7 +516,7 @@ private struct VehicleBreakdownCard: View {
                 Text(f.distance(line.odometer))
                     .type(.body)
                     .foregroundStyle(Odo.strong)
-                Text(line.lastServiceDate.map { String(localized: "마지막 정비 \(f.date($0))") } ?? String(localized: "정비 이력 없음"))
+                Text(line.lastServiceDate.map { String(localized: "마지막 정비 \(f.date($0))", bundle: .app) } ?? String(localized: "정비 이력 없음", bundle: .app))
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
             }
@@ -527,7 +527,7 @@ private struct VehicleBreakdownCard: View {
 
     /// 번호판 · 정비 n건 · 평균 연비(없으면 자리 자체를 비움)
     private func caption(_ line: HomeSummary.VehicleLine) -> String {
-        var parts = [line.plateNumber, String(localized: "정비 \(f.count(line.maintenanceCount))건")]
+        var parts = [line.plateNumber, String(localized: "정비 \(f.count(line.maintenanceCount))건", bundle: .app)]
         if let efficiency = line.averageEfficiency { parts.append(f.efficiency(efficiency)) }
         return parts.joined(separator: " · ")
     }

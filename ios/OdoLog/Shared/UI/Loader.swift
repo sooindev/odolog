@@ -41,7 +41,7 @@ struct LoadStateView<T, Content: View>: View {
         } else if let error = loader.error {
             ScrollView {
                 Card {
-                    EmptyState(symbol: "exclamationmark.circle", title: String(localized: "불러오지 못했습니다"),
+                    EmptyState(symbol: "exclamationmark.circle", title: String(localized: "불러오지 못했습니다", bundle: .app),
                                message: error.displayMessage) {
                         Button("다시 시도") { Task { await retry() } }
                             .buttonStyle(.glass(.small))

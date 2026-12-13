@@ -94,7 +94,7 @@ enum DevicePreferences {
             token: token,
             password: password,
             nickname: nickname,
-            language: AppLanguage.device.rawValue,
+            language: AppLanguage.chosen.rawValue,
             timeZone: TimeZone.current.identifier,
             currency: regional?.currency,
             unitSystem: regional?.units.rawValue

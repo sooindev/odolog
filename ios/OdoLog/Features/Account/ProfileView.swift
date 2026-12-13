@@ -10,7 +10,7 @@ struct ProfileView: View {
                 OdoForm {
                     // 웹 Page 머리말. 폼 줄이 아니라 바닥 위에
                     Section {
-                        PageHeader(eyebrow: String(localized: "계정"), title: String(localized: "내 정보")) {
+                        PageHeader(eyebrow: String(localized: "계정", bundle: .app), title: String(localized: "내 정보", bundle: .app)) {
                             EmptyView()
                         }
                     }
@@ -19,6 +19,7 @@ struct ProfileView: View {
 
                     AccountSection(user: user)
                     PreferencesSection(user: user)
+                    AppearanceSection()
 
                     Section("보안") {
                         NavigationLink("비밀번호 변경") { ChangePasswordView() }
@@ -285,6 +286,25 @@ struct WithdrawView: View {
             } catch {
                 errorMessage = error.displayMessage
             }
+        }
+    }
+}
+
+/// 화면 모드. 이 기기에만 저장(계정 설정 아님, 웹도 브라우저에 저장)
+private struct AppearanceSection: View {
+    @AppStorage(ThemeChoice.storageKey) private var theme = ThemeChoice.system.rawValue
+
+    var body: some View {
+        Section {
+            Picker("화면 모드", selection: $theme) {
+                ForEach(ThemeChoice.allCases) { choice in
+                    Text(choice.label).tag(choice.rawValue)
+                }
+            }
+        } header: {
+            Text("화면")
+        } footer: {
+            Text("라이트·다크 중 하나를 고르거나, 기기 설정을 그대로 따를 수 있습니다.")
         }
     }
 }

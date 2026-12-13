@@ -15,10 +15,10 @@ enum UnitSystem: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .kmPerL: return String(localized: "km/L (킬로미터·리터)")
-        case .lPer100km: return String(localized: "L/100km (킬로미터·리터)")
-        case .mpgUS: return String(localized: "mpg 미국 (마일·미국 갤런)")
-        case .mpgUK: return String(localized: "mpg 영국 (마일·리터)")
+        case .kmPerL: return String(localized: "km/L (킬로미터·리터)", bundle: .app)
+        case .lPer100km: return String(localized: "L/100km (킬로미터·리터)", bundle: .app)
+        case .mpgUS: return String(localized: "mpg 미국 (마일·미국 갤런)", bundle: .app)
+        case .mpgUK: return String(localized: "mpg 영국 (마일·리터)", bundle: .app)
         }
     }
 

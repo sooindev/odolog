@@ -18,7 +18,7 @@ struct MaintenanceListView: View {
     var body: some View {
         Group {
             if !loaded, let error {
-                EmptyState(symbol: "exclamationmark.circle", title: String(localized: "정비 이력을 불러오지 못했습니다."), message: error.displayMessage) {
+                EmptyState(symbol: "exclamationmark.circle", title: String(localized: "정비 이력을 불러오지 못했습니다.", bundle: .app), message: error.displayMessage) {
                     Button("다시 시도") { Task { await reload() } }
                         .buttonStyle(.glass(.small))
                 }
@@ -27,7 +27,7 @@ struct MaintenanceListView: View {
             } else if records.isEmpty {
                 EmptyState(
                     symbol: "wrench.and.screwdriver",
-                    title: filter.map { String(localized: "\($0.name) 이력이 없습니다") } ?? String(localized: "아직 등록된 정비 이력이 없습니다")
+                    title: filter.map { String(localized: "\($0.name) 이력이 없습니다", bundle: .app) } ?? String(localized: "아직 등록된 정비 이력이 없습니다", bundle: .app)
                 )
             } else {
                 OdoList {

@@ -34,8 +34,8 @@ struct FuelFormView: View {
                 }
 
                 Section {
-                    NumberField(title: "주유량", text: $liters, unit: f.units.volumeUnit, decimal: true, prompt: String(localized: "모름"))
-                    NumberField(title: "결제 금액", text: $cost, unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름"))
+                    NumberField(title: "주유량", text: $liters, unit: f.units.volumeUnit, decimal: true, prompt: String(localized: "모름", bundle: .app))
+                    NumberField(title: "결제 금액", text: $cost, unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름", bundle: .app))
                     Toggle("가득 채움", isOn: $fullTank)
                 } footer: {
                     Text("연비는 가득 채운 주유에서 다음 가득 채운 주유까지로 계산합니다. 덜 채운 양은 다음 가득 주유 구간에 합칩니다.")
@@ -88,13 +88,13 @@ struct FuelFormView: View {
             km = record?.odometer ?? vehicle.odometer
         } else {
             guard let value = NumberInput.parse(odometer), value >= 0 else {
-                errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.")
+                errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.", bundle: .app)
                 return
             }
             km = Units.toKm(value, f.units)
         }
         guard km <= Limits.maxOdometer else {
-            errorMessage = String(localized: "주행거리가 너무 큽니다.")
+            errorMessage = String(localized: "주행거리가 너무 큽니다.", bundle: .app)
             return
         }
 
@@ -103,12 +103,12 @@ struct FuelFormView: View {
             litersValue = record.liters
         } else if !liters.trimmed.isEmpty {
             guard let value = NumberInput.parse(liters), value > 0 else {
-                errorMessage = String(localized: "주유량은 0보다 큰 숫자로 적어 주세요.")
+                errorMessage = String(localized: "주유량은 0보다 큰 숫자로 적어 주세요.", bundle: .app)
                 return
             }
             litersValue = Units.toLiters(value, f.units)
             guard litersValue! <= Limits.maxLiters else {
-                errorMessage = String(localized: "주유량이 너무 큽니다.")
+                errorMessage = String(localized: "주유량이 너무 큽니다.", bundle: .app)
                 return
             }
         }
@@ -118,12 +118,12 @@ struct FuelFormView: View {
             costValue = record.totalCost
         } else if !cost.trimmed.isEmpty {
             guard let value = NumberInput.parse(cost), value > 0 else {
-                errorMessage = String(localized: "금액은 0보다 큰 숫자로 적어 주세요.")
+                errorMessage = String(localized: "금액은 0보다 큰 숫자로 적어 주세요.", bundle: .app)
                 return
             }
             costValue = Money.toMinor(value, currency)
             guard costValue! <= Limits.maxAmount else {
-                errorMessage = String(localized: "금액이 너무 큽니다.")
+                errorMessage = String(localized: "금액이 너무 큽니다.", bundle: .app)
                 return
             }
         }
@@ -174,13 +174,13 @@ struct FuelRow: View {
                     .type(.body)
                     .foregroundStyle(Odo.strong)
                 if record.resetPoint {
-                    Tag(text: String(localized: "연비 기준점"), symbol: "flag")
+                    Tag(text: String(localized: "연비 기준점", bundle: .app), symbol: "flag")
                 }
                 if record.efficiencySuspicious {
-                    Tag(text: String(localized: "확인 필요"), emphasized: true)
+                    Tag(text: String(localized: "확인 필요", bundle: .app), emphasized: true)
                 }
                 if record.missingRecordSuspected {
-                    Tag(text: String(localized: "기록 빠짐?"))
+                    Tag(text: String(localized: "기록 빠짐?", bundle: .app))
                 }
                 Spacer(minLength: 8)
                 if let efficiency = record.efficiency {
@@ -213,7 +213,7 @@ struct FuelRow: View {
     /// 주행거리 · 주유량 · 금액 · 구간 거리
     private var facts: String {
         var parts = [f.distance(record.odometer)]
-        parts.append(record.liters.map(f.liters) ?? String(localized: "주유량 없음"))
+        parts.append(record.liters.map(f.liters) ?? String(localized: "주유량 없음", bundle: .app))
         if let cost = record.totalCost { parts.append(f.money(cost, currency: record.currency)) }
         if let distance = record.distance { parts.append("+" + f.distance(distance)) }
         return parts.joined(separator: " · ")
@@ -222,18 +222,18 @@ struct FuelRow: View {
     private var notes: [String] {
         var list: [String] = []
         if !record.fullTank {
-            list.append(String(localized: "가득 채우지 않음 · 다음 가득 주유의 연비에 합산"))
+            list.append(String(localized: "가득 채우지 않음 · 다음 가득 주유의 연비에 합산", bundle: .app))
         }
         switch record.efficiencyGap {
         case "START_NOT_FULL":
-            list.append(String(localized: "앞 주유를 가득 채웠는지 몰라 · 연비 계산 안 됨"))
+            list.append(String(localized: "앞 주유를 가득 채웠는지 몰라 · 연비 계산 안 됨", bundle: .app))
         case "LITERS_UNKNOWN":
-            list.append(String(localized: "구간에 주유량을 모르는 기록이 있어 · 연비 계산 안 됨"))
+            list.append(String(localized: "구간에 주유량을 모르는 기록이 있어 · 연비 계산 안 됨", bundle: .app))
         default:
             break
         }
         if record.dateBeforePrevious {
-            list.append(String(localized: "주행거리는 아래 기록보다 큰데 날짜가 더 이릅니다. 날짜나 주행거리를 확인해 주세요."))
+            list.append(String(localized: "주행거리는 아래 기록보다 큰데 날짜가 더 이릅니다. 날짜나 주행거리를 확인해 주세요.", bundle: .app))
         }
         return list
     }

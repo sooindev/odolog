@@ -549,7 +549,10 @@
 - **손대지 않은 칸은 저장값을 그대로 보낸다**(규칙 17) — 폼마다 처음 문자열을 들고 있다가 같으면 km·금액 원값
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400
 - 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://vehicles/{id}` 를 받는다. 웹 https 링크도 같은 경로로 받게 돼 있어 Universal Links 만 붙이면 된다
-- **화면 문구는 아직 한국어만**이다(`String(localized:)`·`Text("…")` 라 String Catalog 로 옮길 수 있다). 숫자·날짜·통화 표기는 계정 언어를 따른다
+- **화면 문구는 `OdoLog/Localizable.xcstrings`**(원문 한국어 + en·ja·zh-Hans). 언어는 웹과 같은 순서 — 계정 언어 > 로그인 전에 고른 언어(`odolog-language`) > 기기 언어.
+  `AppLocalization` 이 `Bundle.main` 의 조회를 그 언어로 돌린다. **`String(localized:)` 는 그 조회를 안 거치므로 반드시 `bundle: .app`** 을 넘긴다(빠지면 그 문구만 한국어로 남는다).
+  새 문구는 네 언어(`ko` 포함 — 없으면 기기 언어로 샌다)를 같이 채운다. 숫자·날짜·통화 표기도 계정 언어를 따른다
+- 테마(시스템·라이트·다크)는 기기에 `odolog-theme` 로 저장(계정 설정 아님 — 웹도 브라우저에 둔다). 내 정보 "화면" 구역·로그인 화면의 해·달 버튼
 - 화면 확인(Debug 만): `SIMCTL_CHILD_ODOLOG_DEBUG_EMAIL`·`_PASSWORD` 로 자동 로그인, `SIMCTL_CHILD_ODOLOG_DEBUG_SCREEN` 에 `home`·`vehicles`·`profile`·차량 공개 id 로 첫 화면,
   `SIMCTL_CHILD_ODOLOG_DEBUG_SCROLL` 에 `center`·`bottom` 으로 긴 화면의 가운데·아래부터
 - CSRF: 쿠키 저장소의 `XSRF-TOKEN` 을 헤더로. 토큰 없는 첫 쓰기는 403 `CSRF_REJECTED` 응답이 쿠키를 주므로 한 번만 재시도
