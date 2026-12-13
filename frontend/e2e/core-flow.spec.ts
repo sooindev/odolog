@@ -37,7 +37,9 @@ test('가입 → 차량 등록 → 기억나는 정비 → 주유 두 번으로 
     [45100, '30', '50000'],
     [45600, '25', '45000'],
   ]) {
-    await page.getByRole('button', { name: '주유 추가' }).click()
+    // 맨 위 '새 기록 적기' 버튼이 아래 주유 카드의 폼을 연다(카드의 '주유 추가'는 records.spec 이 씀)
+    await page.getByRole('button', { name: '주유 기록하기' }).click()
+    await expect(page.locator('#fuel-odometer')).toBeFocused()
     await page.locator('#fuel-odometer').fill(String(odometer))
     await page.locator('#fuel-liters').fill(liters as string)
     await page.locator('#fuel-cost').fill(cost as string)

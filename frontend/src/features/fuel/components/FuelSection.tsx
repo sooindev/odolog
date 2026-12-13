@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useImperativeHandle, useRef, useState } from 'react'
+import type { Ref } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { FuelForm } from '@/features/fuel/components/FuelForm'
@@ -11,6 +12,7 @@ import { errorMessage } from '@/shared/i18n/errorMessage'
 import { usePageInRange } from '@/shared/lib/hooks/usePageInRange'
 import { useShownPage } from '@/shared/lib/hooks/useShownPage'
 import { useRecordList } from '@/shared/lib/hooks/useRecordList'
+import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterFuel, queryKeys } from '@/shared/api/queryKeys'
 import { deleteFuelRecord, fetchFuelRecords } from '@/features/fuel/api/endpoints'
 import type { FuelRecordResponse } from '@/features/fuel/api/types'
@@ -20,9 +22,11 @@ interface Props {
   currentOdometer: number
   /** 기록 변경 시 부모에 알림. 차량 주행거리 409 문구 정리 */
   onChanged: () => void
+  /** 차량 화면의 기록하기 버튼이 새 기록 폼을 열 때 */
+  ref?: Ref<RecordListHandle>
 }
 
-export function FuelSection({ vehicleId, currentOdometer, onChanged }: Props) {
+export function FuelSection({ vehicleId, currentOdometer, onChanged, ref }: Props) {
   const { t, f } = useI18n()
   const queryClient = useQueryClient()
   const [page, setPage] = useState(0)
@@ -49,6 +53,12 @@ export function FuelSection({ vehicleId, currentOdometer, onChanged }: Props) {
     addButtonRef,
   })
   const { editing, setEditing, isDeleting } = list
+  // 다른 기록을 고치는 중이면 그 폼을 지키고 열지 않음
+  useImperativeHandle(ref, () => ({
+    openNew: () => {
+      if (editing === 'closed') list.openNew()
+    },
+  }))
   const { shown, changePage, error } = useShownPage({
     page,
     setPage: list.changePage,

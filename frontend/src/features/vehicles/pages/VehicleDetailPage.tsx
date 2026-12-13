@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Fuel, Plus, Sparkles, Wrench } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -14,6 +16,7 @@ import type { OdometerConflict } from '@/features/vehicles/components/OdometerFo
 import { FuelSection } from '@/features/fuel/components/FuelSection'
 import { FuelSummaryCard } from '@/features/fuel/components/FuelSummaryCard'
 import { Button } from '@/shared/ui/base/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { Page } from '@/shared/ui/layout/page'
 import { ErrorText, Skeleton } from '@/shared/ui/state'
 import { ApiError } from '@/shared/api/client'
@@ -22,6 +25,7 @@ import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { deleteVehicle, fetchVehicle } from '@/features/vehicles/api/endpoints'
 import type { VehicleResponse } from '@/features/vehicles/api/types'
+import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 
 export function VehicleDetailPage() {
   // URL 파라미터는 문자열
@@ -45,6 +49,8 @@ export function VehicleDetailPage() {
   const [maintenanceView, setMaintenanceView] = useState<MaintenanceView>(ALL_MAINTENANCE)
   const [actionError, setActionError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const maintenanceRef = useRef<RecordListHandle>(null)
+  const fuelRef = useRef<RecordListHandle>(null)
 
   // 응답으로 받은 차량으로 캐시 교체. 재조회 불필요
   // 먼저 출발한 재조회(기록 저장 뒤 무효화)가 늦게 도착해 새 값을 옛 값으로 덮지 않게 취소 후 교체
@@ -89,6 +95,16 @@ export function VehicleDetailPage() {
       // 성공 시 화면 이탈, 실패 시에만 복구
       setDeleting(false)
     }
+  }
+
+  /** 기록하기 버튼. 그 카드의 새 기록 폼을 열고 카드 머리까지 스크롤 */
+  function startRecord(handle: RecordListHandle | null, sectionId: string) {
+    handle?.openNew()
+    // 폼이 그려지고 자동 포커스가 끝난 뒤에 카드 머리로
+    requestAnimationFrame(() => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    })
   }
 
   // 정비·주유가 차량 값을 바꿨을 수 있음. 주행거리 409 문구는 그 순간 낡으므로 지움
@@ -180,33 +196,112 @@ export function VehicleDetailPage() {
             }}
           />
 
-          <NextServiceCard vehicleId={vehicle.id} />
+          {/* 입력하는 곳을 맨 위에서 바로. 아래 두 기록 카드의 추가 버튼과 같은 폼 */}
+          <Card size="sm">
+            <CardHeader>
+              <CardTitle>{t.vehicles.detail.quickTitle}</CardTitle>
+              <CardDescription>{t.vehicles.detail.quickHint}</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Button
+                variant="secondary"
+                className="h-12 justify-start gap-2.5"
+                onClick={() => startRecord(maintenanceRef.current, 'maintenance-section')}
+              >
+                <Wrench aria-hidden="true" />
+                {t.vehicles.detail.recordService}
+                <Plus className="ml-auto text-muted-foreground" aria-hidden="true" />
+              </Button>
+              <Button
+                variant="secondary"
+                className="h-12 justify-start gap-2.5"
+                onClick={() => startRecord(fuelRef.current, 'fuel-section')}
+              >
+                <Fuel aria-hidden="true" />
+                {t.vehicles.detail.recordFuel}
+                <Plus className="ml-auto text-muted-foreground" aria-hidden="true" />
+              </Button>
+            </CardContent>
+          </Card>
 
-          <MaintenanceSection
-            vehicleId={vehicle.id}
-            currentOdometer={vehicle.odometer}
-            view={maintenanceView}
-            onViewChange={setMaintenanceView}
-            onChanged={clearOdometerConflict}
-          />
+          {/* 계산 결과. 입력칸이 없다는 것을 묶음 이름으로 먼저 말함 */}
+          <Group
+            id="auto-group"
+            icon={<Sparkles aria-hidden="true" />}
+            title={t.vehicles.detail.autoGroup}
+            hint={t.vehicles.detail.autoGroupHint}
+          >
+            <NextServiceCard vehicleId={vehicle.id} />
+            <FuelSummaryCard vehicleId={vehicle.id} />
+          </Group>
 
-          <FuelSummaryCard vehicleId={vehicle.id} />
+          <Group
+            id="record-group"
+            icon={<Wrench aria-hidden="true" />}
+            title={t.vehicles.detail.recordGroup}
+            hint={t.vehicles.detail.recordGroupHint}
+          >
+            {/* 기록하기 버튼이 스크롤해 오는 자리 */}
+            <div id="maintenance-section" className="scroll-mt-28">
+              <MaintenanceSection
+                ref={maintenanceRef}
+                vehicleId={vehicle.id}
+                currentOdometer={vehicle.odometer}
+                view={maintenanceView}
+                onViewChange={setMaintenanceView}
+                onChanged={clearOdometerConflict}
+              />
+            </div>
 
-          {/* 시작하기 카드가 스크롤해 오는 자리 */}
-          {/* tabIndex -1: 스크롤과 함께 포커스도 옮기려면 필요 */}
-          <div id="fuel-section" tabIndex={-1} className="scroll-mt-28 outline-none">
-            <FuelSection
-              vehicleId={vehicle.id}
-              currentOdometer={vehicle.odometer}
-              onChanged={clearOdometerConflict}
-            />
-          </div>
+            {/* 시작하기 카드·기록하기 버튼이 스크롤해 오는 자리 */}
+            {/* tabIndex -1: 스크롤과 함께 포커스도 옮기려면 필요 */}
+            <div id="fuel-section" tabIndex={-1} className="scroll-mt-28 outline-none">
+              <FuelSection
+                ref={fuelRef}
+                vehicleId={vehicle.id}
+                currentOdometer={vehicle.odometer}
+                onChanged={clearOdometerConflict}
+              />
+            </div>
+          </Group>
 
           {/* 좁은 화면은 페이지 맨 아래 */}
           <div className="lg:hidden">{deleteSection}</div>
         </div>
       </div>
     </Page>
+  )
+}
+
+/** 오른쪽 열의 묶음. 이름과 한 줄 설명으로 자동 계산과 직접 적는 곳을 가름 */
+function Group({
+  id,
+  icon,
+  title,
+  hint,
+  children,
+}: {
+  id: string
+  icon: ReactNode
+  title: string
+  hint: string
+  children: ReactNode
+}) {
+  return (
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-5">
+      <div className="flex items-start gap-3 px-1">
+        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-sunken text-muted-foreground [&_svg]:size-3.5">
+          {icon}
+        </span>
+        <div className="flex flex-col gap-0.5">
+          <p id={`${id}-title`} className="text-body font-semibold text-strong">
+            {title}
+          </p>
+          <p className="text-caption text-muted-foreground">{hint}</p>
+        </div>
+      </div>
+      <div className="flex flex-col gap-6">{children}</div>
+    </section>
   )
 }
 

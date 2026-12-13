@@ -1,5 +1,5 @@
-import { useCallback, useRef } from 'react'
-import type { Dispatch, SetStateAction } from 'react'
+import { useCallback, useImperativeHandle, useRef } from 'react'
+import type { Dispatch, Ref, SetStateAction } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { MaintenanceForm } from '@/features/maintenance/components/MaintenanceForm'
@@ -12,6 +12,7 @@ import { errorMessage } from '@/shared/i18n/errorMessage'
 import { usePageInRange } from '@/shared/lib/hooks/usePageInRange'
 import { useShownPage } from '@/shared/lib/hooks/useShownPage'
 import { useRecordList } from '@/shared/lib/hooks/useRecordList'
+import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterMaintenance, queryKeys } from '@/shared/api/queryKeys'
 import { deleteRecord, fetchRecords } from '@/features/maintenance/api/endpoints'
 import { SERVICE_TYPES } from '@/features/maintenance/api/types'
@@ -29,9 +30,11 @@ interface Props {
   onViewChange: Dispatch<SetStateAction<MaintenanceView>>
   /** 이력 변경 시 부모에 알림. 차량 주행거리 409 문구 정리 */
   onChanged: () => void
+  /** 차량 화면의 기록하기 버튼이 새 기록 폼을 열 때 */
+  ref?: Ref<RecordListHandle>
 }
 
-export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewChange, onChanged }: Props) {
+export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewChange, onChanged, ref }: Props) {
   const { t, f } = useI18n()
   const queryClient = useQueryClient()
   const { page, filter } = view
@@ -66,6 +69,12 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
     addButtonRef,
   })
   const { editing, setEditing, isDeleting } = list
+  // 다른 기록을 고치는 중이면 그 폼을 지키고 열지 않음
+  useImperativeHandle(ref, () => ({
+    openNew: () => {
+      if (editing === 'closed') list.openNew()
+    },
+  }))
   const { shown, changePage, error } = useShownPage({
     page,
     setPage: list.changePage,

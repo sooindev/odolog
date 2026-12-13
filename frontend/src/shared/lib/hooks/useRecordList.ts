@@ -5,6 +5,11 @@ import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { useFocusReturn } from '@/shared/lib/hooks/useFocusReturn'
 
+/** 카드 밖(차량 화면의 기록하기 버튼)에서 새 기록 폼을 여는 손잡이 */
+export interface RecordListHandle {
+  openNew: () => void
+}
+
 /** 'closed' | 'new' | 수정할 기록 */
 export type Editing<R> = 'closed' | 'new' | R
 
