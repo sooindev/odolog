@@ -18,6 +18,7 @@ export function renderWithProviders(ui: ReactNode) {
     unitSystem: 'KM_PER_L',
     t: ko,
     f: createFormatter({ locale: 'ko-KR', language: 'KO', unitSystem: 'KM_PER_L', currency: 'KRW' }),
+    chooseLanguage: () => {},
   }
 
   const result = render(

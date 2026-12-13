@@ -16,6 +16,8 @@ export interface I18nValue {
   t: Messages
   /** 숫자·금액·날짜·단위 표기 */
   f: Formatter
+  /** 로그인 전 화면의 언어 고르기. 브라우저에 기억. 로그인하면 계정 설정이 이김 */
+  chooseLanguage: (language: Language) => void
 }
 
 // 기본값 null. Provider 누락 시 즉시 오류

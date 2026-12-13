@@ -50,3 +50,27 @@ export function preferencesFrom(languageTag: string, timeZone: string | undefine
 export function detectPreferences(): Preferences {
   return preferencesFrom(navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone)
 }
+
+/** 로그인 전 화면의 언어. 고른 것, 없으면 마지막으로 로그인한 계정의 언어 */
+export const LANGUAGE_STORAGE_KEY = 'odolog-language'
+
+/** localStorage 접근 자체가 예외인 환경(사파리 개인 정보 보호 등) 대비. 모르는 값은 무시 */
+export function readStoredLanguage(): Language | undefined {
+  try {
+    const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY)
+    if (stored === 'KO' || stored === 'EN') {
+      return stored
+    }
+  } catch {
+    // 읽기 실패 시 브라우저 추정값으로
+  }
+  return undefined
+}
+
+export function storeLanguage(language: Language) {
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
+  } catch {
+    // 저장 실패는 이번 방문 동안만 유지
+  }
+}

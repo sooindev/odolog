@@ -54,6 +54,8 @@ export const ko = {
   },
 
   header: {
+    /** 지금 언어. 이름은 두 언어를 함께 적어 한국어를 못 읽는 사람도 찾게 */
+    language: { name: '한국어', short: 'KO', label: '언어 · Language' },
     login: '로그인',
     logout: '로그아웃',
     logoutFailed: '로그아웃하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.',

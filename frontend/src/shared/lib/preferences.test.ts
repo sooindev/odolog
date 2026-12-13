@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
-import { preferencesFrom } from './preferences'
+import { LANGUAGE_STORAGE_KEY, preferencesFrom, readStoredLanguage, storeLanguage } from './preferences'
 
 describe('브라우저 설정 추정', () => {
   it('미국·영국·캐나다는 각자의 통화와 단위', () => {
@@ -46,5 +46,20 @@ describe('브라우저 설정 추정', () => {
       currency: undefined,
       unitSystem: undefined,
     })
+  })
+})
+
+describe('로그인 전 언어 기억', () => {
+  afterEach(() => localStorage.clear())
+
+  it('저장한 언어를 다시 읽는다', () => {
+    storeLanguage('EN')
+    expect(readStoredLanguage()).toBe('EN')
+  })
+
+  it('모르는 값·빈 값은 없는 것으로 — 브라우저 추정으로 돌아간다', () => {
+    expect(readStoredLanguage()).toBeUndefined()
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ja')
+    expect(readStoredLanguage()).toBeUndefined()
   })
 })

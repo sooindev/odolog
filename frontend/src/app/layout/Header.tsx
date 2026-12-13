@@ -1,6 +1,7 @@
 import { WifiOff } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 
+import { LanguageToggle } from '@/app/layout/LanguageToggle'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { useOnline } from '@/shared/lib/hooks/useOnline'
@@ -52,6 +53,9 @@ export function Header() {
           */}
           <ThemeToggle className="hidden shrink-0 sm:flex" />
           <ThemeQuickToggle className="shrink-0 sm:hidden" />
+
+          {/* 로그인 전에만. 로그인·가입 화면에서도 보임(가입 메일·계정의 언어가 이걸 따름) */}
+          {user === null && <LanguageToggle className="shrink-0" />}
 
           {user === null && !onAuthPage && (
             <Button variant="ghost" size="sm" className="shrink-0 text-foreground" render={<Link to="/login" />}>

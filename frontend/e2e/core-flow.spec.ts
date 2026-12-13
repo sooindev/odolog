@@ -205,6 +205,22 @@ test('이미 가입된 주소로 가입해도 처음과 같은 안내다 — 가
   await expect(page.getByText(`${email} 로 가입 링크를 보냈습니다.`, { exact: false })).toBeVisible()
 })
 
+test('로그인 전에 English 를 고르면 새로고침해도 영어이고, 그대로 가입하면 계정도 영어다', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '언어 · Language: 한국어' }).click()
+  await expect(page.getByRole('banner').getByText('Log in')).toBeVisible()
+
+  // 고른 언어는 브라우저에 남음. 브라우저 언어(ko-KR)보다 우선
+  await page.reload()
+  await expect(page.getByRole('banner').getByText('Log in')).toBeVisible()
+
+  // 가입 화면·링크 화면이 영어, 계정 설정도 영어로 저장
+  await signUp(page, uniqueEmail('guest-en'))
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible()
+  // 로그인하면 언어는 계정 설정(내 정보)이 정함
+  await expect(page.getByRole('button', { name: /Language/ })).toHaveCount(0)
+})
+
 test('로그인한 채 가입·로그인 주소를 열면 폼 대신 목록으로 — 가입하면 말없이 계정이 바뀌어서', async ({ page }) => {
   await signUp(page, uniqueEmail('guest-only'))
 

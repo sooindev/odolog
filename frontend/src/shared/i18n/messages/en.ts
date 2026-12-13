@@ -58,6 +58,8 @@ export const en: Messages = {
   },
 
   header: {
+    /** The current language. The label names both languages so people who can’t read English find it */
+    language: { name: 'English', short: 'EN', label: 'Language · 언어' },
     login: 'Log in',
     logout: 'Log out',
     logoutFailed: 'Couldn’t log out. Check your connection and try again.',

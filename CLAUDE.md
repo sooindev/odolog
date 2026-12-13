@@ -452,7 +452,7 @@
     main.tsx        진입점. ThemeProvider > QueryClientProvider > BrowserRouter > AuthProvider > I18nProvider > App
     index.css       디자인 토큰 전부(docs/DESIGN.md). 테스트 파일은 @source not 으로 Tailwind 스캔에서 뺀다
     app/            조립층 — 라우트 13개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
-                    LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider(사용자를 알아야 해서 여기), layout/(Header·Footer·AuthLayout)
+                    LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider(사용자를 알아야 해서 여기), layout/(Header·Footer·AuthLayout·LanguageToggle)
     features/
       auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정 화면, AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
       account/      프로필 화면(/me)과 그 구역 — 계정·비밀번호·언어/단위·화면·내보내기/가져오기·탈퇴
@@ -508,12 +508,15 @@
   안 바꾸면 다음 `shadcn add` 가 base/ 밖에 파일을 만들거나 기본 `cn` 을 쓴다. `tsconfig.json` 의 `paths` 도 shadcn CLI 가 읽는다
 - vitest 설정은 `vite.config.ts` 안에 둔다(별도 파일이면 `@` 별칭이 두 곳으로 갈린다)
 - 컴포넌트와 값을 한 파일에서 내보내면 핫 리로드가 깨진다 — 그래서 `AuthContext.ts`·`control.ts`·`field-context.ts`·`niceMax.ts` 가 따로 있다
+- **화면 언어는 계정 설정 > 로그인 전에 고른 언어(`'odolog-language'`) > 브라우저 추정** 순이다(`I18nProvider`). 로그인 전 헤더의 `LanguageToggle` 은
+  지구본 + 지금 언어를 보이고 누르면 다른 쪽으로. 이름표(`header.language.label`)는 두 언어를 함께 적는다(지금 언어를 못 읽는 사람용). 로그인하면 계정 언어를 그 키에 기억한다 — 로그아웃해도 언어가 안 바뀌게.
+  가입 화면·링크 화면은 이 언어를 가입 메일과 계정 설정으로 보낸다
 - `index.html` 의 테마 스크립트와 `ThemeContext.ts` 가 `'odolog-theme'` 를, `index.css`·`index.html`·`ThemeProvider.tsx` 가
   다크 배경색을 중복으로 가진다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 151개(파일 24개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 156개(파일 25개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`.
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 23개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 24개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### 의존 방향
