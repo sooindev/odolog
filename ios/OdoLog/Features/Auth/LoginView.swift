@@ -9,12 +9,19 @@ struct LoginView: View {
     @State private var errorMessage: String?
 
     private var canSubmit: Bool {
-        !email.trimmingCharacters(in: .whitespaces).isEmpty && !password.isEmpty && !submitting
+        !email.trimmed.isEmpty && !password.isEmpty && !submitting
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                if let notice = auth.notice {
+                    Section {
+                        Label(noticeText(notice), systemImage: "info.circle")
+                            .font(.callout)
+                    }
+                }
+
                 Section {
                     TextField("이메일", text: $email)
                         .keyboardType(.emailAddress)
@@ -25,11 +32,10 @@ struct LoginView: View {
                     SecureField("비밀번호", text: $password)
                         .textContentType(.password)
                         .onSubmit(submit)
+                } header: {
+                    Text("기록해 둔 차량을 이어서 관리합니다.")
                 } footer: {
-                    if let errorMessage {
-                        Text(errorMessage)
-                            .foregroundStyle(.red)
-                    }
+                    FormError(message: errorMessage)
                 }
 
                 Section {
@@ -39,8 +45,24 @@ struct LoginView: View {
                     }
                     .disabled(!canSubmit)
                 }
+
+                Section {
+                    NavigationLink("회원가입") { SignUpView() }
+                    NavigationLink("비밀번호를 잊으셨나요?") { ForgotPasswordView() }
+                }
             }
             .navigationTitle("로그인")
+        }
+    }
+
+    private func noticeText(_ notice: AuthStore.Notice) -> String {
+        switch notice {
+        case .sessionEnded:
+            return String(localized: "로그인이 끝났습니다. 다른 곳에서 비밀번호를 바꿨거나 오래 쓰지 않으면 이렇게 됩니다. 다시 로그인해 주세요.")
+        case .passwordReset:
+            return String(localized: "비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.")
+        case .withdrawn:
+            return String(localized: "탈퇴했습니다. 그동안 이용해 주셔서 감사합니다.")
         }
     }
 
@@ -52,7 +74,7 @@ struct LoginView: View {
         Task {
             defer { submitting = false }
             do throws(APIError) {
-                try await auth.login(email: email.trimmingCharacters(in: .whitespaces), password: password)
+                try await auth.login(email: email.trimmed, password: password)
             } catch {
                 errorMessage = error.displayMessage
             }

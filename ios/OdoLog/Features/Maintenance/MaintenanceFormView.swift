@@ -1,0 +1,192 @@
+import SwiftUI
+
+/// 정비 기록 등록·수정. 비용·주행거리는 모르면 비움(0 과 다른 뜻, 규칙 8)
+struct MaintenanceFormView: View {
+    let vehicle: VehicleResponse
+    let record: MaintenanceRecordResponse?
+    let onSaved: () -> Void
+
+    @Environment(\.formatter) private var f
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var type: ServiceType = .engineOil
+    @State private var date = Date()
+    @State private var odometer = ""
+    @State private var cost = ""
+    @State private var memo = ""
+    @State private var initialOdometer = ""
+    @State private var initialCost = ""
+    @State private var filled = false
+    @State private var saving = false
+    @State private var errorMessage: String?
+
+    /// 금액이 있던 기록은 그 통화, 비어 있던 기록·새 기록은 지금 통화
+    private var currency: String {
+        if let record, record.cost != nil { return record.currency }
+        return f.currency
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("정비 종류", selection: $type) {
+                        ForEach(ServiceType.allCases) { type in
+                            Label(type.name, systemImage: type.symbol).tag(type)
+                        }
+                    }
+                    RecordDateField(title: "정비한 날", date: $date, initial: record.flatMap { DateOnly.date(from: $0.serviceDate, timeZone: f.timeZone) })
+                }
+
+                Section {
+                    NumberField(title: "그때 주행거리", text: $odometer, unit: f.units.distanceUnit, prompt: String(localized: "모름"))
+                    NumberField(title: "비용", text: $cost, unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름"))
+                } footer: {
+                    Text("모르면 비워 두세요. 주행거리가 없으면 다음 정비는 날짜로만 계산합니다.")
+                }
+
+                Section("메모") {
+                    TextField("예: 합성유 5W-30", text: $memo, axis: .vertical)
+                }
+
+                if let errorMessage {
+                    Section { FormError(message: errorMessage) }
+                }
+            }
+            .navigationTitle(record == nil ? "정비 기록" : "정비 기록 수정")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("저장", action: save).disabled(saving)
+                }
+            }
+            .onAppear(perform: fill)
+        }
+    }
+
+    private func fill() {
+        guard !filled else { return }
+        filled = true
+        if let record {
+            type = ServiceType(rawValue: record.type) ?? .other
+            date = DateOnly.date(from: record.serviceDate, timeZone: f.timeZone) ?? Date()
+            odometer = record.serviceOdometer.map { NumberInput.text(Units.fromKm(Double($0), f.units), digits: 0) } ?? ""
+            cost = record.cost.map { NumberInput.text(Money.fromMinor($0, record.currency), digits: Money.fractionDigits(record.currency)) } ?? ""
+            memo = record.description ?? ""
+        } else {
+            // 새 기록은 지금 차량 값에서 시작
+            odometer = NumberInput.text(Units.fromKm(Double(vehicle.odometer), f.units), digits: 0)
+        }
+        initialOdometer = odometer
+        initialCost = cost
+    }
+
+    /// 칸 → km. 손대지 않았으면 저장값 그대로
+    private func resolvedOdometer() -> Result<Int?, InputProblem> {
+        if odometer == initialOdometer {
+            return .success(record?.serviceOdometer ?? (odometer.isEmpty ? nil : vehicle.odometer))
+        }
+        guard !odometer.trimmed.isEmpty else { return .success(nil) }
+        guard let value = NumberInput.parse(odometer), value >= 0 else {
+            return .failure(InputProblem(String(localized: "주행거리를 숫자로 적어 주세요.")))
+        }
+        let km = Units.toKm(value, f.units)
+        return km <= Limits.maxOdometer ? .success(km) : .failure(InputProblem(String(localized: "주행거리가 너무 큽니다.")))
+    }
+
+    private func resolvedCost() -> Result<Int?, InputProblem> {
+        if cost == initialCost, let record {
+            return .success(record.cost)
+        }
+        guard !cost.trimmed.isEmpty else { return .success(nil) }
+        guard let value = NumberInput.parse(cost), value >= 0 else {
+            return .failure(InputProblem(String(localized: "비용을 숫자로 적어 주세요.")))
+        }
+        let minor = Money.toMinor(value, currency)
+        return minor <= Limits.maxAmount ? .success(minor) : .failure(InputProblem(String(localized: "비용이 너무 큽니다.")))
+    }
+
+    private func save() {
+        errorMessage = nil
+        let km: Int?
+        let minor: Int?
+        switch resolvedOdometer() {
+        case let .success(value): km = value
+        case let .failure(problem): errorMessage = problem.message; return
+        }
+        switch resolvedCost() {
+        case let .success(value): minor = value
+        case let .failure(problem): errorMessage = problem.message; return
+        }
+        let day = DateOnly.string(from: date, timeZone: f.timeZone)
+        let note = memo.nilIfBlank
+
+        saving = true
+        Task {
+            defer { saving = false }
+            do throws(APIError) {
+                if let record {
+                    var request = MaintenanceRecordUpdateRequest()
+                    if type.rawValue != record.type { request.type = type.rawValue }
+                    if day != record.serviceDate { request.serviceDate = day }
+                    if note != record.description { request.description = note ?? "" }
+                    if km != record.serviceOdometer {
+                        if let km { request.serviceOdometer = km } else { request.clearServiceOdometer = true }
+                    }
+                    if minor != record.cost {
+                        if let minor { request.cost = minor } else { request.clearCost = true }
+                    }
+                    _ = try await MaintenanceAPI.update(vehicle.id, record.id, request)
+                } else {
+                    _ = try await MaintenanceAPI.register(vehicle.id, .init(
+                        type: type.rawValue, description: note, cost: minor, serviceOdometer: km, serviceDate: day
+                    ))
+                }
+                dismiss()
+                onSaved()
+            } catch {
+                errorMessage = error.displayMessage
+            }
+        }
+    }
+}
+
+struct MaintenanceRow: View {
+    let record: MaintenanceRecordResponse
+    @Environment(\.formatter) private var f
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: ServiceType(rawValue: record.type)?.symbol ?? "wrench.and.screwdriver")
+                .foregroundStyle(.secondary)
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack {
+                    Text(ServiceType.name(of: record.type))
+                        .font(.body.weight(.medium))
+                    Spacer()
+                    Text(record.cost.map { f.money($0, currency: record.currency) } ?? String(localized: "비용 모름"))
+                        .foregroundStyle(record.cost == nil ? .secondary : .primary)
+                        .monospacedDigit()
+                }
+                HStack(spacing: 6) {
+                    Text(f.date(record.serviceDate))
+                    if let km = record.serviceOdometer {
+                        Text("· \(f.distance(km))")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                if let description = record.description {
+                    Text(description)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+        }
+    }
+}

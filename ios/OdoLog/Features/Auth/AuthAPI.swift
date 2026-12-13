@@ -1,7 +1,7 @@
 import Foundation
 
 /// 백엔드 user DTO 대응. 백엔드 변경 시 함께 수정
-struct UserResponse: Decodable, Equatable {
+nonisolated struct UserResponse: Decodable, Equatable {
     let email: String
     let nickname: String
     // 문자열 그대로. 서버에 새 값이 생겨도 옛 앱이 해독에 실패하지 않게
@@ -11,9 +11,35 @@ struct UserResponse: Decodable, Equatable {
     let unitSystem: String
 }
 
-struct LoginRequest: Encodable {
+nonisolated struct LoginRequest: Encodable {
     let email: String
     let password: String
+}
+
+/// 언어는 메일의 언어
+nonisolated struct SignUpVerificationRequest: Encodable {
+    let email: String
+    let language: String
+}
+
+/// 주소는 링크의 토큰이 정함. 설정 넷은 기기에서 추정
+nonisolated struct SignUpRequest: Encodable {
+    let token: String
+    let password: String
+    let nickname: String
+    let language: String?
+    let timeZone: String?
+    let currency: String?
+    let unitSystem: String?
+}
+
+nonisolated struct PasswordResetRequest: Encodable {
+    let email: String
+}
+
+nonisolated struct PasswordResetConfirmRequest: Encodable {
+    let token: String
+    let newPassword: String
 }
 
 /// 회원 관련 엔드포인트
@@ -28,6 +54,50 @@ enum AuthAPI {
     }
 
     static func logout() async throws(APIError) {
-        try await APIClient.shared.postNoContent("/api/users/logout")
+        try await APIClient.shared.send("POST", "/api/users/logout")
+    }
+
+    /// 204. 가입 여부와 무관
+    static func requestSignUp(_ request: SignUpVerificationRequest) async throws(APIError) {
+        try await APIClient.shared.send("POST", "/api/users/signup-verification", json: request)
+    }
+
+    /// 링크의 토큰으로 가입 완료. 서버가 세션까지 만듦
+    static func signUp(_ request: SignUpRequest) async throws(APIError) -> UserResponse {
+        try await APIClient.shared.post("/api/users", body: request)
+    }
+
+    /// 204. 가입 여부와 무관
+    static func requestPasswordReset(_ request: PasswordResetRequest) async throws(APIError) {
+        try await APIClient.shared.send("POST", "/api/users/password-reset", json: request)
+    }
+
+    /// 204. 성공 시 토큰 즉시 만료
+    static func confirmPasswordReset(_ request: PasswordResetConfirmRequest) async throws(APIError) {
+        try await APIClient.shared.send("PATCH", "/api/users/password-reset", json: request)
+    }
+}
+
+/// 가입 때 기기에서 읽는 초기 설정(웹 preferences.ts). 지역이 표에 없으면 서버 기본값
+enum DevicePreferences {
+    private static let regions: [String: (currency: String, units: UnitSystem)] = [
+        "KR": ("KRW", .kmPerL), "JP": ("JPY", .kmPerL), "CN": ("CNY", .lPer100km),
+        "TW": ("TWD", .kmPerL), "HK": ("HKD", .lPer100km), "SG": ("SGD", .lPer100km),
+        "US": ("USD", .mpgUS), "GB": ("GBP", .mpgUK), "CA": ("CAD", .lPer100km),
+        "AU": ("AUD", .lPer100km), "NZ": ("NZD", .lPer100km), "IE": ("EUR", .lPer100km),
+    ]
+
+    static func signUp(token: String, password: String, nickname: String) -> SignUpRequest {
+        let region = Locale.current.region?.identifier
+        let regional = region.flatMap { regions[$0] }
+        return SignUpRequest(
+            token: token,
+            password: password,
+            nickname: nickname,
+            language: AppLanguage.device.rawValue,
+            timeZone: TimeZone.current.identifier,
+            currency: regional?.currency,
+            unitSystem: regional?.units.rawValue
+        )
     }
 }

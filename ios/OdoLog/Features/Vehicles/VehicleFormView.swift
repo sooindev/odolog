@@ -1,0 +1,221 @@
+import SwiftUI
+
+/// 차량 등록·정보 수정. 주행거리는 등록 때만(수정은 전용 화면)
+struct VehicleFormView: View {
+    enum Mode {
+        case register
+        case edit(VehicleResponse)
+    }
+
+    let mode: Mode
+    let onSaved: (VehicleResponse) -> Void
+
+    @Environment(\.formatter) private var f
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var plate = ""
+    @State private var manufacturer = ""
+    @State private var modelName = ""
+    @State private var year = ""
+    @State private var odometer = ""
+    @State private var saving = false
+    @State private var errorMessage: String?
+
+    private var original: VehicleResponse? {
+        if case let .edit(vehicle) = mode { return vehicle }
+        return nil
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("차량 번호 (예: 12가 3456)", text: $plate)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                    TextField("제조사 (예: 현대)", text: $manufacturer)
+                    TextField("모델명 (예: 아반떼)", text: $modelName)
+                    NumberField(title: "연식", text: $year, prompt: "2020")
+                }
+
+                if original == nil {
+                    Section {
+                        NumberField(title: "지금 주행거리", text: $odometer, unit: f.units.distanceUnit, prompt: "0")
+                    } footer: {
+                        Text("타던 차라면 계기판에 적힌 값을 그대로 넣으세요. 0부터 시작하지 않아도 됩니다.")
+                    }
+                }
+
+                if let errorMessage {
+                    Section { FormError(message: errorMessage) }
+                }
+            }
+            .navigationTitle(original == nil ? "차량 등록" : "차량 정보 수정")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("저장", action: save)
+                        .disabled(saving)
+                }
+            }
+            .onAppear(perform: fill)
+        }
+    }
+
+    private func fill() {
+        guard let vehicle = original, plate.isEmpty else { return }
+        plate = vehicle.plateNumber
+        manufacturer = vehicle.manufacturer
+        modelName = vehicle.modelName
+        year = vehicle.modelYear.map(String.init) ?? ""
+    }
+
+    private func validate() -> (year: Int, km: Int)? {
+        guard !plate.trimmed.isEmpty, !manufacturer.trimmed.isEmpty, !modelName.trimmed.isEmpty else {
+            errorMessage = String(localized: "차량 번호·제조사·모델명을 모두 적어 주세요.")
+            return nil
+        }
+        guard let year = Int(year.trimmed), (1900...2100).contains(year) else {
+            errorMessage = String(localized: "연식은 1900~2100 사이의 연도로 적어 주세요.")
+            return nil
+        }
+        if original != nil {
+            return (year, 0)
+        }
+        guard let value = NumberInput.parse(odometer), value >= 0 else {
+            errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.")
+            return nil
+        }
+        let km = Units.toKm(value, f.units)
+        guard km <= Limits.maxOdometer else {
+            errorMessage = String(localized: "주행거리가 너무 큽니다.")
+            return nil
+        }
+        return (year, km)
+    }
+
+    private func save() {
+        errorMessage = nil
+        guard let valid = validate() else { return }
+        saving = true
+
+        Task {
+            defer { saving = false }
+            do throws(APIError) {
+                let saved: VehicleResponse
+                if let vehicle = original {
+                    // 바뀐 칸만
+                    var request = VehicleUpdateRequest()
+                    if plate.trimmed != vehicle.plateNumber { request.plateNumber = plate.trimmed }
+                    if manufacturer.trimmed != vehicle.manufacturer { request.manufacturer = manufacturer.trimmed }
+                    if modelName.trimmed != vehicle.modelName { request.modelName = modelName.trimmed }
+                    if valid.year != vehicle.modelYear { request.modelYear = valid.year }
+                    saved = try await VehiclesAPI.update(vehicle.id, request)
+                } else {
+                    saved = try await VehiclesAPI.register(.init(
+                        plateNumber: plate.trimmed,
+                        manufacturer: manufacturer.trimmed,
+                        modelName: modelName.trimmed,
+                        modelYear: valid.year,
+                        odometer: valid.km
+                    ))
+                }
+                dismiss()
+                onSaved(saved)
+            } catch {
+                errorMessage = error.displayMessage
+            }
+        }
+    }
+}
+
+/// 주행거리 갱신. 줄이는 값은 확인 뒤 정정(force)
+struct OdometerSheet: View {
+    let vehicle: VehicleResponse
+    let onSaved: (VehicleResponse) -> Void
+
+    @Environment(\.formatter) private var f
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var text = ""
+    @State private var initialText = ""
+    @State private var saving = false
+    @State private var errorMessage: String?
+    @State private var confirmDecrease = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    NumberField(title: "계기판 주행거리", text: $text, unit: f.units.distanceUnit)
+                } footer: {
+                    VStack(alignment: .leading) {
+                        Text("지금 값: \(f.distance(vehicle.odometer))")
+                        FormError(message: errorMessage)
+                    }
+                }
+            }
+            .navigationTitle("주행거리 갱신")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("저장") { save(force: false) }
+                        .disabled(saving)
+                }
+            }
+            .alert("주행거리를 줄일까요?", isPresented: $confirmDecrease) {
+                Button("줄여서 정정", role: .destructive) { save(force: true) }
+                Button("취소", role: .cancel) {}
+            } message: {
+                Text("자릿수를 잘못 넣은 값을 고칠 때만 쓰세요. 주행거리는 보통 줄어들지 않습니다.")
+            }
+            .onAppear {
+                let initial = NumberInput.text(Units.fromKm(Double(vehicle.odometer), f.units), digits: 0)
+                text = initial
+                initialText = initial
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func save(force: Bool) {
+        errorMessage = nil
+        // 손대지 않은 칸은 저장값 그대로(마일 왕복 오차 방지)
+        let km: Int
+        if text == initialText {
+            km = vehicle.odometer
+        } else {
+            guard let value = NumberInput.parse(text), value >= 0 else {
+                errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.")
+                return
+            }
+            km = Units.toKm(value, f.units)
+        }
+        guard km <= Limits.maxOdometer else {
+            errorMessage = String(localized: "주행거리가 너무 큽니다.")
+            return
+        }
+
+        saving = true
+        Task {
+            defer { saving = false }
+            do throws(APIError) {
+                let saved = try await VehiclesAPI.updateOdometer(vehicle.id, .init(odometer: km, force: force ? true : nil))
+                dismiss()
+                onSaved(saved)
+            } catch {
+                if error.code == "ODOMETER_DECREASE" {
+                    confirmDecrease = true
+                } else {
+                    errorMessage = error.displayMessage
+                }
+            }
+        }
+    }
+}

@@ -4,6 +4,22 @@ import SwiftUI
 struct RootView: View {
     @Environment(AuthStore.self) private var auth
 
+    /// 메일 링크로 열린 토큰 화면
+    enum LinkSheet: Identifiable {
+        case signUp(String)
+        case resetPassword(String)
+
+        var id: String {
+            switch self {
+            case let .signUp(token): return "s" + token
+            case let .resetPassword(token): return "r" + token
+            }
+        }
+    }
+
+    @State private var linkSheet: LinkSheet?
+    @State private var router = AppRouter()
+
     var body: some View {
         Group {
             switch auth.state {
@@ -20,9 +36,65 @@ struct RootView: View {
             case .loggedOut:
                 LoginView()
             case let .loggedIn(user):
-                HomeView(user: user)
+                MainTabView()
+                    .environment(\.formatter, Formatter(user: user))
+                    .environment(router)
+                    // 계정이 바뀌면 탭 안의 화면 상태를 통째로 버림
+                    .id(user.email)
             }
         }
-        .task { await auth.restore() }
+        .task {
+            await auth.restore()
+            await DebugLaunch.apply(auth, router)
+        }
+        .onOpenURL(perform: open)
+        .sheet(item: $linkSheet) { sheet in
+            switch sheet {
+            case let .signUp(token): SignUpCompleteView(token: token)
+            case let .resetPassword(token): ResetPasswordView(token: token)
+            }
+        }
+    }
+
+    /// 웹 링크(https://…/signup/complete?token=)와 odolog://signup/complete?token= 둘 다
+    private func open(_ url: URL) {
+        let path = url.scheme == "odolog" ? "/" + (url.host() ?? "") + url.path() : url.path()
+
+        // 차량 하나 열기(odolog://vehicles/{공개 id})
+        let parts = path.split(separator: "/")
+        if parts.count == 2, parts[0] == "vehicles" {
+            router.openVehicle(String(parts[1]))
+            return
+        }
+
+        guard let token = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first(where: { $0.name == "token" })?.value,
+            !token.isEmpty
+        else { return }
+
+        switch path {
+        case "/signup/complete": linkSheet = .signUp(token)
+        case "/reset-password": linkSheet = .resetPassword(token)
+        default: break
+        }
+    }
+}
+
+struct MainTabView: View {
+    @Environment(AppRouter.self) private var router
+
+    var body: some View {
+        @Bindable var router = router
+        return TabView(selection: $router.tab) {
+            Tab("홈", systemImage: "house", value: .home) {
+                DashboardView()
+            }
+            Tab("차량", systemImage: "car", value: .vehicles) {
+                VehicleListView()
+            }
+            Tab("내 정보", systemImage: "person.crop.circle", value: AppRouter.TabKey.profile) {
+                ProfileView()
+            }
+        }
     }
 }

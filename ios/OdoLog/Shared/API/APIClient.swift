@@ -3,7 +3,9 @@ import Foundation
 /// 서버 주소. 시뮬레이터의 localhost 는 이 맥
 enum APIConfig {
     #if DEBUG
-    static let baseURL = URL(string: "http://localhost:8080")!
+    // ODOLOG_API_BASE_URL 로 바꿀 수 있음(실제 폰은 맥의 IP, 화면 확인은 테스트 서버)
+    static let baseURL = ProcessInfo.processInfo.environment["ODOLOG_API_BASE_URL"].flatMap(URL.init(string:))
+        ?? URL(string: "http://localhost:8080")!
     #else
     // 배포 주소가 정해지면 교체
     static let baseURL = URL(string: "https://odolog.invalid")!
@@ -15,8 +17,24 @@ enum APIConfig {
 final class APIClient {
     static let shared = APIClient()
 
+    /// 요청 본문 상한(바이트). 백엔드 InputLimits.MAX_BODY_BYTES
+    static let maxBodyBytes = 10 * 1024 * 1024
+
     private static let csrfCookie = "XSRF-TOKEN"
     private static let csrfHeader = "X-XSRF-TOKEN"
+
+    /// 세션 만료가 아닌 401 을 내는 요청. 웹 client.ts 와 같은 목록
+    private static let ownUnauthorized: Set<String> = [
+        "POST /api/users/login",
+        "GET /api/users/me",
+        "DELETE /api/users/me",
+        "PATCH /api/users/me/password",
+        "PATCH /api/users/password-reset",
+        "POST /api/users",
+    ]
+
+    /// 세션 만료 콜백. AuthStore 가 등록
+    var onUnauthorized: (() -> Void)?
 
     private let session: URLSession
     private let cookies: HTTPCookieStorage
@@ -28,24 +46,43 @@ final class APIClient {
         config.httpCookieStorage = cookies
         config.httpCookieAcceptPolicy = .always
         config.httpShouldSetCookies = true
+        config.timeoutIntervalForRequest = 20
         self.cookies = cookies
         self.session = URLSession(configuration: config)
     }
+
+    // MARK: - JSON
 
     func get<T: Decodable>(_ path: String) async throws(APIError) -> T {
         try decode(await send("GET", path, body: nil))
     }
 
     func post<T: Decodable>(_ path: String, body: (any Encodable)? = nil) async throws(APIError) -> T {
-        try decode(await send("POST", path, body: body))
+        try decode(await send("POST", path, body: try encode(body)))
+    }
+
+    func patch<T: Decodable>(_ path: String, body: (any Encodable)? = nil) async throws(APIError) -> T {
+        try decode(await send("PATCH", path, body: try encode(body)))
     }
 
     /// 204 응답용
-    func postNoContent(_ path: String, body: (any Encodable)? = nil) async throws(APIError) {
-        _ = try await send("POST", path, body: body)
+    func send(_ method: String, _ path: String, json body: (any Encodable)? = nil) async throws(APIError) {
+        _ = try await send(method, path, body: try encode(body))
     }
 
-    private func send(_ method: String, _ path: String, body: (any Encodable)?) async throws(APIError) -> Data {
+    // MARK: - 날 바이트(내보내기·가져오기)
+
+    func getData(_ path: String) async throws(APIError) -> Data {
+        try await send("GET", path, body: nil)
+    }
+
+    func post<T: Decodable>(_ path: String, rawJSON: Data) async throws(APIError) -> T {
+        try decode(await send("POST", path, body: rawJSON))
+    }
+
+    // MARK: - 내부
+
+    private func send(_ method: String, _ path: String, body: Data?) async throws(APIError) -> Data {
         do {
             return try await sendOnce(method, path, body: body)
         } catch .server(403, let error) where error?.code == "CSRF_REJECTED" && method != "GET" {
@@ -62,14 +99,19 @@ final class APIClient {
         }
     }
 
-    private func sendOnce(_ method: String, _ path: String, body: (any Encodable)?) async throws(APIError) -> Data {
-        var request = URLRequest(url: APIConfig.baseURL.appending(path: path))
+    private func sendOnce(_ method: String, _ path: String, body: Data?) async throws(APIError) -> Data {
+        // appending(path:) 는 ? 를 %3F 로 바꿔 쿼리가 깨짐. 문자열로 이어 붙임
+        guard let url = URL(string: APIConfig.baseURL.absoluteString + path) else {
+            throw .server(status: 400, body: nil)
+        }
+
+        var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
 
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try? encoder.encode(body)
+            request.httpBody = body
         }
 
         if let token = csrfToken() {
@@ -81,6 +123,9 @@ final class APIClient {
         do {
             (data, response) = try await session.data(for: request)
         } catch {
+            if Task.isCancelled || (error as? URLError)?.code == .cancelled {
+                throw .cancelled
+            }
             throw .network
         }
 
@@ -89,16 +134,42 @@ final class APIClient {
         }
 
         guard (200..<300).contains(http.statusCode) else {
-            throw .server(status: http.statusCode, body: try? decoder.decode(ErrorResponse.self, from: data))
+            let error = try? decoder.decode(ErrorResponse.self, from: data)
+            if http.statusCode == 401 && isSessionExpired(method, path, code: error?.code) {
+                onUnauthorized?()
+            }
+            throw .server(status: http.statusCode, body: error)
         }
 
         return data
+    }
+
+    /// 웹 client.ts 의 isSessionExpired 와 같은 판정. GET /me 는 늘 제외
+    private func isSessionExpired(_ method: String, _ path: String, code: String?) -> Bool {
+        let bare = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
+        let key = "\(method) \(bare)"
+        if !Self.ownUnauthorized.contains(key) {
+            return true
+        }
+        return key != "GET /api/users/me" && code == "LOGIN_REQUIRED"
+    }
+
+    private func encode(_ body: (any Encodable)?) throws(APIError) -> Data? {
+        guard let body else { return nil }
+        do {
+            return try encoder.encode(body)
+        } catch {
+            throw .server(status: 400, body: nil)
+        }
     }
 
     private func decode<T: Decodable>(_ data: Data) throws(APIError) -> T {
         do {
             return try decoder.decode(T.self, from: data)
         } catch {
+            #if DEBUG
+            print("응답 해독 실패 \(T.self): \(error)")
+            #endif
             // 서버와 앱의 모양이 어긋남. 서버 오류와 같게 취급
             throw .server(status: 500, body: nil)
         }
@@ -109,4 +180,26 @@ final class APIClient {
             .first { $0.name == Self.csrfCookie }?
             .value
     }
+
+    /// 로그아웃·탈퇴 뒤 남은 세션 쿠키 제거
+    func clearSessionCookie() {
+        cookies.cookies(for: APIConfig.baseURL)?
+            .filter { $0.name == "JSESSIONID" }
+            .forEach(cookies.deleteCookie)
+    }
 }
+
+/// 본문 없는 응답 자리
+nonisolated struct NoContent: Decodable {}
+
+/// 백엔드 PageResponse
+nonisolated struct Page<T: Decodable>: Decodable {
+    let items: [T]
+    let page: Int
+    let size: Int
+    let totalElements: Int
+    let totalPages: Int
+    let hasNext: Bool
+}
+
+extension Page: Sendable where T: Sendable {}

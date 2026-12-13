@@ -1,0 +1,279 @@
+import SwiftUI
+
+/// 내 정보 탭. 계정·설정 넷·비밀번호·내보내기/가져오기·탈퇴
+struct ProfileView: View {
+    @Environment(AuthStore.self) private var auth
+
+    var body: some View {
+        NavigationStack {
+            if let user = auth.user {
+                Form {
+                    AccountSection(user: user)
+                    PreferencesSection(user: user)
+
+                    Section("보안") {
+                        NavigationLink("비밀번호 변경") { ChangePasswordView() }
+                    }
+
+                    DataTransferSection()
+
+                    Section {
+                        Button("로그아웃") { Task { await auth.logout() } }
+                        NavigationLink("회원 탈퇴") { WithdrawView() }
+                            .foregroundStyle(.red)
+                    }
+                }
+                .navigationTitle("내 정보")
+            }
+        }
+    }
+}
+
+private struct AccountSection: View {
+    let user: UserResponse
+    @Environment(AuthStore.self) private var auth
+
+    @State private var nickname = ""
+    @State private var saving = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Section {
+            LabeledContent("이메일", value: user.email)
+            LabeledContent("닉네임") {
+                TextField("닉네임", text: $nickname)
+                    .textContentType(.nickname)
+                    .multilineTextAlignment(.trailing)
+                if nickname.trimmed != user.nickname {
+                    Button("저장", action: save)
+                        .disabled(nickname.trimmed.isEmpty || nickname.trimmed.count > Limits.maxNicknameLength || saving)
+                }
+            }
+        } header: {
+            Text("계정")
+        } footer: {
+            FormError(message: errorMessage)
+        }
+        .onAppear { nickname = user.nickname }
+    }
+
+    private func save() {
+        saving = true
+        errorMessage = nil
+        Task {
+            defer { saving = false }
+            do throws(APIError) {
+                let updated = try await AccountAPI.updateProfile(.init(nickname: nickname.trimmed))
+                auth.update(updated)
+                nickname = updated.nickname
+            } catch {
+                errorMessage = error.displayMessage
+            }
+        }
+    }
+}
+
+/// 언어·단위·통화·시간대. 바꾸면 한 번에 저장
+private struct PreferencesSection: View {
+    let user: UserResponse
+    @Environment(AuthStore.self) private var auth
+
+    @State private var language = AppLanguage.ko
+    @State private var units = UnitSystem.kmPerL
+    @State private var currency = "KRW"
+    @State private var timeZone = "Asia/Seoul"
+    @State private var saving = false
+    @State private var saved = false
+    @State private var errorMessage: String?
+
+    private var changed: Bool {
+        language.rawValue != user.language || units.rawValue != user.unitSystem
+            || currency != user.currency || timeZone != user.timeZone
+    }
+
+    var body: some View {
+        Section {
+            Picker("언어", selection: $language) {
+                ForEach(AppLanguage.allCases) { Text($0.nativeName).tag($0) }
+            }
+            Picker("단위", selection: $units) {
+                ForEach(UnitSystem.allCases) { Text($0.label).tag($0) }
+            }
+            Picker("통화", selection: $currency) {
+                ForEach(currencies, id: \.self) { code in
+                    Text(currencyLabel(code)).tag(code)
+                }
+            }
+            .pickerStyle(.navigationLink)
+            Picker("시간대", selection: $timeZone) {
+                ForEach(timeZones, id: \.self) { Text($0).tag($0) }
+            }
+            .pickerStyle(.navigationLink)
+
+            if changed {
+                Button("설정 저장", action: save)
+                    .disabled(saving)
+            }
+        } header: {
+            Text("언어와 단위")
+        } footer: {
+            VStack(alignment: .leading) {
+                Text("통화를 바꿔도 이미 적은 기록의 금액은 그때 통화 그대로 남습니다. 시간대는 '오늘'과 정비 지남 판정의 기준입니다.")
+                if saved && !changed {
+                    Text("저장했습니다.")
+                }
+                FormError(message: errorMessage)
+            }
+        }
+        .onAppear(perform: fill)
+    }
+
+    /// 목록에 없는 저장값도 고를 수 있게 앞에 넣음
+    private var currencies: [String] {
+        let list = Money.selectableCurrencies
+        return list.contains(user.currency) ? list : [user.currency] + list
+    }
+
+    private var timeZones: [String] {
+        let list = TimeZone.knownTimeZoneIdentifiers.sorted()
+        return list.contains(user.timeZone) ? list : [user.timeZone] + list
+    }
+
+    private func currencyLabel(_ code: String) -> String {
+        let name = Locale(identifier: (AppLanguage(rawValue: user.language) ?? .ko).localeIdentifier)
+            .localizedString(forCurrencyCode: code)
+        return name.map { "\(code) · \($0)" } ?? code
+    }
+
+    private func fill() {
+        language = AppLanguage(rawValue: user.language) ?? .ko
+        units = UnitSystem(server: user.unitSystem)
+        currency = user.currency
+        timeZone = user.timeZone
+    }
+
+    private func save() {
+        saving = true
+        saved = false
+        errorMessage = nil
+        var request = UpdateProfileRequest()
+        if language.rawValue != user.language { request.language = language.rawValue }
+        if units.rawValue != user.unitSystem { request.unitSystem = units.rawValue }
+        if currency != user.currency { request.currency = currency }
+        if timeZone != user.timeZone { request.timeZone = timeZone }
+
+        Task {
+            defer { saving = false }
+            do throws(APIError) {
+                auth.update(try await AccountAPI.updateProfile(request))
+                saved = true
+            } catch {
+                errorMessage = error.displayMessage
+            }
+        }
+    }
+}
+
+/// 비밀번호 변경. 이 기기 세션만 남고 다른 기기는 로그아웃
+struct ChangePasswordView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var current = ""
+    @State private var next = ""
+    @State private var confirm = ""
+    @State private var saving = false
+    @State private var done = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Form {
+            Section {
+                SecureField("현재 비밀번호", text: $current)
+                    .textContentType(.password)
+                SecureField("새 비밀번호", text: $next)
+                    .textContentType(.newPassword)
+                SecureField("새 비밀번호 확인", text: $confirm)
+                    .textContentType(.newPassword)
+            } footer: {
+                VStack(alignment: .leading) {
+                    PasswordHint(password: next)
+                    if !confirm.isEmpty && confirm != next {
+                        Text("두 비밀번호가 다릅니다.").foregroundStyle(.red)
+                    }
+                    FormError(message: errorMessage)
+                }
+            }
+
+            Section {
+                Button("비밀번호 바꾸기", action: save)
+                    .disabled(current.isEmpty || !PasswordHint.isValid(next) || confirm != next || saving)
+            } footer: {
+                Text("바꾸면 이 기기를 뺀 다른 기기에서는 로그아웃됩니다.")
+            }
+        }
+        .navigationTitle("비밀번호 변경")
+        .alert("비밀번호를 바꿨습니다", isPresented: $done) {
+            Button("확인") { dismiss() }
+        }
+    }
+
+    private func save() {
+        saving = true
+        errorMessage = nil
+        Task {
+            defer { saving = false }
+            do throws(APIError) {
+                try await AccountAPI.changePassword(.init(currentPassword: current, newPassword: next))
+                done = true
+            } catch {
+                errorMessage = error.displayMessage
+            }
+        }
+    }
+}
+
+/// 회원 탈퇴. 비밀번호로 본인 확인, 모든 차량·기록 삭제
+struct WithdrawView: View {
+    @Environment(AuthStore.self) private var auth
+
+    @State private var password = ""
+    @State private var confirming = false
+    @State private var working = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Form {
+            Section {
+                Text("계정과 모든 차량·정비·주유 기록이 지워지고 되돌릴 수 없습니다. 남겨 두려면 먼저 내보내기를 하세요.")
+            }
+            Section {
+                SecureField("비밀번호", text: $password)
+                    .textContentType(.password)
+            } footer: {
+                FormError(message: errorMessage)
+            }
+            Section {
+                Button("탈퇴하기", role: .destructive) { confirming = true }
+                    .disabled(password.isEmpty || working)
+            }
+        }
+        .navigationTitle("회원 탈퇴")
+        .confirmationDialog("정말 탈퇴할까요?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("탈퇴", role: .destructive, action: withdraw)
+        }
+    }
+
+    private func withdraw() {
+        working = true
+        errorMessage = nil
+        Task {
+            defer { working = false }
+            do throws(APIError) {
+                try await AccountAPI.withdraw(.init(password: password))
+                auth.endLocally(notice: .withdrawn)
+            } catch {
+                errorMessage = error.displayMessage
+            }
+        }
+    }
+}
