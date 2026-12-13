@@ -40,7 +40,8 @@ struct Formatter {
     let timeZone: TimeZone
 
     init(user: UserResponse) {
-        locale = Locale(identifier: (AppLanguage(rawValue: user.language) ?? .ko).localeIdentifier)
+        language = AppLanguage(rawValue: user.language) ?? .ko
+        locale = Locale(identifier: language.localeIdentifier)
         units = UnitSystem(server: user.unitSystem)
         currency = user.currency
         timeZone = TimeZone(identifier: user.timeZone) ?? .current
@@ -54,33 +55,77 @@ struct Formatter {
         value.formatted(.number.locale(locale))
     }
 
-    /// km 저장값 → "12,345 km" / "7,671 mi"
+    let language: AppLanguage
+
+    /// 한국어·일본어·중국어는 붙여 씀(45,000km), 영어는 띄움(45,000 mi). 웹 withUnit
+    func withUnit(_ value: String, _ unit: String) -> String {
+        language == .en ? "\(value) \(unit)" : "\(value)\(unit)"
+    }
+
+    /// km 저장값 → 화면 단위 정수(단위 없음). 히어로 숫자용
+    func distanceNumber(_ km: Int) -> String {
+        number(Units.fromKm(Double(km), units))
+    }
+
+    /// km 저장값 → "12,345km" / "7,671 mi"
     func distance(_ km: Int) -> String {
-        "\(number(Units.fromKm(Double(km), units))) \(units.distanceUnit)"
+        withUnit(distanceNumber(km), units.distanceUnit)
     }
 
     func liters(_ liters: Double) -> String {
         "\(number(Units.fromLiters(liters, units), digits: 2)) \(units.volumeUnit)"
     }
 
-    func efficiency(_ kmPerLiter: Double) -> String {
+    func efficiency(_ kmPerLiter: Double, digits: Int = 1) -> String {
+        "\(efficiencyNumber(kmPerLiter, digits: digits)) \(units.efficiencyUnit)"
+    }
+
+    /// 계산 불가(L/100km 에서 0)는 —
+    func efficiencyNumber(_ kmPerLiter: Double, digits: Int = 1) -> String {
         let value = Units.fromKmPerLiter(kmPerLiter, units)
-        guard value.isFinite else { return "—" }
-        return "\(number(value, digits: 1)) \(units.efficiencyUnit)"
+        return value.isFinite ? number(value, digits: digits) : "—"
+    }
+
+    /// 자기 나라 돈을 자기 말로 볼 때만 숫자 뒤 글자(50,000원 · 8,000円). 그 밖은 기호
+    private func nativeUnit(_ code: String) -> String? {
+        if language == .ko && code == "KRW" { return "원" }
+        if language == .ja && code == "JPY" { return "円" }
+        return nil
     }
 
     /// 최소 단위 금액 → 그 통화 표기
     func money(_ minor: Int, currency code: String? = nil) -> String {
         let code = code ?? currency
+        if let unit = nativeUnit(code) { return "\(count(minor))\(unit)" }
         let digits = Money.fractionDigits(code)
         return Money.fromMinor(minor, code)
             .formatted(.currency(code: code).locale(locale).precision(.fractionLength(digits)))
     }
 
+    /// 히어로 숫자와 작은 단위를 따로 그릴 때
+    func moneyParts(_ minor: Int, currency code: String? = nil) -> (value: String, unit: String) {
+        let code = code ?? currency
+        return (number(Money.fromMinor(minor, code), digits: Money.fractionDigits(code)), nativeUnit(code) ?? code)
+    }
+
+    /// 차트 눈금. 1만 아래는 줄이지 않음(1,873 을 1.9천으로 적으면 눈금과 값이 어긋남)
+    func compact(_ value: Double) -> String {
+        guard abs(value) >= 10_000 else { return number(value) }
+        return value.formatted(.number.notation(.compactName).locale(locale).precision(.fractionLength(0...1)))
+    }
+
     /// "2026-12-14" → 지역 표기
     func date(_ value: String) -> String {
         guard let date = DateOnly.date(from: value, timeZone: timeZone) else { return value }
-        var style = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
+        var style = Date.FormatStyle(date: .numeric, time: .omitted).locale(locale)
+        style.timeZone = timeZone
+        return date.formatted(style)
+    }
+
+    /// 월·일만. 좁은 차트 눈금용
+    func shortDate(_ value: String) -> String {
+        guard let date = DateOnly.date(from: value, timeZone: timeZone) else { return value }
+        var style = Date.FormatStyle().month(.defaultDigits).day(.defaultDigits).locale(locale)
         style.timeZone = timeZone
         return date.formatted(style)
     }

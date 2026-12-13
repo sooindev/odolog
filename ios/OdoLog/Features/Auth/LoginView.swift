@@ -14,44 +14,72 @@ struct LoginView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                if let notice = auth.notice {
-                    Section {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 40) {
+                    // 웹 AuthLayout 의 왼쪽 칸. 폰은 위로
+                    VStack(alignment: .leading, spacing: 24) {
+                        GaugeMark(size: 36)
+                        Text("마지막 정비가 언제였는지,\n다음은 언제인지.")
+                            .font(.system(size: 30, weight: .semibold))
+                            .tracking(-1.2)
+                            .foregroundStyle(Odo.strong)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    PageHeader(title: String(localized: "로그인"), description: String(localized: "기록해 둔 차량을 이어서 관리합니다.")) {
+                        EmptyView()
+                    }
+
+                    if let notice = auth.notice {
                         Label(noticeText(notice), systemImage: "info.circle")
-                            .font(.callout)
+                            .type(.caption)
+                            .foregroundStyle(Odo.foreground)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Odo.sunken, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.field, style: .continuous).strokeBorder(Odo.border, lineWidth: 1))
                     }
-                }
 
-                Section {
-                    TextField("이메일", text: $email)
-                        .keyboardType(.emailAddress)
-                        .textContentType(.username)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-
-                    SecureField("비밀번호", text: $password)
-                        .textContentType(.password)
-                        .onSubmit(submit)
-                } header: {
-                    Text("기록해 둔 차량을 이어서 관리합니다.")
-                } footer: {
-                    FormError(message: errorMessage)
-                }
-
-                Section {
-                    Button(action: submit) {
-                        Text(submitting ? "로그인 중…" : "로그인")
-                            .frame(maxWidth: .infinity)
+                    VStack(alignment: .leading, spacing: 18) {
+                        FieldBox(label: "이메일") {
+                            TextField("you@example.com", text: $email)
+                                .keyboardType(.emailAddress)
+                                .textContentType(.username)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .submitLabel(.next)
+                        }
+                        FieldBox(label: "비밀번호") {
+                            SecureField("", text: $password)
+                                .textContentType(.password)
+                                .submitLabel(.go)
+                                .onSubmit(submit)
+                        }
+                        if let errorMessage {
+                            ErrorBox(message: errorMessage)
+                        }
+                        Button(action: submit) {
+                            Text(submitting ? "로그인 중…" : "로그인")
+                        }
+                        .buttonStyle(.primary(.regular, fullWidth: true))
+                        .disabled(!canSubmit)
+                        .padding(.top, 6)
                     }
-                    .disabled(!canSubmit)
-                }
 
-                Section {
-                    NavigationLink("회원가입") { SignUpView() }
-                    NavigationLink("비밀번호를 잊으셨나요?") { ForgotPasswordView() }
+                    VStack(alignment: .leading, spacing: 4) {
+                        NavigationLink("계정이 없으신가요? 회원가입") { SignUpView() }
+                        NavigationLink("비밀번호를 잊으셨나요?") { ForgotPasswordView() }
+                    }
+                    .buttonStyle(.ghost(.small))
+                    .padding(.leading, -14)
                 }
+                .padding(.horizontal, 24)
+                .padding(.top, 32)
+                .padding(.bottom, 40)
             }
-            .navigationTitle("로그인")
+            .scrollDismissesKeyboard(.interactively)
+            .background(Odo.background)
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 

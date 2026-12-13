@@ -8,7 +8,7 @@ struct SignUpView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        Form {
+        OdoForm {
             if sent {
                 Section {
                     Label("\(email.trimmed) 로 가입 링크를 보냈습니다. 메일의 링크를 열어 비밀번호와 닉네임을 정하면 가입이 끝납니다.", systemImage: "envelope.badge")
@@ -64,7 +64,7 @@ struct SignUpCompleteView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            OdoForm {
                 Section {
                     TextField("닉네임", text: $nickname)
                         .textContentType(.nickname)
@@ -118,7 +118,7 @@ struct PasswordHint: View {
         let bytes = password.utf8.count
         if bytes > Limits.maxPasswordBytes {
             Text("비밀번호가 너무 깁니다 (\(bytes)/\(Limits.maxPasswordBytes)바이트, 한글은 글자당 3바이트)")
-                .foregroundStyle(.red)
+                .foregroundStyle(Odo.destructive)
         } else {
             Text("8자 이상")
         }

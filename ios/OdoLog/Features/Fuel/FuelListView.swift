@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 
 /// 주유 기록 전체. 정렬은 서버 고정(주행거리 내림차순)
 struct FuelListView: View {
@@ -18,32 +17,32 @@ struct FuelListView: View {
     var body: some View {
         Group {
             if !loaded, let error {
-                ContentUnavailableView {
-                    Label("불러오지 못했습니다", systemImage: "exclamationmark.triangle")
-                } description: {
-                    Text(error.displayMessage)
-                } actions: {
+                EmptyState(symbol: "exclamationmark.circle", title: String(localized: "주유 기록을 불러오지 못했습니다."), message: error.displayMessage) {
                     Button("다시 시도") { Task { await reload() } }
+                        .buttonStyle(.glass(.small))
                 }
             } else if !loaded {
                 ProgressView()
             } else if records.isEmpty {
-                ContentUnavailableView("주유 기록이 없습니다", systemImage: "fuelpump")
+                EmptyState(symbol: "fuelpump", title: String(localized: "아직 주유 기록이 없습니다"), message: String(localized: "두 번째 기록부터 연비가 계산됩니다."))
             } else {
-                List {
+                OdoList {
                     ForEach(records) { record in
                         Button { editing = record } label: { FuelRow(record: record) }
-                            .tint(.primary)
+                            .buttonStyle(.row)
                             .swipeActions {
                                 Button("삭제", role: .destructive) { deleting = record }
                             }
                     }
                     if hasNext {
                         Button("더 보기") { Task { await loadMore() } }
+                            .foregroundStyle(Odo.foreground)
                     }
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Odo.background)
         .navigationTitle("주유 기록")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -105,85 +104,175 @@ struct FuelListView: View {
     }
 }
 
-/// 연비 요약. 평균·합계·추이 그래프·기준점
-struct FuelSummarySection: View {
+/// 연비 카드. 평균(히어로)·합계 격자·구간 추이·기준점(웹 FuelSummaryCard)
+struct FuelSummaryCard: View {
     let vehicleId: String
     let summary: FuelSummaryResponse
     let onChanged: () -> Void
 
     @Environment(\.formatter) private var f
     @State private var confirmReset = false
+    @State private var pending = false
     @State private var actionError: String?
 
     var body: some View {
-        Section {
-            HStack {
-                Metric(title: "평균 연비", value: summary.averageEfficiency.map(f.efficiency) ?? "—")
-                Metric(
-                    title: "유류비 합계",
-                    value: summary.totalCost.map { f.money($0, currency: summary.currency) } ?? "—",
-                    footnote: summary.otherCurrencyRecordCount > 0 ? String(localized: "다른 통화 \(f.count(summary.otherCurrencyRecordCount))건 제외") : nil
-                )
-            }
-            HStack {
-                Metric(title: "주유 횟수", value: f.count(summary.recordCount))
-                Metric(title: "주유량 합계", value: summary.totalLiters.map(f.liters) ?? "—")
-                Metric(title: "구간 거리", value: summary.totalDistance.map(f.distance) ?? "—")
-            }
-
-            if summary.trend.count >= 2 {
-                Chart(summary.trend, id: \.fueledAt) { point in
-                    LineMark(
-                        x: .value("날짜", DateOnly.date(from: point.fueledAt, timeZone: f.timeZone) ?? Date()),
-                        y: .value("연비", Units.fromKmPerLiter(point.efficiency, f.units))
-                    )
-                    .interpolationMethod(.monotone)
-                    PointMark(
-                        x: .value("날짜", DateOnly.date(from: point.fueledAt, timeZone: f.timeZone) ?? Date()),
-                        y: .value("연비", Units.fromKmPerLiter(point.efficiency, f.units))
-                    )
+        Card {
+            CardHeader(title: "연비") {
+                if summary.resetPointId != nil {
+                    Button(pending ? "처리 중" : "초기화 해제") { setResetPoint(summary.resetPointId, on: false) }
+                        .buttonStyle(.glass(.small))
+                        .disabled(pending)
+                } else if summary.latestRecordId != nil {
+                    Button(pending ? "처리 중" : "연비 초기화") { confirmReset = true }
+                        .buttonStyle(.glass(.small))
+                        .disabled(pending)
                 }
-                .chartYAxisLabel(f.units.efficiencyUnit)
-                .chartYScale(domain: .automatic(includesZero: false))
-                .frame(height: 140)
-                .accessibilityLabel(Text("최근 구간 연비 추이"))
             }
 
-            if summary.longSegmentCount + summary.excludedSegmentCount > 0 {
-                Text("빠진 기록이 의심되거나 불가능한 값인 구간 \(f.count(summary.longSegmentCount + summary.excludedSegmentCount))개는 평균에서 뺐습니다.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            VStack(alignment: .leading, spacing: 20) {
+                if let average = summary.averageEfficiency {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HeroNumber(value: average, text: f.efficiencyNumber(average, digits: 2), unit: f.units.efficiencyUnit, size: 52)
+                        if summary.resetPointId != nil {
+                            note("연비 초기화 이후 구간만 계산한 값입니다.")
+                        }
+                    }
+                } else {
+                    note(emptyMessage)
+                }
 
-            if summary.resetPointId != nil {
-                Button("초기화 해제") { setResetPoint(summary.resetPointId, on: false) }
-            } else if summary.latestRecordId != nil {
-                Button("연비 초기화") { confirmReset = true }
+                if summary.excludedSegmentCount > 0 {
+                    note("계산할 수 없는 구간 \(f.count(summary.excludedSegmentCount))곳을 평균에서 뺐습니다. 목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 주유량을 확인해 주세요.")
+                }
+                if summary.longSegmentCount > 0 {
+                    note("주유 기록이 빠진 것으로 보이는 구간 \(f.count(summary.longSegmentCount))곳을 평균에서 뺐습니다. 목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시 계산됩니다.")
+                }
+                if summary.otherCurrencyRecordCount > 0 {
+                    note("통화가 \(summary.currency) 가 아닌 기록 \(f.count(summary.otherCurrencyRecordCount))건은 총 유류비에서 뺐습니다.")
+                }
+
+                if summary.recordCount > 0 {
+                    StatGrid {
+                        SmallStat(label: String(localized: "기록"), value: String(localized: "\(f.count(summary.recordCount))건"))
+                        SmallStat(label: String(localized: "주행"), value: summary.totalDistance.map(f.distance) ?? "—")
+                        SmallStat(label: String(localized: "주유량"), value: summary.totalLiters.map(f.liters) ?? "—")
+                        SmallStat(label: String(localized: "총 유류비"), value: summary.totalCost.map { f.money($0, currency: summary.currency) } ?? "—")
+                    }
+                    note("평균 연비는 계산할 수 있는 구간만으로 냅니다. 위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다.")
+                }
+
+                if summary.trend.count >= 2 {
+                    EfficiencyTrend(trend: summary.trend, averageEfficiency: summary.averageEfficiency)
+                }
             }
-        } header: {
-            Text("연비")
         }
         .confirmationDialog("연비를 초기화할까요?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("연비 초기화") { setResetPoint(summary.latestRecordId, on: true) }
         } message: {
-            Text("이후 가득 채운 주유부터 다시 계산합니다. 지난 기록은 지우지 않습니다.")
+            Text("지금까지의 기록을 연비 계산에서 빼고 다시 셉니다. 계속할까요?")
         }
-        .alert("바꾸지 못했습니다", isPresented: .constant(actionError != nil)) {
+        .alert("연비 초기화에 실패했습니다.", isPresented: .constant(actionError != nil)) {
             Button("확인") { actionError = nil }
         } message: {
             Text(actionError ?? "")
         }
     }
 
+    private var emptyMessage: String {
+        if summary.recordCount == 0 {
+            return String(localized: "아직 주유 기록이 없습니다. 두 번째 기록부터 연비가 계산됩니다.")
+        }
+        if summary.resetPointId != nil {
+            return String(localized: "연비를 초기화했습니다. 이후 가득 채운 주유부터 다시 계산합니다.")
+        }
+        if summary.recordCount == 1 {
+            return String(localized: "첫 주유 기록은 기준점이 됩니다. 다음 주유 기록부터 연비를 계산합니다.")
+        }
+        return String(localized: "아직 연비를 계산할 수 있는 구간이 없습니다. 주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야 계산됩니다.")
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .type(.caption)
+            .foregroundStyle(Odo.muted)
+            .lineSpacing(3)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func setResetPoint(_ recordId: String?, on: Bool) {
         guard let recordId else { return }
+        pending = true
         Task {
+            defer { pending = false }
             do throws(APIError) {
                 _ = try await FuelAPI.update(vehicleId, recordId, .init(resetPoint: on))
                 onChanged()
             } catch {
                 actionError = error.displayMessage
             }
+        }
+    }
+}
+
+/// 구간 연비 추이. 마지막 막대만 진하게, 나머지 30%. 축은 최솟값 근처부터(변화를 보는 그림)
+private struct EfficiencyTrend: View {
+    let trend: [FuelTrendPoint]
+    /// 히어로 숫자와 같은 평균(km/L). 점들의 단순 평균은 거리 가중이 아니라 값이 다름
+    let averageEfficiency: Double?
+    @Environment(\.formatter) private var f
+
+    var body: some View {
+        let values = trend.map { Units.fromKmPerLiter($0.efficiency, f.units) }
+        let average = averageEfficiency.map { Units.fromKmPerLiter($0, f.units) }
+            ?? values.reduce(0, +) / Double(values.count)
+        // 평균선이 그림 밖으로 나가지 않게 범위에 포함
+        let top = (values + [average]).max() ?? 1
+        let floor = ((values + [average]).min() ?? 0) * 0.9
+
+        let plotHeight: CGFloat = 80
+        VStack(alignment: .leading, spacing: 10) {
+            Text("최근 \(f.count(trend.count))회 구간 연비")
+                .type(.caption)
+                .foregroundStyle(Odo.muted)
+
+            ZStack(alignment: .topLeading) {
+                ColumnChart(
+                    columns: trend.enumerated().map { index, point in
+                        Column(
+                            id: "\(index)-\(point.fueledAt)",
+                            value: values[index],
+                            tick: trend.count > 6 && (trend.count - 1 - index) % 2 == 1 ? nil : f.shortDate(point.fueledAt),
+                            detail: "\(f.date(point.fueledAt)) · \(f.efficiency(point.efficiency, digits: 2))",
+                            emphasized: index == trend.count - 1
+                        )
+                    },
+                    floor: floor, ceiling: top, height: plotHeight, maxBarWidth: 40
+                )
+                // 오른쪽은 평균 이름표 자리
+                .padding(.trailing, 64)
+
+                // 평균선. 막대 뒤가 아니라 위로, 이름표는 막대 밖
+                HStack(spacing: 6) {
+                    Rectangle().fill(Odo.borderStrong).frame(height: 1)
+                    Text("평균 \(f.number(average, digits: 1))")
+                        .type(.unit)
+                        .monospacedDigit()
+                        .foregroundStyle(Odo.muted)
+                        .frame(width: 58, alignment: .leading)
+                }
+                .frame(height: 1)
+                .offset(y: CGFloat((top - average) / max(top - floor, 0.01)) * plotHeight)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+            .padding(.top, 20)
+
+            Text(f.units == .lPer100km
+                 ? String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다. 이 단위는 숫자가 작을수록 연비가 좋습니다.")
+                 : String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다."))
+                .type(.unit)
+                .foregroundStyle(Odo.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

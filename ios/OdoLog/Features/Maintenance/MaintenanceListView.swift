@@ -18,32 +18,35 @@ struct MaintenanceListView: View {
     var body: some View {
         Group {
             if !loaded, let error {
-                ContentUnavailableView {
-                    Label("불러오지 못했습니다", systemImage: "exclamationmark.triangle")
-                } description: {
-                    Text(error.displayMessage)
-                } actions: {
+                EmptyState(symbol: "exclamationmark.circle", title: String(localized: "정비 이력을 불러오지 못했습니다."), message: error.displayMessage) {
                     Button("다시 시도") { Task { await reload() } }
+                        .buttonStyle(.glass(.small))
                 }
             } else if !loaded {
                 ProgressView()
             } else if records.isEmpty {
-                ContentUnavailableView(filter == nil ? "정비 기록이 없습니다" : "이 종류의 기록이 없습니다", systemImage: "wrench.and.screwdriver")
+                EmptyState(
+                    symbol: "wrench.and.screwdriver",
+                    title: filter.map { String(localized: "\($0.name) 이력이 없습니다") } ?? String(localized: "아직 등록된 정비 이력이 없습니다")
+                )
             } else {
-                List {
+                OdoList {
                     ForEach(records) { record in
                         Button { editing = record } label: { MaintenanceRow(record: record) }
-                            .tint(.primary)
+                            .buttonStyle(.row)
                             .swipeActions {
                                 Button("삭제", role: .destructive) { deleting = record }
                             }
                     }
                     if hasNext {
                         Button("더 보기") { Task { await loadMore() } }
+                            .foregroundStyle(Odo.foreground)
                     }
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Odo.background)
         .navigationTitle("정비 이력")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

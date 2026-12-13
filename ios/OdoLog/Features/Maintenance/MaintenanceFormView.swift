@@ -28,7 +28,7 @@ struct MaintenanceFormView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            OdoForm {
                 Section {
                     Picker("정비 종류", selection: $type) {
                         ForEach(ServiceType.allCases) { type in
@@ -154,39 +154,40 @@ struct MaintenanceFormView: View {
     }
 }
 
+/// 정비 한 줄. 종류 + 금액, 아래에 날짜 · 그때 주행거리
 struct MaintenanceRow: View {
     let record: MaintenanceRecordResponse
     @Environment(\.formatter) private var f
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: ServiceType(rawValue: record.type)?.symbol ?? "wrench.and.screwdriver")
-                .foregroundStyle(.secondary)
-                .frame(width: 24)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack {
-                    Text(ServiceType.name(of: record.type))
-                        .font(.body.weight(.medium))
-                    Spacer()
-                    Text(record.cost.map { f.money($0, currency: record.currency) } ?? String(localized: "비용 모름"))
-                        .foregroundStyle(record.cost == nil ? .secondary : .primary)
-                        .monospacedDigit()
-                }
-                HStack(spacing: 6) {
-                    Text(f.date(record.serviceDate))
-                    if let km = record.serviceOdometer {
-                        Text("· \(f.distance(km))")
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                if let description = record.description {
-                    Text(description)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(ServiceType.name(of: record.type))
+                    .type(.body)
+                    .foregroundStyle(Odo.strong)
+                Spacer(minLength: 8)
+                // 금액 없음은 기호 대신 글자로
+                if let cost = record.cost {
+                    Text(f.money(cost, currency: record.currency))
+                        .type(.body)
+                        .foregroundStyle(Odo.strong)
+                } else {
+                    Text("금액 미입력")
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
                 }
             }
+            Text(([f.date(record.serviceDate)] + (record.serviceOdometer.map { [f.distance($0)] } ?? [])).joined(separator: " · "))
+                .type(.caption)
+                .foregroundStyle(Odo.muted)
+            if let description = record.description {
+                Text(description)
+                    .type(.caption)
+                    .foregroundStyle(Odo.foreground)
+                    .lineLimit(2)
+            }
         }
+        .monospacedDigit()
+        .accessibilityElement(children: .combine)
     }
 }

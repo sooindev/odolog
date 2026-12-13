@@ -39,16 +39,19 @@ struct LoadStateView<T, Content: View>: View {
         if let value = loader.value {
             content(value)
         } else if let error = loader.error {
-            ContentUnavailableView {
-                Label("불러오지 못했습니다", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(error.displayMessage)
-            } actions: {
-                Button("다시 시도") { Task { await retry() } }
+            ScrollView {
+                Card {
+                    EmptyState(symbol: "exclamationmark.circle", title: String(localized: "불러오지 못했습니다"),
+                               message: error.displayMessage) {
+                        Button("다시 시도") { Task { await retry() } }
+                            .buttonStyle(.glass(.small))
+                    }
+                }
+                .padding(20)
             }
+            .background(Odo.background)
         } else {
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            LoadingPlaceholder()
         }
     }
 }

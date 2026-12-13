@@ -1,9 +1,10 @@
 import SwiftUI
-import Charts
 
 /// 홈. 0대면 등록 권유, 아니면 요약(계산은 서버, GET /api/summary 한 번)
+/// 순서는 웹 Dashboard 와 같음: 다가오는 정비 → 통계 → 월별 → 종류별 → 최근 → 차량별
 struct DashboardView: View {
     @Environment(AuthStore.self) private var auth
+    @Environment(AppRouter.self) private var router
     @Environment(\.formatter) private var f
 
     @State private var path = NavigationPath()
@@ -14,19 +15,11 @@ struct DashboardView: View {
         NavigationStack(path: $path) {
             LoadStateView(loader: loader, retry: reload) { summary in
                 if summary.vehicleCount == 0 {
-                    ContentUnavailableView {
-                        Label("첫 차량을 등록하세요", systemImage: "car")
-                    } description: {
-                        Text("지금 계기판 주행거리와 함께 등록하면 정비 시점과 연비를 대신 계산합니다.")
-                    } actions: {
-                        Button("차량 등록") { registering = true }
-                            .buttonStyle(.borderedProminent)
-                    }
+                    empty
                 } else {
                     content(summary)
                 }
             }
-            .navigationTitle(auth.user.map { String(localized: "\($0.nickname)님의 차고") } ?? "")
             .navigationDestination(for: VehicleRoute.self) { route in
                 VehicleDetailView(vehicleId: route.id)
             }
@@ -44,99 +37,116 @@ struct DashboardView: View {
         await loader.load { try await SummaryAPI.fetch() }
     }
 
-    @ViewBuilder
+    private var nickname: String { auth.user?.nickname ?? "" }
+
+    private var empty: some View {
+        Screen(eyebrow: String(localized: "차고"), title: String(localized: "내 차고"),
+             description: String(localized: "차량을 등록하면 여기에 통계가 모입니다.")) {
+            Card {
+                EmptyState(
+                    symbol: "car",
+                    title: String(localized: "아직 등록된 차량이 없습니다"),
+                    message: String(localized: "새 차가 아니어도 됩니다. 지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에 쌓입니다.")
+                ) {
+                    Button("첫 차량 등록하기") { registering = true }
+                        .buttonStyle(.primary)
+                }
+            }
+        }
+    }
+
     private func content(_ s: HomeSummary) -> some View {
-        List {
-            if !s.upcoming.isEmpty {
-                Section {
-                    ForEach(s.upcoming) { item in
+        Screen(
+            eyebrow: String(localized: "개요"),
+            title: String(localized: "\(nickname)님의 차고"),
+            description: String(localized: "차량과 정비·주유 기록, 들어간 유지비를 한눈에 봅니다.")
+        ) {
+            // 한 대면 그 차로, 여러 대면 목록으로
+            Button(s.vehicles.count == 1 ? "기록하러 가기" : "내 차량") {
+                if s.vehicles.count == 1 {
+                    path.append(VehicleRoute(id: s.vehicles[0].id))
+                } else {
+                    router.tab = .vehicles
+                }
+            }
+            .buttonStyle(.glass(.small))
+        } content: {
+            UpcomingCard(summary: s)
+
+            VStack(alignment: .leading, spacing: 10) {
+                StatTiles(summary: s)
+                // 통화가 다른 기록은 더할 수 없어 뺌. 말없이 빼지 않음
+                if s.otherCurrencyRecordCount > 0 {
+                    Text("통화가 \(s.currency) 가 아닌 기록 \(f.count(s.otherCurrencyRecordCount))건은 금액 합계와 차트에서 뺐습니다.")
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                }
+            }
+
+            MonthlyCostCard(monthly: s.monthly, currency: s.currency)
+            TypeCostCard(byType: s.byType, currency: s.currency,
+                         hasRecords: s.vehicles.contains { $0.maintenanceCount > 0 })
+            RecentCard(recent: s.recent)
+            VehicleBreakdownCard(vehicles: s.vehicles)
+        }
+    }
+}
+
+// MARK: - 다가오는 정비
+
+private struct UpcomingCard: View {
+    let summary: HomeSummary
+    @Environment(\.formatter) private var f
+
+    /// 정비 기록이 하나도 없는 차. 여기 안 나오는 이유를 밝힘
+    private var unrecorded: [HomeSummary.VehicleLine] {
+        summary.vehicles.filter { $0.maintenanceCount == 0 }
+    }
+
+    var body: some View {
+        Card(title: "다가오는 정비", description: "모든 차량에서 급한 것부터 보여 줍니다. 권장 주기와 마지막 정비로 계산합니다.") {
+            if summary.upcoming.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다. 언제 했는지만 알아도 됩니다.")
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                    if let first = summary.vehicles.first {
+                        NavigationLink(value: VehicleRoute(id: first.id)) {
+                            Text("정비 적으러 가기")
+                        }
+                        .buttonStyle(.glass(.small))
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    RowList(data: summary.upcoming) { item in
                         NavigationLink(value: VehicleRoute(id: item.vehicleId)) {
                             UpcomingRow(item: item)
                         }
+                        .buttonStyle(.row)
                     }
-                } header: {
-                    Text("다가오는 정비")
-                } footer: {
-                    if s.upcomingTotal > s.upcoming.count {
-                        Text("급한 순으로 \(f.count(s.upcoming.count))건만 보입니다. 전체 \(f.count(s.upcomingTotal))건")
-                    }
-                }
-            }
-
-            Section {
-                HStack {
-                    Metric(title: "유지비 합계", value: f.money(s.totalCost, currency: s.currency))
-                    Metric(title: "기록", value: String(localized: "\(f.count(s.recordCount))건"))
-                }
-                HStack {
-                    Metric(title: "정비", value: f.money(s.maintenanceCost, currency: s.currency))
-                    Metric(title: "주유", value: f.money(s.fuelCost, currency: s.currency))
-                }
-                Metric(title: "주행거리", value: f.distance(s.totalOdometer), footnote: s.vehicleCount > 1 ? String(localized: "전체 차량 합계") : nil)
-                if s.otherCurrencyRecordCount > 0 {
-                    Text("다른 통화로 적은 기록 \(f.count(s.otherCurrencyRecordCount))건은 금액 합계에서 뺐습니다.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            } header: {
-                Text("한눈에")
-            }
-
-            Section("월별 유지비") {
-                MonthlyCostChart(monthly: s.monthly, currency: s.currency)
-                    .frame(height: 180)
-                    .padding(.vertical, 4)
-            }
-
-            if !s.byType.isEmpty {
-                Section("정비 종류별") {
-                    ForEach(s.byType) { item in
-                        HStack {
-                            Text(ServiceType.name(of: item.type))
-                            Spacer()
-                            Text(item.pricedCount == 0 ? String(localized: "금액 모름") : f.money(item.cost, currency: s.currency))
-                                .monospacedDigit()
-                                .foregroundStyle(item.pricedCount == 0 ? .secondary : .primary)
-                            Text("\(f.count(item.count))건")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .frame(minWidth: 36, alignment: .trailing)
-                        }
+                    if summary.upcomingTotal > summary.upcoming.count {
+                        Text("그 밖의 \(f.count(summary.upcomingTotal - summary.upcoming.count))건은 차량 화면의 다음 정비 시점에 있습니다.")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
+                            .padding(.top, 6)
                     }
                 }
             }
-
-            Section("차량") {
-                ForEach(s.vehicles) { line in
-                    NavigationLink(value: VehicleRoute(id: line.id)) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack {
-                                Text(line.plateNumber).font(.headline)
-                                StatusBadge(overdue: line.overdueServiceCount > 0, dueSoon: line.dueSoonServiceCount > 0)
-                            }
-                            Text("\(line.manufacturer) \(line.modelName)")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                            HStack(spacing: 6) {
-                                Text(f.distance(line.odometer))
-                                if let efficiency = line.averageEfficiency {
-                                    Text("· \(f.efficiency(efficiency))")
+            if !unrecorded.isEmpty && !summary.upcoming.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Hairline()
+                    Text("정비 기록이 아직 없는 차 \(f.count(unrecorded.count))대 — 기록하면 여기에 함께 나옵니다.")
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(unrecorded) { line in
+                                NavigationLink(value: VehicleRoute(id: line.id)) {
+                                    Text("\(line.manufacturer) \(line.modelName)")
                                 }
-                                Text("· 정비 \(f.count(line.maintenanceCount))건")
+                                .buttonStyle(.glass(.small))
                             }
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                Button("차량 등록", systemImage: "plus") { registering = true }
-            }
-
-            if !s.recent.isEmpty {
-                Section("최근 기록") {
-                    ForEach(s.recent) { item in
-                        NavigationLink(value: VehicleRoute(id: item.vehicleId)) {
-                            RecentRow(item: item)
                         }
                     }
                 }
@@ -150,21 +160,40 @@ private struct UpcomingRow: View {
     @Environment(\.formatter) private var f
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
-                Text(ServiceType.name(of: item.type))
-                    .font(.body.weight(.medium))
-                StatusBadge(overdue: item.overdue, dueSoon: item.dueSoon)
-                Spacer()
-                Text(item.vehicleName)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text(ServiceType.name(of: item.type))
+                        .type(.body)
+                        .fontWeight(.medium)
+                        .foregroundStyle(Odo.strong)
+                    StatusBadge(overdue: item.overdue, dueSoon: item.dueSoon)
+                }
+                // 남은(지난) 양이 이 줄의 요점. 지났으면 strong
+                Text(remaining)
+                    .type(.caption)
+                    .fontWeight(item.overdue ? .medium : .regular)
+                    .foregroundStyle(item.overdue ? Odo.strong : Odo.foreground)
+                Text("\(item.vehicleName) · \(next)")
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(remaining)
-                .font(.caption)
-                .foregroundStyle(item.overdue ? .red : .secondary)
+            .monospacedDigit()
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right")
+                .font(.footnote)
+                .foregroundStyle(Odo.faint)
         }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// 다음 시점(주행거리 또는 날짜)
+    private var next: String {
+        var parts: [String] = []
+        if let km = item.nextOdometer { parts.append(f.distance(km)) }
+        if let date = item.nextDate { parts.append(f.date(date)) }
+        return String(localized: "다음 \(parts.joined(separator: String(localized: " 또는 ")))")
     }
 
     /// 남은(지난) 양. 지났으면 지난 기준만, 아니면 둘 다 "또는" 으로(웹 UpcomingServices 와 같은 규칙)
@@ -193,67 +222,313 @@ private struct UpcomingRow: View {
     }
 }
 
-private struct RecentRow: View {
-    let item: HomeSummary.RecentActivity
+// MARK: - 통계 타일
+
+private struct StatTiles: View {
+    let summary: HomeSummary
     @Environment(\.formatter) private var f
 
     var body: some View {
-        HStack {
-            Image(systemName: item.kind == "FUEL" ? "fuelpump" : (item.type.flatMap { ServiceType(rawValue: $0)?.symbol } ?? "wrench"))
-                .foregroundStyle(.secondary)
-                .frame(width: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.kind == "FUEL" ? String(localized: "주유") : ServiceType.name(of: item.type ?? "OTHER"))
-                Text("\(f.date(item.date)) · \(item.vehicleName)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            Spacer()
-            if let cost = item.cost {
-                Text(f.money(cost, currency: item.currency))
-                    .monospacedDigit()
-            } else if let liters = item.liters {
-                Text(f.liters(liters))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
+        let s = summary
+        let cost = f.moneyParts(s.totalCost, currency: s.currency)
+        StatGrid {
+            StatTile(label: String(localized: "차량"), value: f.count(s.vehicleCount), unit: String(localized: "대"))
+            StatTile(label: String(localized: "주행거리"), value: f.distanceNumber(s.totalOdometer),
+                     unit: f.units.distanceUnit, note: String(localized: "전체 차량 합계"))
+            StatTile(label: String(localized: "기록"), value: f.count(s.recordCount), unit: String(localized: "건"))
+            StatTile(
+                label: String(localized: "유지비"), value: cost.value, unit: cost.unit,
+                note: String(localized: "정비 \(f.moneyParts(s.maintenanceCost, currency: s.currency).value) · 주유 \(f.moneyParts(s.fuelCost, currency: s.currency).value)")
+            )
         }
     }
 }
 
-/// 월별 정비·주유 쌓은 막대. 12칸(빈 달 포함, 서버가 채움)
-struct MonthlyCostChart: View {
+// MARK: - 월별 유지비
+
+private struct MonthlyCostCard: View {
     let monthly: [HomeSummary.MonthlyCost]
     let currency: String
     @Environment(\.formatter) private var f
+    @State private var showsTable = false
 
     var body: some View {
-        Chart {
-            ForEach(monthly) { month in
-                BarMark(
-                    x: .value("월", f.month(month.month)),
-                    y: .value("정비", Money.fromMinor(month.maintenanceCost, currency))
-                )
-                .foregroundStyle(by: .value("종류", String(localized: "정비")))
-                BarMark(
-                    x: .value("월", f.month(month.month)),
-                    y: .value("주유", Money.fromMinor(month.fuelCost, currency))
-                )
-                .foregroundStyle(by: .value("종류", String(localized: "주유")))
+        let total = monthly.reduce(0) { $0 + $1.cost }
+        let hero = f.moneyParts(total, currency: currency)
+        let peak = monthly.map(\.cost).max() ?? 0
+        let ceiling = niceMax(Money.fromMinor(peak, currency))
+        let peakIndex = peak > 0 ? monthly.firstIndex { $0.cost == peak } : nil
+
+        Card(title: "지난 12개월 유지비", description: "달마다 들어간 정비비와 유류비의 합입니다.") {
+            VStack(alignment: .leading, spacing: 28) {
+                // 히어로 숫자. 맞출 상대가 없어 고정폭 숫자 미사용
+                HeroNumber(value: Double(total), text: hero.value, unit: hero.unit, size: 48)
+
+                ZStack(alignment: .topLeading) {
+                    // 눈금선 셋(꼭대기·절반·0). 전부 0원이면 0 눈금만 표기
+                    VStack(spacing: 0) {
+                        ForEach([ceiling, ceiling / 2, 0], id: \.self) { tick in
+                            GridLine(label: peak > 0 || tick == 0 ? f.compact(tick) : "")
+                                .frame(height: 0)
+                            if tick != 0 { Spacer(minLength: 0) }
+                        }
+                    }
+                    .frame(height: 150)
+
+                    ColumnChart(
+                        columns: monthly.enumerated().map { index, entry in
+                            Column(
+                                id: entry.month,
+                                value: Money.fromMinor(entry.cost, currency),
+                                // 한 칸 걸러 라벨. 이번 달(맨 끝)부터 세어 늘 보이게
+                                tick: (monthly.count - 1 - index) % 2 == 0 ? f.month(entry.month) : nil,
+                                detail: detail(entry)
+                            )
+                        },
+                        floor: 0, ceiling: ceiling, height: 150,
+                        labeledIndex: peakIndex,
+                        label: f.compact(Money.fromMinor(peak, currency))
+                    )
+                    .padding(.leading, 48)
+                }
+                .padding(.top, 8)
+
+                DisclosureGroup("표로 보기", isExpanded: $showsTable) {
+                    table
+                        .padding(.top, 12)
+                }
+                .type(.caption)
+                .foregroundStyle(Odo.muted)
+                .tint(Odo.muted)
             }
         }
-        .chartForegroundStyleScale([String(localized: "정비"): Color.primary, String(localized: "주유"): Color.secondary])
-        .chartYAxis {
-            AxisMarks { value in
-                AxisGridLine()
-                AxisValueLabel {
-                    if let amount = value.as(Double.self) {
-                        Text(amount.formatted(.number.notation(.compactName).locale(f.locale)))
+    }
+
+    /// 말풍선과 낭독기의 이름. 달 먼저
+    private func detail(_ entry: HomeSummary.MonthlyCost) -> String {
+        var parts = [String(localized: "\(f.month(entry.month)) · \(f.count(entry.count))건"), f.money(entry.cost, currency: currency)]
+        if entry.cost > 0 {
+            parts.append(String(localized: "정비 \(f.money(entry.maintenanceCost, currency: currency)) · 주유 \(f.money(entry.fuelCost, currency: currency))"))
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    private var table: some View {
+        Grid(alignment: .trailing, horizontalSpacing: 12, verticalSpacing: 8) {
+            GridRow {
+                Text("월").gridColumnAlignment(.leading)
+                Text("건수")
+                Text("정비")
+                Text("주유")
+                Text("합계")
+            }
+            .foregroundStyle(Odo.muted)
+            .fontWeight(.medium)
+            Hairline()
+            ForEach(monthly) { entry in
+                GridRow {
+                    Text(f.month(entry.month)).foregroundStyle(Odo.foreground)
+                    Text(f.count(entry.count))
+                    Text(f.moneyParts(entry.maintenanceCost, currency: currency).value)
+                    Text(f.moneyParts(entry.fuelCost, currency: currency).value)
+                    Text(f.moneyParts(entry.cost, currency: currency).value).foregroundStyle(Odo.strong)
+                }
+                .foregroundStyle(Odo.muted)
+            }
+        }
+        .type(.unit)
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+}
+
+// MARK: - 정비 종류별
+
+private struct TypeCostCard: View {
+    let byType: [HomeSummary.TypeCost]
+    let currency: String
+    let hasRecords: Bool
+    @Environment(\.formatter) private var f
+
+    var body: some View {
+        let largest = max(byType.map(\.cost).max() ?? 1, 1)
+        Card(title: "정비 종류별 비용", description: "전체 기간 합계입니다. 유류비는 포함하지 않습니다.") {
+            if byType.isEmpty {
+                // 기록은 있는데 비었으면 전부 다른 통화. 없다고 말하면 거짓
+                Text(hasRecords
+                     ? String(localized: "통화가 \(currency) 인 정비 비용이 없습니다. 다른 통화로 적은 정비는 더하지 않습니다.")
+                     : String(localized: "아직 등록된 정비 이력이 없습니다."))
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+            } else {
+                VStack(alignment: .leading, spacing: 18) {
+                    ForEach(byType) { entry in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text(ServiceType.name(of: entry.type))
+                                    .type(.body)
+                                    .foregroundStyle(Odo.strong)
+                                Text(countNote(entry))
+                                    .type(.unit)
+                                    .monospacedDigit()
+                                    .foregroundStyle(Odo.muted)
+                                Spacer(minLength: 12)
+                                // 금액을 하나도 안 적었으면 0원이 아니라 모름
+                                Text(entry.pricedCount == 0 ? String(localized: "금액 미입력") : f.money(entry.cost, currency: currency))
+                                    .type(.caption)
+                                    .monospacedDigit()
+                                    .foregroundStyle(entry.pricedCount == 0 ? Odo.muted : Odo.strong)
+                            }
+                            RatioBar(ratio: Double(entry.cost) / Double(largest))
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    if byType.allSatisfy({ $0.pricedCount == 0 }) {
+                        Text("정비 기록에 비용을 적으면 여기서 종류별로 더해 보여 드립니다.")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
                     }
                 }
             }
         }
-        .accessibilityLabel(Text("최근 12개월 월별 유지비"))
+    }
+
+    /// 일부만 금액이 있으면 합계가 무엇을 뺐는지
+    private func countNote(_ entry: HomeSummary.TypeCost) -> String {
+        var note = String(localized: "\(f.count(entry.count))건")
+        if entry.pricedCount > 0 && entry.pricedCount < entry.count {
+            note += " · " + String(localized: "금액 미입력 \(f.count(entry.count - entry.pricedCount))건 제외")
+        }
+        return note
+    }
+}
+
+// MARK: - 최근 활동
+
+private struct RecentCard: View {
+    let recent: [HomeSummary.RecentActivity]
+    @Environment(\.formatter) private var f
+
+    var body: some View {
+        Card(title: "최근 활동") {
+            if recent.isEmpty {
+                Text("아직 등록된 기록이 없습니다.")
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+            } else {
+                RowList(data: recent) { item in
+                    NavigationLink(value: VehicleRoute(id: item.vehicleId)) {
+                        row(item)
+                    }
+                    .buttonStyle(.row)
+                }
+            }
+        }
+    }
+
+    private func row(_ item: HomeSummary.RecentActivity) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text(item.type.map { ServiceType.name(of: $0) } ?? String(localized: "주유"))
+                        .type(.body)
+                        .foregroundStyle(Odo.strong)
+                    // 주유는 넣은 양
+                    if let liters = item.liters {
+                        Text(" · \(f.liters(liters))")
+                            .type(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(Odo.muted)
+                    }
+                }
+                Text(item.vehicleName)
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 3) {
+                // 금액 없음은 기호 대신 글자로. 기록마다 자기 통화
+                if let cost = item.cost {
+                    Text(f.money(cost, currency: item.currency))
+                        .type(.body)
+                        .foregroundStyle(Odo.strong)
+                } else {
+                    Text("금액 미입력")
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                }
+                Text(f.date(item.date))
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+            }
+            .monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - 차량별
+
+private struct VehicleBreakdownCard: View {
+    let vehicles: [HomeSummary.VehicleLine]
+    @Environment(\.formatter) private var f
+
+    var body: some View {
+        Card(title: "차량별") {
+            RowList(data: vehicles) { line in
+                NavigationLink(value: VehicleRoute(id: line.id)) {
+                    row(line)
+                }
+                .buttonStyle(.row)
+            }
+        }
+    }
+
+    private func row(_ line: HomeSummary.VehicleLine) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(line.manufacturer) \(line.modelName)")
+                    .type(.body)
+                    .foregroundStyle(Odo.strong)
+                    .lineLimit(1)
+                // 지난 정비 표시. 빨강 대신 테두리
+                if line.overdueServiceCount > 0 || line.dueSoonServiceCount > 0 {
+                    HStack(spacing: 6) {
+                        if line.overdueServiceCount > 0 {
+                            StatusBadge(overdue: true, dueSoon: false,
+                                        overdueText: String(localized: "정비 \(f.count(line.overdueServiceCount))건 지남"))
+                        }
+                        if line.dueSoonServiceCount > 0 {
+                            StatusBadge(overdue: false, dueSoon: true,
+                                        dueSoonText: String(localized: "정비 \(f.count(line.dueSoonServiceCount))건 곧"))
+                        }
+                    }
+                }
+                Text(caption(line))
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 3) {
+                Text(f.distance(line.odometer))
+                    .type(.body)
+                    .foregroundStyle(Odo.strong)
+                Text(line.lastServiceDate.map { String(localized: "마지막 정비 \(f.date($0))") } ?? String(localized: "정비 이력 없음"))
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+            }
+            .monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// 번호판 · 정비 n건 · 평균 연비(없으면 자리 자체를 비움)
+    private func caption(_ line: HomeSummary.VehicleLine) -> String {
+        var parts = [line.plateNumber, String(localized: "정비 \(f.count(line.maintenanceCount))건")]
+        if let efficiency = line.averageEfficiency { parts.append(f.efficiency(efficiency)) }
+        return parts.joined(separator: " · ")
     }
 }

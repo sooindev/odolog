@@ -27,7 +27,7 @@ struct FuelFormView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            OdoForm {
                 Section {
                     RecordDateField(title: "주유한 날", date: $date, initial: record.flatMap { DateOnly.date(from: $0.fueledAt, timeZone: f.timeZone) })
                     NumberField(title: "주행거리", text: $odometer, unit: f.units.distanceUnit)
@@ -162,82 +162,78 @@ struct FuelFormView: View {
     }
 }
 
+/// 주유 한 줄. 안내는 서버가 판정한 것만(화면이 짐작하지 않음)
 struct FuelRow: View {
     let record: FuelRecordResponse
     @Environment(\.formatter) private var f
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(f.date(record.fueledAt))
-                    .font(.body.weight(.medium))
+                    .type(.body)
+                    .foregroundStyle(Odo.strong)
                 if record.resetPoint {
-                    Label("기준점", systemImage: "flag")
-                        .font(.caption)
-                        .labelStyle(.titleAndIcon)
-                        .foregroundStyle(.blue)
+                    Tag(text: String(localized: "연비 기준점"), symbol: "flag")
                 }
-                if !record.fullTank {
-                    Text("덜 채움")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                if record.efficiencySuspicious {
+                    Tag(text: String(localized: "확인 필요"), emphasized: true)
                 }
-                Spacer()
+                if record.missingRecordSuspected {
+                    Tag(text: String(localized: "기록 빠짐?"))
+                }
+                Spacer(minLength: 8)
                 if let efficiency = record.efficiency {
-                    Text(f.efficiency(efficiency))
-                        .font(.body.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(record.efficiencySuspicious ? .red : .primary)
+                    Text(f.efficiency(efficiency, digits: 2))
+                        .type(.body)
+                        .fontWeight(.medium)
+                        .foregroundStyle(Odo.strong)
                 }
             }
-            HStack(spacing: 6) {
-                Text(f.distance(record.odometer))
-                if let liters = record.liters {
-                    Text("· \(f.liters(liters))")
-                }
-                if let cost = record.totalCost {
-                    Text("· \(f.money(cost, currency: record.currency))")
-                }
-                if let distance = record.distance {
-                    Text("· +\(f.distance(distance))")
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .monospacedDigit()
-
-            ForEach(warnings, id: \.self) { warning in
-                Label(warning, systemImage: "exclamationmark.triangle")
-                    .font(.caption2)
-                    .foregroundStyle(.orange)
+            Text(facts)
+                .type(.caption)
+                .foregroundStyle(Odo.muted)
+            ForEach(notes, id: \.self) { line in
+                Text(line)
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let memo = record.memo {
                 Text(memo)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .type(.caption)
+                    .foregroundStyle(Odo.foreground)
+                    .lineLimit(2)
             }
         }
+        .monospacedDigit()
+        .accessibilityElement(children: .combine)
     }
 
-    /// 서버가 판정한 안내만. 화면이 짐작하지 않음
-    private var warnings: [String] {
+    /// 주행거리 · 주유량 · 금액 · 구간 거리
+    private var facts: String {
+        var parts = [f.distance(record.odometer)]
+        parts.append(record.liters.map(f.liters) ?? String(localized: "주유량 없음"))
+        if let cost = record.totalCost { parts.append(f.money(cost, currency: record.currency)) }
+        if let distance = record.distance { parts.append("+" + f.distance(distance)) }
+        return parts.joined(separator: " · ")
+    }
+
+    private var notes: [String] {
         var list: [String] = []
-        if record.efficiencySuspicious {
-            list.append(String(localized: "연비가 물리적으로 불가능한 값입니다. 주행거리나 주유량을 확인해 주세요."))
-        }
-        if record.missingRecordSuspected {
-            list.append(String(localized: "사이에 빠진 주유 기록이 있는 것 같습니다. 평균에서 뺐습니다."))
-        }
-        if record.dateBeforePrevious {
-            list.append(String(localized: "주행거리는 더 큰데 날짜가 앞 기록보다 이릅니다."))
+        if !record.fullTank {
+            list.append(String(localized: "가득 채우지 않음 · 다음 가득 주유의 연비에 합산"))
         }
         switch record.efficiencyGap {
         case "START_NOT_FULL":
-            list.append(String(localized: "앞 주유를 가득 채우지 않아 연비를 계산하지 못했습니다."))
+            list.append(String(localized: "앞 주유를 가득 채웠는지 몰라 · 연비 계산 안 됨"))
         case "LITERS_UNKNOWN":
-            list.append(String(localized: "구간 안의 주유량을 몰라 연비를 계산하지 못했습니다."))
+            list.append(String(localized: "구간에 주유량을 모르는 기록이 있어 · 연비 계산 안 됨"))
         default:
             break
+        }
+        if record.dateBeforePrevious {
+            list.append(String(localized: "주행거리는 아래 기록보다 큰데 날짜가 더 이릅니다. 날짜나 주행거리를 확인해 주세요."))
         }
         return list
     }

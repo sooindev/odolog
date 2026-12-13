@@ -1,36 +1,69 @@
 import SwiftUI
 
+/// 다음 정비 시점 카드. 지난 것과 곧 할 것이 위(서버 정렬)
+struct NextServiceCard: View {
+    let services: [NextServiceResponse]
+    let editInterval: (NextServiceResponse) -> Void
+
+    var body: some View {
+        Card(title: "다음 정비 시점", description: "종류별 권장 주기와 마지막 정비로 계산합니다. 줄을 누르면 이 차의 주기를 바꿉니다.") {
+            if services.isEmpty {
+                Text("아직 계산할 이력이 없습니다. 정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려 드립니다.")
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+            } else {
+                RowList(data: services) { service in
+                    Button { editInterval(service) } label: { NextServiceRow(service: service) }
+                        .buttonStyle(.row)
+                }
+            }
+        }
+    }
+}
+
 /// 다음 정비 한 줄. 판정(지남·곧)은 서버 NextService
 struct NextServiceRow: View {
     let service: NextServiceResponse
     @Environment(\.formatter) private var f
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Label(ServiceType.name(of: service.type), systemImage: ServiceType(rawValue: service.type)?.symbol ?? "wrench")
-                    .font(.body.weight(.medium))
-                Spacer()
-                StatusBadge(overdue: service.overdue, dueSoon: service.dueSoon)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Text(ServiceType.name(of: service.type))
+                        .type(.body)
+                        .fontWeight(.medium)
+                        .foregroundStyle(Odo.strong)
+                    StatusBadge(overdue: service.overdue, dueSoon: service.dueSoon)
+                    if service.customized {
+                        Tag(text: String(localized: "주기 변경됨"))
+                    }
+                }
+                Text(next)
+                    .type(.caption)
+                    .fontWeight(service.overdue ? .medium : .regular)
+                    .foregroundStyle(service.overdue ? Odo.strong : Odo.foreground)
+                Text("마지막 \(f.date(service.lastServiceDate))\(service.lastServiceOdometer.map { " · " + f.distance($0) } ?? "")")
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
             }
-            HStack(spacing: 6) {
-                Text("다음")
-                if let km = service.nextServiceOdometer {
-                    Text(f.distance(km))
-                }
-                if service.nextServiceOdometer != nil && service.nextServiceDate != nil {
-                    Text("또는")
-                }
-                if let date = service.nextServiceDate {
-                    Text(f.date(date))
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(service.overdue ? .red : .secondary)
-            Text("마지막 \(f.date(service.lastServiceDate))\(service.lastServiceOdometer.map { " · " + f.distance($0) } ?? "")")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            .monospacedDigit()
+            Spacer(minLength: 8)
+            Image(systemName: "slider.horizontal.3")
+                .font(.footnote)
+                .foregroundStyle(Odo.faint)
+                .accessibilityHidden(true)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text("정비 주기 바꾸기"))
+    }
+
+    private var next: String {
+        var parts: [String] = []
+        if let km = service.nextServiceOdometer { parts.append(f.distance(km)) }
+        if let date = service.nextServiceDate { parts.append(f.date(date)) }
+        guard !parts.isEmpty else { return String(localized: "권장 주기 없음") }
+        return String(localized: "다음 \(parts.joined(separator: String(localized: " 또는 ")))")
     }
 }
 
@@ -51,7 +84,7 @@ struct IntervalSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            OdoForm {
                 Section {
                     NumberField(title: "거리", text: $km, unit: f.units.distanceUnit, prompt: service.defaultIntervalKm.map { NumberInput.text(Units.fromKm(Double($0), f.units), digits: 0) } ?? "—")
                     NumberField(title: "기간", text: $months, unit: String(localized: "개월"), prompt: service.defaultIntervalMonths.map(String.init) ?? "—")

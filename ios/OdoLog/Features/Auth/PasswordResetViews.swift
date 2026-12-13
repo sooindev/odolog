@@ -8,7 +8,7 @@ struct ForgotPasswordView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        Form {
+        OdoForm {
             if sent {
                 Section {
                     Label("가입된 주소라면 비밀번호 재설정 링크를 보냈습니다. 링크는 30분 동안 쓸 수 있습니다.", systemImage: "envelope.badge")
@@ -62,7 +62,7 @@ struct ResetPasswordView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            OdoForm {
                 Section {
                     SecureField("새 비밀번호", text: $password)
                         .textContentType(.newPassword)
@@ -72,7 +72,7 @@ struct ResetPasswordView: View {
                     VStack(alignment: .leading) {
                         PasswordHint(password: password)
                         if !confirm.isEmpty && confirm != password {
-                            Text("두 비밀번호가 다릅니다.").foregroundStyle(.red)
+                            Text("두 비밀번호가 다릅니다.").foregroundStyle(Odo.destructive)
                         }
                         FormError(message: errorMessage)
                     }

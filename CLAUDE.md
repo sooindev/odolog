@@ -537,7 +537,11 @@
 로그인 경로가 둘이면 시도 제한·세션 끊기 규칙을 두 벌로 맞춰야 한다.
 
 - Swift 6 / SwiftUI, **iOS 18+**(`Tab`), 기본 격리 `MainActor`, 외부 라이브러리 없음(차트는 Swift Charts). 프로젝트는 폴더 동기화 그룹이라 `OdoLog/` 에 파일을 두면 저절로 빌드에 들어간다
-- 폴더는 프론트를 따른다: `App/`(탭·링크·라우터) · `Features/<기능>/`(`XxxAPI.swift` = DTO + 엔드포인트, 나머지는 화면) · `Shared/`(`API` · `Format`(단위·통화·날짜 = 웹 `units.ts`·`money.ts`·`limits.ts` 의 사본) · `UI`). `APIClient` 가 웹의 `client.ts` 자리
+- 폴더는 프론트를 따른다: `App/`(탭·링크·라우터) · `Features/<기능>/`(`XxxAPI.swift` = DTO + 엔드포인트, 나머지는 화면) · `Shared/`(`API` · `Format`(단위·통화·날짜 = 웹 `units.ts`·`money.ts`·`limits.ts` 의 사본) · `UI` · `Design`). `APIClient` 가 웹의 `client.ts` 자리
+- **디자인은 웹 `docs/DESIGN.md` 를 따른다**(`Shared/Design/`). 색은 `Odo.*` 역할 토큰만(웹 `index.css` 와 같은 값 — 웹 토큰을 바꾸면 `Tokens.swift` 도 같이),
+  글자는 `.type(.body)` 같은 타입 스케일(iOS 글자 크기 단계에 얹어 큰 글자를 따른다), 화면 머리말은 `Screen`(웹 `Page`), 콘텐츠는 `Card`, 버튼은 `.primary`(화면당 하나)·`.glass`·`.ghost`.
+  지남·곧은 색이 아니라 `Tag`(테두리 대비). 시스템 색(`.red`·`.orange`·`.blue`)을 화면에 쓰지 않는다 — 빨강은 `Odo.destructive`(실패)뿐.
+  긴 목록·설정 폼은 iOS 동작(밀어서 삭제·피커)을 지키려고 `OdoList`·`OdoForm`(시스템 List·Form 에 토큰 면만). 날짜는 숫자 표기(`2026. 12. 1.`)
 - **DTO 는 `nonisolated struct`** — 차량 상세가 다섯 조회를 `async let` 으로 함께 해서, 기본 격리(MainActor)면 해독을 못 한다
 - 서버 enum(정비 종류·단위·언어)은 모델에 **문자열로** 두고 화면에서 enum 으로 바꾼다(모르는 값은 그대로 보임)
 - 서버 주소는 `APIConfig` — Debug 는 `http://localhost:8080`(`OdoLog-Info.plist` 의 `NSAllowsLocalNetworking`), 환경변수 `ODOLOG_API_BASE_URL` 로 바꾼다(실제 폰은 맥의 IP). Release 는 배포 뒤 채운다
@@ -546,7 +550,8 @@
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400
 - 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://vehicles/{id}` 를 받는다. 웹 https 링크도 같은 경로로 받게 돼 있어 Universal Links 만 붙이면 된다
 - **화면 문구는 아직 한국어만**이다(`String(localized:)`·`Text("…")` 라 String Catalog 로 옮길 수 있다). 숫자·날짜·통화 표기는 계정 언어를 따른다
-- 화면 확인(Debug 만): `SIMCTL_CHILD_ODOLOG_DEBUG_EMAIL`·`_PASSWORD` 로 자동 로그인, `SIMCTL_CHILD_ODOLOG_DEBUG_SCREEN` 에 `vehicles`·`profile`·차량 공개 id 로 첫 화면
+- 화면 확인(Debug 만): `SIMCTL_CHILD_ODOLOG_DEBUG_EMAIL`·`_PASSWORD` 로 자동 로그인, `SIMCTL_CHILD_ODOLOG_DEBUG_SCREEN` 에 `home`·`vehicles`·`profile`·차량 공개 id 로 첫 화면,
+  `SIMCTL_CHILD_ODOLOG_DEBUG_SCROLL` 에 `center`·`bottom` 으로 긴 화면의 가운데·아래부터
 - CSRF: 쿠키 저장소의 `XSRF-TOKEN` 을 헤더로. 토큰 없는 첫 쓰기는 403 `CSRF_REJECTED` 응답이 쿠키를 주므로 한 번만 재시도
 - **앱으로 개발 서버에 붙을 땐 백엔드가 `dev` 프로파일이어야 한다.** 기본 설정은 쿠키가 `Secure` 라 `URLSession` 이 http 요청에
   안 실어 보내고, 모든 쓰기가 403 `CSRF_REJECTED` 다. 웹은 브라우저가 `http://localhost` 를 안전한 곳으로 봐서 같은 설정에서도 돈다

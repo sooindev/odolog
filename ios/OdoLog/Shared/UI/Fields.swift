@@ -17,7 +17,7 @@ struct NumberField: View {
                     .labelsHidden()
                 if !unit.isEmpty {
                     Text(unit)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Odo.muted)
                 }
             }
         }
@@ -55,57 +55,8 @@ struct FormError: View {
         if let message {
             Text(message)
                 .font(.footnote)
-                .foregroundStyle(.red)
+                .foregroundStyle(Odo.destructive)
         }
-    }
-}
-
-/// 지남·곧 표시
-struct StatusBadge: View {
-    let overdue: Bool
-    let dueSoon: Bool
-
-    var body: some View {
-        if overdue {
-            badge("지남", color: .red)
-        } else if dueSoon {
-            badge("곧", color: .orange)
-        }
-    }
-
-    private func badge(_ text: LocalizedStringKey, color: Color) -> some View {
-        Text(text)
-            .font(.caption.weight(.semibold))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(color.opacity(0.15), in: Capsule())
-            .foregroundStyle(color)
-    }
-}
-
-/// 큰 숫자 하나와 이름표
-struct Metric: View {
-    let title: LocalizedStringKey
-    let value: String
-    var footnote: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.title3.weight(.semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            if let footnote {
-                Text(footnote)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

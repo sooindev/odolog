@@ -28,7 +28,7 @@ struct VehicleFormView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            OdoForm {
                 Section {
                     TextField("차량 번호 (예: 12가 3456)", text: $plate)
                         .textInputAutocapitalization(.characters)
@@ -148,7 +148,7 @@ struct OdometerSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            OdoForm {
                 Section {
                     NumberField(title: "계기판 주행거리", text: $text, unit: f.units.distanceUnit)
                 } footer: {

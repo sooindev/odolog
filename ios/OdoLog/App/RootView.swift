@@ -25,14 +25,15 @@ struct RootView: View {
             switch auth.state {
             case .checking:
                 ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .unreachable:
-                ContentUnavailableView {
-                    Label("서버에 연결하지 못했습니다", systemImage: "wifi.exclamationmark")
-                } actions: {
+                EmptyState(symbol: "wifi.exclamationmark", title: String(localized: "서버에 연결하지 못했습니다")) {
                     Button("다시 시도") {
                         Task { await auth.restore() }
                     }
+                    .buttonStyle(.glass(.small))
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .loggedOut:
                 LoginView()
             case let .loggedIn(user):
@@ -43,6 +44,9 @@ struct RootView: View {
                     .id(user.email)
             }
         }
+        .background(Odo.background)
+        // 강조색은 흰색(다크)·검정(라이트) 하나. 시스템 파랑을 쓰지 않음
+        .tint(Odo.primary)
         .task {
             await auth.restore()
             await DebugLaunch.apply(auth, router)
@@ -86,7 +90,7 @@ struct MainTabView: View {
     var body: some View {
         @Bindable var router = router
         return TabView(selection: $router.tab) {
-            Tab("홈", systemImage: "house", value: .home) {
+            Tab("홈", systemImage: "square.grid.2x2", value: .home) {
                 DashboardView()
             }
             Tab("차량", systemImage: "car", value: .vehicles) {

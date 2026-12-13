@@ -16,14 +16,8 @@ struct VehicleListView: View {
         @Bindable var router = router
         return NavigationStack(path: $router.vehiclePath) {
             content
-                .navigationTitle("내 차량")
                 .navigationDestination(for: VehicleRoute.self) { route in
                     VehicleDetailView(vehicleId: route.id)
-                }
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button("차량 등록", systemImage: "plus") { registering = true }
-                    }
                 }
                 .sheet(isPresented: $registering) {
                     VehicleFormView(mode: .register) { saved in
@@ -35,36 +29,48 @@ struct VehicleListView: View {
         }
     }
 
-    @ViewBuilder
     private var content: some View {
-        if !loaded, let error {
-            ContentUnavailableView {
-                Label("불러오지 못했습니다", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(error.displayMessage)
-            } actions: {
-                Button("다시 시도") { Task { await reload() } }
-            }
-        } else if !loaded {
-            ProgressView()
-        } else if vehicles.isEmpty {
-            ContentUnavailableView {
-                Label("등록된 차량이 없습니다", systemImage: "car")
-            } description: {
-                Text("타고 있는 차를 지금 계기판 주행거리와 함께 등록하세요.")
-            } actions: {
-                Button("차량 등록") { registering = true }
-                    .buttonStyle(.borderedProminent)
-            }
-        } else {
-            List {
-                ForEach(vehicles) { vehicle in
-                    NavigationLink(value: VehicleRoute(id: vehicle.id)) {
-                        VehicleRow(vehicle: vehicle)
+        Screen(
+            eyebrow: String(localized: "차고"),
+            title: String(localized: "내 차량"),
+            description: loaded && !vehicles.isEmpty ? String(localized: "\(f.count(vehicles.count))대를 관리 중입니다.") : nil
+        ) {
+            Button("차량 등록") { registering = true }
+                .buttonStyle(.primary(.small))
+        } content: {
+            if !loaded, let error {
+                Card {
+                    EmptyState(symbol: "exclamationmark.circle", title: String(localized: "차량 목록을 불러오지 못했습니다."), message: error.displayMessage) {
+                        Button("다시 시도") { Task { await reload() } }
+                            .buttonStyle(.glass(.small))
                     }
                 }
-                if hasNext {
-                    Button("더 보기") { Task { await loadMore() } }
+            } else if !loaded {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 40)
+            } else if vehicles.isEmpty {
+                Card {
+                    EmptyState(
+                        symbol: "car",
+                        title: String(localized: "아직 등록된 차량이 없습니다"),
+                        message: String(localized: "지금 타는 차를 그대로 등록하세요. 현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로 보입니다.")
+                    )
+                }
+            } else {
+                // 괘선으로 나눈 행. 번호판은 번호판끼리, 주행거리는 주행거리끼리 세로로 맞음
+                Card(padding: 20) {
+                    RowList(data: vehicles) { vehicle in
+                        NavigationLink(value: VehicleRoute(id: vehicle.id)) {
+                            VehicleRow(vehicle: vehicle)
+                        }
+                        .buttonStyle(.row)
+                    }
+                    if hasNext {
+                        Button("더 보기") { Task { await loadMore() } }
+                            .buttonStyle(.glass(.small))
+                            .frame(maxWidth: .infinity)
+                    }
                 }
             }
         }
@@ -99,29 +105,46 @@ struct VehicleRow: View {
     @Environment(\.formatter) private var f
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(vehicle.plateNumber)
-                    .font(.headline)
-                StatusBadge(overdue: (vehicle.overdueServiceCount ?? 0) > 0, dueSoon: (vehicle.dueSoonServiceCount ?? 0) > 0)
-            }
-            Text(vehicle.displayName)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            HStack {
-                Text(f.distance(vehicle.odometer))
-                    .monospacedDigit()
-                if let overdue = vehicle.overdueServiceCount, overdue > 0 {
-                    Text("· 지난 정비 \(f.count(overdue))건")
-                        .foregroundStyle(.red)
+                    .type(.unit)
+                    .fontWeight(.medium)
+                    .foregroundStyle(Odo.muted)
+                Text(vehicle.displayName)
+                    .type(.section)
+                    .foregroundStyle(Odo.strong)
+                    .lineLimit(1)
+                // 지난 정비 표시. 빨강 대신 테두리
+                let overdue = vehicle.overdueServiceCount ?? 0
+                let soon = vehicle.dueSoonServiceCount ?? 0
+                if overdue > 0 || soon > 0 {
+                    HStack(spacing: 6) {
+                        if overdue > 0 {
+                            Tag(text: String(localized: "정비 \(f.count(overdue))건 지남"), emphasized: true)
+                        }
+                        if soon > 0 {
+                            Tag(text: String(localized: "정비 \(f.count(soon))건 곧"))
+                        }
+                    }
+                    .padding(.top, 2)
                 }
-                if let soon = vehicle.dueSoonServiceCount, soon > 0 {
-                    Text("· 곧 할 정비 \(f.count(soon))건")
-                        .foregroundStyle(.orange)
-                }
             }
-            .font(.caption)
+            Spacer(minLength: 8)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(f.distanceNumber(vehicle.odometer))
+                    .font(.system(size: 22, weight: .light))
+                    .tracking(-0.66)
+                    .foregroundStyle(Odo.strong)
+                Text(f.units.distanceUnit)
+                    .type(.unit)
+                    .foregroundStyle(Odo.muted)
+            }
+            .monospacedDigit()
+            Image(systemName: "chevron.right")
+                .font(.footnote)
+                .foregroundStyle(Odo.faint)
         }
-        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
     }
 }

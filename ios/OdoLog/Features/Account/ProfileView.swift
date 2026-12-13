@@ -7,7 +7,16 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             if let user = auth.user {
-                Form {
+                OdoForm {
+                    // 웹 Page 머리말. 폼 줄이 아니라 바닥 위에
+                    Section {
+                        PageHeader(eyebrow: String(localized: "계정"), title: String(localized: "내 정보")) {
+                            EmptyView()
+                        }
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 0, trailing: 4))
+
                     AccountSection(user: user)
                     PreferencesSection(user: user)
 
@@ -20,10 +29,12 @@ struct ProfileView: View {
                     Section {
                         Button("로그아웃") { Task { await auth.logout() } }
                         NavigationLink("회원 탈퇴") { WithdrawView() }
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Odo.destructive)
                     }
                 }
                 .navigationTitle("내 정보")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(.hidden, for: .navigationBar)
             }
         }
     }
@@ -186,7 +197,7 @@ struct ChangePasswordView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        Form {
+        OdoForm {
             Section {
                 SecureField("현재 비밀번호", text: $current)
                     .textContentType(.password)
@@ -198,7 +209,7 @@ struct ChangePasswordView: View {
                 VStack(alignment: .leading) {
                     PasswordHint(password: next)
                     if !confirm.isEmpty && confirm != next {
-                        Text("두 비밀번호가 다릅니다.").foregroundStyle(.red)
+                        Text("두 비밀번호가 다릅니다.").foregroundStyle(Odo.destructive)
                     }
                     FormError(message: errorMessage)
                 }
@@ -242,7 +253,7 @@ struct WithdrawView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        Form {
+        OdoForm {
             Section {
                 Text("계정과 모든 차량·정비·주유 기록이 지워지고 되돌릴 수 없습니다. 남겨 두려면 먼저 내보내기를 하세요.")
             }

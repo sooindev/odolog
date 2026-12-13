@@ -39,20 +39,35 @@ struct VehicleDetailView: View {
     @State private var confirmDelete = false
     @State private var actionError: String?
 
+    /// 지우기 전에 묻는 기록
+    enum PendingDelete: Identifiable {
+        case maintenance(MaintenanceRecordResponse)
+        case fuel(FuelRecordResponse)
+
+        var id: String {
+            switch self {
+            case let .maintenance(record): return "m" + record.id
+            case let .fuel(record): return "f" + record.id
+            }
+        }
+    }
+
+    @State private var pendingDelete: PendingDelete?
+
     var body: some View {
         LoadStateView(loader: loader, retry: reload) { detail in
             content(detail)
         }
-        .navigationTitle(loader.value?.vehicle.plateNumber ?? "")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if loader.value != nil {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button("차량 정보 수정", systemImage: "pencil") { sheet = .editVehicle }
+                        Button("주행거리 갱신", systemImage: "gauge.with.dots.needle.67percent") { sheet = .odometer }
+                        Divider()
                         Button("차량 삭제", systemImage: "trash", role: .destructive) { confirmDelete = true }
                     } label: {
-                        Label("더 보기", systemImage: "ellipsis.circle")
+                        Label("더 보기", systemImage: "ellipsis")
                     }
                 }
             }
@@ -65,9 +80,17 @@ struct VehicleDetailView: View {
             }
         }
         .confirmationDialog("이 차량을 삭제할까요?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("차량과 모든 기록 삭제", role: .destructive, action: deleteVehicle)
+            Button("차량 삭제", role: .destructive, action: deleteVehicle)
         } message: {
-            Text("정비 이력과 주유 기록이 모두 지워지고 되돌릴 수 없습니다. 먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다.")
+            Text("이 차량과 정비 이력, 주유 기록이 모두 삭제됩니다. 먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다.")
+        }
+        .confirmationDialog(deleteTitle, isPresented: .constant(pendingDelete != nil), titleVisibility: .visible, presenting: pendingDelete) { target in
+            Button("삭제", role: .destructive) { deleteRecord(target) }
+            Button("취소", role: .cancel) { pendingDelete = nil }
+        } message: { target in
+            if case .fuel = target {
+                Text("지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게 나옵니다.")
+            }
         }
         .alert("처리하지 못했습니다", isPresented: .constant(actionError != nil)) {
             Button("확인") { actionError = nil }
@@ -76,99 +99,130 @@ struct VehicleDetailView: View {
         }
     }
 
+    private var deleteTitle: String {
+        if case .fuel = pendingDelete { return String(localized: "이 주유 기록을 삭제할까요?") }
+        return String(localized: "이 정비 이력을 삭제할까요?")
+    }
+
     @ViewBuilder
     private func content(_ detail: Detail) -> some View {
         let vehicle = detail.vehicle
-        List {
-            // 차량과 주행거리
-            Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(vehicle.displayName)
-                        .font(.headline)
-                    if let year = vehicle.modelYear {
-                        Text("\(String(year))년식")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    Text(f.distance(vehicle.odometer))
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .padding(.top, 4)
-                }
-                Button("주행거리 갱신", systemImage: "gauge.with.dots.needle.67percent") { sheet = .odometer }
-            }
+        Screen(
+            // 차량 식별은 번호판
+            eyebrow: vehicle.plateNumber,
+            title: vehicle.displayName,
+            description: vehicle.modelYear.map { String(localized: "\(String($0))년식") } ?? String(localized: "연식 미상")
+        ) {
+            VStack(alignment: .leading, spacing: 40) {
+                OdometerHero(odometer: vehicle.odometer) { sheet = .odometer }
 
-            // 새 기록 적기
-            Section("새 기록 적기") {
-                Button("정비 기록", systemImage: "wrench.and.screwdriver") { sheet = .newMaintenance }
-                Button("주유 기록", systemImage: "fuelpump") { sheet = .newFuel }
-            }
+                quickRecord
 
-            // 자동 계산
-            Section {
-                if detail.nextServices.isEmpty {
-                    Text("정비 기록을 적으면 종류마다 다음 정비 시점을 계산합니다.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(detail.nextServices) { service in
-                        Button { sheet = .interval(service) } label: { NextServiceRow(service: service) }
-                            .tint(.primary)
-                    }
+                VStack(alignment: .leading, spacing: 20) {
+                    GroupHeading(
+                        symbol: "sparkles",
+                        title: "자동 계산",
+                        hint: "아래에 적은 정비·주유 기록으로 계산합니다. 적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다."
+                    )
+                    NextServiceCard(services: detail.nextServices) { sheet = .interval($0) }
+                    FuelSummaryCard(vehicleId: vehicleId, summary: detail.fuel) { Task { await reload() } }
                 }
-            } header: {
-                Text("다음 정비")
-            } footer: {
-                if !detail.nextServices.isEmpty {
-                    Text("줄을 누르면 이 차의 정비 주기를 바꿀 수 있습니다.")
+
+                VStack(alignment: .leading, spacing: 20) {
+                    GroupHeading(
+                        symbol: "wrench.adjustable",
+                        title: "내 기록",
+                        hint: "정비 이력과 주유 기록은 직접 적습니다. 적을수록 위의 계산이 정확해집니다."
+                    )
+                    maintenanceCard(detail, vehicle: vehicle)
+                    fuelCard(detail, vehicle: vehicle)
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Button("차량 삭제", role: .destructive) { confirmDelete = true }
+                        .buttonStyle(.ghost(.small, role: .destructive))
+                        .padding(.leading, -14)
+                    Text("삭제하면 정비 이력과 주유 기록도 함께 사라집니다.")
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
                 }
             }
+        }
+    }
 
-            if detail.fuel.recordCount > 0 {
-                FuelSummarySection(vehicleId: vehicleId, summary: detail.fuel) { Task { await reload() } }
+    /// 맨 위 버튼 둘. 화면에서 채운 버튼은 정비 하나뿐
+    private var quickRecord: some View {
+        Card(title: "새 기록 적기", description: "정비를 받았거나 주유했다면 여기서 바로 적습니다.") {
+            HStack(spacing: 10) {
+                Button { sheet = .newMaintenance } label: {
+                    Label("정비 기록하기", systemImage: "wrench.and.screwdriver")
+                }
+                .buttonStyle(.primary(.regular, fullWidth: true))
+                Button { sheet = .newFuel } label: {
+                    Label("주유 기록하기", systemImage: "fuelpump")
+                }
+                .buttonStyle(.glass(.regular, fullWidth: true))
             }
+            .labelStyle(.titleOnly)
+        }
+    }
 
-            // 내 기록
-            Section {
-                if detail.maintenance.items.isEmpty {
-                    Text("아직 정비 기록이 없습니다.")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(detail.maintenance.items) { record in
-                        Button { sheet = .editMaintenance(record) } label: { MaintenanceRow(record: record) }
-                            .tint(.primary)
-                    }
-                }
-                if detail.maintenance.totalElements > detail.maintenance.items.count {
-                    NavigationLink("정비 이력 전체 \(f.count(detail.maintenance.totalElements))건") {
-                        MaintenanceListView(vehicle: vehicle)
-                    }
-                } else if !detail.maintenance.items.isEmpty {
-                    NavigationLink("정비 이력 관리") { MaintenanceListView(vehicle: vehicle) }
-                }
-            } header: {
-                Text("정비 이력")
+    private func maintenanceCard(_ detail: Detail, vehicle: VehicleResponse) -> some View {
+        Card {
+            CardHeader(title: "정비 이력") {
+                Button("정비 추가", systemImage: "plus") { sheet = .newMaintenance }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glass(.small))
             }
+            if detail.maintenance.items.isEmpty {
+                Text("아직 등록된 정비 이력이 없습니다.")
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+            } else {
+                RowList(data: detail.maintenance.items) { record in
+                    Button { sheet = .editMaintenance(record) } label: { MaintenanceRow(record: record) }
+                        .buttonStyle(.row)
+                        .contextMenu {
+                            Button("수정", systemImage: "pencil") { sheet = .editMaintenance(record) }
+                            Button("삭제", systemImage: "trash", role: .destructive) { pendingDelete = .maintenance(record) }
+                        }
+                }
+                NavigationLink {
+                    MaintenanceListView(vehicle: vehicle)
+                } label: {
+                    MoreLink(text: String(localized: "전체 \(f.count(detail.maintenance.totalElements))건 보기"))
+                }
+                .buttonStyle(.row)
+            }
+        }
+    }
 
-            Section {
-                if detail.fuelRecords.items.isEmpty {
-                    Text("아직 주유 기록이 없습니다.")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(detail.fuelRecords.items) { record in
-                        Button { sheet = .editFuel(record) } label: { FuelRow(record: record) }
-                            .tint(.primary)
-                    }
+    private func fuelCard(_ detail: Detail, vehicle: VehicleResponse) -> some View {
+        Card {
+            CardHeader(title: "주유 기록") {
+                Button("주유 추가", systemImage: "plus") { sheet = .newFuel }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glass(.small))
+            }
+            if detail.fuelRecords.items.isEmpty {
+                Text("아직 주유 기록이 없습니다. 두 번째 기록부터 연비가 계산됩니다.")
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+            } else {
+                RowList(data: detail.fuelRecords.items) { record in
+                    Button { sheet = .editFuel(record) } label: { FuelRow(record: record) }
+                        .buttonStyle(.row)
+                        .contextMenu {
+                            Button("수정", systemImage: "pencil") { sheet = .editFuel(record) }
+                            Button("삭제", systemImage: "trash", role: .destructive) { pendingDelete = .fuel(record) }
+                        }
                 }
-                if detail.fuelRecords.totalElements > detail.fuelRecords.items.count {
-                    NavigationLink("주유 기록 전체 \(f.count(detail.fuelRecords.totalElements))건") {
-                        FuelListView(vehicle: vehicle)
-                    }
-                } else if !detail.fuelRecords.items.isEmpty {
-                    NavigationLink("주유 기록 관리") { FuelListView(vehicle: vehicle) }
+                NavigationLink {
+                    FuelListView(vehicle: vehicle)
+                } label: {
+                    MoreLink(text: String(localized: "전체 \(f.count(detail.fuelRecords.totalElements))건 보기"))
                 }
-            } header: {
-                Text("주유 기록")
+                .buttonStyle(.row)
             }
         }
     }
@@ -212,6 +266,22 @@ struct VehicleDetailView: View {
         }
     }
 
+    private func deleteRecord(_ target: PendingDelete) {
+        pendingDelete = nil
+        Task {
+            do throws(APIError) {
+                switch target {
+                case let .maintenance(record): try await MaintenanceAPI.delete(vehicleId, record.id)
+                case let .fuel(record): try await FuelAPI.delete(vehicleId, record.id)
+                }
+                // 주행거리·다음 정비·연비가 같이 바뀜
+                await reload()
+            } catch {
+                actionError = error.displayMessage
+            }
+        }
+    }
+
     private func deleteVehicle() {
         Task {
             do throws(APIError) {
@@ -221,5 +291,43 @@ struct VehicleDetailView: View {
                 actionError = error.displayMessage
             }
         }
+    }
+}
+
+/// 주행거리 히어로. 굵기 300 큰 숫자, 값이 바뀔 때만 굴러감
+private struct OdometerHero: View {
+    let odometer: Int
+    let update: () -> Void
+    @Environment(\.formatter) private var f
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Eyebrow(String(localized: "주행거리"))
+            HeroNumber(value: Double(odometer), text: f.distanceNumber(odometer), unit: f.units.distanceUnit, size: 64)
+            Button("주행거리 갱신", action: update)
+                .buttonStyle(.glass(.small))
+        }
+        .padding(.bottom, 28)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+}
+
+/// 카드 끝의 "전체 보기" 줄
+struct MoreLink: View {
+    let text: String
+
+    var body: some View {
+        HStack {
+            Text(text)
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.footnote)
+                .foregroundStyle(Odo.faint)
+        }
+        .type(.caption)
+        .foregroundStyle(Odo.muted)
+        .padding(.top, 14)
+        .overlay(alignment: .top) { Hairline() }
     }
 }
