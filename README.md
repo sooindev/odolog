@@ -534,6 +534,9 @@ MariaDB 12.3 (`mariadb-java-client`) · **Flyway** · **Spring Session JDBC** ·
 **프론트엔드** — React 19 / TypeScript 7 / Vite 8 · Tailwind CSS v4 + shadcn/ui · **TanStack Query** ·
 vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니라 **oxlint**
 
+**iOS 앱**(`ios/`, 만드는 중) — Swift 6 / SwiftUI · iOS 17 이상 · 외부 라이브러리 없음. 웹과 같은 `/api` 를 부른다 —
+로그인 유지도 웹과 같은 세션 쿠키(`JSESSIONID`), 쓰기 요청엔 `XSRF-TOKEN` 쿠키 값을 헤더로 되돌린다
+
 **일부러 안 쓴 것 넷**이 이 저장소의 성격을 말해 준다.
 
 - **Lombok 없음** — 생성자·getter 를 직접 적는다. 무엇이 생성되는지 눈으로 보는 것이 목적이다
@@ -616,6 +619,11 @@ npm run dev     # http://localhost:5173
 
 **포트 5173 은 고정이다.** 백엔드 CORS 허용 주소와 짝이라, 5173 이 이미 점유돼 Vite 가 5174 로 옮겨 뜨면
 **모든 요청이 CORS 에서 막힌다.**
+
+### 3-1. iOS 앱 (선택)
+
+`ios/OdoLog.xcodeproj` 를 Xcode 로 열고 시뮬레이터에서 실행한다. Debug 빌드는 `http://localhost:8080` 에 붙는다
+(시뮬레이터의 localhost 는 이 맥 — 백엔드를 **`dev` 프로파일로** 먼저 띄운다. 기본 설정의 `Secure` 쿠키는 앱이 http 로 못 보내 로그인이 403 이다). 실제 폰은 https 배포 뒤에 붙는다.
 
 ### 4. 검사
 

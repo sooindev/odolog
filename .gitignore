@@ -17,3 +17,8 @@ out/
 application-local.yml
 *.local.yml
 .env
+
+### Xcode ###
+xcuserdata/
+*.xcuserstate
+DerivedData/

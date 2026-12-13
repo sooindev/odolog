@@ -338,7 +338,8 @@
     ├── CLAUDE.md · README.md · HISTORY.md · LICENSE(MIT)
     ├── docs/                           DESIGN.md(디자인 시스템) · QA.md(체크리스트·로드맵·백로그)
     ├── src/                            백엔드 (Spring Boot)
-    └── frontend/                       프론트엔드 (Vite + React)
+    ├── frontend/                       프론트엔드 (Vite + React)
+    └── ios/                            iOS 앱 (SwiftUI). 아래 "iOS 앱" 참고
 
 ### 백엔드 — 기능 하나의 모양
 
@@ -529,6 +530,21 @@
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
 실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 26개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
+
+### iOS 앱 (`ios/`)
+
+웹과 **같은 API·같은 세션 쿠키**를 쓰는 두 번째 클라이언트다(2026-12-14 시작). 앱 전용 인증(JWT 등)을 따로 두지 않는다 —
+로그인 경로가 둘이면 시도 제한·세션 끊기 규칙을 두 벌로 맞춰야 한다.
+
+- Swift 6 / SwiftUI, iOS 17+, 기본 격리 `MainActor`, 외부 라이브러리 없음. 프로젝트는 폴더 동기화 그룹이라 `OdoLog/` 에 파일을 두면 저절로 빌드에 들어간다
+- 폴더는 프론트를 따른다: `App/`(조립) · `Features/<기능>/` · `Shared/API/`. `APIClient` 가 웹의 `client.ts` 자리
+- 서버 주소는 `APIConfig` — Debug 는 `http://localhost:8080`(`OdoLog-Info.plist` 의 `NSAllowsLocalNetworking`), Release 는 배포 뒤 채운다
+- CSRF: 쿠키 저장소의 `XSRF-TOKEN` 을 헤더로. 토큰 없는 첫 쓰기는 403 `CSRF_REJECTED` 응답이 쿠키를 주므로 한 번만 재시도
+- **앱으로 개발 서버에 붙을 땐 백엔드가 `dev` 프로파일이어야 한다.** 기본 설정은 쿠키가 `Secure` 라 `URLSession` 이 http 요청에
+  안 실어 보내고, 모든 쓰기가 403 `CSRF_REJECTED` 다. 웹은 브라우저가 `http://localhost` 를 안전한 곳으로 봐서 같은 설정에서도 돈다
+- 화면 문구는 `code` 로 고른다(규칙 16). 서버 enum 값(`language` 등)은 **문자열로 받는다** — 옛 앱이 새 값에 해독 실패하지 않게
+- **앱이 나가면 API 는 뒤로 호환되게만 바꾼다** — 옛 버전 앱이 남는다. 칸을 지우거나 이름을 바꾸지 않고 더한다
+- 빌드 확인: `xcodebuild -project ios/OdoLog.xcodeproj -scheme OdoLog -destination 'platform=iOS Simulator,name=iPhone 17' build`
 
 ### 의존 방향
 
