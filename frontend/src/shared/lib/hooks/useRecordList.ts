@@ -4,6 +4,7 @@ import type { Dispatch, RefObject, SetStateAction } from 'react'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { useFocusReturn } from '@/shared/lib/hooks/useFocusReturn'
+import { useDialog } from '@/shared/ui/dialog/dialog-context'
 
 /** 카드 밖(차량 화면의 기록하기 버튼)에서 새 기록 폼을 여는 손잡이 */
 export interface RecordListHandle {
@@ -35,6 +36,7 @@ export function useRecordList<R extends { id: string }>({
   addButtonRef: RefObject<HTMLButtonElement | null>
 }) {
   const { t } = useI18n()
+  const dialog = useDialog()
   const [editing, setEditing] = useState<Editing<R>>('closed')
   // 조회 실패와 동작 실패 분리
   const [actionError, setActionError] = useState<string | null>(null)
@@ -75,8 +77,8 @@ export function useRecordList<R extends { id: string }>({
   }
 
   /** 행 수정 열기. 작성 중인 새 기록 폼을 덮으면 입력이 사라져 한 번 물음. 행끼리 바꿀 때는 묻지 않음 */
-  function edit(record: R, button: HTMLElement) {
-    if (editing === 'new' && !window.confirm(t.common.discardNewRecord)) {
+  async function edit(record: R, button: HTMLElement) {
+    if (editing === 'new' && !(await dialog.confirm(t.common.discardNewRecord, { confirmLabel: t.common.discard }))) {
       return
     }
     setOpener(button)
@@ -103,7 +105,7 @@ export function useRecordList<R extends { id: string }>({
   }
 
   async function handleDelete(recordId: string) {
-    if (!window.confirm(confirmMessage)) {
+    if (!(await dialog.confirm(confirmMessage, { confirmLabel: t.common.delete, destructive: true }))) {
       return
     }
 

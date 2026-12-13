@@ -56,7 +56,7 @@ export function VehicleNewPage() {
     // back: 목록으로 이동. 입력을 버리는 취소와 별개
     <Page
       back={{ to: '/vehicles', label: t.vehicles.myVehicles }}
-      eyebrow="Garage"
+      eyebrow={t.eyebrows.garage}
       title={t.vehicles.form.title}
     >
       {/* 왼쪽 설명 / 오른쪽 폼 2단 */}

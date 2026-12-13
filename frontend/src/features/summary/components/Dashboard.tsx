@@ -15,7 +15,7 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
 
   return (
     <Page
-      eyebrow="Overview"
+      eyebrow={t.eyebrows.overview}
       title={t.home.title(nickname)}
       description={t.home.description}
       action={
@@ -47,7 +47,8 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
       <MonthlyCostChart monthly={data.monthly} currency={data.currency} />
 
       {/* 두 카드 나란히. grid-cols-1: 열 최소 0, 긴 한 줄 글자가 좁은 화면 폭을 밀지 않게 */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* items-start: 짧은 카드가 옆 카드 높이로 늘어 아래가 비지 않게 */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <TypeCostChart
           byType={data.byType}
           currency={data.currency}
@@ -67,11 +68,17 @@ function StatTiles({ data }: { data: HomeData }) {
 
   // 전부 서버 집계값
   const tiles = [
-    { label: 'Vehicles', value: f.number(data.vehicleCount), unit: t.home.tiles.vehicles, note: null },
-    { label: 'Distance', value: f.distanceNumber(data.totalOdometer), unit: f.distanceUnit, note: null },
-    { label: 'Records', value: f.number(data.recordCount), unit: t.home.tiles.records, note: null },
+    { label: t.home.tiles.labels.vehicles, value: f.number(data.vehicleCount), unit: t.home.tiles.vehicles, note: null },
+    // 차마다 계기판 값을 더한 수. 한 대의 주행거리로 읽히지 않게
     {
-      label: 'Cost',
+      label: t.home.tiles.labels.distance,
+      value: f.distanceNumber(data.totalOdometer),
+      unit: f.distanceUnit,
+      note: t.home.tiles.distanceNote,
+    },
+    { label: t.home.tiles.labels.records, value: f.number(data.recordCount), unit: t.home.tiles.records, note: null },
+    {
+      label: t.home.tiles.labels.cost,
       value: cost.value,
       unit: cost.unit,
       // 정비·주유 구성 표시
@@ -138,10 +145,20 @@ function VehicleBreakdown({ vehicles }: { vehicles: HomeData['vehicles'] }) {
                       </span>
                     )}
                   </p>
+                  {/* 덩어리마다 줄바꿈 금지. 좁으면 덩어리째 다음 줄로(16.2 와 km/L 이 갈리지 않게) */}
                   <p className="text-caption text-muted-foreground">
-                    {line.plateNumber} · {t.home.vehicles.maintenanceCount(f.count(line.maintenanceCount))}
+                    <span className="whitespace-nowrap">{line.plateNumber}</span>
+                    {' · '}
+                    <span className="whitespace-nowrap">
+                      {t.home.vehicles.maintenanceCount(f.count(line.maintenanceCount))}
+                    </span>
                     {/* 평균 연비. 없으면 자리 자체를 비움 */}
-                    {line.averageEfficiency !== null && ` · ${f.efficiency(line.averageEfficiency, 1)}`}
+                    {line.averageEfficiency !== null && (
+                      <>
+                        {' · '}
+                        <span className="whitespace-nowrap">{f.efficiency(line.averageEfficiency, 1)}</span>
+                      </>
+                    )}
                   </p>
                 </div>
 

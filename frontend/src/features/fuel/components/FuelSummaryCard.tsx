@@ -5,6 +5,7 @@ import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { ErrorText, Skeleton } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { queryKeys } from '@/shared/api/queryKeys'
 import { fromKmPerLiter, lowerIsBetter } from '@/shared/lib/units'
@@ -14,6 +15,7 @@ import type { FuelSummaryResponse } from '@/features/fuel/api/types'
 /** 평균 연비 카드. 주유 기록이 바뀌면 캐시 무효화로 재조회 */
 export function FuelSummaryCard({ vehicleId }: { vehicleId: string }) {
   const { t, f } = useI18n()
+  const dialog = useDialog()
   const queryClient = useQueryClient()
   const { data, isPending: loading, error } = useQuery({
     queryKey: queryKeys.fuelSummary(vehicleId),
@@ -54,10 +56,11 @@ export function FuelSummaryCard({ vehicleId }: { vehicleId: string }) {
               size="sm"
               variant="ghost"
               disabled={pending}
-              onClick={() => {
+              onClick={async () => {
                 // 숫자가 크게 바뀌어 한 번 확인
-                if (window.confirm(t.fuel.summary.resetConfirm)) {
-                  void setResetPoint(data.latestRecordId as string, true)
+                const latest = data.latestRecordId as string
+                if (await dialog.confirm(t.fuel.summary.resetConfirm, { confirmLabel: t.fuel.summary.reset })) {
+                  void setResetPoint(latest, true)
                 }
               }}
             >
@@ -222,14 +225,17 @@ function EfficiencyTrend({
             <div
               key={`${point.fueledAt}-${index}`}
               // 판정 영역은 칸 전체. role·이름이 없으면 낭독기는 빈 칸을 지나감(홈 월별 막대와 같은 방식)
-              className="group relative flex h-full flex-1 items-end outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group relative flex h-full flex-1 items-end justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
               tabIndex={0}
               role="img"
               aria-label={`${f.date(point.fueledAt)}, ${f.efficiency(point.efficiency)}`}
             >
               <div
-                // 홈 차트와 같은 막대 색. fill 은 입력칸 면이라 카드 위에서 안 보임
-                className="w-full rounded-t-sm bg-primary transition-opacity duration-200 ease-apple group-hover:opacity-80 group-focus-visible:opacity-80"
+                // 폭 상한. 점이 둘뿐이면 카드 폭을 채운 검은 덩어리가 됨
+                // 가장 최근 칸만 진하게, 앞 칸은 옅게. 지금 값이 어디인지 먼저 보이게
+                className={`w-full max-w-10 rounded-t-sm transition-opacity duration-200 ease-apple group-hover:opacity-80 group-focus-visible:opacity-80 ${
+                  index === trend.length - 1 ? 'bg-primary' : 'bg-primary/30'
+                }`}
                 style={{ height: `${Math.max(((values[index] - floor) / span) * 100, 4)}%` }}
               />
               {/* 말풍선과 같은 값이 아래 표에도. 이름은 칸이 읽어 줌 */}
@@ -239,6 +245,20 @@ function EfficiencyTrend({
             </div>
           ))}
         </div>
+      </div>
+
+      {/* 가로축 날짜. 칸이 좁으면 맨 끝(최근)부터 한 칸 걸러. 이름은 칸이 읽어 주므로 숨김 */}
+      <div aria-hidden="true" className="flex gap-0.5 pr-14 sm:gap-1">
+        {trend.map((point, index) => (
+          <span
+            key={`${point.fueledAt}-${index}-tick`}
+            className={`min-w-0 flex-1 truncate text-center text-axis tabular-nums text-muted-foreground ${
+              trend.length > 6 && (trend.length - 1 - index) % 2 === 1 ? 'invisible' : ''
+            }`}
+          >
+            {f.shortDate(point.fueledAt)}
+          </span>
+        ))}
       </div>
 
       {/* 키보드·스크린리더용 값 목록 */}

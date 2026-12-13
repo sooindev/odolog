@@ -217,7 +217,8 @@ export function FuelSection({ vehicleId, currentOdometer, onChanged, ref }: Prop
                       )}
                     </div>
 
-                    <div className="flex flex-col items-end gap-1 tabular-nums">
+                    {/* 폰에서는 왼쪽 줄로 내려와서 왼쪽 맞춤. 오른쪽 맞춤이면 행마다 시작 위치가 갈림 */}
+                    <div className="flex flex-col items-start gap-1 tabular-nums sm:items-end">
                       {/* 안 적은 값은 줄째 생략 — 라벨 없는 — 는 무엇이 비었는지 말하지 못함 */}
                       {record.liters !== null && (
                         <span className="text-strong">{f.volume(record.liters)}</span>

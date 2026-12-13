@@ -71,13 +71,11 @@ export function MonthlyCostChart({ monthly, currency }: { monthly: MonthlyCost[]
                   (monthly.length - 1 - index) % 2 === 1 ? 'invisible sm:visible' : ''
                 }`}
               >
-                {f.number(Number(entry.month.slice(5)))}
+                {/* 눈금에 달 표기(7월·Jul). 따로 띄운 '월' 축 이름이 구석에 홀로 남지 않게 */}
+                {f.monthTick(entry.month)}
               </span>
             ))}
           </div>
-          <figcaption className="ml-10 text-axis text-muted-foreground sm:ml-[3.25rem]">
-            {t.home.monthly.axis}
-          </figcaption>
         </figure>
 
         {/* 말풍선과 같은 값을 표로. 키보드·스크린리더용 */}

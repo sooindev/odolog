@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { OdometerForm } from '@/features/vehicles/components/OdometerForm'
 import type { VehicleResponse } from '@/features/vehicles/api/types'
-import { renderWithProviders } from '@/shared/lib/renderWithProviders'
+import { answerDialog, renderWithProviders } from '@/shared/lib/renderWithProviders'
 
 vi.mock('@/features/vehicles/api/endpoints', () => ({
   updateOdometer: vi.fn(),
@@ -42,24 +42,24 @@ describe('OdometerForm — 앞서 뜬 409 안내', () => {
     fireEvent.submit(screen.getByLabelText(/주행거리/).closest('form')!)
   }
 
-  it('확인 창에서 취소하면 아무것도 안 보냈으니 남는다', () => {
-    vi.stubGlobal('confirm', () => false)
+  it('확인 창에서 취소하면 아무것도 안 보냈으니 남는다', async () => {
     const onConflict = vi.fn()
 
     // 감소 → 확인 창
     submit('40000', onConflict)
+    await answerDialog('취소')
 
     expect(updateOdometer).not.toHaveBeenCalled()
     expect(onConflict).not.toHaveBeenCalled()
   })
 
-  it('확인하고 보내면 지운다', () => {
-    vi.stubGlobal('confirm', () => true)
+  it('확인하고 보내면 지운다', async () => {
     const onConflict = vi.fn()
 
     submit('40000', onConflict)
+    await answerDialog('확인')
 
-    expect(onConflict).toHaveBeenCalledWith(null)
+    await waitFor(() => expect(onConflict).toHaveBeenCalledWith(null))
     expect(updateOdometer).toHaveBeenCalledWith('vehicle00001', { odometer: 40000, force: true })
   })
 })

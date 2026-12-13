@@ -89,9 +89,12 @@ test('로그아웃하면 보호된 화면은 로그인으로, 다시 로그인�
 test('로그아웃 요청이 실패하면 알리고 로그인 상태를 그대로 둔다 — 서버 세션이 남아 있어서', async ({ page }) => {
   await signUp(page, uniqueEmail('logout-fail'))
   await page.route('**/api/users/logout', (route) => route.abort())
-  const alerted = page.waitForEvent('dialog')
+  await guard.answerDialogsByHand(page)
   await page.getByRole('button', { name: '로그아웃' }).click()
-  expect((await alerted).message()).toContain('로그아웃하지 못했습니다')
+  const alerted = page.getByRole('alertdialog')
+  await expect(alerted).toContainText('로그아웃하지 못했습니다')
+  await alerted.getByRole('button', { name: '확인' }).click()
+  await expect(alerted).toHaveCount(0)
 
   await expect(page).toHaveURL(/\/vehicles$/)
   await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible()

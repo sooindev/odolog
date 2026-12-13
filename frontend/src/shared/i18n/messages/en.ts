@@ -19,6 +19,7 @@ export const en: Messages = {
     save: 'Save',
     saving: 'Saving…',
     saved: 'Saved.',
+    discard: 'Discard',
     cancel: 'Cancel',
     edit: 'Edit',
     delete: 'Delete',
@@ -385,7 +386,7 @@ export const en: Messages = {
       recordService: 'Log a service',
       recordFuel: 'Log a fill-up',
       autoGroup: 'Calculated for you',
-      autoGroupHint: 'Worked out from the service and fuel records below. Nothing to enter here.',
+      autoGroupHint: 'Worked out from the service and fuel records below. Nothing to type in here — you can only adjust service intervals or reset fuel economy.',
       recordGroup: 'Your records',
       recordGroupHint: 'You enter service history and fill-ups yourself. The more you log, the more accurate the figures above.',
     },
@@ -479,8 +480,7 @@ export const en: Messages = {
     },
     next: {
       title: 'Next service',
-      description: (soonDistance: string) =>
-        `Calculated from each type’s recommended interval and your last record. Overdue items come first, then those due soon (within ${soonDistance} or a month, or the last fifth of a shorter interval).`,
+      description: 'Based on each type’s recommended interval and your last service. Overdue and due-soon items come first.',
       loadFailed: 'Couldn’t load upcoming services.',
       empty: 'Nothing to calculate yet. Add a service record and we’ll show when that type is due next.',
       overdue: 'Overdue',
@@ -489,7 +489,6 @@ export const en: Messages = {
       intervalCustomized: 'Custom interval',
       last: (parts: string) => `Last ${parts}`,
       or: ' or ',
-      about: (distance: string) => `about ${distance}`,
       noInterval: 'No recommended interval',
       intervalDistance: (unit: string) => `Distance interval (${unit})`,
       intervalMonths: 'Time interval (months)',
@@ -577,6 +576,21 @@ export const en: Messages = {
     },
   },
 
+  /** 앱 안의 확인·알림 창 */
+  dialog: {
+    title: 'Confirm',
+    notice: 'Notice',
+    ok: 'OK',
+  },
+
+  /** 화면 제목 위 작은 이름표 */
+  eyebrows: {
+    overview: 'Overview',
+    garage: 'Garage',
+    account: 'Account',
+    odometer: 'Odometer',
+  },
+
   home: {
     title: (nickname: string) => `${nickname}’s garage`,
     description: 'Your vehicles, service and fuel records, and what you’ve spent — at a glance.',
@@ -584,6 +598,8 @@ export const en: Messages = {
     goRecord: 'Add a record',
     myVehicles: 'My vehicles',
     tiles: {
+      labels: { vehicles: 'Vehicles', distance: 'Distance', records: 'Records', cost: 'Cost' },
+      distanceNote: 'All vehicles combined',
       vehicles: '',
       records: '',
       breakdown: (maintenance: string, fuel: string) => `Service ${maintenance} · Fuel ${fuel}`,
@@ -610,6 +626,7 @@ export const en: Messages = {
       months: (c: Count) => `${c.text} ${plural(c.n, 'month', 'months')}`,
       years: (c: Count) => `${c.text} ${plural(c.n, 'year', 'years')}`,
       more: (c: Count) => `${c.text} more ${plural(c.n, 'is', 'are')} on each vehicle’s Next service card.`,
+      noRecords: (c: Count) => `${c.text} ${plural(c.n, 'vehicle has', 'vehicles have')} no service records yet — log one and it’ll show up here.`,
     },
     recent: {
       title: 'Recent activity',
@@ -627,7 +644,6 @@ export const en: Messages = {
     monthly: {
       title: 'Last 12 months',
       description: 'Service and fuel spending per month.',
-      axis: 'Month',
       month: 'Month',
       count: 'Records',
       maintenance: 'Service',

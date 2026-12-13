@@ -13,6 +13,7 @@ export const ko = {
     save: '저장',
     saving: '저장 중…',
     saved: '저장했습니다.',
+    discard: '입력 버리기',
     cancel: '취소',
     edit: '수정',
     delete: '삭제',
@@ -383,7 +384,7 @@ export const ko = {
       recordService: '정비 기록하기',
       recordFuel: '주유 기록하기',
       autoGroup: '자동 계산',
-      autoGroupHint: '아래에 적은 정비·주유 기록으로 계산합니다. 여기에 따로 입력할 것은 없습니다.',
+      autoGroupHint: '아래에 적은 정비·주유 기록으로 계산합니다. 적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다.',
       recordGroup: '내 기록',
       recordGroupHint: '정비 이력과 주유 기록은 직접 적습니다. 적을수록 위의 계산이 정확해집니다.',
     },
@@ -444,7 +445,7 @@ export const ko = {
     title: '정비 이력',
     filterLabel: '정비 종류로 거르기',
     allTypes: '전체 종류',
-    add: '이력 추가',
+    add: '정비 추가',
     loadFailed: '정비 이력을 불러오지 못했습니다.',
     empty: '아직 등록된 정비 이력이 없습니다.',
     emptyFiltered: (type: string) => `${type} 이력이 없습니다. 위에서 '전체 종류' 로 바꾸면 전부 보입니다.`,
@@ -477,8 +478,7 @@ export const ko = {
     },
     next: {
       title: '다음 정비 시점',
-      description: (soonDistance: string) =>
-        `종류별 권장 주기와 마지막 정비 기록으로 계산합니다. 지난 것, 곧(${soonDistance} 또는 한 달 안, 주기가 짧으면 주기의 마지막 5분의 1 안) 할 것 순으로 위에 옵니다.`,
+      description: '종류별 권장 주기와 마지막 정비로 계산합니다. 지난 것과 곧 할 것이 위에 옵니다.',
       loadFailed: '다음 정비 시점을 불러오지 못했습니다.',
       empty:
         '아직 계산할 이력이 없습니다. 정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려 드립니다.',
@@ -488,7 +488,6 @@ export const ko = {
       intervalCustomized: '주기 변경됨',
       last: (parts: string) => `마지막 ${parts}`,
       or: ' 또는 ',
-      about: (distance: string) => `약 ${distance}`,
       noInterval: '권장 주기 없음',
       intervalDistance: (unit: string) => `주행거리 주기 (${unit})`,
       intervalMonths: '기간 주기 (개월)',
@@ -576,6 +575,21 @@ export const ko = {
     },
   },
 
+  /** 앱 안의 확인·알림 창 */
+  dialog: {
+    title: '확인',
+    notice: '알림',
+    ok: '확인',
+  },
+
+  /** 화면 제목 위 작은 이름표 */
+  eyebrows: {
+    overview: '개요',
+    garage: '차고',
+    account: '계정',
+    odometer: '주행거리',
+  },
+
   home: {
     title: (nickname: string) => `${nickname}님의 차고`,
     description: '차량과 정비·주유 기록, 들어간 유지비를 한눈에 봅니다.',
@@ -583,6 +597,8 @@ export const ko = {
     goRecord: '기록하러 가기',
     myVehicles: '내 차량',
     tiles: {
+      labels: { vehicles: '차량', distance: '주행거리', records: '기록', cost: '유지비' },
+      distanceNote: '전체 차량 합계',
       vehicles: '대',
       records: '건',
       breakdown: (maintenance: string, fuel: string) => `정비 ${maintenance} · 주유 ${fuel}`,
@@ -609,6 +625,7 @@ export const ko = {
       months: (c: Count) => `${c.text}개월`,
       years: (c: Count) => `${c.text}년`,
       more: (c: Count) => `그 밖의 ${c.text}건은 차량 화면의 다음 정비 시점에 있습니다.`,
+      noRecords: (c: Count) => `정비 기록이 아직 없는 차 ${c.text}대 — 기록하면 여기에 함께 나옵니다.`,
     },
     recent: {
       title: '최근 활동',
@@ -626,7 +643,6 @@ export const ko = {
     monthly: {
       title: '지난 12개월 유지비',
       description: '달마다 들어간 정비비와 유류비의 합입니다.',
-      axis: '월',
       month: '월',
       count: '건수',
       maintenance: '정비',

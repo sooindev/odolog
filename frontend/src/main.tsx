@@ -7,6 +7,7 @@ import App from '@/app/App'
 import { I18nProvider } from '@/app/I18nProvider'
 import { AuthProvider } from '@/features/auth/context/AuthProvider'
 import { ThemeProvider } from '@/shared/theme/ThemeProvider'
+import { DialogProvider } from '@/shared/ui/dialog/DialogProvider'
 import { createQueryClient } from '@/shared/api/queryClient'
 import '@/index.css'
 
@@ -23,7 +24,10 @@ createRoot(document.getElementById('root')!).render(
           <AuthProvider>
             {/* 계정 설정을 읽어야 해서 AuthProvider 안쪽 */}
             <I18nProvider>
-              <App />
+              {/* 확인·알림 창. 버튼 글자가 화면 언어를 따라야 해서 I18nProvider 안쪽 */}
+              <DialogProvider>
+                <App />
+              </DialogProvider>
             </I18nProvider>
           </AuthProvider>
         </BrowserRouter>

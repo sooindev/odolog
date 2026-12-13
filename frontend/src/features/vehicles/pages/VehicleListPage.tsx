@@ -45,7 +45,7 @@ export function VehicleListPage() {
   // 받아 둔 목록이 있으면 오류만 위에 덧붙임. 페이지 이동 실패로 목록이 통째로 사라지지 않게
   if (shown === undefined || shown.totalElements === 0) {
     return (
-      <Page eyebrow="Garage" title={t.vehicles.list.title}>
+      <Page eyebrow={t.eyebrows.garage} title={t.vehicles.list.title}>
         {error !== null ? <ErrorText message={errorMessage(error, t, t.vehicles.list.loadFailed)} /> : <EmptyGarage />}
       </Page>
     )
@@ -53,7 +53,7 @@ export function VehicleListPage() {
 
   return (
     <Page
-      eyebrow="Garage"
+      eyebrow={t.eyebrows.garage}
       title={t.vehicles.list.title}
       // 대수는 설명에. 제목 길이 고정
       description={t.vehicles.list.count(f.count(shown.totalElements))}
@@ -107,9 +107,9 @@ export function VehicleListPage() {
 
                 {/* 수치는 오른쪽 끝, tabular-nums */}
                 <div className="flex shrink-0 flex-col items-end gap-2">
-                  {/* 좁은 화면에서는 숨김. 아래 km 과 중복, 넓은 자간이 폭 차지 */}
-                  <p className="hidden text-eyebrow text-muted-foreground uppercase sm:block">Odometer</p>
+                  {/* 행마다 같은 이름표는 소음. 숫자 + km 로 충분하고 이름은 낭독기에만 */}
                   <p className="text-figure tabular-nums text-strong">
+                    <span className="sr-only">{t.eyebrows.odometer} </span>
                     {f.distanceNumber(vehicle.odometer)}
                     <span className="ml-1.5 text-caption tracking-normal text-muted-foreground">
                       {f.distanceUnit}

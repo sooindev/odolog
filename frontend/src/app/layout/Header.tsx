@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { LanguageMenu } from '@/app/layout/LanguageMenu'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { useOnline } from '@/shared/lib/hooks/useOnline'
 import { ThemeQuickToggle } from '@/shared/theme/ThemeQuickToggle'
 import { ThemeToggle } from '@/shared/theme/ThemeToggle'
@@ -18,6 +19,7 @@ import { GaugeMark } from '@/shared/ui/mark'
 export function Header() {
   const { user, logout } = useAuth()
   const { t } = useI18n()
+  const dialog = useDialog()
   const navigate = useNavigate()
   const location = useLocation()
   const online = useOnline()
@@ -30,7 +32,7 @@ export function Header() {
     try {
       await logout(() => navigate('/login', { replace: true }))
     } catch {
-      window.alert(t.header.logoutFailed)
+      void dialog.alert(t.header.logoutFailed)
     }
   }
 

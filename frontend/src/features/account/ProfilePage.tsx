@@ -20,7 +20,7 @@ export function ProfilePage() {
   }
 
   return (
-    <Page eyebrow="Account" title={t.profile.title}>
+    <Page eyebrow={t.eyebrows.account} title={t.profile.title}>
       <Section title={t.profile.account.title} description={t.profile.account.description}>
         <ProfileForm user={user} />
       </Section>

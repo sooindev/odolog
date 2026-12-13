@@ -548,3 +548,11 @@
     animation: none;
   }
 }
+
+/* 한글 이름표는 자간을 좁게. 0.2em 은 영문 대문자용이라 한글은 '주 행 거 리' 로 흩어짐
+   유틸리티 층이어야 text-eyebrow 의 자간을 이김(components 층은 utilities 보다 약함) */
+@layer utilities {
+  :lang(ko) .text-eyebrow {
+    letter-spacing: 0.06em;
+  }
+}

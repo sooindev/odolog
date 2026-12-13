@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MaintenanceSection } from '@/features/maintenance/components/MaintenanceSection'
 import { ALL_MAINTENANCE } from '@/features/maintenance/components/maintenanceView'
 import type { MaintenanceRecordResponse } from '@/features/maintenance/api/types'
-import { renderWithProviders } from '@/shared/lib/renderWithProviders'
+import { answerDialog, renderWithProviders } from '@/shared/lib/renderWithProviders'
 import { queryKeys } from '@/shared/api/queryKeys'
 
 vi.mock('@/features/maintenance/api/endpoints', () => ({
@@ -86,14 +86,14 @@ describe('MaintenanceSection', () => {
   })
 
   it('다른 행을 지워도 작성 중이던 새 기록 폼은 입력 그대로 남는다', async () => {
-    vi.stubGlobal('confirm', () => true)
     vi.mocked(deleteRecord).mockResolvedValue(undefined)
     renderWithProviders(<Harness />)
 
     const rows = await screen.findAllByRole('listitem')
-    fireEvent.click(screen.getByRole('button', { name: '이력 추가' }))
+    fireEvent.click(screen.getByRole('button', { name: '정비 추가' }))
     fireEvent.change(screen.getByLabelText(/메모/), { target: { value: '적던 중' } })
     fireEvent.click(within(rows[1]).getByRole('button', { name: /삭제$/ }))
+    await answerDialog('삭제')
 
     await waitFor(() => expect(deleteRecord).toHaveBeenCalledWith('vehicle00001', 'recordBBBBBB'))
     // 삭제 뒤 재조회까지 끝나도 폼과 입력이 남음
@@ -102,33 +102,32 @@ describe('MaintenanceSection', () => {
   })
 
   it('새 기록을 적던 중 다른 행의 수정을 누르면 묻고, 취소하면 입력이 그대로 남는다', async () => {
-    const confirm = vi.fn(() => false)
-    vi.stubGlobal('confirm', confirm)
     renderWithProviders(<Harness />)
 
     const rows = await screen.findAllByRole('listitem')
-    fireEvent.click(screen.getByRole('button', { name: '이력 추가' }))
+    fireEvent.click(screen.getByRole('button', { name: '정비 추가' }))
     fireEvent.change(screen.getByLabelText(/메모/), { target: { value: '적던 중' } })
     fireEvent.click(within(rows[0]).getByRole('button', { name: /수정$/ }))
 
-    expect(confirm).toHaveBeenCalledTimes(1)
+    await answerDialog('취소')
     expect(screen.getByLabelText<HTMLTextAreaElement>(/메모/).value).toBe('적던 중')
 
-    // 확인하면 그 행의 수정 폼으로
-    confirm.mockReturnValue(true)
+    // 버리기를 고르면 그 행의 수정 폼으로
     fireEvent.click(within(rows[0]).getByRole('button', { name: /수정$/ }))
-    expect(screen.getByLabelText<HTMLTextAreaElement>(/메모/).value).toBe('첫 번째 메모')
+    await answerDialog('입력 버리기')
+    await waitFor(() => expect(screen.getByLabelText<HTMLTextAreaElement>(/메모/).value).toBe('첫 번째 메모'))
   })
 
   it('한 행을 지우는 중에 다른 행을 지워도 앞 행의 삭제 버튼은 잠긴 채다', async () => {
-    vi.stubGlobal('confirm', () => true)
     // 두 삭제 모두 응답 대기
     vi.mocked(deleteRecord).mockReturnValue(new Promise(() => {}))
     renderWithProviders(<Harness />)
 
     const rows = await screen.findAllByRole('listitem')
     fireEvent.click(within(rows[0]).getByRole('button', { name: /삭제$/ }))
+    await answerDialog('삭제')
     fireEvent.click(within(rows[1]).getByRole('button', { name: /삭제$/ }))
+    await answerDialog('삭제')
 
     // 풀리면 같은 DELETE 가 두 번 나가 지운 행에 404 문구
     for (const row of rows) {
@@ -137,13 +136,13 @@ describe('MaintenanceSection', () => {
   })
 
   it('수정 중인 행을 지우면 그 폼은 닫힌다', async () => {
-    vi.stubGlobal('confirm', () => true)
     vi.mocked(deleteRecord).mockResolvedValue(undefined)
     renderWithProviders(<Harness />)
 
     const rows = await screen.findAllByRole('listitem')
     fireEvent.click(within(rows[0]).getByRole('button', { name: /수정$/ }))
     fireEvent.click(within(rows[0]).getByRole('button', { name: /삭제$/ }))
+    await answerDialog('삭제')
 
     // 없어진 기록을 고치는 폼이 남으면 저장 때 404
     await waitFor(() => expect(screen.queryByLabelText(/메모/)).toBeNull())
@@ -180,11 +179,11 @@ describe('MaintenanceSection', () => {
     renderWithProviders(<Harness />)
 
     await screen.findAllByRole('listitem')
-    fireEvent.click(screen.getByRole('button', { name: '이력 추가' }))
+    fireEvent.click(screen.getByRole('button', { name: '정비 추가' }))
     screen.getByLabelText(/메모/).focus()
     fireEvent.click(screen.getByRole('button', { name: '취소' }))
 
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: '이력 추가' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '정비 추가' }))
   })
 
   /** 첫 행을 고쳐 저장. 다시 읽은 쪽은 nextItems */
@@ -240,13 +239,13 @@ describe('MaintenanceSection', () => {
   }
 
   it('지운 뒤 재조회가 실패해도 지운 행은 화면에서 빠진다', async () => {
-    vi.stubGlobal('confirm', () => true)
     vi.mocked(deleteRecord).mockResolvedValue(undefined)
     renderWithProviders(<Harness />)
 
     await screen.findByText('두 번째 메모')
     vi.mocked(fetchRecords).mockRejectedValue(new TypeError('blocked'))
     fireEvent.click(within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: /삭제$/ }))
+    await answerDialog('삭제')
 
     await waitFor(() => expect(fetchRecords).toHaveBeenCalledTimes(2))
     // 남으면 지우지 못한 줄 알고 다시 누름
@@ -286,7 +285,6 @@ describe('MaintenanceSection', () => {
   })
 
   it('쪽 이동 실패 문구가 떠 있어도 삭제 실패 문구가 함께 보인다', async () => {
-    vi.stubGlobal('confirm', () => true)
     vi.mocked(deleteRecord).mockRejectedValue(new TypeError('Failed to fetch'))
     failSecondPageOnce([record('recordAAAAAA', '첫 쪽 메모', '2026-09-01')])
     renderWithProviders(<Harness />)
@@ -296,6 +294,7 @@ describe('MaintenanceSection', () => {
     await screen.findByRole('alert')
 
     fireEvent.click(screen.getByRole('button', { name: /삭제$/ }))
+    await answerDialog('삭제')
 
     // 조회 실패 하나만 보이면 삭제를 시도했는지 알 수 없음
     await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(2))
@@ -303,7 +302,6 @@ describe('MaintenanceSection', () => {
   })
 
   it('쪽 이동이 실패한 뒤 보이는 쪽에서 지우면 그 쪽을 다시 읽는다', async () => {
-    vi.stubGlobal('confirm', () => true)
     vi.mocked(deleteRecord).mockResolvedValue(undefined as never)
     failSecondPageOnce([record('recordAAAAAA', '첫 쪽 메모', '2026-09-01')])
     renderWithProviders(<Harness />)
@@ -314,6 +312,7 @@ describe('MaintenanceSection', () => {
     await waitFor(() => expect(vi.mocked(fetchRecords).mock.calls).toHaveLength(3))
 
     fireEvent.click(screen.getByRole('button', { name: /삭제$/ }))
+    await answerDialog('삭제')
 
     // 실패한 2쪽이 아니라 보이는 1쪽을 다시 읽음. 2쪽을 읽으면 고르지 않은 쪽으로 넘어감
     await waitFor(() => expect(vi.mocked(fetchRecords).mock.calls).toHaveLength(4))

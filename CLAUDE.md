@@ -467,7 +467,8 @@
       i18n/         사전 두 벌(messages/ko·en — en 이 Messages 타입이라 모양이 다르면 컴파일 실패) · useI18n · errorMessage
       lib/          units·money·format·preferences·odometer·limits · renderWithProviders(테스트) · hooks/
       theme/        라이트/다크/시스템. ui 와 같은 층이라 ThemeToggle 은 Button 대신 평범한 <button>
-      ui/           cn.ts(프로젝트 cn — docs/DESIGN.md) · base/(shadcn 자리) · form/ · layout/(Page·Section) · state · pagination · mark
+      ui/           cn.ts(프로젝트 cn — docs/DESIGN.md) · base/(shadcn 자리) · form/ · layout/(Page·Section) · state · pagination · mark ·
+                    dialog/(앱 안 확인·알림 창 — `window.confirm`·`alert` 대신 `useDialog()`)
     dependency-direction.test.ts
 
 **건드리기 전에 알아야 할 자리**:
@@ -519,8 +520,9 @@
 - `index.html` 의 테마 스크립트와 `ThemeContext.ts` 가 `'odolog-theme'` 를, `index.css`·`index.html`·`ThemeProvider.tsx` 가
   다크 배경색을 중복으로 가진다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 163개(파일 27개) — 순수 함수, 사전 누락,
-의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`.
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 167개(파일 28개) — 순수 함수, 사전 누락,
+의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`.
+확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
 실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 24개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 

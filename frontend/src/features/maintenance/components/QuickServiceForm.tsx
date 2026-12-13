@@ -8,6 +8,7 @@ import { DateInput } from '@/shared/ui/form/date-input'
 import { monthsAgo } from '@/shared/ui/form/date-parts'
 import { FormActions } from '@/shared/ui/layout/page'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { todayString } from '@/shared/lib/format'
 import { MAX_ODOMETER } from '@/shared/lib/limits'
@@ -52,6 +53,7 @@ export function QuickServiceForm({
   onCancel: () => void
 }) {
   const { t, f, unitSystem, timeZone } = useI18n()
+  const dialog = useDialog()
   const today = todayString(timeZone)
 
   const [rows, setRows] = useState<Record<ServiceType, Row>>(
@@ -91,7 +93,7 @@ export function QuickServiceForm({
       0,
     )
     if (looksBigJump(largest, currentOdometer)) {
-      const confirmed = window.confirm(
+      const confirmed = await dialog.confirm(
         t.odometerHints.bigJumpConfirm(f.distance(currentOdometer), f.distance(largest)),
       )
       if (!confirmed) {

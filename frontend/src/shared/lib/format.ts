@@ -117,6 +117,14 @@ export function createFormatter(settings: FormatSettings) {
       new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' })
         .format(calendar(value)),
 
+    /** 'YYYY-MM-DD' 의 월·일만. 좁은 차트 눈금용. 한국어 7. 15. · 미국 7/15 */
+    shortDate: (value: string) =>
+      new Intl.DateTimeFormat(locale, { month: 'numeric', day: 'numeric', timeZone: 'UTC' }).format(calendar(value)),
+
+    /** 'YYYY-MM' 의 달만. 월별 차트 눈금. 한국어 7월 · 영어 Jul */
+    monthTick: (value: string) =>
+      new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(calendar(value)),
+
     /** 'YYYY-MM'. 한국어 2026년 7월 · 영어 July 2026 */
     month: (value: string) =>
       new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', timeZone: 'UTC' })

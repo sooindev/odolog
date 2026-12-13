@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FuelForm } from '@/features/fuel/components/FuelForm'
 import type { FuelRecordResponse } from '@/features/fuel/api/types'
-import { renderWithProviders } from '@/shared/lib/renderWithProviders'
+import { answerDialog, renderWithProviders } from '@/shared/lib/renderWithProviders'
 
 vi.mock('@/features/fuel/api/endpoints', () => ({
   registerFuelRecord: vi.fn(),
@@ -58,7 +58,6 @@ describe('FuelForm 수정', () => {
       addEventListener: () => {},
       removeEventListener: () => {},
     }))
-    vi.stubGlobal('confirm', vi.fn(() => true))
   })
 
   it('메모만 고치면 메모만 보낸다. 주유량·금액이 지워지지 않는다', async () => {
@@ -69,7 +68,7 @@ describe('FuelForm 수정', () => {
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(sentFields()).toEqual({ memo: '고친 메모' })
-    expect(window.confirm).not.toHaveBeenCalled()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
   it('주유량을 비우면 clearLiters 만 실린다', async () => {
@@ -77,11 +76,11 @@ describe('FuelForm 수정', () => {
 
     fireEvent.change(screen.getByLabelText(/주유량/), { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    // 비운 칸은 저장 전에 한 번 확인
+    await answerDialog('확인')
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(sentFields()).toEqual({ clearLiters: true })
-    // 비운 칸은 저장 전에 한 번 확인
-    expect(window.confirm).toHaveBeenCalledTimes(1)
   })
 
   it('금액이 비어 있던 기록은 지금 통화로 받는다 — 옛 통화(USD)의 소수 자리로 바꾸지 않음', async () => {
@@ -135,7 +134,6 @@ describe('FuelForm 등록', () => {
       addEventListener: () => {},
       removeEventListener: () => {},
     }))
-    vi.stubGlobal('confirm', vi.fn(() => true))
   })
 
   it('폼을 연 뒤 차량 주행거리가 바뀌면 손대지 않은 칸은 새 값으로 따라가고 보이는 값 그대로 보낸다', async () => {
@@ -145,6 +143,8 @@ describe('FuelForm 등록', () => {
     fireEvent.click(screen.getByRole('button', { name: '차량 주행거리 갱신' }))
     expect(screen.getByLabelText(/주행거리/)).toHaveProperty('value', '20500')
     fireEvent.click(screen.getByRole('button', { name: '등록' }))
+    // 비운 주유량·금액 확인
+    await answerDialog('확인')
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(vi.mocked(registerFuelRecord).mock.calls[0][1].odometer).toBe(20500)

@@ -14,6 +14,7 @@ export function UpcomingServices({ data }: { data: HomeData }) {
   const { upcoming, upcomingTotal, vehicles } = data
   // 비었을 때 갈 곳. 한 대면 그 차, 여러 대면 목록
   const emptyTarget = vehicles.length === 1 ? `/vehicles/${vehicles[0].id}` : '/vehicles'
+  const unrecorded = vehicles.filter((line) => line.maintenanceCount === 0)
 
   return (
     <Card>
@@ -53,8 +54,9 @@ export function UpcomingServices({ data }: { data: HomeData }) {
                           </span>
                         )}
                       </p>
-                      <p className="truncate text-caption tabular-nums text-muted-foreground">
-                        {item.vehicleName} · {describeNext(item, i18n)}
+                      {/* 자르지 않음. 폰에서 다음 날짜가 말줄임에 가려졌음 */}
+                      <p className="text-caption tabular-nums text-muted-foreground">
+                        <span className="break-all">{item.vehicleName}</span> · {describeNext(item, i18n)}
                       </p>
                     </div>
 
@@ -79,6 +81,21 @@ export function UpcomingServices({ data }: { data: HomeData }) {
             )}
           </>
         )}
+
+        {/* 정비 기록이 없는 차는 목록에 안 나와 잊히기 쉬움. 전부 없을 때는 위 빈 안내가 같은 말 */}
+        {upcoming.length > 0 && unrecorded.length > 0 && (
+          <div className="mt-5 flex flex-col gap-2 border-t border-border pt-5">
+            <p className="text-caption text-muted-foreground">{t.home.upcoming.noRecords(f.count(unrecorded.length))}</p>
+            <div className="flex flex-wrap gap-2">
+              {unrecorded.map((line) => (
+                <Button key={line.id} size="sm" variant="secondary" render={<Link to={`/vehicles/${line.id}`} />}>
+                  {line.manufacturer} {line.modelName}
+                  <span className="text-muted-foreground">{line.plateNumber}</span>
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   )
@@ -89,7 +106,7 @@ function describeNext(item: UpcomingService, { t, f }: I18nValue) {
   const parts: string[] = []
   if (item.nextOdometer !== null) parts.push(f.distance(item.nextOdometer))
   if (item.nextDate !== null) parts.push(f.date(item.nextDate))
-  return t.home.upcoming.next(parts.join(t.maintenance.next.or))
+  return t.home.upcoming.next(parts.map((part) => part.replaceAll(' ', '\u00a0')).join(t.maintenance.next.or))
 }
 
 /** 남은(지난) 양. 지났으면 지난 기준만, 아니면 둘 다 "또는" 으로 */

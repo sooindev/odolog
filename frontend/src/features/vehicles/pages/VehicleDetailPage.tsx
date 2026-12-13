@@ -22,6 +22,7 @@ import { ErrorText, Skeleton } from '@/shared/ui/state'
 import { ApiError } from '@/shared/api/client'
 import { invalidateAfterMaintenance, queryKeys } from '@/shared/api/queryKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { deleteVehicle, fetchVehicle } from '@/features/vehicles/api/endpoints'
 import type { VehicleResponse } from '@/features/vehicles/api/types'
@@ -32,6 +33,7 @@ export function VehicleDetailPage() {
   const { vehicleId } = useParams<{ vehicleId: string }>()
   const navigate = useNavigate()
   const { t } = useI18n()
+  const dialog = useDialog()
   const queryClient = useQueryClient()
 
   // 공개 id 문자열 그대로
@@ -69,7 +71,7 @@ export function VehicleDetailPage() {
     return (
       <Page
         back={{ to: '/vehicles', label: t.vehicles.myVehicles }}
-        eyebrow="Garage"
+        eyebrow={t.eyebrows.garage}
         title={t.vehicles.detail.loadFailed}
       >
         <ErrorText message={errorMessage(error, t, t.vehicles.detail.notFound)} />
@@ -79,7 +81,7 @@ export function VehicleDetailPage() {
 
   async function handleDelete() {
     // 함께 삭제되는 것을 모두 명시
-    if (!window.confirm(t.vehicles.detail.deleteConfirm)) {
+    if (!(await dialog.confirm(t.vehicles.detail.deleteConfirm, { confirmLabel: t.vehicles.detail.delete, destructive: true }))) {
       return
     }
 
@@ -128,6 +130,36 @@ export function VehicleDetailPage() {
     </div>
   )
 
+  // 가장 자주 누를 입력. 폰에서 주행거리 갱신·차량 정보 아래 네 번째 칸으로 밀리지 않게 두 자리에 둠
+  const quickRecord = (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle>{t.vehicles.detail.quickTitle}</CardTitle>
+        <CardDescription>{t.vehicles.detail.quickHint}</CardDescription>
+      </CardHeader>
+      <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Button
+          variant="secondary"
+          className="h-12 justify-start gap-2.5"
+          onClick={() => startRecord(maintenanceRef.current, 'maintenance-section')}
+        >
+          <Wrench aria-hidden="true" />
+          {t.vehicles.detail.recordService}
+          <Plus className="ml-auto text-muted-foreground" aria-hidden="true" />
+        </Button>
+        <Button
+          variant="secondary"
+          className="h-12 justify-start gap-2.5"
+          onClick={() => startRecord(fuelRef.current, 'fuel-section')}
+        >
+          <Fuel aria-hidden="true" />
+          {t.vehicles.detail.recordFuel}
+          <Plus className="ml-auto text-muted-foreground" aria-hidden="true" />
+        </Button>
+      </CardContent>
+    </Card>
+  )
+
   return (
     // 머리말은 Page 담당
     <Page
@@ -149,6 +181,8 @@ export function VehicleDetailPage() {
         {/* self-start: sticky 동작 조건 */}
         <div className="flex flex-col gap-8 lg:sticky lg:top-28 lg:self-start lg:gap-10">
           <OdometerHero odometer={vehicle.odometer} />
+
+          <div className="lg:hidden">{quickRecord}</div>
 
           {/*
             차량 주행거리를 key 로. 정비·주유로 값이 오르면 폼 재생성, 옛 값 저장 방지
@@ -196,33 +230,8 @@ export function VehicleDetailPage() {
             }}
           />
 
-          {/* 입력하는 곳을 맨 위에서 바로. 아래 두 기록 카드의 추가 버튼과 같은 폼 */}
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle>{t.vehicles.detail.quickTitle}</CardTitle>
-              <CardDescription>{t.vehicles.detail.quickHint}</CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Button
-                variant="secondary"
-                className="h-12 justify-start gap-2.5"
-                onClick={() => startRecord(maintenanceRef.current, 'maintenance-section')}
-              >
-                <Wrench aria-hidden="true" />
-                {t.vehicles.detail.recordService}
-                <Plus className="ml-auto text-muted-foreground" aria-hidden="true" />
-              </Button>
-              <Button
-                variant="secondary"
-                className="h-12 justify-start gap-2.5"
-                onClick={() => startRecord(fuelRef.current, 'fuel-section')}
-              >
-                <Fuel aria-hidden="true" />
-                {t.vehicles.detail.recordFuel}
-                <Plus className="ml-auto text-muted-foreground" aria-hidden="true" />
-              </Button>
-            </CardContent>
-          </Card>
+          {/* 넓은 화면은 오른쪽 열 맨 위. 폰은 왼쪽 열의 주행거리 바로 아래(같은 카드, 한쪽만 보임) */}
+          <div className="hidden lg:block">{quickRecord}</div>
 
           {/* 계산 결과. 입력칸이 없다는 것을 묶음 이름으로 먼저 말함 */}
           <Group

@@ -13,7 +13,7 @@ export function OdometerHero({ odometer }: { odometer: number }) {
 
   return (
     <div className="flex flex-col gap-4 border-b border-border pb-8">
-      <p className="text-eyebrow text-muted-foreground uppercase">Odometer</p>
+      <p className="text-eyebrow text-muted-foreground uppercase">{t.eyebrows.odometer}</p>
       {/* 굴러가는 숫자는 aria-hidden, 확정 값만 aria-live 로 한 번 안내 */}
       <p
         aria-hidden="true"

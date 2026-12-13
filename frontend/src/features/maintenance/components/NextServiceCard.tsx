@@ -8,7 +8,7 @@ import { useI18n } from '@/shared/i18n/I18nContext'
 import type { I18nValue } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { queryKeys } from '@/shared/api/queryKeys'
-import { KM_PER_MILE, fromKm, toKm } from '@/shared/lib/units'
+import { fromKm, toKm } from '@/shared/lib/units'
 import { Button } from '@/shared/ui/base/button'
 import { Field } from '@/shared/ui/form/field'
 import { Input } from '@/shared/ui/base/input'
@@ -19,9 +19,6 @@ import {
 } from '@/features/maintenance/api/endpoints'
 import type { NextServiceResponse, ServiceType } from '@/features/maintenance/api/types'
 import { MAX_INTERVAL_KM, MAX_INTERVAL_MONTHS } from '@/shared/lib/limits'
-
-/** '곧' 의 거리 기준(km). 백엔드 NextService.SOON_KM 과 같은 값 */
-const SOON_KM = 1000
 
 /**
  * 종류별 다음 정비 시점. 요청 1번, 이력 있는 종류만
@@ -36,14 +33,6 @@ export function NextServiceCard({ vehicleId }: { vehicleId: string }) {
     queryFn: () => fetchNextServices(vehicleId),
   })
 
-  // 1,000km 를 그대로 바꾸면 621 mi. 안내 문장이라 마일은 100 단위 어림
-  // 숫자와 단위 사이는 줄바꿈 없는 공백. 좁은 화면에서 1,000 과 km 이 갈리지 않게
-  const soonDistance = (
-    i18n.f.distanceUnit === 'mi'
-      ? t.maintenance.next.about(i18n.f.distance(Math.round(SOON_KM / KM_PER_MILE / 100) * 100 * KM_PER_MILE))
-      : i18n.f.distance(SOON_KM)
-  ).replaceAll(' ', '\u00a0')
-
   // 주기 편집 중인 종류. 한 번에 하나
   const [editing, setEditing] = useState<ServiceType | null>(null)
 
@@ -52,7 +41,7 @@ export function NextServiceCard({ vehicleId }: { vehicleId: string }) {
     <Card>
       <CardHeader>
         <CardTitle>{t.maintenance.next.title}</CardTitle>
-        <CardDescription>{t.maintenance.next.description(soonDistance)}</CardDescription>
+        <CardDescription>{t.maintenance.next.description}</CardDescription>
       </CardHeader>
       <CardContent>
         {loading && (

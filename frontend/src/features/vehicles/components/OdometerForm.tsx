@@ -8,6 +8,7 @@ import { Input } from '@/shared/ui/base/input'
 import { ErrorText } from '@/shared/ui/state'
 import { ApiError } from '@/shared/api/client'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { fromKm, toKm } from '@/shared/lib/units'
 import { MAX_ODOMETER } from '@/shared/lib/limits'
@@ -38,6 +39,7 @@ export function OdometerForm({
   onConflict: (message: string | null) => void
 }) {
   const { t, f, unitSystem } = useI18n()
+  const dialog = useDialog()
   // 입력칸은 화면 단위. 손대지 않았으면 저장값(km) 그대로 써서 왕복 반올림 오차 차단
   const initial = String(Math.round(fromKm(unitSystem, vehicle.odometer)))
   const [odometer, setOdometer] = useState(initial)
@@ -52,7 +54,7 @@ export function OdometerForm({
     // 감소는 확인 후 force 로. 자릿수 오타의 유일한 복구 경로
     // 급증도 확인. 올라간 값은 force 정정으로만 복구
     if (looksBigJump(next, vehicle.odometer)) {
-      const confirmed = window.confirm(
+      const confirmed = await dialog.confirm(
         t.vehicles.odometer.bigJump(f.distance(vehicle.odometer), f.distance(next)),
       )
       if (!confirmed) {
@@ -62,7 +64,7 @@ export function OdometerForm({
 
     let force = false
     if (next < vehicle.odometer) {
-      const confirmed = window.confirm(t.vehicles.odometer.decrease(f.distance(vehicle.odometer)))
+      const confirmed = await dialog.confirm(t.vehicles.odometer.decrease(f.distance(vehicle.odometer)))
       if (!confirmed) {
         return
       }

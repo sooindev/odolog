@@ -49,7 +49,7 @@ function SignedInHome({ nickname }: { nickname: string }) {
   // 오류도 머리말(h1) 유지
   if (error !== null) {
     return (
-      <Page eyebrow="Overview" title={t.home.title(nickname)}>
+      <Page eyebrow={t.eyebrows.overview} title={t.home.title(nickname)}>
         <ErrorText message={errorMessage(error, t, t.home.loadFailed)} />
       </Page>
     )
@@ -67,7 +67,7 @@ function EmptyGarage() {
   const { t } = useI18n()
 
   return (
-    <Page eyebrow="Garage" title={t.home.empty.title} description={t.home.empty.description}>
+    <Page eyebrow={t.eyebrows.garage} title={t.home.empty.title} description={t.home.empty.description}>
       <div className="flex flex-col items-center gap-7 border-y border-border px-5 py-20 text-center sm:gap-8 sm:px-8 sm:py-32">
         <GaugeMark className="size-10 text-muted-foreground" />
 

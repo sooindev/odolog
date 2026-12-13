@@ -7,6 +7,7 @@ import { updateProfile } from '@/features/account/api/endpoints'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { queryKeys } from '@/shared/api/queryKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { LANGUAGES } from '@/shared/i18n/languages'
 import type { Language } from '@/shared/lib/preferences'
 import { cn } from '@/shared/ui/cn'
@@ -19,6 +20,7 @@ import { cn } from '@/shared/ui/cn'
 export function LanguageMenu({ className }: { className?: string }) {
   const { user, replaceUser } = useAuth()
   const { language, t, chooseLanguage } = useI18n()
+  const dialog = useDialog()
   const queryClient = useQueryClient()
   const [saving, setSaving] = useState(false)
 
@@ -35,7 +37,7 @@ export function LanguageMenu({ className }: { className?: string }) {
       // 내 정보의 설정 저장과 같은 규칙. 화면 밖에서 설정이 바뀌면 차량 캐시를 버림
       queryClient.removeQueries({ queryKey: queryKeys.allVehicles() })
     } catch {
-      window.alert(t.header.languageFailed)
+      void dialog.alert(t.header.languageFailed)
     } finally {
       setSaving(false)
     }

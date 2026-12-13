@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { expect, type Browser, type Page } from '@playwright/test'
+import { expect, type Browser, type Locator, type Page } from '@playwright/test'
 
 /** 테스트마다 새 계정. 같은 DB 를 쓰는 흐름끼리 섞이지 않게 */
 export function uniqueEmail(label: string) {
@@ -61,15 +61,21 @@ export async function registerVehicle(page: Page, plate: string, odometer: numbe
 }
 
 /**
- * 콘솔 오류·처리 안 된 예외 모으기. 확인 창은 전부 수락
+ * 콘솔 오류·처리 안 된 예외 모으기. 확인 창(앱 안의 alertdialog)은 전부 수락 — 맨 끝 버튼이 확인
+ * 창의 문구를 직접 보려는 시험은 answerDialogsByHand 로 자동 수락을 끔
  * browser.newPage() 로 연 페이지도 같은 감시를 받게 open 으로 열고, 끝나면 closeAll
  */
 export function errorGuard() {
   const errors: string[] = []
   const opened: Page[] = []
 
+  const dialogs = new Map<Page, Locator>()
+
   function watch(page: Page) {
     page.on('dialog', (dialog) => dialog.accept())
+    const dialog = page.getByRole('alertdialog')
+    dialogs.set(page, dialog)
+    void page.addLocatorHandler(dialog, (shown) => shown.getByRole('button').last().click())
     page.on('console', (message) => {
       // 401·404 같은 예상된 응답은 브라우저가 스스로 찍는 줄. 화면 코드의 오류가 아님
       if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) {
@@ -95,5 +101,11 @@ export function errorGuard() {
     errors.length = 0
   }
 
-  return { errors, watch, open, closeAll, reset }
+  /** 이 페이지의 확인 창은 시험이 직접 답함 */
+  async function answerDialogsByHand(page: Page) {
+    const dialog = dialogs.get(page)
+    if (dialog !== undefined) await page.removeLocatorHandler(dialog)
+  }
+
+  return { errors, watch, open, closeAll, reset, answerDialogsByHand }
 }

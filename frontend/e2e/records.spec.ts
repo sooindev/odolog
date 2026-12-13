@@ -35,7 +35,7 @@ test('정비 이력 등록·수정·삭제, 폼을 연 채 다른 행을 고르�
     ['TIRE', '타이어 A'],
     ['BATTERY', '배터리 B'],
   ]) {
-    await history.getByRole('button', { name: '이력 추가' }).click()
+    await history.getByRole('button', { name: '정비 추가' }).click()
     await page.locator('#type').selectOption(type)
     await page.locator('#description').fill(memo)
     await history.locator('button[type=submit]').click()
@@ -96,7 +96,7 @@ test('홈 대시보드의 최근 활동을 누르면 그 차량으로 간다', a
   await expect(page.locator('#fuel-odometer')).toHaveCount(0)
 
   await page.goto('/')
-  await expect(page.getByText('Overview')).toBeVisible()
+  await expect(page.getByText('개요', { exact: true })).toBeVisible()
   await card(page, '최근 활동').getByRole('link').first().click()
   await expect(page).toHaveURL(vehicleUrl)
 })
@@ -112,7 +112,8 @@ test('화면 아래쪽에서 다른 화면으로 가면 새 화면은 맨 위에
 
   await byVehicle.getByRole('link').first().click()
   await expect(page).toHaveURL(vehicleUrl)
-  await expect(page.getByText('Odometer', { exact: true })).toBeVisible()
+  // 차량 화면에만 있는 글자. 홈에도 '주행거리' 칸이 있어 그걸로는 옮겨 간 걸 모름
+  await expect(page.getByText('주행거리 갱신', { exact: true })).toBeVisible()
   expect(await page.evaluate('window.scrollY')).toBe(0)
 })
 

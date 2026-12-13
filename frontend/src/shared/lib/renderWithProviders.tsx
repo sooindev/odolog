@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 
 import { I18nContext } from '@/shared/i18n/I18nContext'
 import type { I18nValue } from '@/shared/i18n/I18nContext'
 import { ko } from '@/shared/i18n/messages/ko'
 import { createFormatter } from '@/shared/lib/format'
+import { DialogProvider } from '@/shared/ui/dialog/DialogProvider'
 
 /** 화면 테스트 전용. 한국어·km·원화 고정, 테스트마다 새 조회 캐시. 언어 고르기 등은 overrides 로 */
 export function renderWithProviders(ui: ReactNode, overrides: Partial<I18nValue> = {}) {
@@ -24,8 +25,19 @@ export function renderWithProviders(ui: ReactNode, overrides: Partial<I18nValue>
 
   const result = render(
     <QueryClientProvider client={queryClient}>
-      <I18nContext value={i18n}>{ui}</I18nContext>
+      <I18nContext value={i18n}>
+        <DialogProvider>{ui}</DialogProvider>
+      </I18nContext>
     </QueryClientProvider>,
   )
   return { ...result, queryClient }
+}
+
+/** 앱 안 확인·알림 창에 답함. 창이 뜰 때까지 기다렸다가 그 이름의 버튼을 누르고 닫힐 때까지 */
+export async function answerDialog(buttonName: string) {
+  const dialog = await screen.findByRole('alertdialog')
+  fireEvent.click(within(dialog).getByRole('button', { name: buttonName }))
+  await waitFor(() => {
+    if (screen.queryByRole('alertdialog') !== null) throw new Error('확인 창이 아직 열려 있음')
+  })
 }

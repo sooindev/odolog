@@ -10,6 +10,7 @@ import { DateInput } from '@/shared/ui/form/date-input'
 import { Textarea } from '@/shared/ui/base/textarea'
 import { ErrorText } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { todayString } from '@/shared/lib/format'
 import { MAX_MEMO_LENGTH, MAX_ODOMETER } from '@/shared/lib/limits'
@@ -37,6 +38,7 @@ interface Props {
 
 export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, onCancel }: Props) {
   const { t, f, unitSystem, timeZone, currency: userCurrency } = useI18n()
+  const dialog = useDialog()
 
   // 판정 기준(km). 열어 둔 사이 차량 값이 바뀌면 아래에서 칸과 함께 따라감
   const [baseOdometer, setBaseOdometer] = useState(defaultOdometer)
@@ -109,7 +111,7 @@ export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, o
 
     // 급증은 되돌리기 어려움. force 정정으로만 복구
     if (bigJump) {
-      const confirmed = window.confirm(
+      const confirmed = await dialog.confirm(
         t.odometerHints.bigJumpConfirm(f.distance(baseOdometer), f.distance(odometerKm ?? 0)),
       )
       if (!confirmed) {
