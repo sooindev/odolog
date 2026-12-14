@@ -537,7 +537,7 @@
 로그인 경로가 둘이면 시도 제한·세션 끊기 규칙을 두 벌로 맞춰야 한다.
 
 - Swift 6 / SwiftUI, **iOS 18+**(`Tab`), 기본 격리 `MainActor`, 외부 라이브러리 없음(차트는 Swift Charts). 프로젝트는 폴더 동기화 그룹이라 `OdoLog/` 에 파일을 두면 저절로 빌드에 들어간다
-- 폴더는 프론트를 따른다: `App/`(탭·링크·라우터) · `Features/<기능>/`(`XxxAPI.swift` = DTO + 엔드포인트, 나머지는 화면) · `Shared/`(`API` · `Format`(단위·통화·날짜 = 웹 `units.ts`·`money.ts`·`limits.ts` 의 사본) · `UI` · `Design`). `APIClient` 가 웹의 `client.ts` 자리
+- 폴더는 프론트를 따른다(앱 타깃 `OdoLog/` 안): `App/`(탭·링크·라우터) · `Features/<기능>/`(`XxxAPI.swift` = DTO + 엔드포인트, 나머지는 화면) · `Shared/`(`API` · `Format`(단위·통화·날짜 = 웹 `units.ts`·`money.ts`·`limits.ts` 의 사본) · `UI` · `Design`). `APIClient` 가 웹의 `client.ts` 자리
 - **디자인은 웹 `docs/DESIGN.md` 를 따른다**(`Shared/Design/`). 색은 `Odo.*` 역할 토큰만(웹 `index.css` 와 같은 값 — 웹 토큰을 바꾸면 `Tokens.swift` 도 같이),
   글자는 `.type(.body)` 같은 타입 스케일(iOS 글자 크기 단계에 얹어 큰 글자를 따른다), 화면 머리말은 `Screen`(웹 `Page`), 콘텐츠는 `Card`, 버튼은 `.primary`(화면당 하나)·`.glass`·`.ghost`.
   지남·곧은 색이 아니라 `Tag`(테두리 대비). 시스템 색(`.red`·`.orange`·`.blue`)을 화면에 쓰지 않는다 — 빨강은 `Odo.destructive`(실패)뿐.
@@ -552,6 +552,9 @@
 - **화면 문구는 `OdoLog/Localizable.xcstrings`**(원문 한국어 + en·ja·zh-Hans). 언어는 웹과 같은 순서 — 계정 언어 > 로그인 전에 고른 언어(`odolog-language`) > 기기 언어.
   `AppLocalization` 이 `Bundle.main` 의 조회를 그 언어로 돌린다. **`String(localized:)` 는 그 조회를 안 거치므로 반드시 `bundle: .app`** 을 넘긴다(빠지면 그 문구만 한국어로 남는다).
   새 문구는 네 언어(`ko` 포함 — 없으면 기기 언어로 샌다)를 같이 채운다. 숫자·날짜·통화 표기도 계정 언어를 따른다
+- **위젯(`OdoLogWidget/` 확장 타깃)은 서버에 묻지 않는다.** 앱이 홈 요약의 다가오는 정비를 계정 언어·단위의 문구로 만들어 App Group(`group.com.odolog.app`)에 쓰고(`WidgetSync`),
+  위젯은 그리기만 한다 — 로그인 경로를 하나로 두려고. 두 타깃이 같이 쓰는 파일은 `WidgetShared/`. 날이 지나면 낡는 값("3일 남음")은 싣지 않는다.
+  위젯 색(`WidgetColor`)은 `Tokens.swift` 의 사본이라 토큰을 바꾸면 같이 고친다
 - 아이콘은 `ios/Tools/AppIcon.swift` 가 웹 `favicon.svg` 와 같은 좌표로 그린다 — favicon 을 바꾸면 이것도 같이 고쳐 `swift ios/Tools/AppIcon.swift ios/OdoLog/Assets.xcassets/AppIcon.appiconset` 로 다시 만든다.
   실행 화면 바탕(`LaunchBackground`)은 `Tokens.swift` 의 `background` 와 같은 값
 - **정비 예정일 알림은 로컬 알림**(`ServiceReminders`). 날짜로 정한 다음 정비만 일주일 전·당일 오전 9시(사용자 시간대)에 예약 — 주행거리 기준은 시각을 몰라 안 한다.

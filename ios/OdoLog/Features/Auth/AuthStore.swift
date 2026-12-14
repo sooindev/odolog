@@ -74,6 +74,7 @@ final class AuthStore {
     func endLocally(notice: Notice?) {
         APIClient.shared.clearSessionCookie()
         ServiceReminders.clear()
+        WidgetSync.clear()
         self.notice = notice
         state = .loggedOut
     }

@@ -174,7 +174,7 @@ private struct UpcomingRow: View {
                     .type(.caption)
                     .fontWeight(item.overdue ? .medium : .regular)
                     .foregroundStyle(item.overdue ? Odo.strong : Odo.foreground)
-                Text("\(item.vehicleName) · \(next)")
+                Text("\(item.vehicleName) · \(item.nextText(f))")
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -186,14 +186,6 @@ private struct UpcomingRow: View {
                 .foregroundStyle(Odo.faint)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// 다음 시점(주행거리 또는 날짜)
-    private var next: String {
-        var parts: [String] = []
-        if let km = item.nextOdometer { parts.append(f.distance(km)) }
-        if let date = item.nextDate { parts.append(f.date(date)) }
-        return String(localized: "다음 \(parts.joined(separator: String(localized: " 또는 ", bundle: .app)))", bundle: .app)
     }
 
     /// 남은(지난) 양. 지났으면 지난 기준만, 아니면 둘 다 "또는" 으로(웹 UpcomingServices 와 같은 규칙)

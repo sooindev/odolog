@@ -69,9 +69,12 @@ struct RootView: View {
             await auth.restore()
             await DebugLaunch.apply(auth, router)
         }
-        // 로그인·설정(언어·시간대) 변경 때 알림 다시 예약. 로그아웃은 AuthStore 가 지움
+        // 로그인·설정(언어·시간대·단위) 변경 때 알림·위젯 다시 만듦. 로그아웃은 AuthStore 가 지움
         .task(id: auth.user) {
-            if let user = auth.user { await ServiceReminders.refresh(for: user) }
+            if let user = auth.user {
+                await ServiceReminders.refresh(for: user)
+                await WidgetSync.refresh(for: user)
+            }
         }
         // 앱에서 고친 기록을 알림에 반영. 다른 기기에서 고친 것도 열 때마다
         .onChange(of: scenePhase) { _, phase in
@@ -92,6 +95,7 @@ struct RootView: View {
         let taskId = inBackground ? UIApplication.shared.beginBackgroundTask() : .invalid
         Task {
             await ServiceReminders.refresh(for: user)
+            await WidgetSync.refresh(for: user)
             if taskId != .invalid { UIApplication.shared.endBackgroundTask(taskId) }
         }
     }
