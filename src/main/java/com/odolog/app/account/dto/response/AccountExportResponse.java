@@ -44,6 +44,8 @@ public record AccountExportResponse(
             String modelName,
             Integer modelYear,
             int odometer,
+            /** 차체 색. 모르면 null */
+            String color,
             OffsetDateTime createdAt,
             List<MaintenanceData> maintenanceRecords,
             List<FuelData> fuelRecords,
@@ -155,6 +157,7 @@ public record AccountExportResponse(
                         vehicle.getModelName(),
                         vehicle.getModelYear(),
                         vehicle.getOdometer(),
+                        vehicle.getColor() == null ? null : vehicle.getColor().name(),
                         at(vehicle.getCreatedAt(), zone),
                         maintenanceByVehicle.getOrDefault(vehicle.getId(), List.of()).stream()
                                 .map(record -> MaintenanceData.from(record, zone))

@@ -1,6 +1,7 @@
 package com.odolog.app.account.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
+import com.odolog.app.vehicle.domain.VehicleColor;
 import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.maintenance.domain.ServiceType;
 import jakarta.validation.Valid;
@@ -55,7 +56,10 @@ public record AccountRestoreRequest(
             List<@NotNull @Valid ExpenseData> expenses,
 
             /** 차량별 권장 주기. 옛 파일에는 없을 수 있어 null 허용 */
-            @Size(max = 30) List<@NotNull @Valid IntervalData> serviceIntervals
+            @Size(max = 30) List<@NotNull @Valid IntervalData> serviceIntervals,
+
+            /** 차체 색. 옛 파일에는 없어 null 허용 */
+            VehicleColor color
     ) {
 
         /** 지출 칸이 생기기 전의 생성자. 옛 테스트·호출 유지 */
@@ -63,7 +67,16 @@ public record AccountRestoreRequest(
                            Integer odometer, List<MaintenanceData> maintenanceRecords,
                            List<FuelData> fuelRecords, List<IntervalData> serviceIntervals) {
             this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    null, serviceIntervals);
+                    null, serviceIntervals, null);
+        }
+
+        /** 색 칸이 생기기 전의 생성자 */
+        public VehicleData(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                           Integer odometer, List<MaintenanceData> maintenanceRecords,
+                           List<FuelData> fuelRecords, List<ExpenseData> expenses,
+                           List<IntervalData> serviceIntervals) {
+            this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
+                    expenses, serviceIntervals, null);
         }
 
         /** 옛 파일 대비 빈 목록 반환 */

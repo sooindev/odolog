@@ -104,6 +104,7 @@ public class AccountRestoreService {
                     InputText.required(data.manufacturer(), "manufacturer"),
                     InputText.required(data.modelName(), "modelName"),
                     data.modelYear()));
+            vehicle.changeColor(data.color());
             tally.addedVehicles++;
         }
 

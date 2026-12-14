@@ -426,7 +426,7 @@
                                              DB_USERNAME·DB_PASSWORD·APP_BASE_URL·CORS_ALLOWED_ORIGINS 는 기본값이 없어 빠지면 기동 실패
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses). 다음은 V9
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color). 다음은 V10
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -434,7 +434,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 513개):
+테스트 종류 (`./gradlew test`, 514개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -629,7 +629,7 @@ H-9 와 6-G 는 2026-10-16 에 끝냈다.
 배포 준비(PWA·프록시·CI 정렬 규칙·시도 잠금 저장소)는 프로젝트를 완성한 뒤에 따로 한다(사용자 결정). **운영 메일(SMTP) 설정은 배포의 필수 항목이다** — 없으면 가입을 끝낼 수 없다(2026-12-13 가입 메일 확인).
 **배포 전에 "이해하기" 단계를 둔다**(2026-10-24). 사용자가 구성·코드를 아직 이해하지 못한 상태라, 새 기능 없이 README 의 지도와
 흐름을 따라 기존 코드를 함께 읽는다 — 진행 방식(파일 1~2개, 한 줄씩 설명, 대안 비교)을 이 단계에서 다시 지킨다.
-운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). **V8(기타 지출)은 아직 운영에 적용하지 않았다** — 다음 운영 기동 때 Flyway 가 돈다.
+운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). **V8(기타 지출)·V9(차체 색)는 아직 운영에 적용하지 않았다** — 다음 운영 기동 때 Flyway 가 돈다.
 완료한 작업과 그 근거는 `HISTORY.md` 에 있다. 새 작업을 마치면 `HISTORY.md` 맨 위에 항목을 더하고,
 `docs/QA.md` 의 체크리스트에서 그 줄을 지운다. 화면에 무언가를 더하면 6-B 에 확인 줄을 같이 넣는다.
 

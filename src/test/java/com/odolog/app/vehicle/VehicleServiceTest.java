@@ -5,6 +5,7 @@ import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.user.UserRepository;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.domain.Vehicle;
+import com.odolog.app.vehicle.domain.VehicleColor;
 import com.odolog.app.vehicle.dto.request.UpdateOdometerRequest;
 import com.odolog.app.vehicle.dto.request.VehicleRegisterRequest;
 import com.odolog.app.vehicle.dto.request.VehicleUpdateRequest;
@@ -66,7 +67,8 @@ class VehicleServiceTest {
     @DisplayName("차량 등록 성공")
     void registerSuccess() {
         User owner = createOwner(1L);
-        VehicleRegisterRequest request = new VehicleRegisterRequest("12가3456", "현대", "아반떼", 2023, 45000);
+        VehicleRegisterRequest request = new VehicleRegisterRequest("12가3456", "현대", "아반떼", 2023, 45000,
+                VehicleColor.BLUE);
         when(vehicleRepository.existsByOwnerIdAndPlateNumber(1L, "12가3456")).thenReturn(false);
         when(userRepository.findById(1L)).thenReturn(Optional.of(owner));
         when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -77,6 +79,7 @@ class VehicleServiceTest {
         assertThat(saved.getPlateNumber()).isEqualTo("12가3456");
         // 타던 차는 지금 계기판 값에서 시작
         assertThat(saved.getOdometer()).isEqualTo(45000);
+        assertThat(saved.getColor()).isEqualTo(VehicleColor.BLUE);
     }
 
     @Test
@@ -172,6 +175,22 @@ class VehicleServiceTest {
         assertThat(vehicle.getPlateNumber()).isEqualTo("12가3456");
         assertThat(vehicle.getModelName()).isEqualTo("아반떼");
         assertThat(vehicle.getModelYear()).isEqualTo(2023);
+    }
+
+    @Test
+    @DisplayName("색은 보내면 바뀌고, 안 보내면 그대로, clearColor 면 지워진다")
+    void updateColor() {
+        Vehicle vehicle = createVehicle(10L, createOwner(1L));
+        when(vehicleRepository.findLockedByPublicId("V10")).thenReturn(Optional.of(vehicle));
+
+        vehicleService.update(1L, "V10", new VehicleUpdateRequest(null, null, null, null, VehicleColor.RED, null));
+        assertThat(vehicle.getColor()).isEqualTo(VehicleColor.RED);
+
+        vehicleService.update(1L, "V10", new VehicleUpdateRequest(null, "기아", null, null));
+        assertThat(vehicle.getColor()).isEqualTo(VehicleColor.RED);
+
+        vehicleService.update(1L, "V10", new VehicleUpdateRequest(null, null, null, null, null, true));
+        assertThat(vehicle.getColor()).isNull();
     }
 
     @Test

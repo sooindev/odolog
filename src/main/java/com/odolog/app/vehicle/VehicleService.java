@@ -43,6 +43,7 @@ public class VehicleService {
                 InputText.required(request.modelName(), "modelName"), request.modelYear());
         // 0 에서 시작하므로 감소 검사에 걸리지 않음
         vehicle.updateOdometer(request.odometer());
+        vehicle.changeColor(request.color());
 
         return vehicleRepository.save(vehicle);
     }
@@ -69,6 +70,11 @@ public class VehicleService {
         }
         if (request.modelYear() != null) {
             vehicle.changeModelYear(request.modelYear());
+        }
+        if (request.clearsColor()) {
+            vehicle.changeColor(null);
+        } else if (request.color() != null) {
+            vehicle.changeColor(request.color());
         }
 
         // save() 불필요. dirty checking

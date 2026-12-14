@@ -6,6 +6,7 @@ import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.user.domain.User;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ForeignKey;
@@ -64,6 +65,11 @@ public class Vehicle extends BaseTimeEntity {
 
     @Column(nullable = false)
     private int odometer;
+
+    /** 차체 색. 모르면 null */
+    @Convert(converter = VehicleColor.Converter.class)
+    @Column(length = 10)
+    private VehicleColor color;
 
     /**
      * 낙관적 잠금. 행 전체를 다시 쓰므로 동시 수정 시 늦게 커밋한 쪽이 올라간 주행거리를 되돌림
@@ -130,6 +136,11 @@ public class Vehicle extends BaseTimeEntity {
         this.modelYear = modelYear;
     }
 
+    /** null 이면 색 없음(모노톤) */
+    public void changeColor(VehicleColor color) {
+        this.color = color;
+    }
+
     public Long getId() {
         return id;
     }
@@ -160,6 +171,10 @@ public class Vehicle extends BaseTimeEntity {
 
     public int getOdometer() {
         return odometer;
+    }
+
+    public VehicleColor getColor() {
+        return color;
     }
 
 }
