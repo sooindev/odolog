@@ -40,7 +40,7 @@ struct VehicleListView: View {
         } content: {
             if !loaded, let error {
                 Card {
-                    EmptyState(symbol: "exclamationmark.circle", title: String(localized: "차량 목록을 불러오지 못했습니다.", bundle: .app), message: error.displayMessage) {
+                    EmptyState(symbol: "exclamationmark.circle", title: String(localized: "차량 목록을 불러오지\u{00A0}못했습니다.", bundle: .app), message: error.displayMessage) {
                         Button("다시 시도") { Task { await reload() } }
                             .buttonStyle(.glass(.small))
                     }
@@ -54,7 +54,7 @@ struct VehicleListView: View {
                     EmptyState(
                         symbol: "car",
                         title: String(localized: "아직 등록된 차량이 없습니다", bundle: .app),
-                        message: String(localized: "지금 타는 차를 그대로 등록하세요. 현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로 보입니다.", bundle: .app)
+                        message: String(localized: "지금 타는 차를 그대로\u{00A0}등록하세요.\n현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로\u{00A0}보입니다.", bundle: .app)
                     )
                 }
             } else {

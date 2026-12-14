@@ -11,7 +11,7 @@ struct ForgotPasswordView: View {
         OdoForm {
             if sent {
                 Section {
-                    Label("가입된 주소라면 비밀번호 재설정 링크를 보냈습니다. 링크는 30분 동안 쓸 수 있습니다.", systemImage: "envelope.badge")
+                    Label("가입된 주소라면 비밀번호 재설정 링크를\u{00A0}보냈습니다.\n링크는 30분 동안 쓸 수\u{00A0}있습니다.", systemImage: "envelope.badge")
                 }
             }
 

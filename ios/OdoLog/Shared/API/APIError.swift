@@ -29,13 +29,13 @@ enum APIError: Error {
     var displayMessage: String {
         switch self {
         case .network, .cancelled:
-            return String(localized: "서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.", bundle: .app)
+            return String(localized: "서버에 연결하지 못했습니다.\n인터넷 연결을 확인하고 다시 시도해\u{00A0}주세요.", bundle: .app)
         case let .server(status, body):
             if let code = body?.code, let message = Self.message(code: code, body: body) {
                 return message
             }
             return status >= 500
-                ? String(localized: "서버에서 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.", bundle: .app)
+                ? String(localized: "서버에서 요청을 처리하지\u{00A0}못했습니다.\n잠시 후 다시 시도해\u{00A0}주세요.", bundle: .app)
                 : String(localized: "요청에 실패했습니다 (HTTP \(status))", bundle: .app)
         }
     }
@@ -45,42 +45,42 @@ enum APIError: Error {
         let field = body?.field.map(fieldName) ?? String(localized: "입력", bundle: .app)
         let minutes = body?.retryAfterMinutes ?? 10
         switch code {
-        case "VALIDATION_FAILED": return String(localized: "\(field) 값을 다시 확인해 주세요.", bundle: .app)
-        case "MALFORMED_BODY": return String(localized: "\(field) 값의 형식이 올바르지 않습니다.", bundle: .app)
-        case "INVALID_PARAMETER": return String(localized: "\(field) 값이 올바르지 않습니다.", bundle: .app)
-        case "INVALID_SORT": return String(localized: "정렬할 수 없는 항목입니다.", bundle: .app)
-        case "FUTURE_DATE": return String(localized: "오늘 이후 날짜는 입력할 수 없습니다.", bundle: .app)
+        case "VALIDATION_FAILED": return String(localized: "\(field) 값을 다시 확인해\u{00A0}주세요.", bundle: .app)
+        case "MALFORMED_BODY": return String(localized: "\(field) 값의 형식이 올바르지\u{00A0}않습니다.", bundle: .app)
+        case "INVALID_PARAMETER": return String(localized: "\(field) 값이 올바르지\u{00A0}않습니다.", bundle: .app)
+        case "INVALID_SORT": return String(localized: "정렬할 수 없는\u{00A0}항목입니다.", bundle: .app)
+        case "FUTURE_DATE": return String(localized: "오늘 이후 날짜는 입력할 수\u{00A0}없습니다.", bundle: .app)
         case "UNSUPPORTED_TIME_ZONE": return String(localized: "지원하지 않는 시간대입니다.", bundle: .app)
         case "UNSUPPORTED_CURRENCY": return String(localized: "지원하지 않는 통화입니다.", bundle: .app)
-        case "SAME_PASSWORD": return String(localized: "새 비밀번호가 현재 비밀번호와 같습니다.", bundle: .app)
+        case "SAME_PASSWORD": return String(localized: "새 비밀번호가 현재 비밀번호와\u{00A0}같습니다.", bundle: .app)
         case "IMPORT_TOO_LARGE":
-            return String(localized: "파일이 너무 큽니다. 한 번에 차량 50대, 차량당 정비·주유 각 5,000건, 모두 합쳐 기록 20,000건까지 가져올 수 있습니다.", bundle: .app)
+            return String(localized: "파일이 너무 큽니다.\n한 번에 차량 50대, 차량당 정비·주유 각 5,000건, 모두 합쳐 기록 20,000건까지 가져올 수\u{00A0}있습니다.", bundle: .app)
         case "BAD_REQUEST": return String(localized: "잘못된 요청입니다.", bundle: .app)
         case "LOGIN_REQUIRED": return String(localized: "로그인이 필요합니다.", bundle: .app)
-        case "LOGIN_FAILED": return String(localized: "이메일 또는 비밀번호가 올바르지 않습니다.", bundle: .app)
-        case "WRONG_PASSWORD": return String(localized: "현재 비밀번호가 올바르지 않습니다.", bundle: .app)
-        case "RESET_LINK_INVALID": return String(localized: "링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요.", bundle: .app)
-        case "SIGNUP_LINK_INVALID": return String(localized: "가입 링크가 만료되었거나 이미 사용되었습니다. 다시 가입해 주세요.", bundle: .app)
+        case "LOGIN_FAILED": return String(localized: "이메일 또는 비밀번호가 올바르지\u{00A0}않습니다.", bundle: .app)
+        case "WRONG_PASSWORD": return String(localized: "현재 비밀번호가 올바르지\u{00A0}않습니다.", bundle: .app)
+        case "RESET_LINK_INVALID": return String(localized: "링크가 만료되었거나 이미\u{00A0}사용되었습니다.\n다시 요청해 주세요.", bundle: .app)
+        case "SIGNUP_LINK_INVALID": return String(localized: "가입 링크가 만료되었거나 이미\u{00A0}사용되었습니다.\n다시 가입해 주세요.", bundle: .app)
         case "FORBIDDEN": return String(localized: "권한이 없습니다.", bundle: .app)
-        case "CSRF_REJECTED": return String(localized: "요청을 확인할 수 없습니다. 앱을 다시 열고 시도해 주세요.", bundle: .app)
+        case "CSRF_REJECTED": return String(localized: "요청을 확인할 수\u{00A0}없습니다.\n앱을 다시 열고 시도해\u{00A0}주세요.", bundle: .app)
         case "VEHICLE_NOT_FOUND": return String(localized: "존재하지 않는 차량입니다.", bundle: .app)
-        case "MAINTENANCE_RECORD_NOT_FOUND": return String(localized: "존재하지 않는 정비 이력입니다.", bundle: .app)
-        case "FUEL_RECORD_NOT_FOUND": return String(localized: "존재하지 않는 주유 기록입니다.", bundle: .app)
-        case "NOT_FOUND": return String(localized: "요청한 주소를 찾을 수 없습니다.", bundle: .app)
-        case "METHOD_NOT_ALLOWED": return String(localized: "허용되지 않는 요청 방식입니다.", bundle: .app)
-        case "UNSUPPORTED_MEDIA_TYPE": return String(localized: "지원하지 않는 요청 형식입니다.", bundle: .app)
-        case "PAYLOAD_TOO_LARGE": return String(localized: "보낸 내용이 너무 큽니다. 파일 크기를 확인해 주세요.", bundle: .app)
+        case "MAINTENANCE_RECORD_NOT_FOUND": return String(localized: "존재하지 않는 정비\u{00A0}이력입니다.", bundle: .app)
+        case "FUEL_RECORD_NOT_FOUND": return String(localized: "존재하지 않는 주유\u{00A0}기록입니다.", bundle: .app)
+        case "NOT_FOUND": return String(localized: "요청한 주소를 찾을 수\u{00A0}없습니다.", bundle: .app)
+        case "METHOD_NOT_ALLOWED": return String(localized: "허용되지 않는 요청\u{00A0}방식입니다.", bundle: .app)
+        case "UNSUPPORTED_MEDIA_TYPE": return String(localized: "지원하지 않는 요청\u{00A0}형식입니다.", bundle: .app)
+        case "PAYLOAD_TOO_LARGE": return String(localized: "보낸 내용이 너무\u{00A0}큽니다.\n파일 크기를 확인해\u{00A0}주세요.", bundle: .app)
         case "EMAIL_DUPLICATE": return String(localized: "이미 가입된 이메일입니다.", bundle: .app)
-        case "PLATE_DUPLICATE": return String(localized: "이미 등록하신 차량 번호입니다.", bundle: .app)
-        case "ODOMETER_DECREASE": return String(localized: "주행거리는 줄어들 수 없습니다.", bundle: .app)
-        case "DUPLICATE_VALUE": return String(localized: "이미 등록된 값입니다. 새로고침 후 다시 시도해 주세요.", bundle: .app)
-        case "CONCURRENT_UPDATE": return String(localized: "다른 곳에서 먼저 바뀌었습니다. 새로고침 후 다시 시도해 주세요.", bundle: .app)
-        case "TOO_MANY_LOGIN_ATTEMPTS": return String(localized: "로그인 시도가 너무 많습니다. \(minutes)분 후 다시 시도해 주세요.", bundle: .app)
-        case "TOO_MANY_SIGNUP_ATTEMPTS": return String(localized: "회원가입 시도가 너무 많습니다. \(minutes)분 후 다시 시도해 주세요.", bundle: .app)
-        case "TOO_MANY_RESET_REQUESTS": return String(localized: "비밀번호 재설정 요청이 너무 많습니다. \(minutes)분 후 다시 시도해 주세요.", bundle: .app)
-        case "TOO_MANY_PASSWORD_ATTEMPTS": return String(localized: "비밀번호를 너무 많이 틀렸습니다. \(minutes)분 후 다시 시도해 주세요.", bundle: .app)
-        case "SAVE_FAILED": return String(localized: "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.", bundle: .app)
-        case "SERVER_ERROR": return String(localized: "서버에서 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.", bundle: .app)
+        case "PLATE_DUPLICATE": return String(localized: "이미 등록하신 차량\u{00A0}번호입니다.", bundle: .app)
+        case "ODOMETER_DECREASE": return String(localized: "주행거리는 줄어들 수\u{00A0}없습니다.", bundle: .app)
+        case "DUPLICATE_VALUE": return String(localized: "이미 등록된 값입니다.\n새로고침 후 다시 시도해\u{00A0}주세요.", bundle: .app)
+        case "CONCURRENT_UPDATE": return String(localized: "다른 곳에서 먼저\u{00A0}바뀌었습니다.\n새로고침 후 다시 시도해\u{00A0}주세요.", bundle: .app)
+        case "TOO_MANY_LOGIN_ATTEMPTS": return String(localized: "로그인 시도가 너무\u{00A0}많습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
+        case "TOO_MANY_SIGNUP_ATTEMPTS": return String(localized: "회원가입 시도가 너무\u{00A0}많습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
+        case "TOO_MANY_RESET_REQUESTS": return String(localized: "비밀번호 재설정 요청이 너무\u{00A0}많습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
+        case "TOO_MANY_PASSWORD_ATTEMPTS": return String(localized: "비밀번호를 너무 많이\u{00A0}틀렸습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
+        case "SAVE_FAILED": return String(localized: "저장하지 못했습니다.\n잠시 후 다시 시도해\u{00A0}주세요.", bundle: .app)
+        case "SERVER_ERROR": return String(localized: "서버에서 요청을 처리하지\u{00A0}못했습니다.\n잠시 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         default: return nil
         }
     }

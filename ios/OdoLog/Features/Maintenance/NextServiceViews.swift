@@ -6,9 +6,9 @@ struct NextServiceCard: View {
     let editInterval: (NextServiceResponse) -> Void
 
     var body: some View {
-        Card(title: "다음 정비 시점", description: "종류별 권장 주기와 마지막 정비로 계산합니다. 줄을 누르면 이 차의 주기를 바꿉니다.") {
+        Card(title: "다음 정비 시점", description: "종류별 권장 주기와 마지막 정비로\u{00A0}계산합니다.\n줄을 누르면 이 차의 주기를\u{00A0}바꿉니다.") {
             if services.isEmpty {
-                Text("아직 계산할 이력이 없습니다. 정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려 드립니다.")
+                Text("아직 계산할 이력이\u{00A0}없습니다.\n정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려\u{00A0}드립니다.")
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
             } else {
@@ -92,7 +92,7 @@ struct IntervalSheet: View {
                     Text(ServiceType.name(of: service.type))
                 } footer: {
                     VStack(alignment: .leading) {
-                        Text("비워 두면 기본 주기를 씁니다. 둘 중 먼저 닿는 쪽이 기준입니다.")
+                        Text("비워 두면 기본 주기를\u{00A0}씁니다.\n둘 중 먼저 닿는 쪽이\u{00A0}기준입니다.")
                         FormError(message: errorMessage)
                     }
                 }
@@ -129,7 +129,7 @@ struct IntervalSheet: View {
             kmValue = service.customIntervalKm
         } else if !km.trimmed.isEmpty {
             guard let value = NumberInput.parse(km), value > 0 else {
-                errorMessage = String(localized: "거리를 숫자로 적어 주세요.", bundle: .app)
+                errorMessage = String(localized: "거리를 숫자로 적어\u{00A0}주세요.", bundle: .app)
                 return
             }
             kmValue = Units.toKm(value, f.units)
@@ -137,17 +137,17 @@ struct IntervalSheet: View {
         var monthValue: Int?
         if !months.trimmed.isEmpty {
             guard let value = Int(months.trimmed), value > 0 else {
-                errorMessage = String(localized: "기간을 개월 수로 적어 주세요.", bundle: .app)
+                errorMessage = String(localized: "기간을 개월 수로 적어\u{00A0}주세요.", bundle: .app)
                 return
             }
             monthValue = value
         }
         if let kmValue, kmValue > Limits.maxIntervalKm {
-            errorMessage = String(localized: "거리 주기가 너무 깁니다.", bundle: .app)
+            errorMessage = String(localized: "거리 주기가 너무\u{00A0}깁니다.", bundle: .app)
             return
         }
         if let monthValue, monthValue > Limits.maxIntervalMonths {
-            errorMessage = String(localized: "기간 주기가 너무 깁니다.", bundle: .app)
+            errorMessage = String(localized: "기간 주기가 너무\u{00A0}깁니다.", bundle: .app)
             return
         }
         save(km: kmValue, months: monthValue)

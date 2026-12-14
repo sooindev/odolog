@@ -17,14 +17,14 @@ struct FuelListView: View {
     var body: some View {
         Group {
             if !loaded, let error {
-                EmptyState(symbol: "exclamationmark.circle", title: String(localized: "주유 기록을 불러오지 못했습니다.", bundle: .app), message: error.displayMessage) {
+                EmptyState(symbol: "exclamationmark.circle", title: String(localized: "주유 기록을 불러오지\u{00A0}못했습니다.", bundle: .app), message: error.displayMessage) {
                     Button("다시 시도") { Task { await reload() } }
                         .buttonStyle(.glass(.small))
                 }
             } else if !loaded {
                 ProgressView()
             } else if records.isEmpty {
-                EmptyState(symbol: "fuelpump", title: String(localized: "아직 주유 기록이 없습니다", bundle: .app), message: String(localized: "두 번째 기록부터 연비가 계산됩니다.", bundle: .app))
+                EmptyState(symbol: "fuelpump", title: String(localized: "아직 주유 기록이 없습니다", bundle: .app), message: String(localized: "두 번째 기록부터 연비가\u{00A0}계산됩니다.", bundle: .app))
             } else {
                 OdoList {
                     ForEach(records) { record in
@@ -57,7 +57,7 @@ struct FuelListView: View {
         .sheet(isPresented: $creating) {
             FuelFormView(vehicle: vehicle, record: nil) { Task { await reload() } }
         }
-        .confirmationDialog("이 주유 기록을 삭제할까요?", isPresented: .constant(deleting != nil), titleVisibility: .visible, presenting: deleting) { record in
+        .confirmationDialog("이 주유 기록을\u{00A0}삭제할까요?", isPresented: .constant(deleting != nil), titleVisibility: .visible, presenting: deleting) { record in
             Button("삭제", role: .destructive) { delete(record) }
             Button("취소", role: .cancel) { deleting = nil }
         }
@@ -134,7 +134,7 @@ struct FuelSummaryCard: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HeroNumber(value: average, text: f.efficiencyNumber(average, digits: 2), unit: f.units.efficiencyUnit, size: 52)
                         if summary.resetPointId != nil {
-                            note("연비 초기화 이후 구간만 계산한 값입니다.")
+                            note("연비 초기화 이후 구간만 계산한\u{00A0}값입니다.")
                         }
                     }
                 } else {
@@ -142,13 +142,13 @@ struct FuelSummaryCard: View {
                 }
 
                 if summary.excludedSegmentCount > 0 {
-                    note("계산할 수 없는 구간 \(f.count(summary.excludedSegmentCount))곳을 평균에서 뺐습니다. 목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 주유량을 확인해 주세요.")
+                    note("계산할 수 없는 구간 \(f.count(summary.excludedSegmentCount))곳을 평균에서\u{00A0}뺐습니다.\n목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 주유량을 확인해\u{00A0}주세요.")
                 }
                 if summary.longSegmentCount > 0 {
-                    note("주유 기록이 빠진 것으로 보이는 구간 \(f.count(summary.longSegmentCount))곳을 평균에서 뺐습니다. 목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시 계산됩니다.")
+                    note("주유 기록이 빠진 것으로 보이는 구간 \(f.count(summary.longSegmentCount))곳을 평균에서\u{00A0}뺐습니다.\n목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시\u{00A0}계산됩니다.")
                 }
                 if summary.otherCurrencyRecordCount > 0 {
-                    note("통화가 \(summary.currency) 가 아닌 기록 \(f.count(summary.otherCurrencyRecordCount))건은 총 유류비에서 뺐습니다.")
+                    note("통화가 \(summary.currency) 가 아닌 기록 \(f.count(summary.otherCurrencyRecordCount))건은 총 유류비에서\u{00A0}뺐습니다.")
                 }
 
                 if summary.recordCount > 0 {
@@ -158,7 +158,7 @@ struct FuelSummaryCard: View {
                         SmallStat(label: String(localized: "주유량", bundle: .app), value: summary.totalLiters.map(f.liters) ?? "—")
                         SmallStat(label: String(localized: "총 유류비", bundle: .app), value: summary.totalCost.map { f.money($0, currency: summary.currency) } ?? "—")
                     }
-                    note("평균 연비는 계산할 수 있는 구간만으로 냅니다. 위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다.")
+                    note("평균 연비는 계산할 수 있는 구간만으로\u{00A0}냅니다.\n위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한\u{00A0}값입니다.")
                 }
 
                 if summary.trend.count >= 2 {
@@ -169,7 +169,7 @@ struct FuelSummaryCard: View {
         .confirmationDialog("연비를 초기화할까요?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("연비 초기화") { setResetPoint(summary.latestRecordId, on: true) }
         } message: {
-            Text("지금까지의 기록을 연비 계산에서 빼고 다시 셉니다. 계속할까요?")
+            Text("지금까지의 기록을 연비 계산에서 빼고 다시\u{00A0}셉니다.\n계속할까요?")
         }
         .alert("연비 초기화에 실패했습니다.", isPresented: .constant(actionError != nil)) {
             Button("확인") { actionError = nil }
@@ -180,15 +180,15 @@ struct FuelSummaryCard: View {
 
     private var emptyMessage: String {
         if summary.recordCount == 0 {
-            return String(localized: "아직 주유 기록이 없습니다. 두 번째 기록부터 연비가 계산됩니다.", bundle: .app)
+            return String(localized: "아직 주유 기록이\u{00A0}없습니다.\n두 번째 기록부터 연비가\u{00A0}계산됩니다.", bundle: .app)
         }
         if summary.resetPointId != nil {
-            return String(localized: "연비를 초기화했습니다. 이후 가득 채운 주유부터 다시 계산합니다.", bundle: .app)
+            return String(localized: "연비를 초기화했습니다.\n이후 가득 채운 주유부터 다시\u{00A0}계산합니다.", bundle: .app)
         }
         if summary.recordCount == 1 {
-            return String(localized: "첫 주유 기록은 기준점이 됩니다. 다음 주유 기록부터 연비를 계산합니다.", bundle: .app)
+            return String(localized: "첫 주유 기록은 기준점이\u{00A0}됩니다.\n다음 주유 기록부터 연비를\u{00A0}계산합니다.", bundle: .app)
         }
-        return String(localized: "아직 연비를 계산할 수 있는 구간이 없습니다. 주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야 계산됩니다.", bundle: .app)
+        return String(localized: "아직 연비를 계산할 수 있는 구간이\u{00A0}없습니다.\n주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야\u{00A0}계산됩니다.", bundle: .app)
     }
 
     private func note(_ key: LocalizedStringKey) -> some View {
@@ -277,8 +277,8 @@ private struct EfficiencyTrend: View {
             .padding(.top, 20)
 
             Text(f.units == .lPer100km
-                 ? String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다. 이 단위는 숫자가 작을수록 연비가 좋습니다.", bundle: .app)
-                 : String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다.", bundle: .app))
+                 ? String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n절대량이 아니라 변화를 보는\u{00A0}그림입니다.\n이 단위는 숫자가 작을수록 연비가\u{00A0}좋습니다.", bundle: .app)
+                 : String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n절대량이 아니라 변화를 보는\u{00A0}그림입니다.", bundle: .app))
                 .type(.unit)
                 .foregroundStyle(Odo.muted)
                 .fixedSize(horizontal: false, vertical: true)

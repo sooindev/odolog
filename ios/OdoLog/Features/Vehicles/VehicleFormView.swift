@@ -42,7 +42,7 @@ struct VehicleFormView: View {
                     Section {
                         NumberField(title: "지금 주행거리", text: $odometer, unit: f.units.distanceUnit, prompt: "0")
                     } footer: {
-                        Text("타던 차라면 계기판에 적힌 값을 그대로 넣으세요. 0부터 시작하지 않아도 됩니다.")
+                        Text("타던 차라면 계기판에 적힌 값을 그대로\u{00A0}넣으세요.\n0부터 시작하지 않아도\u{00A0}됩니다.")
                     }
                 }
 
@@ -75,18 +75,18 @@ struct VehicleFormView: View {
 
     private func validate() -> (year: Int, km: Int)? {
         guard !plate.trimmed.isEmpty, !manufacturer.trimmed.isEmpty, !modelName.trimmed.isEmpty else {
-            errorMessage = String(localized: "차량 번호·제조사·모델명을 모두 적어 주세요.", bundle: .app)
+            errorMessage = String(localized: "차량 번호·제조사·모델명을 모두 적어\u{00A0}주세요.", bundle: .app)
             return nil
         }
         guard let year = Int(year.trimmed), (1900...2100).contains(year) else {
-            errorMessage = String(localized: "연식은 1900~2100 사이의 연도로 적어 주세요.", bundle: .app)
+            errorMessage = String(localized: "연식은 1900~2100 사이의 연도로 적어\u{00A0}주세요.", bundle: .app)
             return nil
         }
         if original != nil {
             return (year, 0)
         }
         guard let value = NumberInput.parse(odometer), value >= 0 else {
-            errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.", bundle: .app)
+            errorMessage = String(localized: "주행거리를 숫자로 적어\u{00A0}주세요.", bundle: .app)
             return nil
         }
         let km = Units.toKm(value, f.units)
@@ -173,7 +173,7 @@ struct OdometerSheet: View {
                 Button("줄여서 정정", role: .destructive) { save(force: true) }
                 Button("취소", role: .cancel) {}
             } message: {
-                Text("자릿수를 잘못 넣은 값을 고칠 때만 쓰세요. 주행거리는 보통 줄어들지 않습니다.")
+                Text("자릿수를 잘못 넣은 값을 고칠 때만\u{00A0}쓰세요.\n주행거리는 보통 줄어들지\u{00A0}않습니다.")
             }
             .onAppear {
                 let initial = NumberInput.text(Units.fromKm(Double(vehicle.odometer), f.units), digits: 0)
@@ -192,7 +192,7 @@ struct OdometerSheet: View {
             km = vehicle.odometer
         } else {
             guard let value = NumberInput.parse(text), value >= 0 else {
-                errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.", bundle: .app)
+                errorMessage = String(localized: "주행거리를 숫자로 적어\u{00A0}주세요.", bundle: .app)
                 return
             }
             km = Units.toKm(value, f.units)

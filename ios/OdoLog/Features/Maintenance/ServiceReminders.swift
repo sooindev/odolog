@@ -97,8 +97,8 @@ enum ServiceReminders {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "\(ServiceType.name(of: next.type)) · \(vehicle.displayName)", bundle: .app)
         content.body = switch kind {
-        case .weekBefore: String(localized: "일주일 뒤가 정비 예정일입니다.", bundle: .app)
-        case .dueDay: String(localized: "오늘이 정비 예정일입니다. 마쳤다면 기록을 남겨 주세요.", bundle: .app)
+        case .weekBefore: String(localized: "일주일 뒤가 정비\u{00A0}예정일입니다.", bundle: .app)
+        case .dueDay: String(localized: "오늘이 정비 예정일입니다.\n마쳤다면 기록을 남겨\u{00A0}주세요.", bundle: .app)
         }
         content.sound = .default
         content.threadIdentifier = vehicle.id

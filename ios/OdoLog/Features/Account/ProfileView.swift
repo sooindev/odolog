@@ -132,7 +132,7 @@ private struct PreferencesSection: View {
             Text("언어와 단위")
         } footer: {
             VStack(alignment: .leading) {
-                Text("통화를 바꿔도 이미 적은 기록의 금액은 그때 통화 그대로 남습니다. 시간대는 '오늘'과 정비 지남 판정의 기준입니다.")
+                Text("통화를 바꿔도 이미 적은 기록의 금액은 그때 통화 그대로\u{00A0}남습니다.\n시간대는 '오늘'과 정비 지남 판정의\u{00A0}기준입니다.")
                 if saved && !changed {
                     Text("저장했습니다.")
                 }
@@ -222,7 +222,7 @@ struct ChangePasswordView: View {
                 Button("비밀번호 바꾸기", action: save)
                     .disabled(current.isEmpty || !PasswordHint.isValid(next) || confirm != next || saving)
             } footer: {
-                Text("바꾸면 이 기기를 뺀 다른 기기에서는 로그아웃됩니다.")
+                Text("바꾸면 이 기기를 뺀 다른 기기에서는\u{00A0}로그아웃됩니다.")
             }
         }
         .navigationTitle("비밀번호 변경")
@@ -258,7 +258,7 @@ struct WithdrawView: View {
     var body: some View {
         OdoForm {
             Section {
-                Text("계정과 모든 차량·정비·주유 기록이 지워지고 되돌릴 수 없습니다. 남겨 두려면 먼저 내보내기를 하세요.")
+                Text("계정과 모든 차량·정비·주유 기록이 지워지고 되돌릴 수\u{00A0}없습니다.\n남겨 두려면 먼저 내보내기를\u{00A0}하세요.")
             }
             Section {
                 SecureField("비밀번호", text: $password)
@@ -306,7 +306,7 @@ private struct AppearanceSection: View {
         } header: {
             Text("화면")
         } footer: {
-            Text("라이트·다크 중 하나를 고르거나, 기기 설정을 그대로 따를 수 있습니다.")
+            Text("라이트·다크 중 하나를 고르거나, 기기 설정을 그대로 따를 수\u{00A0}있습니다.")
         }
     }
 }
@@ -331,9 +331,9 @@ private struct ReminderSection: View {
             Text("알림")
         } footer: {
             VStack(alignment: .leading) {
-                Text("날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에 알립니다. 주행거리로 정한 정비는 앱에서 확인하세요.")
+                Text("날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에\u{00A0}알립니다.\n주행거리로 정한 정비는 앱에서\u{00A0}확인하세요.")
                 if denied {
-                    Text("알림이 꺼져 있습니다. 설정 앱에서 오도로그 알림을 허용해 주세요.")
+                    Text("알림이 꺼져 있습니다.\n설정 앱에서 오도로그 알림을 허용해\u{00A0}주세요.")
                         .foregroundStyle(Odo.destructive)
                 }
             }

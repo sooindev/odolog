@@ -33,7 +33,7 @@ struct DataTransferSection: View {
             Text("백업")
         } footer: {
             VStack(alignment: .leading) {
-                Text("모든 차량과 기록을 JSON 파일로 받습니다. 가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다.")
+                Text("모든 차량과 기록을 JSON 파일로\u{00A0}받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은\u{00A0}건너뜁니다.")
                 if let message { Text(message) }
                 FormError(message: errorMessage)
             }
@@ -80,12 +80,12 @@ struct DataTransferSection: View {
               object["vehicles"] is [Any],
               let vehicles = JSONSlice.topLevelValue("vehicles", in: data)
         else {
-            errorMessage = String(localized: "오도로그에서 내보낸 파일이 아닙니다.", bundle: .app)
+            errorMessage = String(localized: "오도로그에서 내보낸 파일이\u{00A0}아닙니다.", bundle: .app)
             return
         }
         let body = Data("{\"vehicles\":".utf8) + vehicles + Data("}".utf8)
         guard body.count <= APIClient.maxBodyBytes else {
-            errorMessage = String(localized: "파일이 너무 큽니다. 10MB까지 가져올 수 있습니다.", bundle: .app)
+            errorMessage = String(localized: "파일이 너무 큽니다.\n10MB까지 가져올 수\u{00A0}있습니다.", bundle: .app)
             return
         }
 
@@ -94,7 +94,7 @@ struct DataTransferSection: View {
             defer { importing = false }
             do throws(APIError) {
                 let r = try await AccountAPI.restore(vehicles: body)
-                message = String(localized: "차량 \(f.count(r.addedVehicles))대, 정비 \(f.count(r.addedMaintenanceRecords))건, 주유 \(f.count(r.addedFuelRecords))건을 더했습니다. 이미 있던 기록 \(f.count(r.skippedRecords))건은 건너뛰었습니다.", bundle: .app)
+                message = String(localized: "차량 \(f.count(r.addedVehicles))대, 정비 \(f.count(r.addedMaintenanceRecords))건, 주유 \(f.count(r.addedFuelRecords))건을\u{00A0}더했습니다.\n이미 있던 기록 \(f.count(r.skippedRecords))건은\u{00A0}건너뛰었습니다.", bundle: .app)
             } catch {
                 errorMessage = error.displayMessage
             }

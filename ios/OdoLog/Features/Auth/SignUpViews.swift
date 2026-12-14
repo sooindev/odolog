@@ -11,9 +11,9 @@ struct SignUpView: View {
         OdoForm {
             if sent {
                 Section {
-                    Label("\(email.trimmed) 로 가입 링크를 보냈습니다. 메일의 링크를 열어 비밀번호와 닉네임을 정하면 가입이 끝납니다.", systemImage: "envelope.badge")
+                    Label("\(email.trimmed) 로 가입 링크를\u{00A0}보냈습니다.\n메일의 링크를 열어 비밀번호와 닉네임을 정하면 가입이\u{00A0}끝납니다.", systemImage: "envelope.badge")
                 } footer: {
-                    Text("메일이 오지 않으면 스팸함을 확인하거나 잠시 뒤 다시 요청해 주세요.")
+                    Text("메일이 오지 않으면 스팸함을 확인하거나 잠시 뒤 다시 요청해\u{00A0}주세요.")
                 }
             }
 

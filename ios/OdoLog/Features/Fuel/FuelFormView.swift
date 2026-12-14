@@ -38,7 +38,7 @@ struct FuelFormView: View {
                     NumberField(title: "결제 금액", text: $cost, unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름", bundle: .app))
                     Toggle("가득 채움", isOn: $fullTank)
                 } footer: {
-                    Text("연비는 가득 채운 주유에서 다음 가득 채운 주유까지로 계산합니다. 덜 채운 양은 다음 가득 주유 구간에 합칩니다.")
+                    Text("연비는 가득 채운 주유에서 다음 가득 채운 주유까지로\u{00A0}계산합니다.\n덜 채운 양은 다음 가득 주유 구간에\u{00A0}합칩니다.")
                 }
 
                 Section("메모") {
@@ -88,7 +88,7 @@ struct FuelFormView: View {
             km = record?.odometer ?? vehicle.odometer
         } else {
             guard let value = NumberInput.parse(odometer), value >= 0 else {
-                errorMessage = String(localized: "주행거리를 숫자로 적어 주세요.", bundle: .app)
+                errorMessage = String(localized: "주행거리를 숫자로 적어\u{00A0}주세요.", bundle: .app)
                 return
             }
             km = Units.toKm(value, f.units)
@@ -103,7 +103,7 @@ struct FuelFormView: View {
             litersValue = record.liters
         } else if !liters.trimmed.isEmpty {
             guard let value = NumberInput.parse(liters), value > 0 else {
-                errorMessage = String(localized: "주유량은 0보다 큰 숫자로 적어 주세요.", bundle: .app)
+                errorMessage = String(localized: "주유량은 0보다 큰 숫자로 적어\u{00A0}주세요.", bundle: .app)
                 return
             }
             litersValue = Units.toLiters(value, f.units)
@@ -118,7 +118,7 @@ struct FuelFormView: View {
             costValue = record.totalCost
         } else if !cost.trimmed.isEmpty {
             guard let value = NumberInput.parse(cost), value > 0 else {
-                errorMessage = String(localized: "금액은 0보다 큰 숫자로 적어 주세요.", bundle: .app)
+                errorMessage = String(localized: "금액은 0보다 큰 숫자로 적어\u{00A0}주세요.", bundle: .app)
                 return
             }
             costValue = Money.toMinor(value, currency)
@@ -233,7 +233,7 @@ struct FuelRow: View {
             break
         }
         if record.dateBeforePrevious {
-            list.append(String(localized: "주행거리는 아래 기록보다 큰데 날짜가 더 이릅니다. 날짜나 주행거리를 확인해 주세요.", bundle: .app))
+            list.append(String(localized: "주행거리는 아래 기록보다 큰데 날짜가 더\u{00A0}이릅니다.\n날짜나 주행거리를 확인해\u{00A0}주세요.", bundle: .app))
         }
         return list
     }

@@ -88,14 +88,14 @@ struct VehicleDetailView: View {
         .confirmationDialog("이 차량을 삭제할까요?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("차량 삭제", role: .destructive, action: deleteVehicle)
         } message: {
-            Text("이 차량과 정비 이력, 주유 기록이 모두 삭제됩니다. 먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다.")
+            Text("이 차량과 정비 이력, 주유 기록이 모두\u{00A0}삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수\u{00A0}있습니다.")
         }
         .confirmationDialog(deleteTitle, isPresented: .constant(pendingDelete != nil), titleVisibility: .visible, presenting: pendingDelete) { target in
             Button("삭제", role: .destructive) { deleteRecord(target) }
             Button("취소", role: .cancel) { pendingDelete = nil }
         } message: { target in
             if case .fuel = target {
-                Text("지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게 나옵니다.")
+                Text("지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게\u{00A0}나옵니다.")
             }
         }
         .alert("처리하지 못했습니다", isPresented: .constant(actionError != nil)) {
@@ -106,8 +106,8 @@ struct VehicleDetailView: View {
     }
 
     private var deleteTitle: String {
-        if case .fuel = pendingDelete { return String(localized: "이 주유 기록을 삭제할까요?", bundle: .app) }
-        return String(localized: "이 정비 이력을 삭제할까요?", bundle: .app)
+        if case .fuel = pendingDelete { return String(localized: "이 주유 기록을\u{00A0}삭제할까요?", bundle: .app) }
+        return String(localized: "이 정비 이력을\u{00A0}삭제할까요?", bundle: .app)
     }
 
     @ViewBuilder
@@ -128,7 +128,7 @@ struct VehicleDetailView: View {
                     GroupHeading(
                         symbol: "sparkles",
                         title: "자동 계산",
-                        hint: "아래에 적은 정비·주유 기록으로 계산합니다. 적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다."
+                        hint: "아래에 적은 정비·주유 기록으로\u{00A0}계산합니다.\n적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수\u{00A0}있습니다."
                     )
                     NextServiceCard(services: detail.nextServices) { sheet = .interval($0) }
                     FuelSummaryCard(vehicleId: vehicleId, summary: detail.fuel) { Task { await reload() } }
@@ -138,7 +138,7 @@ struct VehicleDetailView: View {
                     GroupHeading(
                         symbol: "wrench.adjustable",
                         title: "내 기록",
-                        hint: "정비 이력과 주유 기록은 직접 적습니다. 적을수록 위의 계산이 정확해집니다."
+                        hint: "정비 이력과 주유 기록은 직접\u{00A0}적습니다.\n적을수록 위의 계산이\u{00A0}정확해집니다."
                     )
                     maintenanceCard(detail, vehicle: vehicle)
                     fuelCard(detail, vehicle: vehicle)
@@ -148,7 +148,7 @@ struct VehicleDetailView: View {
                     Button("차량 삭제", role: .destructive) { confirmDelete = true }
                         .buttonStyle(.ghost(.small, role: .destructive))
                         .padding(.leading, -14)
-                    Text("삭제하면 정비 이력과 주유 기록도 함께 사라집니다.")
+                    Text("삭제하면 정비 이력과 주유 기록도 함께\u{00A0}사라집니다.")
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
                 }
@@ -158,7 +158,7 @@ struct VehicleDetailView: View {
 
     /// 맨 위 버튼 둘. 화면에서 채운 버튼은 정비 하나뿐
     private var quickRecord: some View {
-        Card(title: "새 기록 적기", description: "정비를 받았거나 주유했다면 여기서 바로 적습니다.") {
+        Card(title: "새 기록 적기", description: "정비를 받았거나 주유했다면 여기서 바로\u{00A0}적습니다.") {
             HStack(spacing: 10) {
                 Button { sheet = .newMaintenance } label: {
                     Label("정비 기록하기", systemImage: "wrench.and.screwdriver")
@@ -181,7 +181,7 @@ struct VehicleDetailView: View {
                     .buttonStyle(.glass(.small))
             }
             if detail.maintenance.items.isEmpty {
-                Text("아직 등록된 정비 이력이 없습니다.")
+                Text("아직 등록된 정비 이력이\u{00A0}없습니다.")
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
             } else {
@@ -211,7 +211,7 @@ struct VehicleDetailView: View {
                     .buttonStyle(.glass(.small))
             }
             if detail.fuelRecords.items.isEmpty {
-                Text("아직 주유 기록이 없습니다. 두 번째 기록부터 연비가 계산됩니다.")
+                Text("아직 주유 기록이\u{00A0}없습니다.\n두 번째 기록부터 연비가\u{00A0}계산됩니다.")
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
             } else {

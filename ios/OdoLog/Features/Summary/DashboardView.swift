@@ -41,12 +41,12 @@ struct DashboardView: View {
 
     private var empty: some View {
         Screen(eyebrow: String(localized: "차고", bundle: .app), title: String(localized: "내 차고", bundle: .app),
-             description: String(localized: "차량을 등록하면 여기에 통계가 모입니다.", bundle: .app)) {
+             description: String(localized: "차량을 등록하면 여기에 통계가\u{00A0}모입니다.", bundle: .app)) {
             Card {
                 EmptyState(
                     symbol: "car",
                     title: String(localized: "아직 등록된 차량이 없습니다", bundle: .app),
-                    message: String(localized: "새 차가 아니어도 됩니다. 지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에 쌓입니다.", bundle: .app)
+                    message: String(localized: "새 차가 아니어도\u{00A0}됩니다.\n지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에\u{00A0}쌓입니다.", bundle: .app)
                 ) {
                     Button("첫 차량 등록하기") { registering = true }
                         .buttonStyle(.primary)
@@ -59,7 +59,7 @@ struct DashboardView: View {
         Screen(
             eyebrow: String(localized: "개요", bundle: .app),
             title: String(localized: "\(nickname)님의 차고", bundle: .app),
-            description: String(localized: "차량과 정비·주유 기록, 들어간 유지비를 한눈에 봅니다.", bundle: .app)
+            description: String(localized: "차량과 정비·주유 기록, 들어간 유지비를 한눈에\u{00A0}봅니다.", bundle: .app)
         ) {
             // 한 대면 그 차로, 여러 대면 목록으로
             Button(s.vehicles.count == 1 ? "기록하러 가기" : "내 차량") {
@@ -77,7 +77,7 @@ struct DashboardView: View {
                 StatTiles(summary: s)
                 // 통화가 다른 기록은 더할 수 없어 뺌. 말없이 빼지 않음
                 if s.otherCurrencyRecordCount > 0 {
-                    Text("통화가 \(s.currency) 가 아닌 기록 \(f.count(s.otherCurrencyRecordCount))건은 금액 합계와 차트에서 뺐습니다.")
+                    Text("통화가 \(s.currency) 가 아닌 기록 \(f.count(s.otherCurrencyRecordCount))건은 금액 합계와 차트에서\u{00A0}뺐습니다.")
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
                 }
@@ -104,10 +104,10 @@ private struct UpcomingCard: View {
     }
 
     var body: some View {
-        Card(title: "다가오는 정비", description: "모든 차량에서 급한 것부터 보여 줍니다. 권장 주기와 마지막 정비로 계산합니다.") {
+        Card(title: "다가오는 정비", description: "모든 차량에서 급한 것부터 보여\u{00A0}줍니다.\n권장 주기와 마지막 정비로\u{00A0}계산합니다.") {
             if summary.upcoming.isEmpty {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다. 언제 했는지만 알아도 됩니다.")
+                    Text("정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려\u{00A0}드립니다.\n언제 했는지만 알아도\u{00A0}됩니다.")
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
                     if let first = summary.vehicles.first {
@@ -126,7 +126,7 @@ private struct UpcomingCard: View {
                         .buttonStyle(.row)
                     }
                     if summary.upcomingTotal > summary.upcoming.count {
-                        Text("그 밖의 \(f.count(summary.upcomingTotal - summary.upcoming.count))건은 차량 화면의 다음 정비 시점에 있습니다.")
+                        Text("그 밖의 \(f.count(summary.upcomingTotal - summary.upcoming.count))건은 차량 화면의 다음 정비 시점에\u{00A0}있습니다.")
                             .type(.caption)
                             .foregroundStyle(Odo.muted)
                             .padding(.top, 6)
@@ -136,7 +136,7 @@ private struct UpcomingCard: View {
             if !unrecorded.isEmpty && !summary.upcoming.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Hairline()
-                    Text("정비 기록이 아직 없는 차 \(f.count(unrecorded.count))대 — 기록하면 여기에 함께 나옵니다.")
+                    Text("정비 기록이 아직 없는 차 \(f.count(unrecorded.count))대 — 기록하면 여기에 함께\u{00A0}나옵니다.")
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -175,7 +175,7 @@ private struct UpcomingRow: View {
                     .type(.caption)
                     .fontWeight(item.overdue ? .medium : .regular)
                     .foregroundStyle(item.overdue ? Odo.strong : Odo.foreground)
-                Text("\(item.vehicleName) · \(item.nextText(f))")
+                Text("\(item.vehicleName.unbroken) · \(item.nextText(f))")
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -232,11 +232,11 @@ private struct StatTiles: View {
             StatTile(label: String(localized: "기록", bundle: .app), value: f.count(s.recordCount), unit: String(localized: "건", bundle: .app))
             StatTile(
                 label: String(localized: "유지비", bundle: .app), value: cost.value, unit: cost.unit,
-                // 정비·주유 덩어리째 줄바꿈. "주유" 와 금액이 갈리지 않게
+                // 정비·주유 한 줄씩. "·" 뒤에서 어중간하게 갈리지 않게
                 note: [
                     String(localized: "정비 \(f.moneyParts(s.maintenanceCost, currency: s.currency).value)", bundle: .app),
                     String(localized: "주유 \(f.moneyParts(s.fuelCost, currency: s.currency).value)", bundle: .app),
-                ].joinedUnbroken()
+                ].map(\.unbroken).joined(separator: "\n")
             )
         }
     }
@@ -257,7 +257,7 @@ private struct MonthlyCostCard: View {
         let ceiling = niceMax(Money.fromMinor(peak, currency))
         let peakIndex = peak > 0 ? monthly.firstIndex { $0.cost == peak } : nil
 
-        Card(title: "지난 12개월 유지비", description: "달마다 들어간 정비비와 유류비의 합입니다.") {
+        Card(title: "지난 12개월 유지비", description: "달마다 들어간 정비비와 유류비의\u{00A0}합입니다.") {
             VStack(alignment: .leading, spacing: 28) {
                 // 히어로 숫자. 맞출 상대가 없어 고정폭 숫자 미사용
                 HeroNumber(value: Double(total), text: hero.value, unit: hero.unit, size: 48)
@@ -365,12 +365,12 @@ private struct TypeCostCard: View {
 
     var body: some View {
         let largest = max(byType.map(\.cost).max() ?? 1, 1)
-        Card(title: "정비 종류별 비용", description: "전체 기간 합계입니다. 유류비는 포함하지 않습니다.") {
+        Card(title: "정비 종류별 비용", description: "전체 기간 합계입니다.\n유류비는 포함하지 않습니다.") {
             if byType.isEmpty {
                 // 기록은 있는데 비었으면 전부 다른 통화. 없다고 말하면 거짓
                 Text(hasRecords
-                     ? String(localized: "통화가 \(currency) 인 정비 비용이 없습니다. 다른 통화로 적은 정비는 더하지 않습니다.", bundle: .app)
-                     : String(localized: "아직 등록된 정비 이력이 없습니다.", bundle: .app))
+                     ? String(localized: "통화가 \(currency) 인 정비 비용이\u{00A0}없습니다.\n다른 통화로 적은 정비는 더하지\u{00A0}않습니다.", bundle: .app)
+                     : String(localized: "아직 등록된 정비 이력이\u{00A0}없습니다.", bundle: .app))
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
             } else {
@@ -397,7 +397,7 @@ private struct TypeCostCard: View {
                         .accessibilityElement(children: .combine)
                     }
                     if byType.allSatisfy({ $0.pricedCount == 0 }) {
-                        Text("정비 기록에 비용을 적으면 여기서 종류별로 더해 보여 드립니다.")
+                        Text("정비 기록에 비용을 적으면 여기서 종류별로 더해 보여\u{00A0}드립니다.")
                             .type(.caption)
                             .foregroundStyle(Odo.muted)
                     }
@@ -425,7 +425,7 @@ private struct RecentCard: View {
     var body: some View {
         Card(title: "최근 활동") {
             if recent.isEmpty {
-                Text("아직 등록된 기록이 없습니다.")
+                Text("아직 등록된 기록이\u{00A0}없습니다.")
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
             } else {
@@ -520,29 +520,37 @@ private struct VehicleBreakdownCard: View {
                         }
                     }
                 }
+                // 번호판·건수 한 줄, 마지막 정비 한 줄
                 Text(caption(line))
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
-                    .lineLimit(2)
+                    .lineLimit(1)
+                Text(line.lastServiceDate.map { String(localized: "마지막 정비 \(f.date($0))", bundle: .app) } ?? String(localized: "정비 이력 없음", bundle: .app))
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                    .lineLimit(1)
             }
+            .monospacedDigit()
             Spacer(minLength: 8)
+            // 숫자 둘은 오른쪽에. 주행거리 아래 평균 연비
             VStack(alignment: .trailing, spacing: 3) {
                 Text(f.distance(line.odometer))
                     .type(.body)
                     .foregroundStyle(Odo.strong)
-                Text(line.lastServiceDate.map { String(localized: "마지막 정비 \(f.date($0))", bundle: .app) } ?? String(localized: "정비 이력 없음", bundle: .app))
-                    .type(.caption)
-                    .foregroundStyle(Odo.muted)
+                if let efficiency = line.averageEfficiency {
+                    Text(f.efficiency(efficiency))
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                }
             }
             .monospacedDigit()
+            .fixedSize()
         }
         .accessibilityElement(children: .combine)
     }
 
-    /// 번호판 · 정비 n건 · 평균 연비(없으면 자리 자체를 비움). 덩어리째 줄바꿈(16.2 와 km/L 이 갈리지 않게)
+    /// 번호판 · 정비 n건
     private func caption(_ line: HomeSummary.VehicleLine) -> String {
-        var parts = [line.plateNumber, String(localized: "정비 \(f.count(line.maintenanceCount))건", bundle: .app)]
-        if let efficiency = line.averageEfficiency { parts.append(f.efficiency(efficiency)) }
-        return parts.joinedUnbroken()
+        [line.plateNumber, String(localized: "정비 \(f.count(line.maintenanceCount))건", bundle: .app)].joinedUnbroken()
     }
 }

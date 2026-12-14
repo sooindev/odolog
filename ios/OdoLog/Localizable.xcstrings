@@ -142,7 +142,7 @@
         }
       }
     },
-    "%@ 값을 다시 확인해 주세요.": {
+    "%@ 값을 다시 확인해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -159,7 +159,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 값을 다시 확인해 주세요."
+            "value": "%@ 값을 다시 확인해 주세요."
           }
         },
         "zh-Hans": {
@@ -170,12 +170,12 @@
         }
       }
     },
-    "%@ 값의 형식이 올바르지 않습니다.": {
+    "%@ 값의 형식이 올바르지 않습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ isn’t in a valid format."
+            "value": "%@ isn’t in a valid format."
           }
         },
         "ja": {
@@ -187,7 +187,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 값의 형식이 올바르지 않습니다."
+            "value": "%@ 값의 형식이 올바르지 않습니다."
           }
         },
         "zh-Hans": {
@@ -198,7 +198,7 @@
         }
       }
     },
-    "%@ 값이 올바르지 않습니다.": {
+    "%@ 값이 올바르지 않습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -215,7 +215,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 값이 올바르지 않습니다."
+            "value": "%@ 값이 올바르지 않습니다."
           }
         },
         "zh-Hans": {
@@ -254,30 +254,30 @@
         }
       }
     },
-    "%@ 로 가입 링크를 보냈습니다. 메일의 링크를 열어 비밀번호와 닉네임을 정하면 가입이 끝납니다.": {
+    "%@ 로 가입 링크를 보냈습니다.\n메일의 링크를 열어 비밀번호와 닉네임을 정하면 가입이 끝납니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We sent a sign-up link to %@. Open it to choose a password and nickname, and you’re done."
+            "value": "We sent a sign-up link to %@.\nOpen it to choose a password and nickname, and you’re done."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ に登録用リンクを送りました。メールのリンクを開いてパスワードとニックネームを決めると登録が完了します。"
+            "value": "%@ に登録用リンクを送りました。\nメールのリンクを開いてパスワードとニックネームを決めると登録が完了します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 로 가입 링크를 보냈습니다. 메일의 링크를 열어 비밀번호와 닉네임을 정하면 가입이 끝납니다."
+            "value": "%@ 로 가입 링크를 보냈습니다.\n메일의 링크를 열어 비밀번호와 닉네임을 정하면 가입이 끝납니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已向 %@ 发送注册链接。打开邮件中的链接设置密码和昵称即可完成注册。"
+            "value": "已向 %@ 发送注册链接。\n打开邮件中的链接设置密码和昵称即可完成注册。"
           }
         }
       }
@@ -814,30 +814,30 @@
         }
       }
     },
-    "가입 링크가 만료되었거나 이미 사용되었습니다. 다시 가입해 주세요.": {
+    "가입 링크가 만료되었거나 이미 사용되었습니다.\n다시 가입해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This sign-up link has expired or was already used. Please sign up again."
+            "value": "This sign-up link has expired or was already used.\nPlease sign up again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "登録リンクの有効期限が切れているか、すでに使われています。もう一度登録してください。"
+            "value": "登録リンクの有効期限が切れているか、すでに使われています。\nもう一度登録してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "가입 링크가 만료되었거나 이미 사용되었습니다. 다시 가입해 주세요."
+            "value": "가입 링크가 만료되었거나 이미 사용되었습니다.\n다시 가입해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "注册链接已过期或已被使用。请重新注册。"
+            "value": "注册链接已过期或已被使用。\n请重新注册。"
           }
         }
       }
@@ -898,30 +898,30 @@
         }
       }
     },
-    "가입된 주소라면 비밀번호 재설정 링크를 보냈습니다. 링크는 30분 동안 쓸 수 있습니다.": {
+    "가입된 주소라면 비밀번호 재설정 링크를 보냈습니다.\n링크는 30분 동안 쓸 수 있습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If this address is registered, we sent a password reset link. It works for 30 minutes."
+            "value": "If this address is registered, we sent a password reset link.\nIt works for 30 minutes."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "登録済みのアドレスなら、パスワード再設定リンクを送りました。リンクは30分間有効です。"
+            "value": "登録済みのアドレスなら、パスワード再設定リンクを送りました。\nリンクは30分間有効です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "가입된 주소라면 비밀번호 재설정 링크를 보냈습니다. 링크는 30분 동안 쓸 수 있습니다."
+            "value": "가입된 주소라면 비밀번호 재설정 링크를 보냈습니다.\n링크는 30분 동안 쓸 수 있습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "如果该地址已注册，我们已发送重置密码链接。链接 30 分钟内有效。"
+            "value": "如果该地址已注册，我们已发送重置密码链接。\n链接 30 分钟内有效。"
           }
         }
       }
@@ -1038,12 +1038,12 @@
         }
       }
     },
-    "거리 주기가 너무 깁니다.": {
+    "거리 주기가 너무 깁니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The distance interval is too long."
+            "value": "The distance interval is too long."
           }
         },
         "ja": {
@@ -1055,7 +1055,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "거리 주기가 너무 깁니다."
+            "value": "거리 주기가 너무 깁니다."
           }
         },
         "zh-Hans": {
@@ -1066,12 +1066,12 @@
         }
       }
     },
-    "거리를 숫자로 적어 주세요.": {
+    "거리를 숫자로 적어 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter the distance as a number."
+            "value": "Enter the distance as a number."
           }
         },
         "ja": {
@@ -1083,7 +1083,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "거리를 숫자로 적어 주세요."
+            "value": "거리를 숫자로 적어 주세요."
           }
         },
         "zh-Hans": {
@@ -1206,30 +1206,30 @@
         }
       }
     },
-    "계산할 수 없는 구간 %@곳을 평균에서 뺐습니다. 목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 주유량을 확인해 주세요.": {
+    "계산할 수 없는 구간 %@곳을 평균에서 뺐습니다.\n목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 주유량을 확인해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Left out %@ stretches that can’t be right. Check the odometer or fuel amount on records marked “Check this”."
+            "value": "Left out %@ stretches that can’t be right.\nCheck the odometer or fuel amount on records marked “Check this”."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "計算できない区間%@か所を平均から外しました。一覧で「要確認」が付いた記録の走行距離や給油量を確認してください。"
+            "value": "計算できない区間%@か所を平均から外しました。\n一覧で「要確認」が付いた記録の走行距離や給油量を確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계산할 수 없는 구간 %@곳을 평균에서 뺐습니다. 목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 주유량을 확인해 주세요."
+            "value": "계산할 수 없는 구간 %@곳을 평균에서 뺐습니다.\n목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 주유량을 확인해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已从平均值中排除 %@ 个无法计算的区间。请检查列表中标有\"需确认\"的记录的里程或加油量。"
+            "value": "已从平均值中排除 %@ 个无法计算的区间。\n请检查列表中标有\"需确认\"的记录的里程或加油量。"
           }
         }
       }
@@ -1262,30 +1262,30 @@
         }
       }
     },
-    "계정과 모든 차량·정비·주유 기록이 지워지고 되돌릴 수 없습니다. 남겨 두려면 먼저 내보내기를 하세요.": {
+    "계정과 모든 차량·정비·주유 기록이 지워지고 되돌릴 수 없습니다.\n남겨 두려면 먼저 내보내기를 하세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your account and every vehicle, service and fill-up record will be deleted for good. Export first if you want to keep them."
+            "value": "Your account and every vehicle, service and fill-up record will be deleted for good.\nExport first if you want to keep them."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アカウントとすべての車両・整備・給油記録が削除され、元に戻せません。残すには先にエクスポートしてください。"
+            "value": "アカウントとすべての車両・整備・給油記録が削除され、元に戻せません。\n残すには先にエクスポートしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계정과 모든 차량·정비·주유 기록이 지워지고 되돌릴 수 없습니다. 남겨 두려면 먼저 내보내기를 하세요."
+            "value": "계정과 모든 차량·정비·주유 기록이 지워지고 되돌릴 수 없습니다.\n남겨 두려면 먼저 내보내기를 하세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "账户以及所有车辆、保养和加油记录都将被删除且无法恢复。如需保留，请先导出。"
+            "value": "账户以及所有车辆、保养和加油记录都将被删除且无法恢复。\n如需保留，请先导出。"
           }
         }
       }
@@ -1407,7 +1407,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You don’t have access to that."
+            "value": "You don’t have access to that."
           }
         },
         "ja": {
@@ -1430,12 +1430,12 @@
         }
       }
     },
-    "그 밖의 %@건은 차량 화면의 다음 정비 시점에 있습니다.": {
+    "그 밖의 %@건은 차량 화면의 다음 정비 시점에 있습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ more are on each vehicle’s Next service card."
+            "value": "%@ more are on each vehicle’s Next service card."
           }
         },
         "ja": {
@@ -1447,7 +1447,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그 밖의 %@건은 차량 화면의 다음 정비 시점에 있습니다."
+            "value": "그 밖의 %@건은 차량 화면의 다음 정비 시점에 있습니다."
           }
         },
         "zh-Hans": {
@@ -1570,12 +1570,12 @@
         }
       }
     },
-    "금액은 0보다 큰 숫자로 적어 주세요.": {
+    "금액은 0보다 큰 숫자로 적어 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter an amount greater than 0."
+            "value": "Enter an amount greater than 0."
           }
         },
         "ja": {
@@ -1587,7 +1587,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "금액은 0보다 큰 숫자로 적어 주세요."
+            "value": "금액은 0보다 큰 숫자로 적어 주세요."
           }
         },
         "zh-Hans": {
@@ -1603,7 +1603,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The amount is too large."
+            "value": "The amount is too large."
           }
         },
         "ja": {
@@ -1654,12 +1654,12 @@
         }
       }
     },
-    "기간 주기가 너무 깁니다.": {
+    "기간 주기가 너무 깁니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The time interval is too long."
+            "value": "The time interval is too long."
           }
         },
         "ja": {
@@ -1671,7 +1671,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기간 주기가 너무 깁니다."
+            "value": "기간 주기가 너무 깁니다."
           }
         },
         "zh-Hans": {
@@ -1682,12 +1682,12 @@
         }
       }
     },
-    "기간을 개월 수로 적어 주세요.": {
+    "기간을 개월 수로 적어 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter the time as a number of months."
+            "value": "Enter the time as a number of months."
           }
         },
         "ja": {
@@ -1699,7 +1699,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기간을 개월 수로 적어 주세요."
+            "value": "기간을 개월 수로 적어 주세요."
           }
         },
         "zh-Hans": {
@@ -1822,12 +1822,12 @@
         }
       }
     },
-    "기록해 둔 차량을 이어서 관리합니다.": {
+    "기록해 둔 차량을 이어서 관리합니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick up where you left off with your vehicles."
+            "value": "Pick up where you left off with your vehicles."
           }
         },
         "ja": {
@@ -1839,7 +1839,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기록해 둔 차량을 이어서 관리합니다."
+            "value": "기록해 둔 차량을 이어서 관리합니다."
           }
         },
         "zh-Hans": {
@@ -1934,30 +1934,30 @@
         }
       }
     },
-    "날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에 알립니다. 주행거리로 정한 정비는 앱에서 확인하세요.": {
+    "날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에 알립니다.\n주행거리로 정한 정비는 앱에서 확인하세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You'll be notified at 9 AM a week before and on the due date of date-based services. Check mileage-based services in the app."
+            "value": "You'll be notified at 9 AM a week before and on the due date of date-based services.\nCheck mileage-based services in the app."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "日付で決まる整備は、予定日の1週間前と当日の午前9時にお知らせします。走行距離で決まる整備はアプリで確認してください。"
+            "value": "日付で決まる整備は、予定日の1週間前と当日の午前9時にお知らせします。\n走行距離で決まる整備はアプリで確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에 알립니다. 주행거리로 정한 정비는 앱에서 확인하세요."
+            "value": "날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에 알립니다.\n주행거리로 정한 정비는 앱에서 확인하세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按日期计算的保养会在到期前一周和到期当天上午9点提醒。按里程计算的保养请在应用中查看。"
+            "value": "按日期计算的保养会在到期前一周和到期当天上午9点提醒。\n按里程计算的保养请在应用中查看。"
           }
         }
       }
@@ -2214,30 +2214,30 @@
         }
       }
     },
-    "다른 곳에서 먼저 바뀌었습니다. 새로고침 후 다시 시도해 주세요.": {
+    "다른 곳에서 먼저 바뀌었습니다.\n새로고침 후 다시 시도해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This was changed somewhere else first. Refresh and try again."
+            "value": "This was changed somewhere else first.\nRefresh and try again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "別の場所で先に変更されました。再読み込みしてから、もう一度お試しください。"
+            "value": "別の場所で先に変更されました。\n再読み込みしてから、もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다른 곳에서 먼저 바뀌었습니다. 새로고침 후 다시 시도해 주세요."
+            "value": "다른 곳에서 먼저 바뀌었습니다.\n새로고침 후 다시 시도해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已在其他地方先被修改。请刷新后重试。"
+            "value": "已在其他地方先被修改。\n请刷新后重试。"
           }
         }
       }
@@ -2466,12 +2466,12 @@
         }
       }
     },
-    "달마다 들어간 정비비와 유류비의 합입니다.": {
+    "달마다 들어간 정비비와 유류비의 합입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Service and fuel spending per month."
+            "value": "Service and fuel spending per month."
           }
         },
         "ja": {
@@ -2483,7 +2483,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "달마다 들어간 정비비와 유류비의 합입니다."
+            "value": "달마다 들어간 정비비와 유류비의 합입니다."
           }
         },
         "zh-Hans": {
@@ -2550,12 +2550,12 @@
         }
       }
     },
-    "두 번째 기록부터 연비가 계산됩니다.": {
+    "두 번째 기록부터 연비가 계산됩니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuel economy starts with the second fill-up."
+            "value": "Fuel economy starts with the second fill-up."
           }
         },
         "ja": {
@@ -2567,7 +2567,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "두 번째 기록부터 연비가 계산됩니다."
+            "value": "두 번째 기록부터 연비가 계산됩니다."
           }
         },
         "zh-Hans": {
@@ -2583,7 +2583,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The passwords don’t match."
+            "value": "The passwords don’t match."
           }
         },
         "ja": {
@@ -2662,12 +2662,12 @@
         }
       }
     },
-    "라이트·다크 중 하나를 고르거나, 기기 설정을 그대로 따를 수 있습니다.": {
+    "라이트·다크 중 하나를 고르거나, 기기 설정을 그대로 따를 수 있습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick light or dark, or follow your device."
+            "value": "Pick light or dark, or follow your device."
           }
         },
         "ja": {
@@ -2679,7 +2679,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "라이트·다크 중 하나를 고르거나, 기기 설정을 그대로 따를 수 있습니다."
+            "value": "라이트·다크 중 하나를 고르거나, 기기 설정을 그대로 따를 수 있습니다."
           }
         },
         "zh-Hans": {
@@ -2746,30 +2746,30 @@
         }
       }
     },
-    "로그인 시도가 너무 많습니다. %lld분 후 다시 시도해 주세요.": {
+    "로그인 시도가 너무 많습니다.\n%lld분 후 다시 시도해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Too many sign-in attempts. Try again in %lld min."
+            "value": "Too many sign-in attempts.\nTry again in %lld min."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ログインの試行が多すぎます。%lld分後にもう一度お試しください。"
+            "value": "ログインの試行が多すぎます。\n%lld分後にもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "로그인 시도가 너무 많습니다. %lld분 후 다시 시도해 주세요."
+            "value": "로그인 시도가 너무 많습니다.\n%lld분 후 다시 시도해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "登录尝试次数过多。请在 %lld 分钟后重试。"
+            "value": "登录尝试次数过多。\n请在 %lld 分钟后重试。"
           }
         }
       }
@@ -2802,30 +2802,30 @@
         }
       }
     },
-    "로그인이 끝났습니다. 다른 곳에서 비밀번호를 바꿨거나 오래 쓰지 않으면 이렇게 됩니다. 다시 로그인해 주세요.": {
+    "로그인이 끝났습니다.\n다른 곳에서 비밀번호를 바꿨거나 오래 쓰지 않으면 이렇게 됩니다.\n다시 로그인해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You’ve been logged out — your password was changed elsewhere, or the session expired. Please log in again."
+            "value": "You’ve been logged out — your password was changed elsewhere, or the session expired.\nPlease log in again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ログインが終了しました。別の場所でパスワードを変更したか、長い間使わなかった場合にこうなります。もう一度ログインしてください。"
+            "value": "ログインが終了しました。\n別の場所でパスワードを変更したか、長い間使わなかった場合にこうなります。\nもう一度ログインしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "로그인이 끝났습니다. 다른 곳에서 비밀번호를 바꿨거나 오래 쓰지 않으면 이렇게 됩니다. 다시 로그인해 주세요."
+            "value": "로그인이 끝났습니다.\n다른 곳에서 비밀번호를 바꿨거나 오래 쓰지 않으면 이렇게 됩니다.\n다시 로그인해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "登录已结束。在其他地方更改了密码或长时间未使用时会出现这种情况。请重新登录。"
+            "value": "登录已结束。\n在其他地方更改了密码或长时间未使用时会出现这种情况。\n请重新登录。"
           }
         }
       }
@@ -2858,30 +2858,30 @@
         }
       }
     },
-    "링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요.": {
+    "링크가 만료되었거나 이미 사용되었습니다.\n다시 요청해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This link has expired or was already used. Please request a new one."
+            "value": "This link has expired or was already used.\nPlease request a new one."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リンクの有効期限が切れているか、すでに使われています。もう一度リクエストしてください。"
+            "value": "リンクの有効期限が切れているか、すでに使われています。\nもう一度リクエストしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요."
+            "value": "링크가 만료되었거나 이미 사용되었습니다.\n다시 요청해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "链接已过期或已被使用。请重新申请。"
+            "value": "链接已过期或已被使用。\n请重新申请。"
           }
         }
       }
@@ -2947,7 +2947,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When your last service was,\nand when the next one is."
+            "value": "When your last service was,\nand when the next one is."
           }
         },
         "ja": {
@@ -2998,12 +2998,12 @@
         }
       }
     },
-    "메일이 오지 않으면 스팸함을 확인하거나 잠시 뒤 다시 요청해 주세요.": {
+    "메일이 오지 않으면 스팸함을 확인하거나 잠시 뒤 다시 요청해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No email? Check your spam folder or ask again in a moment."
+            "value": "No email? Check your spam folder or ask again in a moment."
           }
         },
         "ja": {
@@ -3015,7 +3015,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "메일이 오지 않으면 스팸함을 확인하거나 잠시 뒤 다시 요청해 주세요."
+            "value": "메일이 오지 않으면 스팸함을 확인하거나 잠시 뒤 다시 요청해 주세요."
           }
         },
         "zh-Hans": {
@@ -3082,86 +3082,86 @@
         }
       }
     },
-    "모든 차량과 기록을 JSON 파일로 받습니다. 가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다.": {
+    "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Download every vehicle and record as a JSON file. Importing only adds records to your account and skips ones you already have."
+            "value": "Download every vehicle and record as a JSON file.\nImporting only adds records to your account and skips ones you already have."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべての車両と記録をJSONファイルで受け取ります。インポートは記録を追加するだけで、既にある記録はスキップします。"
+            "value": "すべての車両と記録をJSONファイルで受け取ります。\nインポートは記録を追加するだけで、既にある記録はスキップします。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모든 차량과 기록을 JSON 파일로 받습니다. 가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다."
+            "value": "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将所有车辆和记录下载为 JSON 文件。导入只会向账户添加记录，已有的记录会被跳过。"
+            "value": "将所有车辆和记录下载为 JSON 文件。\n导入只会向账户添加记录，已有的记录会被跳过。"
           }
         }
       }
     },
-    "모든 차량에서 급한 것부터 보여 줍니다. 권장 주기와 마지막 정비로 계산합니다.": {
+    "모든 차량에서 급한 것부터 보여 줍니다.\n권장 주기와 마지막 정비로 계산합니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Across all your vehicles, most urgent first. Based on recommended intervals and your last service."
+            "value": "Across all your vehicles, most urgent first.\nBased on recommended intervals and your last service."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべての車両から急ぐものを先に表示します。推奨周期と最後の整備から計算します。"
+            "value": "すべての車両から急ぐものを先に表示します。\n推奨周期と最後の整備から計算します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모든 차량에서 급한 것부터 보여 줍니다. 권장 주기와 마지막 정비로 계산합니다."
+            "value": "모든 차량에서 급한 것부터 보여 줍니다.\n권장 주기와 마지막 정비로 계산합니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在所有车辆中按紧急程度排列。根据建议周期和上次保养计算。"
+            "value": "在所有车辆中按紧急程度排列。\n根据建议周期和上次保养计算。"
           }
         }
       }
     },
-    "모르면 비워 두세요. 주행거리가 없으면 다음 정비는 날짜로만 계산합니다.": {
+    "모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만 계산합니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leave it blank if you don’t know. Without it, the next service is worked out by date only."
+            "value": "Leave it blank if you don’t know.\nWithout it, the next service is worked out by date only."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "分からなければ空欄のままで。走行距離がなければ次回整備は日付だけで計算します。"
+            "value": "分からなければ空欄のままで。\n走行距離がなければ次回整備は日付だけで計算します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모르면 비워 두세요. 주행거리가 없으면 다음 정비는 날짜로만 계산합니다."
+            "value": "모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만 계산합니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "不知道可以留空。没有里程时，下次保养只按日期计算。"
+            "value": "不知道可以留空。\n没有里程时，下次保养只按日期计算。"
           }
         }
       }
@@ -3222,12 +3222,12 @@
         }
       }
     },
-    "바꾸면 이 기기를 뺀 다른 기기에서는 로그아웃됩니다.": {
+    "바꾸면 이 기기를 뺀 다른 기기에서는 로그아웃됩니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Other devices will be signed out; this one stays signed in."
+            "value": "Other devices will be signed out; this one stays signed in."
           }
         },
         "ja": {
@@ -3239,7 +3239,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "바꾸면 이 기기를 뺀 다른 기기에서는 로그아웃됩니다."
+            "value": "바꾸면 이 기기를 뺀 다른 기기에서는 로그아웃됩니다."
           }
         },
         "zh-Hans": {
@@ -3306,30 +3306,30 @@
         }
       }
     },
-    "보낸 내용이 너무 큽니다. 파일 크기를 확인해 주세요.": {
+    "보낸 내용이 너무 큽니다.\n파일 크기를 확인해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That’s too large to send. Check the file size."
+            "value": "That’s too large to send.\nCheck the file size."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "送信した内容が大きすぎます。ファイルサイズを確認してください。"
+            "value": "送信した内容が大きすぎます。\nファイルサイズを確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보낸 내용이 너무 큽니다. 파일 크기를 확인해 주세요."
+            "value": "보낸 내용이 너무 큽니다.\n파일 크기를 확인해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "发送的内容太大。请检查文件大小。"
+            "value": "发送的内容太大。\n请检查文件大小。"
           }
         }
       }
@@ -3586,30 +3586,30 @@
         }
       }
     },
-    "비밀번호 재설정 요청이 너무 많습니다. %lld분 후 다시 시도해 주세요.": {
+    "비밀번호 재설정 요청이 너무 많습니다.\n%lld분 후 다시 시도해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Too many reset requests. Try again in %lld min."
+            "value": "Too many reset requests.\nTry again in %lld min."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パスワード再設定の要求が多すぎます。%lld分後にもう一度お試しください。"
+            "value": "パスワード再設定の要求が多すぎます。\n%lld分後にもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "비밀번호 재설정 요청이 너무 많습니다. %lld분 후 다시 시도해 주세요."
+            "value": "비밀번호 재설정 요청이 너무 많습니다.\n%lld분 후 다시 시도해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "重置密码请求过多。请在 %lld 分钟后重试。"
+            "value": "重置密码请求过多。\n请在 %lld 分钟后重试。"
           }
         }
       }
@@ -3642,30 +3642,30 @@
         }
       }
     },
-    "비밀번호를 너무 많이 틀렸습니다. %lld분 후 다시 시도해 주세요.": {
+    "비밀번호를 너무 많이 틀렸습니다.\n%lld분 후 다시 시도해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Too many wrong passwords. Try again in %lld min."
+            "value": "Too many wrong passwords.\nTry again in %lld min."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パスワードを何度も間違えました。%lld分後にもう一度お試しください。"
+            "value": "パスワードを何度も間違えました。\n%lld分後にもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "비밀번호를 너무 많이 틀렸습니다. %lld분 후 다시 시도해 주세요."
+            "value": "비밀번호를 너무 많이 틀렸습니다.\n%lld분 후 다시 시도해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "密码错误次数过多。请在 %lld 分钟后重试。"
+            "value": "密码错误次数过多。\n请在 %lld 分钟后重试。"
           }
         }
       }
@@ -3698,30 +3698,30 @@
         }
       }
     },
-    "비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.": {
+    "비밀번호를 바꿨습니다.\n새 비밀번호로 로그인해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Password changed. Log in with your new password."
+            "value": "Password changed.\nLog in with your new password."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パスワードを変更しました。新しいパスワードでログインしてください。"
+            "value": "パスワードを変更しました。\n新しいパスワードでログインしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요."
+            "value": "비밀번호를 바꿨습니다.\n새 비밀번호로 로그인해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "密码已更改。请用新密码登录。"
+            "value": "密码已更改。\n请用新密码登录。"
           }
         }
       }
@@ -3782,12 +3782,12 @@
         }
       }
     },
-    "비용을 숫자로 적어 주세요.": {
+    "비용을 숫자로 적어 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter the cost as a number."
+            "value": "Enter the cost as a number."
           }
         },
         "ja": {
@@ -3799,7 +3799,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "비용을 숫자로 적어 주세요."
+            "value": "비용을 숫자로 적어 주세요."
           }
         },
         "zh-Hans": {
@@ -3815,7 +3815,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The cost is too large."
+            "value": "The cost is too large."
           }
         },
         "ja": {
@@ -3838,30 +3838,30 @@
         }
       }
     },
-    "비워 두면 기본 주기를 씁니다. 둘 중 먼저 닿는 쪽이 기준입니다.": {
+    "비워 두면 기본 주기를 씁니다.\n둘 중 먼저 닿는 쪽이 기준입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leave blank to use the default. Whichever comes first counts."
+            "value": "Leave blank to use the default.\nWhichever comes first counts."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "空欄なら標準の周期を使います。先に達した方が基準です。"
+            "value": "空欄なら標準の周期を使います。\n先に達した方が基準です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "비워 두면 기본 주기를 씁니다. 둘 중 먼저 닿는 쪽이 기준입니다."
+            "value": "비워 두면 기본 주기를 씁니다.\n둘 중 먼저 닿는 쪽이 기준입니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "留空则使用默认周期。以先到者为准。"
+            "value": "留空则使用默认周期。\n以先到者为准。"
           }
         }
       }
@@ -3894,12 +3894,12 @@
         }
       }
     },
-    "삭제하면 정비 이력과 주유 기록도 함께 사라집니다.": {
+    "삭제하면 정비 이력과 주유 기록도 함께 사라집니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deleting also removes its service history and fuel records."
+            "value": "Deleting also removes its service history and fuel records."
           }
         },
         "ja": {
@@ -3911,7 +3911,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "삭제하면 정비 이력과 주유 기록도 함께 사라집니다."
+            "value": "삭제하면 정비 이력과 주유 기록도 함께 사라집니다."
           }
         },
         "zh-Hans": {
@@ -4034,12 +4034,12 @@
         }
       }
     },
-    "새 비밀번호가 현재 비밀번호와 같습니다.": {
+    "새 비밀번호가 현재 비밀번호와 같습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your new password is the same as the current one."
+            "value": "Your new password is the same as the current one."
           }
         },
         "ja": {
@@ -4051,7 +4051,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "새 비밀번호가 현재 비밀번호와 같습니다."
+            "value": "새 비밀번호가 현재 비밀번호와 같습니다."
           }
         },
         "zh-Hans": {
@@ -4062,30 +4062,30 @@
         }
       }
     },
-    "새 차가 아니어도 됩니다. 지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에 쌓입니다.": {
+    "새 차가 아니어도 됩니다.\n지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에 쌓입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It doesn’t have to be a new car. Add the one you drive with its current odometer, and every fill-up and service you log builds up here."
+            "value": "It doesn’t have to be a new car.\nAdd the one you drive with its current odometer, and every fill-up and service you log builds up here."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "新車でなくても大丈夫です。今乗っている車と現在の走行距離だけ入力すれば始められ、給油・整備を記録するたびにこの画面に積み上がります。"
+            "value": "新車でなくても大丈夫です。\n今乗っている車と現在の走行距離だけ入力すれば始められ、給油・整備を記録するたびにこの画面に積み上がります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "새 차가 아니어도 됩니다. 지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에 쌓입니다."
+            "value": "새 차가 아니어도 됩니다.\n지금 타는 차와 현재 주행거리만 적으면 시작할 수 있고, 주유·정비를 적을 때마다 이 화면에 쌓입니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "不必是新车。只要填写现在开的车和当前里程就能开始，每次记录加油和保养都会累积到这个页面。"
+            "value": "不必是新车。\n只要填写现在开的车和当前里程就能开始，每次记录加油和保养都会累积到这个页面。"
           }
         }
       }
@@ -4118,58 +4118,58 @@
         }
       }
     },
-    "서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.": {
+    "서버에 연결하지 못했습니다.\n인터넷 연결을 확인하고 다시 시도해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t reach the server. Check your connection and try again."
+            "value": "Couldn’t reach the server.\nCheck your connection and try again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サーバーに接続できませんでした。インターネット接続を確認して、もう一度お試しください。"
+            "value": "サーバーに接続できませんでした。\nインターネット接続を確認して、もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."
+            "value": "서버에 연결하지 못했습니다.\n인터넷 연결을 확인하고 다시 시도해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法连接到服务器。请检查网络连接后重试。"
+            "value": "无法连接到服务器。\n请检查网络连接后重试。"
           }
         }
       }
     },
-    "서버에서 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.": {
+    "서버에서 요청을 처리하지 못했습니다.\n잠시 후 다시 시도해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Something went wrong on our end. Please try again shortly."
+            "value": "Something went wrong on our end.\nPlease try again shortly."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サーバーでリクエストを処理できませんでした。しばらくしてから、もう一度お試しください。"
+            "value": "サーバーでリクエストを処理できませんでした。\nしばらくしてから、もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "서버에서 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요."
+            "value": "서버에서 요청을 처리하지 못했습니다.\n잠시 후 다시 시도해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "服务器无法处理请求。请稍后重试。"
+            "value": "服务器无法处理请求。\n请稍后重试。"
           }
         }
       }
@@ -4230,58 +4230,58 @@
         }
       }
     },
-    "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다.": {
+    "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The axis starts near the lowest value, not zero. It shows change, not size."
+            "value": "The axis starts near the lowest value, not zero.\nIt shows change, not size."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "縦軸は0からではなく、最小値の近くから始まります。絶対量ではなく変化を見るグラフです。"
+            "value": "縦軸は0からではなく、最小値の近くから始まります。\n絶対量ではなく変化を見るグラフです。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다."
+            "value": "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "纵轴不是从 0 开始，而是从最小值附近开始。这张图看的是变化，不是绝对量。"
+            "value": "纵轴不是从 0 开始，而是从最小值附近开始。\n这张图看的是变化，不是绝对量。"
           }
         }
       }
     },
-    "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다. 이 단위는 숫자가 작을수록 연비가 좋습니다.": {
+    "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다.\n이 단위는 숫자가 작을수록 연비가 좋습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The vertical axis starts near the lowest value, not at 0 — it shows change, not absolute size. With this unit, lower is better."
+            "value": "The vertical axis starts near the lowest value, not at 0 — it shows change, not absolute size.\nWith this unit, lower is better."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "縦軸は0からではなく最小値の近くから始まります。絶対量ではなく変化を見るグラフです。この単位は数字が小さいほど燃費が良いです。"
+            "value": "縦軸は0からではなく最小値の近くから始まります。\n絶対量ではなく変化を見るグラフです。\nこの単位は数字が小さいほど燃費が良いです。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다. 이 단위는 숫자가 작을수록 연비가 좋습니다."
+            "value": "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다.\n이 단위는 숫자가 작을수록 연비가 좋습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "纵轴从最小值附近开始而不是从 0 开始，用于观察变化而不是绝对值。此单位数值越小油耗越好。"
+            "value": "纵轴从最小值附近开始而不是从 0 开始，用于观察变化而不是绝对值。\n此单位数值越小油耗越好。"
           }
         }
       }
@@ -4370,63 +4370,63 @@
         }
       }
     },
-    "아래에 적은 정비·주유 기록으로 계산합니다. 적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다.": {
+    "아래에 적은 정비·주유 기록으로 계산합니다.\n적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Worked out from the service and fuel records below. Nothing to type in here — you can only adjust service intervals or reset fuel economy."
+            "value": "Worked out from the service and fuel records below.\nNothing to type in here — you can only adjust service intervals or reset fuel economy."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "下に入力した整備・給油の記録から計算します。入力欄はなく、整備周期の調整と燃費のリセットだけができます。"
+            "value": "下に入力した整備・給油の記録から計算します。\n入力欄はなく、整備周期の調整と燃費のリセットだけができます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아래에 적은 정비·주유 기록으로 계산합니다. 적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다."
+            "value": "아래에 적은 정비·주유 기록으로 계산합니다.\n적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "根据下面填写的保养和加油记录计算。这里没有需要填写的内容，只能调整保养周期和重置油耗。"
+            "value": "根据下面填写的保养和加油记录计算。\n这里没有需要填写的内容，只能调整保养周期和重置油耗。"
           }
         }
       }
     },
-    "아직 계산할 이력이 없습니다. 정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려 드립니다.": {
+    "아직 계산할 이력이 없습니다.\n정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려 드립니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing to calculate yet. Add a service record and we’ll show when that type is due next."
+            "value": "Nothing to calculate yet.\nAdd a service record and we’ll show when that type is due next."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ計算できる履歴がありません。整備履歴を登録すると、その種類の推奨周期で次の時期をお知らせします。"
+            "value": "まだ計算できる履歴がありません。\n整備履歴を登録すると、その種類の推奨周期で次の時期をお知らせします。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 계산할 이력이 없습니다. 정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려 드립니다."
+            "value": "아직 계산할 이력이 없습니다.\n정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려 드립니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "还没有可计算的记录。添加保养记录后，会按该项目的建议周期告诉你下次时间。"
+            "value": "还没有可计算的记录。\n添加保养记录后，会按该项目的建议周期告诉你下次时间。"
           }
         }
       }
     },
-    "아직 등록된 기록이 없습니다.": {
+    "아직 등록된 기록이 없습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4443,7 +4443,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 등록된 기록이 없습니다."
+            "value": "아직 등록된 기록이 없습니다."
           }
         },
         "zh-Hans": {
@@ -4482,12 +4482,12 @@
         }
       }
     },
-    "아직 등록된 정비 이력이 없습니다.": {
+    "아직 등록된 정비 이력이 없습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No service records yet."
+            "value": "No service records yet."
           }
         },
         "ja": {
@@ -4499,7 +4499,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 등록된 정비 이력이 없습니다."
+            "value": "아직 등록된 정비 이력이 없습니다."
           }
         },
         "zh-Hans": {
@@ -4538,30 +4538,30 @@
         }
       }
     },
-    "아직 연비를 계산할 수 있는 구간이 없습니다. 주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야 계산됩니다.": {
+    "아직 연비를 계산할 수 있는 구간이 없습니다.\n주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야 계산됩니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No stretch to calculate yet. It takes two fill-ups in a row with a higher odometer and a fuel amount."
+            "value": "No stretch to calculate yet.\nIt takes two fill-ups in a row with a higher odometer and a fuel amount."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ燃費を計算できる区間がありません。走行距離が増え、給油量が入力された記録が2件続くと計算されます。"
+            "value": "まだ燃費を計算できる区間がありません。\n走行距離が増え、給油量が入力された記録が2件続くと計算されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 연비를 계산할 수 있는 구간이 없습니다. 주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야 계산됩니다."
+            "value": "아직 연비를 계산할 수 있는 구간이 없습니다.\n주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야 계산됩니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "还没有可计算油耗的区间。需要连续两条里程增加且填写了加油量的记录才能计算。"
+            "value": "还没有可计算油耗的区间。\n需要连续两条里程增加且填写了加油量的记录才能计算。"
           }
         }
       }
@@ -4594,30 +4594,30 @@
         }
       }
     },
-    "아직 주유 기록이 없습니다. 두 번째 기록부터 연비가 계산됩니다.": {
+    "아직 주유 기록이 없습니다.\n두 번째 기록부터 연비가 계산됩니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No fill-ups yet. Fuel economy starts from your second one."
+            "value": "No fill-ups yet.\nFuel economy starts from your second one."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ給油記録がありません。2件目の記録から燃費を計算します。"
+            "value": "まだ給油記録がありません。\n2件目の記録から燃費を計算します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 주유 기록이 없습니다. 두 번째 기록부터 연비가 계산됩니다."
+            "value": "아직 주유 기록이 없습니다.\n두 번째 기록부터 연비가 계산됩니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "还没有加油记录。从第二条记录开始计算油耗。"
+            "value": "还没有加油记录。\n从第二条记录开始计算油耗。"
           }
         }
       }
@@ -4650,30 +4650,30 @@
         }
       }
     },
-    "알림이 꺼져 있습니다. 설정 앱에서 오도로그 알림을 허용해 주세요.": {
+    "알림이 꺼져 있습니다.\n설정 앱에서 오도로그 알림을 허용해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notifications are off. Allow OdoLog notifications in the Settings app."
+            "value": "Notifications are off.\nAllow OdoLog notifications in the Settings app."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "通知がオフになっています。設定アプリでOdoLogの通知を許可してください。"
+            "value": "通知がオフになっています。\n設定アプリでOdoLogの通知を許可してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "알림이 꺼져 있습니다. 설정 앱에서 오도로그 알림을 허용해 주세요."
+            "value": "알림이 꺼져 있습니다.\n설정 앱에서 오도로그 알림을 허용해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通知已关闭。请在“设置”应用中允许 OdoLog 发送通知。"
+            "value": "通知已关闭。\n请在“设置”应用中允许 OdoLog 发送通知。"
           }
         }
       }
@@ -4958,12 +4958,12 @@
         }
       }
     },
-    "연비 초기화 이후 구간만 계산한 값입니다.": {
+    "연비 초기화 이후 구간만 계산한 값입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only counts stretches since the reset."
+            "value": "Only counts stretches since the reset."
           }
         },
         "ja": {
@@ -4975,7 +4975,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "연비 초기화 이후 구간만 계산한 값입니다."
+            "value": "연비 초기화 이후 구간만 계산한 값입니다."
           }
         },
         "zh-Hans": {
@@ -4991,7 +4991,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t reset fuel economy."
+            "value": "Couldn’t reset fuel economy."
           }
         },
         "ja": {
@@ -5014,30 +5014,30 @@
         }
       }
     },
-    "연비는 가득 채운 주유에서 다음 가득 채운 주유까지로 계산합니다. 덜 채운 양은 다음 가득 주유 구간에 합칩니다.": {
+    "연비는 가득 채운 주유에서 다음 가득 채운 주유까지로 계산합니다.\n덜 채운 양은 다음 가득 주유 구간에 합칩니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuel economy runs from one full tank to the next. Partial fill-ups are added to the next full one."
+            "value": "Fuel economy runs from one full tank to the next.\nPartial fill-ups are added to the next full one."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "燃費は満タン給油から次の満タン給油までで計算します。満タンでない分は次の満タン区間に合算します。"
+            "value": "燃費は満タン給油から次の満タン給油までで計算します。\n満タンでない分は次の満タン区間に合算します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "연비는 가득 채운 주유에서 다음 가득 채운 주유까지로 계산합니다. 덜 채운 양은 다음 가득 주유 구간에 합칩니다."
+            "value": "연비는 가득 채운 주유에서 다음 가득 채운 주유까지로 계산합니다.\n덜 채운 양은 다음 가득 주유 구간에 합칩니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "油耗按一次加满到下次加满计算。未加满的量计入下次加满的区间。"
+            "value": "油耗按一次加满到下次加满计算。\n未加满的量计入下次加满的区间。"
           }
         }
       }
@@ -5070,30 +5070,30 @@
         }
       }
     },
-    "연비를 초기화했습니다. 이후 가득 채운 주유부터 다시 계산합니다.": {
+    "연비를 초기화했습니다.\n이후 가득 채운 주유부터 다시 계산합니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuel economy was reset. It’ll be calculated again starting from a full tank."
+            "value": "Fuel economy was reset.\nIt’ll be calculated again starting from a full tank."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "燃費をリセットしました。この後の満タン給油から計算し直します。"
+            "value": "燃費をリセットしました。\nこの後の満タン給油から計算し直します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "연비를 초기화했습니다. 이후 가득 채운 주유부터 다시 계산합니다."
+            "value": "연비를 초기화했습니다.\n이후 가득 채운 주유부터 다시 계산합니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已重置油耗。将从之后的加满记录开始重新计算。"
+            "value": "已重置油耗。\n将从之后的加满记录开始重新计算。"
           }
         }
       }
@@ -5154,12 +5154,12 @@
         }
       }
     },
-    "연식은 1900~2100 사이의 연도로 적어 주세요.": {
+    "연식은 1900~2100 사이의 연도로 적어 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter a year between 1900 and 2100."
+            "value": "Enter a year between 1900 and 2100."
           }
         },
         "ja": {
@@ -5171,7 +5171,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "연식은 1900~2100 사이의 연도로 적어 주세요."
+            "value": "연식은 1900~2100 사이의 연도로 적어 주세요."
           }
         },
         "zh-Hans": {
@@ -5238,12 +5238,12 @@
         }
       }
     },
-    "오늘 이후 날짜는 입력할 수 없습니다.": {
+    "오늘 이후 날짜는 입력할 수 없습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dates after today aren’t allowed."
+            "value": "Dates after today aren’t allowed."
           }
         },
         "ja": {
@@ -5255,7 +5255,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오늘 이후 날짜는 입력할 수 없습니다."
+            "value": "오늘 이후 날짜는 입력할 수 없습니다."
           }
         },
         "zh-Hans": {
@@ -5294,41 +5294,41 @@
         }
       }
     },
-    "오늘이 정비 예정일입니다. 마쳤다면 기록을 남겨 주세요.": {
+    "오늘이 정비 예정일입니다.\n마쳤다면 기록을 남겨 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Service is due today. Once it's done, add a record."
+            "value": "Service is due today.\nOnce it's done, add a record."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日が整備予定日です。済んだら記録を残してください。"
+            "value": "今日が整備予定日です。\n済んだら記録を残してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오늘이 정비 예정일입니다. 마쳤다면 기록을 남겨 주세요."
+            "value": "오늘이 정비 예정일입니다.\n마쳤다면 기록을 남겨 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天保养到期。完成后请记录下来。"
+            "value": "今天保养到期。\n完成后请记录下来。"
           }
         }
       }
     },
-    "오도로그에 로그인하면 다가오는 정비가 여기에 보입니다.": {},
-    "오도로그에서 내보낸 파일이 아닙니다.": {
+    "오도로그에 로그인하면 다가오는 정비가 여기에 보입니다.": {},
+    "오도로그에서 내보낸 파일이 아닙니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This isn’t a file exported from OdoLog."
+            "value": "This isn’t a file exported from OdoLog."
           }
         },
         "ja": {
@@ -5340,7 +5340,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오도로그에서 내보낸 파일이 아닙니다."
+            "value": "오도로그에서 내보낸 파일이 아닙니다."
           }
         },
         "zh-Hans": {
@@ -5407,35 +5407,35 @@
         }
       }
     },
-    "요청을 확인할 수 없습니다. 앱을 다시 열고 시도해 주세요.": {
+    "요청을 확인할 수 없습니다.\n앱을 다시 열고 시도해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t verify the request. Reopen the app and try again."
+            "value": "Couldn’t verify the request.\nReopen the app and try again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リクエストを確認できません。アプリを開き直してお試しください。"
+            "value": "リクエストを確認できません。\nアプリを開き直してお試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "요청을 확인할 수 없습니다. 앱을 다시 열고 시도해 주세요."
+            "value": "요청을 확인할 수 없습니다.\n앱을 다시 열고 시도해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法验证请求。请重新打开应用后再试。"
+            "value": "无法验证请求。\n请重新打开应用后再试。"
           }
         }
       }
     },
-    "요청한 주소를 찾을 수 없습니다.": {
+    "요청한 주소를 찾을 수 없습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5452,7 +5452,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "요청한 주소를 찾을 수 없습니다."
+            "value": "요청한 주소를 찾을 수 없습니다."
           }
         },
         "zh-Hans": {
@@ -5519,12 +5519,12 @@
         }
       }
     },
-    "이 정비 기록을 삭제할까요?": {
+    "이 정비 기록을 삭제할까요?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete this service record?"
+            "value": "Delete this service record?"
           }
         },
         "ja": {
@@ -5536,7 +5536,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 정비 기록을 삭제할까요?"
+            "value": "이 정비 기록을 삭제할까요?"
           }
         },
         "zh-Hans": {
@@ -5547,12 +5547,12 @@
         }
       }
     },
-    "이 정비 이력을 삭제할까요?": {
+    "이 정비 이력을 삭제할까요?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete this service record?"
+            "value": "Delete this service record?"
           }
         },
         "ja": {
@@ -5564,7 +5564,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 정비 이력을 삭제할까요?"
+            "value": "이 정비 이력을 삭제할까요?"
           }
         },
         "zh-Hans": {
@@ -5575,7 +5575,7 @@
         }
       }
     },
-    "이 주유 기록을 삭제할까요?": {
+    "이 주유 기록을 삭제할까요?": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5592,7 +5592,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 주유 기록을 삭제할까요?"
+            "value": "이 주유 기록을 삭제할까요?"
           }
         },
         "zh-Hans": {
@@ -5603,30 +5603,30 @@
         }
       }
     },
-    "이 차량과 정비 이력, 주유 기록이 모두 삭제됩니다. 먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다.": {
+    "이 차량과 정비 이력, 주유 기록이 모두 삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This vehicle and all its service and fill-up records will be deleted. Export from My account first if you may want them back."
+            "value": "This vehicle and all its service and fill-up records will be deleted.\nExport from My account first if you may want them back."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この車両と整備履歴・給油記録がすべて削除されます。マイページで先にエクスポートしておけば、後でインポートできます。"
+            "value": "この車両と整備履歴・給油記録がすべて削除されます。\nマイページで先にエクスポートしておけば、後でインポートできます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 차량과 정비 이력, 주유 기록이 모두 삭제됩니다. 먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다."
+            "value": "이 차량과 정비 이력, 주유 기록이 모두 삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此车辆及其全部保养和加油记录都将被删除。先在“我的信息”中导出，以后可以再导入。"
+            "value": "此车辆及其全部保养和加油记录都将被删除。\n先在“我的信息”中导出，以后可以再导入。"
           }
         }
       }
@@ -5687,12 +5687,12 @@
         }
       }
     },
-    "이메일 또는 비밀번호가 올바르지 않습니다.": {
+    "이메일 또는 비밀번호가 올바르지 않습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wrong email or password."
+            "value": "Wrong email or password."
           }
         },
         "ja": {
@@ -5704,7 +5704,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이메일 또는 비밀번호가 올바르지 않습니다."
+            "value": "이메일 또는 비밀번호가 올바르지 않습니다."
           }
         },
         "zh-Hans": {
@@ -5720,7 +5720,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An account with this email already exists."
+            "value": "An account with this email already exists."
           }
         },
         "ja": {
@@ -5743,40 +5743,40 @@
         }
       }
     },
-    "이미 등록된 값입니다. 새로고침 후 다시 시도해 주세요.": {
+    "이미 등록된 값입니다.\n새로고침 후 다시 시도해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That value already exists. Refresh and try again."
+            "value": "That value already exists.\nRefresh and try again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すでに登録されている値です。再読み込みしてから、もう一度お試しください。"
+            "value": "すでに登録されている値です。\n再読み込みしてから、もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이미 등록된 값입니다. 새로고침 후 다시 시도해 주세요."
+            "value": "이미 등록된 값입니다.\n새로고침 후 다시 시도해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "该值已存在。请刷新后重试。"
+            "value": "该值已存在。\n请刷新后重试。"
           }
         }
       }
     },
-    "이미 등록하신 차량 번호입니다.": {
+    "이미 등록하신 차량 번호입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You’ve already added a vehicle with this plate."
+            "value": "You’ve already added a vehicle with this plate."
           }
         },
         "ja": {
@@ -5788,7 +5788,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이미 등록하신 차량 번호입니다."
+            "value": "이미 등록하신 차량 번호입니다."
           }
         },
         "zh-Hans": {
@@ -5799,12 +5799,12 @@
         }
       }
     },
-    "일주일 뒤가 정비 예정일입니다.": {
+    "일주일 뒤가 정비 예정일입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Service is due in one week."
+            "value": "Service is due in one week."
           }
         },
         "ja": {
@@ -5816,7 +5816,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "일주일 뒤가 정비 예정일입니다."
+            "value": "일주일 뒤가 정비 예정일입니다."
           }
         },
         "zh-Hans": {
@@ -5883,30 +5883,30 @@
         }
       }
     },
-    "자릿수를 잘못 넣은 값을 고칠 때만 쓰세요. 주행거리는 보통 줄어들지 않습니다.": {
+    "자릿수를 잘못 넣은 값을 고칠 때만 쓰세요.\n주행거리는 보통 줄어들지 않습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only use this to fix a mistyped value. Odometers don’t normally go down."
+            "value": "Only use this to fix a mistyped value.\nOdometers don’t normally go down."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "桁を間違えた値を直すときだけ使ってください。走行距離は普通減りません。"
+            "value": "桁を間違えた値を直すときだけ使ってください。\n走行距離は普通減りません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자릿수를 잘못 넣은 값을 고칠 때만 쓰세요. 주행거리는 보통 줄어들지 않습니다."
+            "value": "자릿수를 잘못 넣은 값을 고칠 때만 쓰세요.\n주행거리는 보통 줄어들지 않습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅在修正输错位数的值时使用。里程通常不会减少。"
+            "value": "仅在修正输错位数的值时使用。\n里程通常不会减少。"
           }
         }
       }
@@ -5916,7 +5916,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Something about that request wasn’t right."
+            "value": "Something about that request wasn’t right."
           }
         },
         "ja": {
@@ -5995,30 +5995,30 @@
         }
       }
     },
-    "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.": {
+    "저장하지 못했습니다.\n잠시 후 다시 시도해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t save. Please try again shortly."
+            "value": "Couldn’t save.\nPlease try again shortly."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存できませんでした。しばらくしてから、もう一度お試しください。"
+            "value": "保存できませんでした。\nしばらくしてから、もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "저장하지 못했습니다. 잠시 후 다시 시도해 주세요."
+            "value": "저장하지 못했습니다.\n잠시 후 다시 시도해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法保存。请稍后重试。"
+            "value": "无法保存。\n请稍后重试。"
           }
         }
       }
@@ -6107,30 +6107,30 @@
         }
       }
     },
-    "전체 기간 합계입니다. 유류비는 포함하지 않습니다.": {
+    "전체 기간 합계입니다.\n유류비는 포함하지 않습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All-time totals. Fuel isn’t included."
+            "value": "All-time totals.\nFuel isn’t included."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "全期間の合計です。燃料費は含みません。"
+            "value": "全期間の合計です。\n燃料費は含みません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "전체 기간 합계입니다. 유류비는 포함하지 않습니다."
+            "value": "전체 기간 합계입니다.\n유류비는 포함하지 않습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部期间的合计。不包括燃油费。"
+            "value": "全部期间的合计。\n不包括燃油费。"
           }
         }
       }
@@ -6219,12 +6219,12 @@
         }
       }
     },
-    "정렬할 수 없는 항목입니다.": {
+    "정렬할 수 없는 항목입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That field can’t be sorted."
+            "value": "That field can’t be sorted."
           }
         },
         "ja": {
@@ -6236,7 +6236,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "정렬할 수 없는 항목입니다."
+            "value": "정렬할 수 없는 항목입니다."
           }
         },
         "zh-Hans": {
@@ -6252,7 +6252,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Really delete your account?"
+            "value": "Really delete your account?"
           }
         },
         "ja": {
@@ -6499,12 +6499,12 @@
         }
       }
     },
-    "정비 기록에 비용을 적으면 여기서 종류별로 더해 보여 드립니다.": {
+    "정비 기록에 비용을 적으면 여기서 종류별로 더해 보여 드립니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a cost to your service records and they’ll be totaled here by type."
+            "value": "Add a cost to your service records and they’ll be totaled here by type."
           }
         },
         "ja": {
@@ -6516,7 +6516,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "정비 기록에 비용을 적으면 여기서 종류별로 더해 보여 드립니다."
+            "value": "정비 기록에 비용을 적으면 여기서 종류별로 더해 보여 드립니다."
           }
         },
         "zh-Hans": {
@@ -6527,41 +6527,41 @@
         }
       }
     },
-    "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다.": {},
-    "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다. 언제 했는지만 알아도 됩니다.": {
+    "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다.": {},
+    "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다.\n언제 했는지만 알아도 됩니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log one service and we’ll show when the next one is due here. Knowing roughly when is enough."
+            "value": "Log one service and we’ll show when the next one is due here.\nKnowing roughly when is enough."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "整備記録を1つ入力すると、次の交換時期をここでお知らせします。いつしたかだけ分かれば大丈夫です。"
+            "value": "整備記録を1つ入力すると、次の交換時期をここでお知らせします。\nいつしたかだけ分かれば大丈夫です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다. 언제 했는지만 알아도 됩니다."
+            "value": "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다.\n언제 했는지만 알아도 됩니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "填写一条保养记录后，会在这里告诉你下次更换时间。只要知道什么时候做的就可以。"
+            "value": "填写一条保养记录后，会在这里告诉你下次更换时间。\n只要知道什么时候做的就可以。"
           }
         }
       }
     },
-    "정비 기록이 아직 없는 차 %@대 — 기록하면 여기에 함께 나옵니다.": {
+    "정비 기록이 아직 없는 차 %@대 — 기록하면 여기에 함께 나옵니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ vehicles have no service records yet — log one and it’ll show up here."
+            "value": "%@ vehicles have no service records yet — log one and it’ll show up here."
           }
         },
         "ja": {
@@ -6573,7 +6573,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "정비 기록이 아직 없는 차 %@대 — 기록하면 여기에 함께 나옵니다."
+            "value": "정비 기록이 아직 없는 차 %@대 — 기록하면 여기에 함께 나옵니다."
           }
         },
         "zh-Hans": {
@@ -6696,40 +6696,40 @@
         }
       }
     },
-    "정비 이력과 주유 기록은 직접 적습니다. 적을수록 위의 계산이 정확해집니다.": {
+    "정비 이력과 주유 기록은 직접 적습니다.\n적을수록 위의 계산이 정확해집니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You enter service history and fill-ups yourself. The more you log, the more accurate the figures above."
+            "value": "You enter service history and fill-ups yourself.\nThe more you log, the more accurate the figures above."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "整備履歴と給油記録は自分で入力します。入力するほど上の計算が正確になります。"
+            "value": "整備履歴と給油記録は自分で入力します。\n入力するほど上の計算が正確になります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "정비 이력과 주유 기록은 직접 적습니다. 적을수록 위의 계산이 정확해집니다."
+            "value": "정비 이력과 주유 기록은 직접 적습니다.\n적을수록 위의 계산이 정확해집니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "保养记录和加油记录需要自己填写。填得越多，上面的计算越准确。"
+            "value": "保养记录和加油记录需要自己填写。\n填得越多，上面的计算越准确。"
           }
         }
       }
     },
-    "정비 이력을 불러오지 못했습니다.": {
+    "정비 이력을 불러오지 못했습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t load service history."
+            "value": "Couldn’t load service history."
           }
         },
         "ja": {
@@ -6741,7 +6741,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "정비 이력을 불러오지 못했습니다."
+            "value": "정비 이력을 불러오지 못했습니다."
           }
         },
         "zh-Hans": {
@@ -6920,12 +6920,12 @@
         }
       }
     },
-    "정비를 받았거나 주유했다면 여기서 바로 적습니다.": {
+    "정비를 받았거나 주유했다면 여기서 바로 적습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Had a service or filled up? Log it right here."
+            "value": "Had a service or filled up? Log it right here."
           }
         },
         "ja": {
@@ -6937,7 +6937,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "정비를 받았거나 주유했다면 여기서 바로 적습니다."
+            "value": "정비를 받았거나 주유했다면 여기서 바로 적습니다."
           }
         },
         "zh-Hans": {
@@ -7032,12 +7032,12 @@
         }
       }
     },
-    "존재하지 않는 정비 이력입니다.": {
+    "존재하지 않는 정비 이력입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Service record not found."
+            "value": "Service record not found."
           }
         },
         "ja": {
@@ -7049,7 +7049,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "존재하지 않는 정비 이력입니다."
+            "value": "존재하지 않는 정비 이력입니다."
           }
         },
         "zh-Hans": {
@@ -7060,12 +7060,12 @@
         }
       }
     },
-    "존재하지 않는 주유 기록입니다.": {
+    "존재하지 않는 주유 기록입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuel record not found."
+            "value": "Fuel record not found."
           }
         },
         "ja": {
@@ -7077,7 +7077,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "존재하지 않는 주유 기록입니다."
+            "value": "존재하지 않는 주유 기록입니다."
           }
         },
         "zh-Hans": {
@@ -7144,30 +7144,30 @@
         }
       }
     },
-    "종류별 권장 주기와 마지막 정비로 계산합니다. 줄을 누르면 이 차의 주기를 바꿉니다.": {
+    "종류별 권장 주기와 마지막 정비로 계산합니다.\n줄을 누르면 이 차의 주기를 바꿉니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Worked out from recommended intervals and your last service. Tap a row to change this car’s interval."
+            "value": "Worked out from recommended intervals and your last service.\nTap a row to change this car’s interval."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "種類ごとの推奨周期と前回の整備から計算します。行をタップするとこの車の周期を変更できます。"
+            "value": "種類ごとの推奨周期と前回の整備から計算します。\n行をタップするとこの車の周期を変更できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "종류별 권장 주기와 마지막 정비로 계산합니다. 줄을 누르면 이 차의 주기를 바꿉니다."
+            "value": "종류별 권장 주기와 마지막 정비로 계산합니다.\n줄을 누르면 이 차의 주기를 바꿉니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "根据各项目的建议周期和上次保养计算。点按一行可更改此车的周期。"
+            "value": "根据各项目的建议周期和上次保养计算。\n点按一行可更改此车的周期。"
           }
         }
       }
@@ -7340,7 +7340,7 @@
         }
       }
     },
-    "주유 기록을 불러오지 못했습니다.": {
+    "주유 기록을 불러오지 못했습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7357,7 +7357,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "주유 기록을 불러오지 못했습니다."
+            "value": "주유 기록을 불러오지 못했습니다."
           }
         },
         "zh-Hans": {
@@ -7368,30 +7368,30 @@
         }
       }
     },
-    "주유 기록이 빠진 것으로 보이는 구간 %@곳을 평균에서 뺐습니다. 목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시 계산됩니다.": {
+    "주유 기록이 빠진 것으로 보이는 구간 %@곳을 평균에서 뺐습니다.\n목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시 계산됩니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Left out %@ stretches that look like a missing fill-up. Add the missing record to include them again."
+            "value": "Left out %@ stretches that look like a missing fill-up.\nAdd the missing record to include them again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "給油記録が抜けているとみられる区間%@か所を平均から外しました。一覧で「記録漏れ？」が付いた区間の記録を補うと、再計算されます。"
+            "value": "給油記録が抜けているとみられる区間%@か所を平均から外しました。\n一覧で「記録漏れ？」が付いた区間の記録を補うと、再計算されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "주유 기록이 빠진 것으로 보이는 구간 %@곳을 평균에서 뺐습니다. 목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시 계산됩니다."
+            "value": "주유 기록이 빠진 것으로 보이는 구간 %@곳을 평균에서 뺐습니다.\n목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시 계산됩니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已从平均值中排除 %@ 个疑似漏记加油的区间。补上列表中标有\"漏记？\"的区间的记录后会重新计算。"
+            "value": "已从平均值中排除 %@ 个疑似漏记加油的区间。\n补上列表中标有\"漏记？\"的区间的记录后会重新计算。"
           }
         }
       }
@@ -7508,12 +7508,12 @@
         }
       }
     },
-    "주유량은 0보다 큰 숫자로 적어 주세요.": {
+    "주유량은 0보다 큰 숫자로 적어 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter a fuel amount greater than 0."
+            "value": "Enter a fuel amount greater than 0."
           }
         },
         "ja": {
@@ -7525,7 +7525,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "주유량은 0보다 큰 숫자로 적어 주세요."
+            "value": "주유량은 0보다 큰 숫자로 적어 주세요."
           }
         },
         "zh-Hans": {
@@ -7541,7 +7541,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The fuel amount is too large."
+            "value": "The fuel amount is too large."
           }
         },
         "ja": {
@@ -7681,7 +7681,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The odometer value is too large."
+            "value": "The odometer value is too large."
           }
         },
         "ja": {
@@ -7704,40 +7704,40 @@
         }
       }
     },
-    "주행거리는 아래 기록보다 큰데 날짜가 더 이릅니다. 날짜나 주행거리를 확인해 주세요.": {
+    "주행거리는 아래 기록보다 큰데 날짜가 더 이릅니다.\n날짜나 주행거리를 확인해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Higher odometer than the fill-up below but an earlier date. Check the date or odometer."
+            "value": "Higher odometer than the fill-up below but an earlier date.\nCheck the date or odometer."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "走行距離は下の記録より大きいのに、日付が早くなっています。日付か走行距離を確認してください。"
+            "value": "走行距離は下の記録より大きいのに、日付が早くなっています。\n日付か走行距離を確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "주행거리는 아래 기록보다 큰데 날짜가 더 이릅니다. 날짜나 주행거리를 확인해 주세요."
+            "value": "주행거리는 아래 기록보다 큰데 날짜가 더 이릅니다.\n날짜나 주행거리를 확인해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "里程比下面的记录大，但日期更早。请检查日期或里程。"
+            "value": "里程比下面的记录大，但日期更早。\n请检查日期或里程。"
           }
         }
       }
     },
-    "주행거리는 줄어들 수 없습니다.": {
+    "주행거리는 줄어들 수 없습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The odometer can’t go down."
+            "value": "The odometer can’t go down."
           }
         },
         "ja": {
@@ -7749,7 +7749,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "주행거리는 줄어들 수 없습니다."
+            "value": "주행거리는 줄어들 수 없습니다."
           }
         },
         "zh-Hans": {
@@ -7760,12 +7760,12 @@
         }
       }
     },
-    "주행거리를 숫자로 적어 주세요.": {
+    "주행거리를 숫자로 적어 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter the odometer as a number."
+            "value": "Enter the odometer as a number."
           }
         },
         "ja": {
@@ -7777,7 +7777,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "주행거리를 숫자로 적어 주세요."
+            "value": "주행거리를 숫자로 적어 주세요."
           }
         },
         "zh-Hans": {
@@ -7900,58 +7900,58 @@
         }
       }
     },
-    "지금 타는 차를 그대로 등록하세요. 현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로 보입니다.": {
+    "지금 타는 차를 그대로 등록하세요.\n현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로 보입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add the car you drive now, as it is. Enter the current odometer and a few services you remember, and the next service shows up right away."
+            "value": "Add the car you drive now, as it is.\nEnter the current odometer and a few services you remember, and the next service shows up right away."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今乗っている車をそのまま登録してください。現在の走行距離と覚えている整備をいくつか入力すれば、次の整備時期がすぐに分かります。"
+            "value": "今乗っている車をそのまま登録してください。\n現在の走行距離と覚えている整備をいくつか入力すれば、次の整備時期がすぐに分かります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지금 타는 차를 그대로 등록하세요. 현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로 보입니다."
+            "value": "지금 타는 차를 그대로 등록하세요.\n현재 주행거리와 기억나는 정비 몇 가지만 적으면 다음 정비 시점부터 바로 보입니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "直接添加你现在开的车。只要填写当前里程和记得的几次保养，就能马上看到下次保养时间。"
+            "value": "直接添加你现在开的车。\n只要填写当前里程和记得的几次保养，就能马上看到下次保养时间。"
           }
         }
       }
     },
-    "지금까지의 기록을 연비 계산에서 빼고 다시 셉니다. 계속할까요?": {
+    "지금까지의 기록을 연비 계산에서 빼고 다시 셉니다.\n계속할까요?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leave out everything so far and start counting fuel economy again?"
+            "value": "Leave out everything so far and start counting fuel economy again?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "これまでの記録を燃費の計算から外して、数え直します。続けますか？"
+            "value": "これまでの記録を燃費の計算から外して、数え直します。\n続けますか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지금까지의 기록을 연비 계산에서 빼고 다시 셉니다. 계속할까요?"
+            "value": "지금까지의 기록을 연비 계산에서 빼고 다시 셉니다.\n계속할까요?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将把到目前为止的记录排除在油耗计算之外，重新计算。要继续吗？"
+            "value": "将把到目前为止的记录排除在油耗计算之外，重新计算。\n要继续吗？"
           }
         }
       }
@@ -8012,12 +8012,12 @@
         }
       }
     },
-    "지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게 나옵니다.": {
+    "지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게 나옵니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Its fuel amount goes with it, so the next record’s fuel economy will look better than it really was."
+            "value": "Its fuel amount goes with it, so the next record’s fuel economy will look better than it really was."
           }
         },
         "ja": {
@@ -8029,7 +8029,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게 나옵니다."
+            "value": "지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게 나옵니다."
           }
         },
         "zh-Hans": {
@@ -8045,7 +8045,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That time zone isn’t supported."
+            "value": "That time zone isn’t supported."
           }
         },
         "ja": {
@@ -8068,12 +8068,12 @@
         }
       }
     },
-    "지원하지 않는 요청 형식입니다.": {
+    "지원하지 않는 요청 형식입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That request format isn’t supported."
+            "value": "That request format isn’t supported."
           }
         },
         "ja": {
@@ -8085,7 +8085,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지원하지 않는 요청 형식입니다."
+            "value": "지원하지 않는 요청 형식입니다."
           }
         },
         "zh-Hans": {
@@ -8101,7 +8101,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That currency isn’t supported."
+            "value": "That currency isn’t supported."
           }
         },
         "ja": {
@@ -8180,30 +8180,30 @@
         }
       }
     },
-    "차량 %@대, 정비 %@건, 주유 %@건을 더했습니다. 이미 있던 기록 %@건은 건너뛰었습니다.": {
+    "차량 %@대, 정비 %@건, 주유 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Added %@ vehicles, %@ services and %@ fill-ups. Skipped %@ records you already had."
+            "value": "Added %@ vehicles, %@ services and %@ fill-ups.\nSkipped %@ records you already had."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "車両%@台、整備%@件、給油%@件を追加しました。既にあった記録%@件はスキップしました。"
+            "value": "車両%@台、整備%@件、給油%@件を追加しました。\n既にあった記録%@件はスキップしました。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "차량 %@대, 정비 %@건, 주유 %@건을 더했습니다. 이미 있던 기록 %@건은 건너뛰었습니다."
+            "value": "차량 %@대, 정비 %@건, 주유 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已添加 %@ 辆车、%@ 条保养、%@ 条加油记录。跳过了已有的 %@ 条记录。"
+            "value": "已添加 %@ 辆车、%@ 条保养、%@ 条加油记录。\n跳过了已有的 %@ 条记录。"
           }
         }
       }
@@ -8236,12 +8236,12 @@
         }
       }
     },
-    "차량 목록을 불러오지 못했습니다.": {
+    "차량 목록을 불러오지 못했습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t load your vehicles."
+            "value": "Couldn’t load your vehicles."
           }
         },
         "ja": {
@@ -8253,7 +8253,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "차량 목록을 불러오지 못했습니다."
+            "value": "차량 목록을 불러오지 못했습니다."
           }
         },
         "zh-Hans": {
@@ -8320,12 +8320,12 @@
         }
       }
     },
-    "차량 번호·제조사·모델명을 모두 적어 주세요.": {
+    "차량 번호·제조사·모델명을 모두 적어 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fill in the plate, make and model."
+            "value": "Fill in the plate, make and model."
           }
         },
         "ja": {
@@ -8337,7 +8337,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "차량 번호·제조사·모델명을 모두 적어 주세요."
+            "value": "차량 번호·제조사·모델명을 모두 적어 주세요."
           }
         },
         "zh-Hans": {
@@ -8404,12 +8404,12 @@
         }
       }
     },
-    "차량과 정비·주유 기록, 들어간 유지비를 한눈에 봅니다.": {
+    "차량과 정비·주유 기록, 들어간 유지비를 한눈에 봅니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your vehicles, service and fuel records, and what you’ve spent — at a glance."
+            "value": "Your vehicles, service and fuel records, and what you’ve spent — at a glance."
           }
         },
         "ja": {
@@ -8421,7 +8421,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "차량과 정비·주유 기록, 들어간 유지비를 한눈에 봅니다."
+            "value": "차량과 정비·주유 기록, 들어간 유지비를 한눈에 봅니다."
           }
         },
         "zh-Hans": {
@@ -8460,13 +8460,13 @@
         }
       }
     },
-    "차량을 등록하면 다가오는 정비가 여기에 보입니다.": {},
-    "차량을 등록하면 여기에 통계가 모입니다.": {
+    "차량을 등록하면 다가오는 정비가 여기에 보입니다.": {},
+    "차량을 등록하면 여기에 통계가 모입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a vehicle and your stats will show up here."
+            "value": "Add a vehicle and your stats will show up here."
           }
         },
         "ja": {
@@ -8478,7 +8478,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "차량을 등록하면 여기에 통계가 모입니다."
+            "value": "차량을 등록하면 여기에 통계가 모입니다."
           }
         },
         "zh-Hans": {
@@ -8545,30 +8545,30 @@
         }
       }
     },
-    "첫 주유 기록은 기준점이 됩니다. 다음 주유 기록부터 연비를 계산합니다.": {
+    "첫 주유 기록은 기준점이 됩니다.\n다음 주유 기록부터 연비를 계산합니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your first fill-up is the baseline. Fuel economy starts from the next one."
+            "value": "Your first fill-up is the baseline.\nFuel economy starts from the next one."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最初の給油記録は基準点になります。次の給油記録から燃費を計算します。"
+            "value": "最初の給油記録は基準点になります。\n次の給油記録から燃費を計算します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "첫 주유 기록은 기준점이 됩니다. 다음 주유 기록부터 연비를 계산합니다."
+            "value": "첫 주유 기록은 기준점이 됩니다.\n다음 주유 기록부터 연비를 계산합니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第一条加油记录是基准点。从下一条加油记录开始计算油耗。"
+            "value": "第一条加油记录是基准点。\n从下一条加油记录开始计算油耗。"
           }
         }
       }
@@ -8741,24 +8741,24 @@
         }
       }
     },
-    "타던 차라면 계기판에 적힌 값을 그대로 넣으세요. 0부터 시작하지 않아도 됩니다.": {
+    "타던 차라면 계기판에 적힌 값을 그대로 넣으세요.\n0부터 시작하지 않아도 됩니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "For a car you already drive, enter what the odometer shows. No need to start from 0."
+            "value": "For a car you already drive, enter what the odometer shows.\nNo need to start from 0."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "乗っている車ならメーターの値をそのまま入力してください。0から始める必要はありません。"
+            "value": "乗っている車ならメーターの値をそのまま入力してください。\n0から始める必要はありません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "타던 차라면 계기판에 적힌 값을 그대로 넣으세요. 0부터 시작하지 않아도 됩니다."
+            "value": "타던 차라면 계기판에 적힌 값을 그대로 넣으세요.\n0부터 시작하지 않아도 됩니다."
           }
         },
         "zh-Hans": {
@@ -8909,30 +8909,30 @@
         }
       }
     },
-    "탈퇴했습니다. 그동안 이용해 주셔서 감사합니다.": {
+    "탈퇴했습니다.\n그동안 이용해 주셔서 감사합니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your account was deleted. Thanks for using OdoLog."
+            "value": "Your account was deleted.\nThanks for using OdoLog."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "退会しました。これまでご利用いただきありがとうございました。"
+            "value": "退会しました。\nこれまでご利用いただきありがとうございました。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "탈퇴했습니다. 그동안 이용해 주셔서 감사합니다."
+            "value": "탈퇴했습니다.\n그동안 이용해 주셔서 감사합니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "账户已注销。感谢您一直以来的使用。"
+            "value": "账户已注销。\n感谢您一直以来的使用。"
           }
         }
       }
@@ -8965,12 +8965,12 @@
         }
       }
     },
-    "통화가 %@ 가 아닌 기록 %@건은 금액 합계와 차트에서 뺐습니다.": {
+    "통화가 %@ 가 아닌 기록 %@건은 금액 합계와 차트에서 뺐습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ records not in %@ are left out of totals and charts."
+            "value": "%@ records not in %@ are left out of totals and charts."
           }
         },
         "ja": {
@@ -8982,7 +8982,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "통화가 %@ 가 아닌 기록 %@건은 금액 합계와 차트에서 뺐습니다."
+            "value": "통화가 %@ 가 아닌 기록 %@건은 금액 합계와 차트에서 뺐습니다."
           }
         },
         "zh-Hans": {
@@ -8993,12 +8993,12 @@
         }
       }
     },
-    "통화가 %@ 가 아닌 기록 %@건은 총 유류비에서 뺐습니다.": {
+    "통화가 %@ 가 아닌 기록 %@건은 총 유류비에서 뺐습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ records not in %@ are left out of total spending."
+            "value": "%@ records not in %@ are left out of total spending."
           }
         },
         "ja": {
@@ -9010,7 +9010,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "통화가 %@ 가 아닌 기록 %@건은 총 유류비에서 뺐습니다."
+            "value": "통화가 %@ 가 아닌 기록 %@건은 총 유류비에서 뺐습니다."
           }
         },
         "zh-Hans": {
@@ -9021,58 +9021,58 @@
         }
       }
     },
-    "통화가 %@ 인 정비 비용이 없습니다. 다른 통화로 적은 정비는 더하지 않습니다.": {
+    "통화가 %@ 인 정비 비용이 없습니다.\n다른 통화로 적은 정비는 더하지 않습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No service costs in %@. Services logged in other currencies aren’t added here."
+            "value": "No service costs in %@.\nServices logged in other currencies aren’t added here."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "通貨が %@ の整備費用がありません。別の通貨で入力した整備は合計しません。"
+            "value": "通貨が %@ の整備費用がありません。\n別の通貨で入力した整備は合計しません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "통화가 %@ 인 정비 비용이 없습니다. 다른 통화로 적은 정비는 더하지 않습니다."
+            "value": "통화가 %@ 인 정비 비용이 없습니다.\n다른 통화로 적은 정비는 더하지 않습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有货币为 %@ 的保养费用。用其他货币填写的保养不计入合计。"
+            "value": "没有货币为 %@ 的保养费用。\n用其他货币填写的保养不计入合计。"
           }
         }
       }
     },
-    "통화를 바꿔도 이미 적은 기록의 금액은 그때 통화 그대로 남습니다. 시간대는 '오늘'과 정비 지남 판정의 기준입니다.": {
+    "통화를 바꿔도 이미 적은 기록의 금액은 그때 통화 그대로 남습니다.\n시간대는 '오늘'과 정비 지남 판정의 기준입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Changing the currency keeps past amounts in the currency they were entered in. The time zone decides what “today” is and when a service is overdue."
+            "value": "Changing the currency keeps past amounts in the currency they were entered in.\nThe time zone decides what “today” is and when a service is overdue."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "通貨を変えても、既に入力した記録の金額はその時の通貨のままです。タイムゾーンは「今日」と整備期限切れの判定の基準です。"
+            "value": "通貨を変えても、既に入力した記録の金額はその時の通貨のままです。\nタイムゾーンは「今日」と整備期限切れの判定の基準です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "통화를 바꿔도 이미 적은 기록의 금액은 그때 통화 그대로 남습니다. 시간대는 '오늘'과 정비 지남 판정의 기준입니다."
+            "value": "통화를 바꿔도 이미 적은 기록의 금액은 그때 통화 그대로 남습니다.\n시간대는 '오늘'과 정비 지남 판정의 기준입니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "更改货币后，已记录的金额仍保留原来的货币。时区决定“今天”以及保养是否过期的判断。"
+            "value": "更改货币后，已记录的金额仍保留原来的货币。\n时区决定“今天”以及保养是否过期的判断。"
           }
         }
       }
@@ -9110,7 +9110,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t create the file."
+            "value": "Couldn’t create the file."
           }
         },
         "ja": {
@@ -9133,58 +9133,58 @@
         }
       }
     },
-    "파일이 너무 큽니다. 10MB까지 가져올 수 있습니다.": {
+    "파일이 너무 큽니다.\n10MB까지 가져올 수 있습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The file is too large. Up to 10 MB can be imported."
+            "value": "The file is too large.\nUp to 10 MB can be imported."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ファイルが大きすぎます。10MBまでインポートできます。"
+            "value": "ファイルが大きすぎます。\n10MBまでインポートできます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "파일이 너무 큽니다. 10MB까지 가져올 수 있습니다."
+            "value": "파일이 너무 큽니다.\n10MB까지 가져올 수 있습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "文件过大。最多可导入 10 MB。"
+            "value": "文件过大。\n最多可导入 10 MB。"
           }
         }
       }
     },
-    "파일이 너무 큽니다. 한 번에 차량 50대, 차량당 정비·주유 각 5,000건, 모두 합쳐 기록 20,000건까지 가져올 수 있습니다.": {
+    "파일이 너무 큽니다.\n한 번에 차량 50대, 차량당 정비·주유 각 5,000건, 모두 합쳐 기록 20,000건까지 가져올 수 있습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That file is too large. One import can hold up to 50 vehicles, 5,000 service and 5,000 fuel records per vehicle, and 20,000 records in total."
+            "value": "That file is too large.\nOne import can hold up to 50 vehicles, 5,000 service and 5,000 fuel records per vehicle, and 20,000 records in total."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ファイルが大きすぎます。一度に取り込めるのは車両50台、車両ごとに整備・給油それぞれ5,000件、合計20,000件までです。"
+            "value": "ファイルが大きすぎます。\n一度に取り込めるのは車両50台、車両ごとに整備・給油それぞれ5,000件、合計20,000件までです。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "파일이 너무 큽니다. 한 번에 차량 50대, 차량당 정비·주유 각 5,000건, 모두 합쳐 기록 20,000건까지 가져올 수 있습니다."
+            "value": "파일이 너무 큽니다.\n한 번에 차량 50대, 차량당 정비·주유 각 5,000건, 모두 합쳐 기록 20,000건까지 가져올 수 있습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "文件太大。一次最多可导入 50 辆车，每辆车保养、加油各 5,000 条，合计 20,000 条记录。"
+            "value": "文件太大。\n一次最多可导入 50 辆车，每辆车保养、加油各 5,000 条，合计 20,000 条记录。"
           }
         }
       }
@@ -9245,30 +9245,30 @@
         }
       }
     },
-    "평균 연비는 계산할 수 있는 구간만으로 냅니다. 위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다.": {
+    "평균 연비는 계산할 수 있는 구간만으로 냅니다.\n위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The average uses only stretches that can be calculated. The totals above include every fill-up, even the first one and any without an amount."
+            "value": "The average uses only stretches that can be calculated.\nThe totals above include every fill-up, even the first one and any without an amount."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "平均燃費は計算できる区間だけで出します。上の合計は、最初の記録や給油量が空欄の記録まですべて足した値です。"
+            "value": "平均燃費は計算できる区間だけで出します。\n上の合計は、最初の記録や給油量が空欄の記録まですべて足した値です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "평균 연비는 계산할 수 있는 구간만으로 냅니다. 위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다."
+            "value": "평균 연비는 계산할 수 있는 구간만으로 냅니다.\n위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "平均油耗只用可计算的区间得出。上面的合计包括第一条记录和加油量为空的记录在内的全部数值。"
+            "value": "平均油耗只用可计算的区间得出。\n上面的合计包括第一条记录和加油量为空的记录在内的全部数值。"
           }
         }
       }
@@ -9329,12 +9329,12 @@
         }
       }
     },
-    "허용되지 않는 요청 방식입니다.": {
+    "허용되지 않는 요청 방식입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That request method isn’t allowed."
+            "value": "That request method isn’t allowed."
           }
         },
         "ja": {
@@ -9346,7 +9346,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "허용되지 않는 요청 방식입니다."
+            "value": "허용되지 않는 요청 방식입니다."
           }
         },
         "zh-Hans": {
@@ -9385,12 +9385,12 @@
         }
       }
     },
-    "현재 비밀번호가 올바르지 않습니다.": {
+    "현재 비밀번호가 올바르지 않습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your current password is incorrect."
+            "value": "Your current password is incorrect."
           }
         },
         "ja": {
@@ -9402,7 +9402,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "현재 비밀번호가 올바르지 않습니다."
+            "value": "현재 비밀번호가 올바르지 않습니다."
           }
         },
         "zh-Hans": {
@@ -9609,30 +9609,30 @@
         }
       }
     },
-    "회원가입 시도가 너무 많습니다. %lld분 후 다시 시도해 주세요.": {
+    "회원가입 시도가 너무 많습니다.\n%lld분 후 다시 시도해 주세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Too many sign-up attempts. Try again in %lld min."
+            "value": "Too many sign-up attempts.\nTry again in %lld min."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "新規登録の試行が多すぎます。%lld分後にもう一度お試しください。"
+            "value": "新規登録の試行が多すぎます。\n%lld分後にもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "회원가입 시도가 너무 많습니다. %lld분 후 다시 시도해 주세요."
+            "value": "회원가입 시도가 너무 많습니다.\n%lld분 후 다시 시도해 주세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "注册尝试次数过多。请在 %lld 分钟后重试。"
+            "value": "注册尝试次数过多。\n请在 %lld 分钟后重试。"
           }
         }
       }

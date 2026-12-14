@@ -12,8 +12,8 @@ enum WidgetSync {
         let snapshot = WidgetSnapshot(
             title: String(localized: "다가오는 정비", bundle: .app),
             emptyText: summary.vehicleCount == 0
-                ? String(localized: "차량을 등록하면 다가오는 정비가 여기에 보입니다.", bundle: .app)
-                : String(localized: "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다.", bundle: .app),
+                ? String(localized: "차량을 등록하면 다가오는 정비가 여기에\u{00A0}보입니다.", bundle: .app)
+                : String(localized: "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려\u{00A0}드립니다.", bundle: .app),
             items: summary.upcoming.map { item in
                 WidgetSnapshot.Item(
                     vehicleId: item.vehicleId,
@@ -34,7 +34,7 @@ enum WidgetSync {
     static func clear() {
         write(WidgetSnapshot(
             title: String(localized: "다가오는 정비", bundle: .app),
-            emptyText: String(localized: "오도로그에 로그인하면 다가오는 정비가 여기에 보입니다.", bundle: .app),
+            emptyText: String(localized: "오도로그에 로그인하면 다가오는 정비가 여기에\u{00A0}보입니다.", bundle: .app),
             items: []
         ))
     }
@@ -51,6 +51,9 @@ extension HomeSummary.UpcomingService {
         var parts: [String] = []
         if let km = nextOdometer { parts.append(f.distance(km).unbroken) }
         if let date = nextDate { parts.append(f.date(date).unbroken) }
-        return String(localized: "다음 \(parts.joined(separator: String(localized: " 또는 ", bundle: .app)))", bundle: .app)
+        // "또는" 을 뒤 값에 붙임. 넘치면 "또는 2027. 1. 1." 이 통째로 다음 줄로
+        let or = String(localized: " 또는 ", bundle: .app)
+        let separator = or.hasSuffix(" ") ? String(or.dropLast()) + "\u{00A0}" : or
+        return String(localized: "다음 \(parts.joined(separator: separator))", bundle: .app)
     }
 }

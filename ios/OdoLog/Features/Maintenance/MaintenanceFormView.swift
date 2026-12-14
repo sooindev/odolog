@@ -42,7 +42,7 @@ struct MaintenanceFormView: View {
                     NumberField(title: "그때 주행거리", text: $odometer, unit: f.units.distanceUnit, prompt: String(localized: "모름", bundle: .app))
                     NumberField(title: "비용", text: $cost, unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름", bundle: .app))
                 } footer: {
-                    Text("모르면 비워 두세요. 주행거리가 없으면 다음 정비는 날짜로만 계산합니다.")
+                    Text("모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만\u{00A0}계산합니다.")
                 }
 
                 Section("메모") {
@@ -91,7 +91,7 @@ struct MaintenanceFormView: View {
         }
         guard !odometer.trimmed.isEmpty else { return .success(nil) }
         guard let value = NumberInput.parse(odometer), value >= 0 else {
-            return .failure(InputProblem(String(localized: "주행거리를 숫자로 적어 주세요.", bundle: .app)))
+            return .failure(InputProblem(String(localized: "주행거리를 숫자로 적어\u{00A0}주세요.", bundle: .app)))
         }
         let km = Units.toKm(value, f.units)
         return km <= Limits.maxOdometer ? .success(km) : .failure(InputProblem(String(localized: "주행거리가 너무 큽니다.", bundle: .app)))
@@ -103,7 +103,7 @@ struct MaintenanceFormView: View {
         }
         guard !cost.trimmed.isEmpty else { return .success(nil) }
         guard let value = NumberInput.parse(cost), value >= 0 else {
-            return .failure(InputProblem(String(localized: "비용을 숫자로 적어 주세요.", bundle: .app)))
+            return .failure(InputProblem(String(localized: "비용을 숫자로 적어\u{00A0}주세요.", bundle: .app)))
         }
         let minor = Money.toMinor(value, currency)
         return minor <= Limits.maxAmount ? .success(minor) : .failure(InputProblem(String(localized: "비용이 너무 큽니다.", bundle: .app)))
