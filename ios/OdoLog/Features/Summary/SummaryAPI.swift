@@ -51,6 +51,8 @@ nonisolated struct HomeSummary: Decodable {
         let plateNumber: String
         let manufacturer: String
         let modelName: String
+        /// 차체 색 이름. 모르면 null
+        let color: String?
         let odometer: Int
         let maintenanceCount: Int
         let lastServiceDate: String?

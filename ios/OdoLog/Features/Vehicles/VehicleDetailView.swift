@@ -182,7 +182,7 @@ struct VehicleDetailView: View {
                 }
             }
         }
-        .environment(\.screenGlow, CarPaint.glow(vehicle.color))
+        .environment(\.screenGlow, CarPaint.glow(vehicle.color).map { [$0] } ?? [])
     }
 
     /// 맨 위 버튼 셋. 화면에서 채운 버튼은 정비 하나뿐, 지출은 덜 자주라 아래 줄 작은 버튼

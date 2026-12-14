@@ -177,23 +177,39 @@ enum CarPaint {
 }
 
 /// 화면 위쪽에 번지는 차 색 빛. 스크롤하면 내용과 함께 올라가 헤더 유리 밑을 지나감
+/// 여러 대면 셋까지 나란히 번짐(홈)
 struct PaintGlow: View {
-    let color: Color
+    let colors: [Color]
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
+        let shown = Array(colors.prefix(3))
         // 투명도 줄이기면 빛을 옅게만 — 유리가 불투명해져 굴절될 것이 없음
-        let strength = reduceTransparency ? 0.12 : (scheme == .dark ? 0.42 : 0.34)
-        EllipticalGradient(
-            colors: [color.opacity(strength), color.opacity(strength * 0.35), color.opacity(0)],
-            center: .top,
-            startRadiusFraction: 0,
-            endRadiusFraction: 0.75
-        )
+        // 겹치는 빛은 더해지므로 여럿이면 하나씩 옅게
+        let base = reduceTransparency ? 0.12 : (scheme == .dark ? 0.42 : 0.34)
+        let strength = shown.count > 1 ? base * 0.8 : base
+        ZStack {
+            ForEach(Array(shown.enumerated()), id: \.offset) { index, color in
+                EllipticalGradient(
+                    colors: [color.opacity(strength), color.opacity(strength * 0.35), color.opacity(0)],
+                    center: Self.center(index, of: shown.count),
+                    startRadiusFraction: 0,
+                    endRadiusFraction: shown.count > 1 ? 0.6 : 0.75
+                )
+            }
+        }
         .frame(height: 560)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private static func center(_ index: Int, of count: Int) -> UnitPoint {
+        switch count {
+        case 2: return UnitPoint(x: index == 0 ? 0.2 : 0.8, y: 0)
+        case 3: return UnitPoint(x: [0.12, 0.5, 0.88][index], y: 0)
+        default: return .top
+        }
     }
 }

@@ -104,14 +104,14 @@ struct Screen<Content: View, Action: View>: View {
             .padding(.bottom, 40)
             // 내용과 함께 스크롤. 위로 끌어올려 헤더 유리 밑까지 번지게
             .background(alignment: .top) {
-                if let glow {
-                    PaintGlow(color: glow)
+                if !glow.isEmpty {
+                    PaintGlow(colors: glow)
                         .padding(.horizontal, -20)
                         .offset(y: -200)
                         .transition(.opacity)
                 }
             }
-            .animation(Motion.apple(0.6), value: glow == nil)
+            .animation(Motion.apple(0.6), value: glow.isEmpty)
         }
         .background(Odo.background)
         .defaultScrollAnchor(DebugLaunch.startAnchor)
@@ -134,8 +134,8 @@ struct Screen<Content: View, Action: View>: View {
 }
 
 extension EnvironmentValues {
-    /// Screen 위쪽에 번질 차 색 빛. nil 이면 없음
-    @Entry var screenGlow: Color? = nil
+    /// Screen 위쪽에 번질 차 색 빛. 비면 없음
+    @Entry var screenGlow: [Color] = []
 }
 
 extension Screen where Action == EmptyView {
@@ -344,7 +344,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
-/// 유리 버튼. 조작 층(DESIGN 5). iOS 26 이상은 시스템 유리, 그 아래는 얇은 재질
+/// 유리 버튼. 조작 층(DESIGN 5). 시스템 Liquid Glass
 struct GlassButtonStyle: ButtonStyle {
     var size: ButtonSize = .regular
     var fullWidth = false
@@ -359,10 +359,10 @@ struct GlassButtonStyle: ButtonStyle {
             .padding(.horizontal, size.padding)
             .frame(minHeight: size.height)
             .frame(maxWidth: fullWidth ? .infinity : nil)
+            .contentShape(Capsule())
+            // 누름 반응은 시스템 유리(interactive)가 함. PressEffect 를 겹치면 두 번 줄어듦
             .glassCapsule()
             .opacity(isEnabled ? 1 : 0.4)
-            .modifier(PressEffect(pressed: configuration.isPressed))
-            .contentShape(Capsule())
     }
 }
 

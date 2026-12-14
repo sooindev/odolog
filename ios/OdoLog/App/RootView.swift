@@ -156,5 +156,6 @@ struct MainTabView: View {
         }
         // 내려 읽는 동안 탭 바를 지금 탭 하나로 접음. 긴 화면 아래쪽 숫자를 가리지 않게
         .tabBarMinimizeBehavior(.onScrollDown)
+        .tabViewBottomAccessory { RecordAccessory() }
     }
 }

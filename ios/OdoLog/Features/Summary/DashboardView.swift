@@ -18,6 +18,8 @@ struct DashboardView: View {
                     empty
                 } else {
                     content(summary)
+                        // 내 차들의 색. 색을 고른 차만, 셋까지
+                        .environment(\.screenGlow, summary.vehicles.compactMap { CarPaint.glow($0.color) })
                 }
             }
             .navigationDestination(for: VehicleRoute.self) { route in
@@ -35,6 +37,8 @@ struct DashboardView: View {
 
     private func reload() async {
         await loader.load { try await SummaryAPI.fetch() }
+        // 등록·삭제 뒤 탭 바 위 기록 적기 메뉴와 아이콘 빠른 동작을 맞춤
+        if let summary = loader.value { QuickActions.update(summary.vehicles) }
     }
 
     private var nickname: String { auth.user?.nickname ?? "" }

@@ -8,6 +8,9 @@ final class QuickActions {
 
     /// 눌린 동작의 링크. RootView 가 메일 링크와 같은 길로 엶
     var pendingURL: URL?
+    /// 마지막 홈 요약의 차량. 탭 바 위 기록 적기 메뉴가 씀
+    /// nil 은 아직 모름(요약을 받기 전)
+    private(set) var vehicles: [HomeSummary.VehicleLine]?
 
     private static let urlKey = "url"
     /// 아이콘 메뉴에 보이는 상한(iOS 가 넷까지만 보임)
@@ -20,6 +23,7 @@ final class QuickActions {
 
     /// 홈 요약의 차량 목록으로 다시 만듦. 한 대면 주유·정비 둘, 여러 대면 차마다 주유
     static func update(_ vehicles: [HomeSummary.VehicleLine]) {
+        shared.vehicles = vehicles
         let fuel = vehicles.prefix(limit).map { item($0, .fuel) }
         let maintenance = vehicles.count == 1 ? [item(vehicles[0], .maintenance)] : []
         UIApplication.shared.shortcutItems = fuel + maintenance
@@ -27,6 +31,7 @@ final class QuickActions {
 
     /// 로그아웃·세션 끊김. 다른 계정의 차가 아이콘 메뉴에 남지 않게
     static func clear() {
+        shared.vehicles = nil
         UIApplication.shared.shortcutItems = []
     }
 

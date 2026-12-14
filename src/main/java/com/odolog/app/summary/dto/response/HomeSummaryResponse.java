@@ -90,6 +90,8 @@ public record HomeSummaryResponse(
             String plateNumber,
             String manufacturer,
             String modelName,
+            /** 차체 색 이름. 홈의 빛. 모르면 null */
+            String color,
             int odometer,
             int maintenanceCount,
             /** 정비 이력 없으면 null */

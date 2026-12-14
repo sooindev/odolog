@@ -271,7 +271,9 @@ public class HomeSummaryService {
 
             lines.add(new VehicleLine(
                     vehicle.getPublicId(), vehicle.getPlateNumber(), vehicle.getManufacturer(),
-                    vehicle.getModelName(), vehicle.getOdometer(),
+                    vehicle.getModelName(),
+                    vehicle.getColor() == null ? null : vehicle.getColor().name(),
+                    vehicle.getOdometer(),
                     mine.size(),
                     // serviceDate 내림차순이라 첫 줄이 최근
                     mine.isEmpty() ? null : mine.get(0).getServiceDate(),
