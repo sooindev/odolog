@@ -33,6 +33,7 @@ struct VehicleDetailView: View {
 
     @Environment(\.formatter) private var f
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppRouter.self) private var router
 
     @State private var loader = Loader<Detail>()
     @State private var sheet: Sheet?
@@ -72,8 +73,13 @@ struct VehicleDetailView: View {
                 }
             }
         }
-        .task { await reload() }
+        .task {
+            await reload()
+            openPendingForm()
+        }
         .refreshable { await reload() }
+        // 이 화면이 떠 있는 채로 같은 차의 빠른 동작을 누른 경우
+        .onChange(of: router.pendingForm) { openPendingForm() }
         .sheet(item: $sheet) { sheet in
             if let vehicle = loader.value?.vehicle {
                 sheetView(sheet, vehicle: vehicle)
@@ -249,6 +255,14 @@ struct VehicleDetailView: View {
     }
 
     /// 다섯 조회를 함께. 기록 하나가 주행거리·다음 정비·연비를 같이 바꿈
+    /// 빠른 동작·링크로 온 새 기록 폼. 다른 폼이 열려 있으면 그 폼을 지키고 열지 않음
+    private func openPendingForm() {
+        guard let pending = router.pendingForm, pending.vehicleId == vehicleId, loader.value != nil else { return }
+        router.pendingForm = nil
+        guard sheet == nil else { return }
+        sheet = pending.kind == .fuel ? .newFuel : .newMaintenance
+    }
+
     private func reload() async {
         await loader.load {
             async let vehicle = VehiclesAPI.fetch(vehicleId)

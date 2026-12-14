@@ -75,6 +75,7 @@ final class AuthStore {
         APIClient.shared.clearSessionCookie()
         ServiceReminders.clear()
         WidgetSync.clear()
+        QuickActions.clear()
         self.notice = notice
         state = .loggedOut
     }

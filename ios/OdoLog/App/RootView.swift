@@ -19,6 +19,7 @@ struct RootView: View {
 
     @State private var linkSheet: LinkSheet?
     @State private var router = AppRouter()
+    @State private var quickActions = QuickActions.shared
     @AppStorage(ThemeChoice.storageKey) private var theme = ThemeChoice.system.rawValue
     @AppStorage(AppLocalization.storageKey) private var savedLanguage = ""
     @Environment(\.scenePhase) private var scenePhase
@@ -86,6 +87,12 @@ struct RootView: View {
             refreshReminders(for: user, inBackground: phase == .background)
         }
         .onOpenURL(perform: open)
+        // 아이콘 빠른 동작. 꺼져 있다 켜진 경우는 첫 화면 전에 이미 값이 있음
+        .onChange(of: quickActions.pendingURL, initial: true) { _, url in
+            guard let url else { return }
+            quickActions.pendingURL = nil
+            open(url)
+        }
         .sheet(item: $linkSheet) { sheet in
             switch sheet {
             case let .signUp(token): SignUpCompleteView(token: token)
@@ -108,15 +115,17 @@ struct RootView: View {
     private func open(_ url: URL) {
         let path = url.scheme == "odolog" ? "/" + (url.host() ?? "") + url.path() : url.path()
 
-        // 차량 하나 열기(odolog://vehicles/{공개 id})
+        let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+
+        // 차량 하나 열기(odolog://vehicles/{공개 id}). new=fuel·maintenance 면 새 기록 폼까지
         let parts = path.split(separator: "/")
         if parts.count == 2, parts[0] == "vehicles" {
-            router.openVehicle(String(parts[1]))
+            let newRecord = query.first(where: { $0.name == "new" })?.value.flatMap(AppRouter.NewRecord.init(rawValue:))
+            router.openVehicle(String(parts[1]), newRecord: newRecord)
             return
         }
 
-        guard let token = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-            .queryItems?.first(where: { $0.name == "token" })?.value,
+        guard let token = query.first(where: { $0.name == "token" })?.value,
             !token.isEmpty
         else { return }
 

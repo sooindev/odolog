@@ -6,6 +6,8 @@ enum WidgetSync {
     static func refresh(for user: UserResponse) async {
         // 실패하면 이전 내용 유지(오프라인으로 켜도 위젯이 비지 않게)
         guard let summary = try? await SummaryAPI.fetch() else { return }
+        // 같은 요약으로 아이콘 빠른 동작도
+        QuickActions.update(summary.vehicles)
         let f = Formatter(user: user)
         let snapshot = WidgetSnapshot(
             title: String(localized: "다가오는 정비", bundle: .app),

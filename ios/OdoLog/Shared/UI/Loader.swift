@@ -77,11 +77,22 @@ struct VehicleRoute: Hashable {
 final class AppRouter {
     enum TabKey: Hashable { case home, vehicles, profile }
 
+    /// 링크의 new= 값. 차량 상세가 열리자마자 띄울 새 기록 폼
+    enum NewRecord: String { case fuel, maintenance }
+
+    struct PendingForm: Equatable {
+        let vehicleId: String
+        let kind: NewRecord
+    }
+
     var tab: TabKey = .home
     var vehiclePath = NavigationPath()
+    /// 차량 상세가 읽기를 마치면 가져가 비움
+    var pendingForm: PendingForm?
 
-    func openVehicle(_ id: String) {
+    func openVehicle(_ id: String, newRecord: NewRecord? = nil) {
         tab = .vehicles
         vehiclePath = NavigationPath([VehicleRoute(id: id)])
+        pendingForm = newRecord.map { PendingForm(vehicleId: id, kind: $0) }
     }
 }

@@ -15,6 +15,10 @@ enum DebugLaunch {
         case "vehicles": router.tab = .vehicles
         case let id?: router.openVehicle(id)
         }
+        // 빠른 동작 흉내(odolog://vehicles/{id}?new=fuel). 아이콘 메뉴는 명령줄로 누를 수 없어서
+        if let text = env["ODOLOG_DEBUG_URL"], let url = URL(string: text) {
+            QuickActions.shared.pendingURL = url
+        }
         #endif
     }
 

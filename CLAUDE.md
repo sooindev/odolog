@@ -548,7 +548,8 @@
 - 세션 만료 401 은 `APIClient.onUnauthorized` → `AuthStore` 가 로그인 화면으로(웹 `client.ts` 와 같은 제외 목록). 화면을 떠나 취소된 요청은 `APIError.cancelled` 라 오류로 안 보인다
 - **손대지 않은 칸은 저장값을 그대로 보낸다**(규칙 17) — 폼마다 처음 문자열을 들고 있다가 같으면 km·금액 원값
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400
-- 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://vehicles/{id}` 를 받는다. 웹 https 링크도 같은 경로로 받게 돼 있어 Universal Links 만 붙이면 된다
+- 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance` 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
+  **앱 아이콘 빠른 동작**(`App/QuickActions`)이 이 링크를 쓴다 — 홈 요약의 차량으로 위젯과 같은 때에 다시 만들고(한 대면 주유·정비, 여러 대면 차마다 주유, 넷까지), 로그아웃하면 지운다. 웹 https 링크도 같은 경로로 받게 돼 있어 Universal Links 만 붙이면 된다
 - **화면 문구는 `OdoLog/Localizable.xcstrings`**(원문 한국어 + en·ja·zh-Hans). 언어는 웹과 같은 순서 — 계정 언어 > 로그인 전에 고른 언어(`odolog-language`) > 기기 언어.
   `AppLocalization` 이 `Bundle.main` 의 조회를 그 언어로 돌린다. **`String(localized:)` 는 그 조회를 안 거치므로 반드시 `bundle: .app`** 을 넘긴다(빠지면 그 문구만 한국어로 남는다).
   새 문구는 네 언어(`ko` 포함 — 없으면 기기 언어로 샌다)를 같이 채운다. 숫자·날짜·통화 표기도 계정 언어를 따른다
@@ -562,7 +563,8 @@
 - 테마(시스템·라이트·다크)는 기기에 `odolog-theme` 로 저장(계정 설정 아님 — 웹도 브라우저에 둔다). 내 정보 "화면" 구역·로그인 화면의 해·달 버튼
 - 화면 확인(Debug 만): `SIMCTL_CHILD_ODOLOG_DEBUG_EMAIL`·`_PASSWORD` 로 자동 로그인, `SIMCTL_CHILD_ODOLOG_DEBUG_SCREEN` 에 `home`·`vehicles`·`profile`·차량 공개 id 로 첫 화면
   (`widget` 이면 탭 대신 위젯 세 크기 미리보기 — 홈을 한 번 연 뒤라야 저장된 내용이 있다),
-  `SIMCTL_CHILD_ODOLOG_DEBUG_SCROLL` 에 `center`·`bottom`·`0.3` 같은 비율로 긴 화면의 그 높이부터
+  `SIMCTL_CHILD_ODOLOG_DEBUG_SCROLL` 에 `center`·`bottom`·`0.3` 같은 비율로 긴 화면의 그 높이부터,
+  `SIMCTL_CHILD_ODOLOG_DEBUG_URL` 에 링크를 주면 빠른 동작과 같은 길로 연다(`simctl openurl` 은 확인 창이 떠서)
 - CSRF: 쿠키 저장소의 `XSRF-TOKEN` 을 헤더로. 토큰 없는 첫 쓰기는 403 `CSRF_REJECTED` 응답이 쿠키를 주므로 한 번만 재시도
 - **앱으로 개발 서버에 붙을 땐 백엔드가 `dev` 프로파일이어야 한다.** 기본 설정은 쿠키가 `Secure` 라 `URLSession` 이 http 요청에
   안 실어 보내고, 모든 쓰기가 403 `CSRF_REJECTED` 다. 웹은 브라우저가 `http://localhost` 를 안전한 곳으로 봐서 같은 설정에서도 돈다
