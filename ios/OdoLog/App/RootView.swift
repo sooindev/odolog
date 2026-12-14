@@ -143,7 +143,8 @@ struct MainTabView: View {
     var body: some View {
         @Bindable var router = router
         return TabView(selection: $router.tab) {
-            Tab("홈", systemImage: "square.grid.2x2", value: .home) {
+            // 홈은 계기판. 앱 아이콘·로그인 화면의 GaugeMark 와 같은 모양
+            Tab("홈", systemImage: "gauge.with.dots.needle.67percent", value: .home) {
                 DashboardView()
             }
             Tab("차량", systemImage: "car", value: .vehicles) {
@@ -152,6 +153,19 @@ struct MainTabView: View {
             Tab("내 정보", systemImage: "person.crop.circle", value: AppRouter.TabKey.profile) {
                 ProfileView()
             }
+        }
+        .minimizeTabBarOnScroll()
+    }
+}
+
+private extension View {
+    /// 내려 읽는 동안 탭 바를 지금 탭 하나로 접음. 긴 화면 아래쪽 숫자를 가리지 않게
+    @ViewBuilder
+    func minimizeTabBarOnScroll() -> some View {
+        if #available(iOS 26, *) {
+            tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            self
         }
     }
 }

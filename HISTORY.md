@@ -20,6 +20,11 @@
 
 ---
 
+- [x] iOS 하단 탭 바 모양 다듬기 (2026-12-14, "탭이 셋이라 허전하다")
+      → 탭을 늘리지 않았다. 셋은 웹의 세 목적지(홈·차량·내 정보)와 짝이고, 채우려고 만든 탭은 쓰지 않는 칸이 된다.
+        가장 무거워 보이던 홈 아이콘(네모 넷)을 앱 아이콘·`GaugeMark` 와 같은 계기판(`gauge.with.dots.needle.67percent`)으로 바꾸고,
+        iOS 26 부터는 내려 읽을 때 탭 바를 지금 탭 하나로 접는다(`tabBarMinimizeBehavior(.onScrollDown)`) — 홈 아래쪽 유지비 숫자를 가리던 자리.
+
 - [x] iOS 입력칸을 누르면 앱이 멈추던 것 (2026-12-14, 시뮬레이터 로그인 화면에서 발견)
       → 원인은 색 토큰. `Odo.dynamic` 의 `UIColor { … }` 클로저가 기본 격리(`MainActor`)를 물려받아 메인 전용이 됐는데,
         커서·포커스 테두리가 움직이는 동안 SwiftUI 가 색을 그리기 스레드(`com.apple.SwiftUI.AsyncRenderer`)에서 판정해
