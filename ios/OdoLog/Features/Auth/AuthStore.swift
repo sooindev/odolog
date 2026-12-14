@@ -73,6 +73,7 @@ final class AuthStore {
     /// 탈퇴·재설정처럼 서버가 이미 세션을 끊은 경우
     func endLocally(notice: Notice?) {
         APIClient.shared.clearSessionCookie()
+        ServiceReminders.clear()
         self.notice = notice
         state = .loggedOut
     }

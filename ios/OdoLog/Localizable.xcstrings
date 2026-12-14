@@ -1934,6 +1934,34 @@
         }
       }
     },
+    "날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에 알립니다. 주행거리로 정한 정비는 앱에서 확인하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll be notified at 9 AM a week before and on the due date of date-based services. Check mileage-based services in the app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日付で決まる整備は、予定日の1週間前と当日の午前9時にお知らせします。走行距離で決まる整備はアプリで確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에 알립니다. 주행거리로 정한 정비는 앱에서 확인하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按日期计算的保养会在到期前一周和到期当天上午9点提醒。按里程计算的保养请在应用中查看。"
+          }
+        }
+      }
+    },
     "내 기록": {
       "localizations": {
         "en": {
@@ -4146,6 +4174,34 @@
         }
       }
     },
+    "설정 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        }
+      }
+    },
     "설정 저장": {
       "localizations": {
         "en": {
@@ -4562,6 +4618,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "还没有加油记录。从第二条记录开始计算油耗。"
+          }
+        }
+      }
+    },
+    "알림": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知"
+          }
+        }
+      }
+    },
+    "알림이 꺼져 있습니다. 설정 앱에서 오도로그 알림을 허용해 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off. Allow OdoLog notifications in the Settings app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知がオフになっています。設定アプリでOdoLogの通知を許可してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림이 꺼져 있습니다. 설정 앱에서 오도로그 알림을 허용해 주세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知已关闭。请在“设置”应用中允许 OdoLog 发送通知。"
           }
         }
       }
@@ -5182,6 +5294,34 @@
         }
       }
     },
+    "오늘이 정비 예정일입니다. 마쳤다면 기록을 남겨 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service is due today. Once it's done, add a record."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日が整備予定日です。済んだら記録を残してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘이 정비 예정일입니다. 마쳤다면 기록을 남겨 주세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天保养到期。完成后请记录下来。"
+          }
+        }
+      }
+    },
     "오도로그에서 내보낸 파일이 아닙니다.": {
       "localizations": {
         "en": {
@@ -5654,6 +5794,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "你已添加过这个车牌号。"
+          }
+        }
+      }
+    },
+    "일주일 뒤가 정비 예정일입니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service is due in one week."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1週間後が整備予定日です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일주일 뒤가 정비 예정일입니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距离保养到期还有一周。"
           }
         }
       }
@@ -6382,6 +6550,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "记录保养"
+          }
+        }
+      }
+    },
+    "정비 예정일 알림": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service due reminders"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整備予定日の通知"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정비 예정일 알림"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保养到期提醒"
           }
         }
       }

@@ -21,6 +21,7 @@ struct RootView: View {
     @State private var router = AppRouter()
     @AppStorage(ThemeChoice.storageKey) private var theme = ThemeChoice.system.rawValue
     @AppStorage(AppLocalization.storageKey) private var savedLanguage = ""
+    @Environment(\.scenePhase) private var scenePhase
 
     /// 계정 언어 > 로그인 전에 고른 언어 > 기기 언어
     private var language: AppLanguage {
@@ -68,12 +69,30 @@ struct RootView: View {
             await auth.restore()
             await DebugLaunch.apply(auth, router)
         }
+        // 로그인·설정(언어·시간대) 변경 때 알림 다시 예약. 로그아웃은 AuthStore 가 지움
+        .task(id: auth.user) {
+            if let user = auth.user { await ServiceReminders.refresh(for: user) }
+        }
+        // 앱에서 고친 기록을 알림에 반영. 다른 기기에서 고친 것도 열 때마다
+        .onChange(of: scenePhase) { _, phase in
+            guard let user = auth.user, phase != .inactive else { return }
+            refreshReminders(for: user, inBackground: phase == .background)
+        }
         .onOpenURL(perform: open)
         .sheet(item: $linkSheet) { sheet in
             switch sheet {
             case let .signUp(token): SignUpCompleteView(token: token)
             case let .resetPassword(token): ResetPasswordView(token: token)
             }
+        }
+    }
+
+    /// 백그라운드로 갈 때는 조회가 끝날 때까지 몇 초 더 깨어 있게
+    private func refreshReminders(for user: UserResponse, inBackground: Bool) {
+        let taskId = inBackground ? UIApplication.shared.beginBackgroundTask() : .invalid
+        Task {
+            await ServiceReminders.refresh(for: user)
+            if taskId != .invalid { UIApplication.shared.endBackgroundTask(taskId) }
         }
     }
 

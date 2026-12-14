@@ -552,6 +552,8 @@
 - **화면 문구는 `OdoLog/Localizable.xcstrings`**(원문 한국어 + en·ja·zh-Hans). 언어는 웹과 같은 순서 — 계정 언어 > 로그인 전에 고른 언어(`odolog-language`) > 기기 언어.
   `AppLocalization` 이 `Bundle.main` 의 조회를 그 언어로 돌린다. **`String(localized:)` 는 그 조회를 안 거치므로 반드시 `bundle: .app`** 을 넘긴다(빠지면 그 문구만 한국어로 남는다).
   새 문구는 네 언어(`ko` 포함 — 없으면 기기 언어로 샌다)를 같이 채운다. 숫자·날짜·통화 표기도 계정 언어를 따른다
+- **정비 예정일 알림은 로컬 알림**(`ServiceReminders`). 날짜로 정한 다음 정비만 일주일 전·당일 오전 9시(사용자 시간대)에 예약 — 주행거리 기준은 시각을 몰라 안 한다.
+  다시 예약은 로그인·설정 변경·앱 열기·백그라운드 진입, 조회가 하나라도 실패하면 이전 예약 유지. 로그아웃은 `AuthStore.endLocally` 가 지운다. 켜기는 기기 설정(`odolog-service-reminders`)
 - 테마(시스템·라이트·다크)는 기기에 `odolog-theme` 로 저장(계정 설정 아님 — 웹도 브라우저에 둔다). 내 정보 "화면" 구역·로그인 화면의 해·달 버튼
 - 화면 확인(Debug 만): `SIMCTL_CHILD_ODOLOG_DEBUG_EMAIL`·`_PASSWORD` 로 자동 로그인, `SIMCTL_CHILD_ODOLOG_DEBUG_SCREEN` 에 `home`·`vehicles`·`profile`·차량 공개 id 로 첫 화면,
   `SIMCTL_CHILD_ODOLOG_DEBUG_SCROLL` 에 `center`·`bottom` 으로 긴 화면의 가운데·아래부터

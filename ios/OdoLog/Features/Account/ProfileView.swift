@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 /// 내 정보 탭. 계정·설정 넷·비밀번호·내보내기/가져오기·탈퇴
 struct ProfileView: View {
@@ -20,6 +21,7 @@ struct ProfileView: View {
                     AccountSection(user: user)
                     PreferencesSection(user: user)
                     AppearanceSection()
+                    ReminderSection(user: user)
 
                     Section("보안") {
                         NavigationLink("비밀번호 변경") { ChangePasswordView() }
@@ -306,5 +308,58 @@ private struct AppearanceSection: View {
         } footer: {
             Text("라이트·다크 중 하나를 고르거나, 기기 설정을 그대로 따를 수 있습니다.")
         }
+    }
+}
+
+/// 정비 예정일 알림. 이 기기에만 저장. 켤 때 권한을 묻고, 거절됐으면 설정 앱으로
+private struct ReminderSection: View {
+    let user: UserResponse
+    @AppStorage(ServiceReminders.storageKey) private var enabled = false
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
+    @State private var denied = false
+
+    var body: some View {
+        Section {
+            Toggle("정비 예정일 알림", isOn: Binding(get: { enabled }, set: change))
+            if denied {
+                Button("설정 열기") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
+            }
+        } header: {
+            Text("알림")
+        } footer: {
+            VStack(alignment: .leading) {
+                Text("날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에 알립니다. 주행거리로 정한 정비는 앱에서 확인하세요.")
+                if denied {
+                    Text("알림이 꺼져 있습니다. 설정 앱에서 오도로그 알림을 허용해 주세요.")
+                        .foregroundStyle(Odo.destructive)
+                }
+            }
+        }
+        // 설정 앱에서 돌아오면 권한 다시 확인
+        .task(id: scenePhase) { await checkPermission() }
+    }
+
+    private func change(_ on: Bool) {
+        Task {
+            if on {
+                guard await ServiceReminders.requestAuthorization() else {
+                    enabled = false
+                    denied = true
+                    return
+                }
+                denied = false
+            }
+            enabled = on
+            await ServiceReminders.refresh(for: user)
+        }
+    }
+
+    private func checkPermission() async {
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        // 설정 앱에서 허용하고 돌아오면 RootView 가 다시 예약
+        denied = enabled && status == .denied
     }
 }
