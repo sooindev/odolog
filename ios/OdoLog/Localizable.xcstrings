@@ -368,6 +368,34 @@
         }
       }
     },
+    "%@개월 전" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ months ago"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@か月前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@개월 전"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@个月前"
+          }
+        }
+      }
+    },
     "%@건" : {
       "localizations" : {
         "en" : {
@@ -392,6 +420,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@条"
+          }
+        }
+      }
+    },
+    "%@건은 저장했고 나머지는 저장하지 못했습니다.\n%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved %@, but couldn’t save the rest.\n%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@件は保存し、残りは保存できませんでした。\n%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@건은 저장했고 나머지는 저장하지 못했습니다.\n%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存 %@ 条，其余未能保存。\n%@"
           }
         }
       }
@@ -480,6 +536,34 @@
         }
       }
     },
+    "%@단계 중 %@단계 완료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ of %1$@ steps done"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ステップ中%@ステップ完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@단계 중 %@단계 완료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共 %@ 步，已完成 %@ 步"
+          }
+        }
+      }
+    },
     "%@대를 관리 중입니다." : {
       "localizations" : {
         "en" : {
@@ -560,6 +644,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@周"
+          }
+        }
+      }
+    },
+    "1년 전" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 year ago"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1年前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1년 전"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1年前"
           }
         }
       }
@@ -1180,6 +1292,34 @@
         }
       }
     },
+    "계기판 숫자 그대로.\n다음 정비와 연비 판정의 기준이 됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exactly what the dashboard shows.\nNext service and fuel economy are measured from it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メーターの数字をそのまま。\n次の整備と燃費の判定の基準になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계기판 숫자 그대로.\n다음 정비와 연비 판정의 기준이 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按仪表盘上的数字填写。\n这是判断下次保养和油耗的基准。"
+          }
+        }
+      }
+    },
     "계기판 주행거리" : {
       "localizations" : {
         "en" : {
@@ -1316,6 +1456,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "还没有账户？注册"
+          }
+        }
+      }
+    },
+    "고른 항목이 없습니다.\n기억나는 것 하나만 골라도 됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing picked yet.\nEven one item you remember helps."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだ項目がありません。\n覚えているものを1つ選ぶだけでも大丈夫です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 항목이 없습니다.\n기억나는 것 하나만 골라도 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有选择任何项目。\n只选一个记得的也可以。"
           }
         }
       }
@@ -1880,6 +2048,62 @@
         }
       }
     },
+    "기억나는 최근 정비" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Services you remember"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覚えている最近の整備"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기억나는 최근 정비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记得的最近保养"
+          }
+        }
+      }
+    },
+    "기억나는 최근 정비 적기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the services you remember"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覚えている最近の整備を入力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기억나는 최근 정비 적기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填写记得的最近保养"
+          }
+        }
+      }
+    },
     "기타" : {
       "localizations" : {
         "en" : {
@@ -1932,6 +2156,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日期"
+          }
+        }
+      }
+    },
+    "날짜 지정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a date"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付を指定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 지정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指定日期"
           }
         }
       }
@@ -2356,6 +2608,34 @@
         }
       }
     },
+    "다음 주유 때 기록하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log your next fill-up"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の給油で記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 주유 때 기록하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次加油时记录"
+          }
+        }
+      }
+    },
     "다크 모드" : {
       "localizations" : {
         "en" : {
@@ -2576,6 +2856,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从第二条记录开始计算油耗。"
+          }
+        }
+      }
+    },
+    "두 번째 주유를 적는 순간 그 사이 구간의 연비가 나옵니다.\n그다음부터는 주유할 때마다 쌓입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log a second fill-up and the economy for the stretch in between appears.\nAfter that it builds with every fill-up."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2回目の給油を入力すると、その間の区間の燃費が出ます。\nその後は給油のたびに積み上がります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번째 주유를 적는 순간 그 사이 구간의 연비가 나옵니다.\n그다음부터는 주유할 때마다 쌓입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填写第二次加油后，就会算出这段路程的油耗。\n之后每次加油都会累积。"
+          }
+        }
+      }
+    },
+    "두 번째 주유에서 첫 연비" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First fuel economy on the second fill-up"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2回目の給油で最初の燃費"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번째 주유에서 첫 연비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二次加油得到第一个油耗"
           }
         }
       }
@@ -2968,6 +3304,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上次保养是什么时候，\n下次又是什么时候。"
+          }
+        }
+      }
+    },
+    "마지막으로 언제 했는지 고르세요.\n기억나지 않는 항목은 그대로 두면 됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick when each was last done.\nLeave anything you don’t remember as it is."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後にいつしたかを選んでください。\n覚えていない項目はそのままで大丈夫です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막으로 언제 했는지 고르세요.\n기억나지 않는 항목은 그대로 두면 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择上次是什么时候做的。\n不记得的项目保持不变即可。"
           }
         }
       }
@@ -4372,6 +4736,34 @@
         }
       }
     },
+    "시작하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting started"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はじめに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始使用"
+          }
+        }
+      }
+    },
     "아래에 적은 정비·주유 기록으로 계산합니다.\n적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다." : {
       "localizations" : {
         "en" : {
@@ -4624,6 +5016,34 @@
         }
       }
     },
+    "안내 닫기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide guide"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "案内を閉じる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안내 닫기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭提示"
+          }
+        }
+      }
+    },
     "알림" : {
       "localizations" : {
         "en" : {
@@ -4788,6 +5208,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "语言和单位"
+          }
+        }
+      }
+    },
+    "언제 했는지만 기억나도 충분합니다.\n비용과 그때 주행거리는 몰라도 됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knowing roughly when is enough.\nYou can skip the cost and the mileage at the time."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつしたかだけ覚えていれば十分です。\n費用やその時の走行距離は分からなくても大丈夫です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제 했는지만 기억나도 충분합니다.\n비용과 그때 주행거리는 몰라도 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只记得什么时候做的就够了。\n费用和当时的里程不知道也没关系。"
           }
         }
       }
@@ -5436,6 +5884,34 @@
         }
       }
     },
+    "완료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
     "요청에 실패했습니다 (HTTP %lld)" : {
       "localizations" : {
         "en" : {
@@ -5712,6 +6188,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要删除这辆车吗？"
+          }
+        }
+      }
+    },
+    "이대로 저장할까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save anyway?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このまま保存しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이대로 저장할까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要按此保存吗？"
           }
         }
       }
@@ -6104,6 +6608,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已保存。"
+          }
+        }
+      }
+    },
+    "적기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填写"
           }
         }
       }
@@ -6585,7 +7117,32 @@
       }
     },
     "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log one service and we’ll show when the next one is due here."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整備記録を1つ入力すると、次の交換時期をここでお知らせします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填写一条保养记录后，会在这里告诉你下次更换时间。"
+          }
+        }
+      }
     },
     "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다.\n언제 했는지만 알아도 됩니다." : {
       "localizations" : {
@@ -7651,6 +8208,34 @@
         }
       }
     },
+    "주유할 때 계기판 숫자와 주유량을 적으세요.\n첫 기록은 연비의 기준점이 됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you fill up, note the odometer and the amount.\nThe first fill-up becomes the baseline for fuel economy."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給油のときにメーターの数字と給油量を入力してください。\n最初の記録が燃費の基準点になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주유할 때 계기판 숫자와 주유량을 적으세요.\n첫 기록은 연비의 기준점이 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加油时填写仪表盘上的数字和加油量。\n第一条记录是油耗的基准点。"
+          }
+        }
+      }
+    },
     "주행" : {
       "localizations" : {
         "en" : {
@@ -7731,6 +8316,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新里程"
+          }
+        }
+      }
+    },
+    "주행거리가 %@ 에서 %@ 로 크게 뜁니다.\n자릿수가 틀리면 차량 주행거리가 그 값에 묶입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The odometer jumps from %@ to %@.\nIf a digit is wrong, the vehicle’s odometer gets stuck at that value."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "走行距離が %@ から %@ に大きく増えます。\n桁数が違うと、車両の走行距離がその値に固定されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주행거리가 %@ 에서 %@ 로 크게 뜁니다.\n자릿수가 틀리면 차량 주행거리가 그 값에 묶입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里程从 %@ 大幅跳到 %@。\n如果位数错误，车辆里程会被固定在这个值。"
           }
         }
       }
@@ -7955,6 +8568,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前里程"
+          }
+        }
+      }
+    },
+    "지금 주행거리 적기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the current odometer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今の走行距離を入力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 주행거리 적기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填写当前里程"
           }
         }
       }
@@ -8823,6 +9464,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
+          }
+        }
+      }
+    },
+    "타던 차도 오늘부터 기록하면 됩니다.\n아래 순서대로 하면 다음 정비와 연비가 저절로 채워집니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can start tracking a car you already drive today.\nFollow these steps and the next service and fuel economy fill in on their own."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "乗っていた車も、今日から記録すれば大丈夫です。\n下の順に進めると、次の整備と燃費が自動で埋まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "타던 차도 오늘부터 기록하면 됩니다.\n아래 순서대로 하면 다음 정비와 연비가 저절로 채워집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开了一段时间的车，从今天开始记录也可以。\n按下面的顺序操作，下次保养和油耗会自动填好。"
           }
         }
       }

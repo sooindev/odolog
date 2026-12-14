@@ -83,3 +83,39 @@ extension [String] {
         map(\.unbroken).joined(separator: separator)
     }
 }
+
+/// 급증 확인을 기다리는 값. 올라간 주행거리는 정정으로만 되돌아가서 저장 전에 한 번 묻는다
+struct OdometerJump: Identifiable {
+    let from: Int
+    let to: Int
+    var id: String { "\(from)-\(to)" }
+}
+
+extension View {
+    /// 급증 확인 창. 저장을 누르면 onConfirm
+    func odometerJumpConfirm(_ jump: Binding<OdometerJump?>, onConfirm: @escaping () -> Void) -> some View {
+        modifier(OdometerJumpConfirm(jump: jump, onConfirm: onConfirm))
+    }
+}
+
+private struct OdometerJumpConfirm: ViewModifier {
+    @Binding var jump: OdometerJump?
+    let onConfirm: () -> Void
+    @Environment(\.formatter) private var f
+
+    func body(content: Content) -> some View {
+        content.alert(
+            "이대로 저장할까요?",
+            isPresented: Binding(get: { jump != nil }, set: { if !$0 { jump = nil } }),
+            presenting: jump
+        ) { _ in
+            Button("저장") {
+                jump = nil
+                onConfirm()
+            }
+            Button("취소", role: .cancel) { jump = nil }
+        } message: { jump in
+            Text("주행거리가 \(f.distance(jump.from)) 에서 \(f.distance(jump.to)) 로 크게\u{00A0}뜁니다.\n자릿수가 틀리면 차량 주행거리가 그 값에\u{00A0}묶입니다.")
+        }
+    }
+}

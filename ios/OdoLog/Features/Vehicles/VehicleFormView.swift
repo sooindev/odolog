@@ -145,6 +145,7 @@ struct OdometerSheet: View {
     @State private var saving = false
     @State private var errorMessage: String?
     @State private var confirmDecrease = false
+    @State private var pendingJump: OdometerJump?
 
     var body: some View {
         NavigationStack {
@@ -169,6 +170,7 @@ struct OdometerSheet: View {
                         .disabled(saving)
                 }
             }
+            .odometerJumpConfirm($pendingJump) { save(force: false, jumpConfirmed: true) }
             .alert("주행거리를 줄일까요?", isPresented: $confirmDecrease) {
                 Button("줄여서 정정", role: .destructive) { save(force: true) }
                 Button("취소", role: .cancel) {}
@@ -184,7 +186,7 @@ struct OdometerSheet: View {
         .presentationDetents([.medium])
     }
 
-    private func save(force: Bool) {
+    private func save(force: Bool, jumpConfirmed: Bool = false) {
         errorMessage = nil
         // 손대지 않은 칸은 저장값 그대로(마일 왕복 오차 방지)
         let km: Int
@@ -199,6 +201,10 @@ struct OdometerSheet: View {
         }
         guard km <= Limits.maxOdometer else {
             errorMessage = String(localized: "주행거리가 너무 큽니다.", bundle: .app)
+            return
+        }
+        if !jumpConfirmed, OdometerCheck.looksBigJump(km, base: vehicle.odometer) {
+            pendingJump = OdometerJump(from: vehicle.odometer, to: km)
             return
         }
 

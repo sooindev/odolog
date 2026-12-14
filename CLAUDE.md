@@ -547,8 +547,10 @@
 - 서버 주소는 `APIConfig` — Debug 는 `http://localhost:8080`(`OdoLog-Info.plist` 의 `NSAllowsLocalNetworking`), 환경변수 `ODOLOG_API_BASE_URL` 로 바꾼다(실제 폰은 맥의 IP). Release 는 배포 뒤 채운다
 - 세션 만료 401 은 `APIClient.onUnauthorized` → `AuthStore` 가 로그인 화면으로(웹 `client.ts` 와 같은 제외 목록). 화면을 떠나 취소된 요청은 `APIError.cancelled` 라 오류로 안 보인다
 - **손대지 않은 칸은 저장값을 그대로 보낸다**(규칙 17) — 폼마다 처음 문자열을 들고 있다가 같으면 km·금액 원값
+- 주행거리 급증(3배 이상이면서 1만km 이상)은 저장 전에 묻는다 — `OdometerCheck`(웹 `odometer.ts` 의 사본)와 `.odometerJumpConfirm`. 주행거리 갱신·정비·주유·빠른 정비 넷이 쓴다
+- **사전 점검**: 명령줄 빌드(`xcodebuild`)는 새 문구를 `Localizable.xcstrings` 에 넣지 않는다. 문구를 더하면 사전에 네 언어를 직접 넣고, 한글 리터럴이 전부 키로 있는지 대조한다(키는 `\(…)` 가 `%@`, 정수는 `%lld`)
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400
-- 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance` 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
+- 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance`·`services`(시작하기의 빠른 정비) 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
   **앱 아이콘 빠른 동작**(`App/QuickActions`)이 이 링크를 쓴다 — 홈 요약의 차량으로 위젯과 같은 때에 다시 만들고(한 대면 주유·정비, 여러 대면 차마다 주유, 넷까지), 로그아웃하면 지운다. 웹 https 링크도 같은 경로로 받게 돼 있어 Universal Links 만 붙이면 된다
 - **화면 문구는 `OdoLog/Localizable.xcstrings`**(원문 한국어 + en·ja·zh-Hans). 언어는 웹과 같은 순서 — 계정 언어 > 로그인 전에 고른 언어(`odolog-language`) > 기기 언어.
   `AppLocalization` 이 `Bundle.main` 의 조회를 그 언어로 돌린다. **`String(localized:)` 는 그 조회를 안 거치므로 반드시 `bundle: .app`** 을 넘긴다(빠지면 그 문구만 한국어로 남는다).

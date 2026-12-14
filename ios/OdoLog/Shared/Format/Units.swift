@@ -128,3 +128,12 @@ enum Limits {
     static let maxIntervalMonths = 120
     static let minRecordDate = "1900-01-01"
 }
+
+/// 주행거리 입력 판정. 웹 shared/lib/odometer.ts 의 사본
+enum OdometerCheck {
+    /// 자릿수 오타로 보이는 급증. 3배 이상이면서 1만km 이상, 기존 0 은 제외(첫 입력)
+    static func looksBigJump(_ value: Int, base: Int) -> Bool {
+        guard base > 0 else { return false }
+        return value >= base * 3 && value - base >= 10_000
+    }
+}

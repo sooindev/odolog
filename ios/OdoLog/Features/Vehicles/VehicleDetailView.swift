@@ -4,6 +4,14 @@ import SwiftUI
 struct VehicleDetailView: View {
     let vehicleId: String
 
+    /// 시작하기 안내를 닫았는지. 차량마다 따로
+    @AppStorage private var gettingStartedHidden: Bool
+
+    init(vehicleId: String) {
+        self.vehicleId = vehicleId
+        _gettingStartedHidden = AppStorage(wrappedValue: false, GettingStartedCard.hiddenKey(vehicleId))
+    }
+
     struct Detail {
         var vehicle: VehicleResponse
         var nextServices: [NextServiceResponse]
@@ -13,7 +21,7 @@ struct VehicleDetailView: View {
     }
 
     enum Sheet: Identifiable {
-        case odometer, editVehicle, newMaintenance, newFuel
+        case odometer, editVehicle, newMaintenance, newFuel, quickService
         case editMaintenance(MaintenanceRecordResponse)
         case editFuel(FuelRecordResponse)
         case interval(NextServiceResponse)
@@ -24,6 +32,7 @@ struct VehicleDetailView: View {
             case .editVehicle: return "editVehicle"
             case .newMaintenance: return "newMaintenance"
             case .newFuel: return "newFuel"
+            case .quickService: return "quickService"
             case let .editMaintenance(record): return "m" + record.id
             case let .editFuel(record): return "f" + record.id
             case let .interval(service): return "i" + service.type
@@ -123,6 +132,17 @@ struct VehicleDetailView: View {
                 OdometerHero(odometer: vehicle.odometer) { sheet = .odometer }
 
                 quickRecord
+
+                // 타던 차의 첫 단계 안내. 다 끝나거나 닫으면 자리째 사라짐
+                if GettingStartedCard.isVisible(hidden: gettingStartedHidden, serviceCount: detail.maintenance.totalElements, fuel: detail.fuel) {
+                    GettingStartedCard(
+                        serviceCount: detail.maintenance.totalElements,
+                        fuel: detail.fuel,
+                        openQuickService: { sheet = .quickService },
+                        openFuel: { sheet = .newFuel },
+                        hidden: $gettingStartedHidden
+                    )
+                }
 
                 VStack(alignment: .leading, spacing: 20) {
                     GroupHeading(
@@ -249,6 +269,9 @@ struct VehicleDetailView: View {
             FuelFormView(vehicle: vehicle, record: nil) { _ = refresh() }
         case let .editFuel(record):
             FuelFormView(vehicle: vehicle, record: record) { _ = refresh() }
+        case .quickService:
+            // 저장된 종류가 정비 목록·다음 정비·주행거리를 같이 바꿈
+            QuickServiceView(vehicle: vehicle) { _ = refresh() }
         case let .interval(service):
             IntervalSheet(vehicleId: vehicleId, service: service) { _ = refresh() }
         }
@@ -260,7 +283,11 @@ struct VehicleDetailView: View {
         guard let pending = router.pendingForm, pending.vehicleId == vehicleId, loader.value != nil else { return }
         router.pendingForm = nil
         guard sheet == nil else { return }
-        sheet = pending.kind == .fuel ? .newFuel : .newMaintenance
+        switch pending.kind {
+        case .fuel: sheet = .newFuel
+        case .maintenance: sheet = .newMaintenance
+        case .services: sheet = .quickService
+        }
     }
 
     private func reload() async {

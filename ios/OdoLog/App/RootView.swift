@@ -117,7 +117,7 @@ struct RootView: View {
 
         let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
 
-        // 차량 하나 열기(odolog://vehicles/{공개 id}). new=fuel·maintenance 면 새 기록 폼까지
+        // 차량 하나 열기(odolog://vehicles/{공개 id}). new=fuel·maintenance·services 면 새 기록 폼까지
         let parts = path.split(separator: "/")
         if parts.count == 2, parts[0] == "vehicles" {
             let newRecord = query.first(where: { $0.name == "new" })?.value.flatMap(AppRouter.NewRecord.init(rawValue:))

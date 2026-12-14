@@ -78,7 +78,8 @@ final class AppRouter {
     enum TabKey: Hashable { case home, vehicles, profile }
 
     /// 링크의 new= 값. 차량 상세가 열리자마자 띄울 새 기록 폼
-    enum NewRecord: String { case fuel, maintenance }
+    /// services 는 시작하기의 빠른 정비(기억나는 최근 정비 여러 개)
+    enum NewRecord: String { case fuel, maintenance, services }
 
     struct PendingForm: Equatable {
         let vehicleId: String

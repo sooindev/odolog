@@ -19,6 +19,7 @@ struct MaintenanceFormView: View {
     @State private var filled = false
     @State private var saving = false
     @State private var errorMessage: String?
+    @State private var pendingJump: OdometerJump?
 
     /// 금액이 있던 기록은 그 통화, 비어 있던 기록·새 기록은 지금 통화
     private var currency: String {
@@ -60,9 +61,10 @@ struct MaintenanceFormView: View {
                     Button("취소") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장", action: save).disabled(saving)
+                    Button("저장") { save() }.disabled(saving)
                 }
             }
+            .odometerJumpConfirm($pendingJump) { save(jumpConfirmed: true) }
             .onAppear(perform: fill)
         }
     }
@@ -109,7 +111,7 @@ struct MaintenanceFormView: View {
         return minor <= Limits.maxAmount ? .success(minor) : .failure(InputProblem(String(localized: "비용이 너무 큽니다.", bundle: .app)))
     }
 
-    private func save() {
+    private func save(jumpConfirmed: Bool = false) {
         errorMessage = nil
         let km: Int?
         let minor: Int?
@@ -120,6 +122,10 @@ struct MaintenanceFormView: View {
         switch resolvedCost() {
         case let .success(value): minor = value
         case let .failure(problem): errorMessage = problem.message; return
+        }
+        if !jumpConfirmed, let km, OdometerCheck.looksBigJump(km, base: vehicle.odometer) {
+            pendingJump = OdometerJump(from: vehicle.odometer, to: km)
+            return
         }
         let day = DateOnly.string(from: date, timeZone: f.timeZone)
         let note = memo.nilIfBlank

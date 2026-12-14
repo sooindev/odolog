@@ -19,6 +19,7 @@ struct FuelFormView: View {
     @State private var filled = false
     @State private var saving = false
     @State private var errorMessage: String?
+    @State private var pendingJump: OdometerJump?
 
     private var currency: String {
         if let record, record.totalCost != nil { return record.currency }
@@ -56,9 +57,10 @@ struct FuelFormView: View {
                     Button("취소") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장", action: save).disabled(saving)
+                    Button("저장") { save() }.disabled(saving)
                 }
             }
+            .odometerJumpConfirm($pendingJump) { save(jumpConfirmed: true) }
             .onAppear(perform: fill)
         }
     }
@@ -79,7 +81,7 @@ struct FuelFormView: View {
         initial = (odometer, liters, cost)
     }
 
-    private func save() {
+    private func save(jumpConfirmed: Bool = false) {
         errorMessage = nil
 
         // 손대지 않은 칸은 저장값 그대로(단위 왕복 오차 방지)
@@ -128,6 +130,10 @@ struct FuelFormView: View {
             }
         }
 
+        if !jumpConfirmed, OdometerCheck.looksBigJump(km, base: vehicle.odometer) {
+            pendingJump = OdometerJump(from: vehicle.odometer, to: km)
+            return
+        }
         let day = DateOnly.string(from: date, timeZone: f.timeZone)
         let note = memo.nilIfBlank
 
