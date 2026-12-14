@@ -18,12 +18,14 @@ struct VehicleDetailView: View {
         var fuel: FuelSummaryResponse
         var maintenance: Page<MaintenanceRecordResponse>
         var fuelRecords: Page<FuelRecordResponse>
+        var expenses: Page<ExpenseResponse>
     }
 
     enum Sheet: Identifiable {
-        case odometer, editVehicle, newMaintenance, newFuel, quickService
+        case odometer, editVehicle, newMaintenance, newFuel, newExpense, quickService
         case editMaintenance(MaintenanceRecordResponse)
         case editFuel(FuelRecordResponse)
+        case editExpense(ExpenseResponse)
         case interval(NextServiceResponse)
 
         var id: String {
@@ -32,9 +34,11 @@ struct VehicleDetailView: View {
             case .editVehicle: return "editVehicle"
             case .newMaintenance: return "newMaintenance"
             case .newFuel: return "newFuel"
+            case .newExpense: return "newExpense"
             case .quickService: return "quickService"
             case let .editMaintenance(record): return "m" + record.id
             case let .editFuel(record): return "f" + record.id
+            case let .editExpense(record): return "e" + record.id
             case let .interval(service): return "i" + service.type
             }
         }
@@ -53,11 +57,13 @@ struct VehicleDetailView: View {
     enum PendingDelete: Identifiable {
         case maintenance(MaintenanceRecordResponse)
         case fuel(FuelRecordResponse)
+        case expense(ExpenseResponse)
 
         var id: String {
             switch self {
             case let .maintenance(record): return "m" + record.id
             case let .fuel(record): return "f" + record.id
+            case let .expense(record): return "e" + record.id
             }
         }
     }
@@ -97,7 +103,7 @@ struct VehicleDetailView: View {
         .confirmationDialog("이 차량을 삭제할까요?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("차량 삭제", role: .destructive, action: deleteVehicle)
         } message: {
-            Text("이 차량과 정비 이력, 주유 기록이 모두\u{00A0}삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수\u{00A0}있습니다.")
+            Text("이 차량과 정비 이력, 주유·지출 기록이 모두\u{00A0}삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수\u{00A0}있습니다.")
         }
         .confirmationDialog(deleteTitle, isPresented: .constant(pendingDelete != nil), titleVisibility: .visible, presenting: pendingDelete) { target in
             Button("삭제", role: .destructive) { deleteRecord(target) }
@@ -116,6 +122,7 @@ struct VehicleDetailView: View {
 
     private var deleteTitle: String {
         if case .fuel = pendingDelete { return String(localized: "이 주유 기록을\u{00A0}삭제할까요?", bundle: .app) }
+        if case .expense = pendingDelete { return String(localized: "이 지출 기록을\u{00A0}삭제할까요?", bundle: .app) }
         return String(localized: "이 정비 이력을\u{00A0}삭제할까요?", bundle: .app)
     }
 
@@ -158,17 +165,18 @@ struct VehicleDetailView: View {
                     GroupHeading(
                         symbol: "wrench.adjustable",
                         title: "내 기록",
-                        hint: "정비 이력과 주유 기록은 직접\u{00A0}적습니다.\n적을수록 위의 계산이\u{00A0}정확해집니다."
+                        hint: "정비 이력과 주유·지출 기록은 직접\u{00A0}적습니다.\n적을수록 위의 계산이\u{00A0}정확해집니다."
                     )
                     maintenanceCard(detail, vehicle: vehicle)
                     fuelCard(detail, vehicle: vehicle)
+                    expenseCard(detail, vehicle: vehicle)
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
                     Button("차량 삭제", role: .destructive) { confirmDelete = true }
                         .buttonStyle(.ghost(.small, role: .destructive))
                         .padding(.leading, -14)
-                    Text("삭제하면 정비 이력과 주유 기록도 함께\u{00A0}사라집니다.")
+                    Text("삭제하면 정비 이력과 주유·지출 기록도 함께\u{00A0}사라집니다.")
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
                 }
@@ -176,9 +184,10 @@ struct VehicleDetailView: View {
         }
     }
 
-    /// 맨 위 버튼 둘. 화면에서 채운 버튼은 정비 하나뿐
+    /// 맨 위 버튼 셋. 화면에서 채운 버튼은 정비 하나뿐, 지출은 덜 자주라 아래 줄 작은 버튼
     private var quickRecord: some View {
-        Card(title: "새 기록 적기", description: "정비를 받았거나 주유했다면 여기서 바로\u{00A0}적습니다.") {
+        Card(title: "새 기록 적기", description: "정비를 받았거나 주유했거나 차에 돈을 썼다면 여기서 바로\u{00A0}적습니다.") {
+            VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Button { sheet = .newMaintenance } label: {
                     Label("정비 기록하기", systemImage: "wrench.and.screwdriver")
@@ -190,6 +199,12 @@ struct VehicleDetailView: View {
                 .buttonStyle(.glass(.regular, fullWidth: true))
             }
             .labelStyle(.titleOnly)
+            Button { sheet = .newExpense } label: {
+                Label("지출 기록하기", systemImage: "receipt")
+            }
+            .buttonStyle(.glass(.regular, fullWidth: true))
+            .labelStyle(.titleOnly)
+            }
         }
     }
 
@@ -253,6 +268,36 @@ struct VehicleDetailView: View {
         }
     }
 
+    private func expenseCard(_ detail: Detail, vehicle: VehicleResponse) -> some View {
+        Card {
+            CardHeader(title: "기타 지출") {
+                Button("지출 추가", systemImage: "plus") { sheet = .newExpense }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glass(.small))
+            }
+            if detail.expenses.items.isEmpty {
+                Text("보험·세금·주차·통행료처럼 정비와 주유 밖에서 차에 든 돈을\u{00A0}적습니다.\n홈의 유지비에 함께\u{00A0}더해집니다.")
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+            } else {
+                RowList(data: detail.expenses.items) { record in
+                    Button { sheet = .editExpense(record) } label: { ExpenseRow(record: record) }
+                        .buttonStyle(.row)
+                        .contextMenu {
+                            Button("수정", systemImage: "pencil") { sheet = .editExpense(record) }
+                            Button("삭제", systemImage: "trash", role: .destructive) { pendingDelete = .expense(record) }
+                        }
+                }
+                NavigationLink {
+                    ExpenseListView(vehicle: vehicle)
+                } label: {
+                    MoreLink(text: String(localized: "전체 \(f.count(detail.expenses.totalElements))건 보기", bundle: .app))
+                }
+                .buttonStyle(.row)
+            }
+        }
+    }
+
     @ViewBuilder
     private func sheetView(_ sheet: Sheet, vehicle: VehicleResponse) -> some View {
         let refresh = { Task { await reload() } }
@@ -269,6 +314,10 @@ struct VehicleDetailView: View {
             FuelFormView(vehicle: vehicle, record: nil) { _ = refresh() }
         case let .editFuel(record):
             FuelFormView(vehicle: vehicle, record: record) { _ = refresh() }
+        case .newExpense:
+            ExpenseFormView(vehicle: vehicle, record: nil) { _ = refresh() }
+        case let .editExpense(record):
+            ExpenseFormView(vehicle: vehicle, record: record) { _ = refresh() }
         case .quickService:
             // 저장된 종류가 정비 목록·다음 정비·주행거리를 같이 바꿈
             QuickServiceView(vehicle: vehicle) { _ = refresh() }
@@ -277,7 +326,7 @@ struct VehicleDetailView: View {
         }
     }
 
-    /// 다섯 조회를 함께. 기록 하나가 주행거리·다음 정비·연비를 같이 바꿈
+    /// 여섯 조회를 함께. 기록 하나가 주행거리·다음 정비·연비를 같이 바꿈
     /// 빠른 동작·링크로 온 새 기록 폼. 다른 폼이 열려 있으면 그 폼을 지키고 열지 않음
     private func openPendingForm() {
         guard let pending = router.pendingForm, pending.vehicleId == vehicleId, loader.value != nil else { return }
@@ -287,6 +336,7 @@ struct VehicleDetailView: View {
         case .fuel: sheet = .newFuel
         case .maintenance: sheet = .newMaintenance
         case .services: sheet = .quickService
+        case .expense: sheet = .newExpense
         }
     }
 
@@ -297,12 +347,14 @@ struct VehicleDetailView: View {
             async let fuel = FuelAPI.summary(vehicleId)
             async let maintenance = MaintenanceAPI.list(vehicleId, page: 0, type: nil, size: 5)
             async let fuelRecords = FuelAPI.list(vehicleId, page: 0, size: 5)
+            async let expenses = ExpensesAPI.list(vehicleId, page: 0, size: 5)
             return try await Detail(
                 vehicle: vehicle,
                 nextServices: next,
                 fuel: fuel,
                 maintenance: maintenance,
-                fuelRecords: fuelRecords
+                fuelRecords: fuelRecords,
+                expenses: expenses
             )
         }
     }
@@ -314,6 +366,7 @@ struct VehicleDetailView: View {
                 switch target {
                 case let .maintenance(record): try await MaintenanceAPI.delete(vehicleId, record.id)
                 case let .fuel(record): try await FuelAPI.delete(vehicleId, record.id)
+                case let .expense(record): try await ExpensesAPI.delete(vehicleId, record.id)
                 }
                 // 주행거리·다음 정비·연비가 같이 바뀜
                 await reload()

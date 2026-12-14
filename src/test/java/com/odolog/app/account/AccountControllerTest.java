@@ -138,12 +138,12 @@ class AccountControllerTest {
     }
 
     @Test
-    @DisplayName("가져오기는 로그인한 사용자 id 로 서비스에 넘기고 결과 여섯 수를 돌려준다")
+    @DisplayName("가져오기는 로그인한 사용자 id 로 서비스에 넘기고 결과 일곱 수를 돌려준다")
     void restoreSuccess() throws Exception {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(SessionConst.LOGIN_USER_ID, 1L);
         when(accountRestoreService.restore(eq(1L), any()))
-                .thenReturn(new AccountRestoreResponse(1, 2, 3, 0, 4, 1));
+                .thenReturn(new AccountRestoreResponse(1, 2, 3, 0, 4, 1, 5));
 
         mockMvc.perform(post("/api/users/me/restore")
                         .session(session)

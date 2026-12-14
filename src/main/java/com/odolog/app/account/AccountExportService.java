@@ -1,6 +1,8 @@
 package com.odolog.app.account;
 
 import com.odolog.app.account.dto.response.AccountExportResponse;
+import com.odolog.app.expense.ExpenseRepository;
+import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.fuel.FuelRecordRepository;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
@@ -22,7 +24,7 @@ import java.util.stream.Collectors;
 /**
  * 계정 기록 전체 내보내기. 탈퇴의 반대편
  * 읽기만 하므로 서비스 대신 리포지토리 주입. 소유자 id 조회라 남의 데이터 없음
- * 쿼리 5번(사용자·차량·정비·주유·주기). 차량별로 조회하면 차량 수만큼 증가
+ * 쿼리 6번(사용자·차량·정비·주유·지출·주기). 차량별로 조회하면 차량 수만큼 증가
  */
 @Service
 @Transactional(readOnly = true)
@@ -33,17 +35,20 @@ public class AccountExportService {
     private final MaintenanceRecordRepository maintenanceRecordRepository;
     private final ServiceIntervalRepository serviceIntervalRepository;
     private final FuelRecordRepository fuelRecordRepository;
+    private final ExpenseRepository expenseRepository;
 
     public AccountExportService(UserService userService,
                                 VehicleRepository vehicleRepository,
                                 MaintenanceRecordRepository maintenanceRecordRepository,
                                 ServiceIntervalRepository serviceIntervalRepository,
-                                FuelRecordRepository fuelRecordRepository) {
+                                FuelRecordRepository fuelRecordRepository,
+                                ExpenseRepository expenseRepository) {
         this.userService = userService;
         this.vehicleRepository = vehicleRepository;
         this.maintenanceRecordRepository = maintenanceRecordRepository;
         this.serviceIntervalRepository = serviceIntervalRepository;
         this.fuelRecordRepository = fuelRecordRepository;
+        this.expenseRepository = expenseRepository;
     }
 
     /** exportedAt 은 밖에서 주입. 테스트 고정용. 파일의 시각은 전부 사용자 시간대 + 오프셋 */
@@ -59,11 +64,15 @@ public class AccountExportService {
                 fuelRecordRepository.findByVehicle_Owner_IdOrderByOdometerAscIdAsc(userId).stream()
                         .collect(Collectors.groupingBy(record -> record.getVehicle().getId()));
 
+        Map<Long, List<Expense>> expensesByVehicle =
+                expenseRepository.findByVehicle_Owner_IdOrderByExpenseDateDescIdDesc(userId).stream()
+                        .collect(Collectors.groupingBy(expense -> expense.getVehicle().getId()));
+
         Map<Long, List<ServiceInterval>> intervalsByVehicle =
                 serviceIntervalRepository.findByVehicle_Owner_Id(userId).stream()
                         .collect(Collectors.groupingBy(interval -> interval.getVehicle().getId()));
 
         return AccountExportResponse.of(exportedAt, user, vehicles,
-                maintenanceByVehicle, fuelByVehicle, intervalsByVehicle);
+                maintenanceByVehicle, fuelByVehicle, expensesByVehicle, intervalsByVehicle);
     }
 }

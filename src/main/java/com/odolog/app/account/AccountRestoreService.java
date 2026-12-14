@@ -6,6 +6,8 @@ import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.validation.CurrencyCode;
 import com.odolog.app.common.validation.InputText;
+import com.odolog.app.expense.ExpenseRepository;
+import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.fuel.FuelRecordRepository;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
@@ -43,7 +45,7 @@ public class AccountRestoreService {
 
     /** 한 파일의 차량 수 상한 */
     static final int MAX_VEHICLES = 50;
-    /** 차량 하나의 정비·주유 각각의 상한 */
+    /** 차량 하나의 정비·주유·지출 각각의 상한 */
     static final int MAX_RECORDS_PER_KIND = 5_000;
     /** 파일 하나의 기록 총량 상한. 차량별 상한만으로는 50대 × 1만 건이 한 트랜잭션 */
     static final int MAX_TOTAL_RECORDS = 20_000;
@@ -53,6 +55,7 @@ public class AccountRestoreService {
     private final MaintenanceRecordRepository maintenanceRecordRepository;
     private final ServiceIntervalRepository serviceIntervalRepository;
     private final FuelRecordRepository fuelRecordRepository;
+    private final ExpenseRepository expenseRepository;
     private final UserToday userToday;
 
     public AccountRestoreService(UserService userService,
@@ -60,12 +63,14 @@ public class AccountRestoreService {
                                  MaintenanceRecordRepository maintenanceRecordRepository,
                                  ServiceIntervalRepository serviceIntervalRepository,
                                  FuelRecordRepository fuelRecordRepository,
+                                 ExpenseRepository expenseRepository,
                                  UserToday userToday) {
         this.userService = userService;
         this.vehicleRepository = vehicleRepository;
         this.maintenanceRecordRepository = maintenanceRecordRepository;
         this.serviceIntervalRepository = serviceIntervalRepository;
         this.fuelRecordRepository = fuelRecordRepository;
+        this.expenseRepository = expenseRepository;
         this.userToday = userToday;
     }
 
@@ -84,7 +89,7 @@ public class AccountRestoreService {
         }
 
         return new AccountRestoreResponse(tally.addedVehicles, tally.addedMaintenance, tally.addedFuel,
-                tally.mergedVehicles, tally.skipped, tally.addedIntervals);
+                tally.mergedVehicles, tally.skipped, tally.addedIntervals, tally.addedExpenses);
     }
 
     /** 차량 하나. 같은 번호판이면 찾은 차에, 없으면 새로 만들어 기록·주기 추가 */
@@ -103,14 +108,15 @@ public class AccountRestoreService {
         }
 
         // 이번에 실제로 넣은 기록 중 가장 큰 주행거리. 있던 차량은 이것만 따라 올림
-        int addedBefore = tally.addedMaintenance + tally.addedFuel + tally.addedIntervals;
+        int addedBefore = tally.addedMaintenance + tally.addedFuel + tally.addedIntervals + tally.addedExpenses;
         int addedHighest = Math.max(
                 restoreMaintenance(vehicle, data.maintenanceRecords(), tally),
                 restoreFuel(vehicle, created, data.fuelRecords(), tally));
         restoreIntervals(vehicle, data.serviceIntervals(), tally);
+        restoreExpenses(vehicle, data.expenses(), tally);
 
         // 있던 차량은 실제로 무언가 붙였을 때만 셈. 전부 건너뛴 차까지 세면 "기록만 붙였습니다" 가 거짓
-        if (!created && tally.addedMaintenance + tally.addedFuel + tally.addedIntervals > addedBefore) {
+        if (!created && tally.addedMaintenance + tally.addedFuel + tally.addedIntervals + tally.addedExpenses > addedBefore) {
             tally.mergedVehicles++;
         }
 
@@ -187,6 +193,26 @@ public class AccountRestoreService {
         return highest;
     }
 
+    /** 지출 추가. 주행거리가 없어 차량 값은 건드리지 않음 */
+    private void restoreExpenses(Vehicle vehicle, List<AccountRestoreRequest.ExpenseData> expenses, Tally tally) {
+        Map<String, Integer> existing = new HashMap<>();
+        for (Expense expense : expenseRepository.findByVehicleId(vehicle.getId())) {
+            existing.merge(RestoreKeys.of(expense), 1, Integer::sum);
+        }
+
+        for (AccountRestoreRequest.ExpenseData expense : expenses) {
+            String currency = currencyOf(expense.currency());
+            if (consume(existing, RestoreKeys.of(expense, currency))) {
+                tally.skipped++;
+                continue;
+            }
+
+            expenseRepository.save(new Expense(vehicle, expense.category(), expense.amount(), currency,
+                    expense.expenseDate(), InputText.optional(expense.memo())));
+            tally.addedExpenses++;
+        }
+    }
+
     /**
      * 이미 있던 같은 기록이 남았으면 하나 써 버리고 true
      * 개수로 셈. 같은 기록 둘 중 하나를 지운 계정에 백업을 넣으면 지운 하나가 돌아오게
@@ -235,10 +261,11 @@ public class AccountRestoreService {
         int total = 0;
         for (AccountRestoreRequest.VehicleData data : request.vehicles()) {
             if (data.maintenanceRecords().size() > MAX_RECORDS_PER_KIND
-                    || data.fuelRecords().size() > MAX_RECORDS_PER_KIND) {
-                throw tooLarge("차량 하나에 정비·주유 각 " + MAX_RECORDS_PER_KIND + "건까지 가져올 수 있습니다");
+                    || data.fuelRecords().size() > MAX_RECORDS_PER_KIND
+                    || data.expenses().size() > MAX_RECORDS_PER_KIND) {
+                throw tooLarge("차량 하나에 정비·주유·지출 각 " + MAX_RECORDS_PER_KIND + "건까지 가져올 수 있습니다");
             }
-            total += data.maintenanceRecords().size() + data.fuelRecords().size();
+            total += data.maintenanceRecords().size() + data.fuelRecords().size() + data.expenses().size();
         }
         if (total > MAX_TOTAL_RECORDS) {
             throw tooLarge("한 파일에 기록 " + MAX_TOTAL_RECORDS + "건까지 가져올 수 있습니다: " + total);
@@ -257,6 +284,9 @@ public class AccountRestoreService {
             }
             for (AccountRestoreRequest.FuelData record : data.fuelRecords()) {
                 UserToday.rejectOutOfRange(today, record.fueledAt(), "fuelRecords.fueledAt");
+            }
+            for (AccountRestoreRequest.ExpenseData expense : data.expenses()) {
+                UserToday.rejectOutOfRange(today, expense.expenseDate(), "expenses.expenseDate");
             }
         }
     }
@@ -286,7 +316,7 @@ public class AccountRestoreService {
         return ordered;
     }
 
-    /** 결과 집계. 응답의 여섯 수 */
+    /** 결과 집계. 응답의 일곱 수 */
     private static final class Tally {
         private int addedVehicles;
         private int mergedVehicles;
@@ -294,5 +324,6 @@ public class AccountRestoreService {
         private int addedFuel;
         private int skipped;
         private int addedIntervals;
+        private int addedExpenses;
     }
 }

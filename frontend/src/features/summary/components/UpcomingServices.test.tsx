@@ -24,7 +24,7 @@ function item(overrides: Partial<UpcomingService>): UpcomingService {
 function home(upcoming: UpcomingService[], upcomingTotal = upcoming.length): HomeData {
   return {
     vehicleCount: 1, totalOdometer: 0, recordCount: 0, currency: 'KRW', otherCurrencyRecordCount: 0,
-    totalCost: 0, maintenanceCost: 0, fuelCost: 0, monthly: [], byType: [], recent: [],
+    totalCost: 0, maintenanceCost: 0, fuelCost: 0, expenseCost: 0, monthly: [], byType: [], byExpenseCategory: [], recent: [],
     vehicles: [{
       id: 'V1', plateNumber: '12가3456', manufacturer: '기아', modelName: '카니발', odometer: 47700,
       maintenanceCount: 1, lastServiceDate: null, averageEfficiency: null, overdueServiceCount: 0, dueSoonServiceCount: 0,

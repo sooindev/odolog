@@ -1,4 +1,4 @@
-import type { MonthlyCost, TypeCost } from '@/features/summary/api/types'
+import type { CategoryCost, MonthlyCost, TypeCost } from '@/features/summary/api/types'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { niceMax } from '@/features/summary/components/charts/niceMax'
@@ -83,10 +83,10 @@ export function MonthlyCostChart({ monthly, currency }: { monthly: MonthlyCost[]
           <summary className="w-fit cursor-pointer list-none text-caption text-muted-foreground transition-opacity duration-200 ease-apple hover:opacity-70">
             {t.common.showAsTable}
           </summary>
-          {/* 열 5개라 좁은 화면에서 가로 스크롤 허용 */}
+          {/* 열 6개라 좁은 화면에서 가로 스크롤 허용 */}
           {/* overscroll-x-contain: iOS 사파리 뒤로가기 제스처 방지 */}
           <div className="mt-4 overflow-x-auto overscroll-x-contain">
-            <table className="w-full min-w-[26rem] text-caption">
+            <table className="w-full min-w-[32rem] text-caption">
               <thead>
                 <tr className="border-b border-border text-left text-muted-foreground">
                   <th scope="col" className="pb-2 font-medium">
@@ -100,6 +100,9 @@ export function MonthlyCostChart({ monthly, currency }: { monthly: MonthlyCost[]
                   </th>
                   <th scope="col" className="pb-2 text-right font-medium">
                     {t.home.monthly.fuel}
+                  </th>
+                  <th scope="col" className="pb-2 text-right font-medium">
+                    {t.home.monthly.expense}
                   </th>
                   <th scope="col" className="pb-2 text-right font-medium">
                     {t.home.monthly.total}
@@ -119,6 +122,9 @@ export function MonthlyCostChart({ monthly, currency }: { monthly: MonthlyCost[]
                     <td className="py-2 text-right tabular-nums text-muted-foreground">
                       {f.money(entry.fuelCost, currency)}
                     </td>
+                    <td className="py-2 text-right tabular-nums text-muted-foreground">
+                      {f.money(entry.expenseCost, currency)}
+                    </td>
                     <td className="py-2 text-right tabular-nums text-strong">
                       {f.money(entry.cost, currency)}
                     </td>
@@ -131,6 +137,11 @@ export function MonthlyCostChart({ monthly, currency }: { monthly: MonthlyCost[]
       </CardContent>
     </Card>
   )
+}
+
+/** 구성의 지출 칸. 없으면 생략 */
+function expenseOf(entry: MonthlyCost, currency: string, f: { money: (minor: number, currency: string) => string }) {
+  return entry.expenseCost > 0 ? f.money(entry.expenseCost, currency) : undefined
 }
 
 function MonthColumn({
@@ -160,7 +171,7 @@ function MonthColumn({
     t.home.monthly.tooltipCount(f.month(entry.month), f.count(entry.count)),
     f.money(entry.cost, currency),
     ...(entry.cost > 0
-      ? [t.home.monthly.breakdown(f.money(entry.maintenanceCost, currency), f.money(entry.fuelCost, currency))]
+      ? [t.home.monthly.breakdown(f.money(entry.maintenanceCost, currency), f.money(entry.fuelCost, currency), expenseOf(entry, currency, f))]
       : []),
   ].join(', ')
 
@@ -207,6 +218,7 @@ function MonthColumn({
             {t.home.monthly.breakdown(
               f.money(entry.maintenanceCost, currency),
               f.money(entry.fuelCost, currency),
+              expenseOf(entry, currency, f),
             )}
           </p>
         )}
@@ -286,6 +298,45 @@ export function TypeCostChart({
         {byType.length > 0 && nothingPriced && (
           <p className="mt-6 text-caption text-muted-foreground">{t.home.byType.noCostHint}</p>
         )}
+      </CardContent>
+    </Card>
+  )
+}
+
+/** 지출 종류별 합계. 정비 종류별과 같은 막대, 금액이 늘 있어 미입력 안내 없음 */
+export function ExpenseCategoryChart({ byCategory, currency }: { byCategory: CategoryCost[]; currency: string }) {
+  const { t, f } = useI18n()
+  const max = Math.max(...byCategory.map((entry) => entry.cost), 1)
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t.home.byExpenseCategory.title}</CardTitle>
+        <CardDescription>{t.home.byExpenseCategory.description}</CardDescription>
+      </CardHeader>
+
+      <CardContent>
+        <ul className="flex flex-col gap-5">
+          {byCategory.map((entry, index) => (
+            <li key={entry.category} className="flex flex-col gap-2">
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="text-body text-strong">
+                  {t.expenseCategories[entry.category]}
+                  <span className="ml-2 text-unit tabular-nums text-muted-foreground">
+                    {t.common.records(f.count(entry.count))}
+                  </span>
+                </span>
+                <span className="shrink-0 text-caption tabular-nums text-strong">{f.money(entry.cost, currency)}</span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-sunken">
+                <div
+                  className="h-full animate-grow-right rounded-full bg-primary"
+                  style={{ width: `${(entry.cost / max) * 100}%`, animationDelay: `${index * 70}ms` }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
       </CardContent>
     </Card>
   )

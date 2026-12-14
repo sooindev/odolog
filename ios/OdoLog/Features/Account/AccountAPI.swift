@@ -27,6 +27,7 @@ nonisolated struct AccountRestoreResult: Decodable {
     let mergedVehicles: Int
     let skippedRecords: Int
     let addedServiceIntervals: Int
+    let addedExpenses: Int
 }
 
 enum AccountAPI {

@@ -6,7 +6,7 @@ import type { MonthlyCost, TypeCost } from '@/features/summary/api/types'
 import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 
 function month(value: string, maintenanceCost: number, fuelCost: number, count: number): MonthlyCost {
-  return { month: value, cost: maintenanceCost + fuelCost, maintenanceCost, fuelCost, count }
+  return { month: value, cost: maintenanceCost + fuelCost, maintenanceCost, fuelCost, expenseCost: 0, count }
 }
 
 describe('MonthlyCostChart', () => {
@@ -26,6 +26,19 @@ describe('MonthlyCostChart', () => {
     expect(columns).toHaveLength(2)
     expect(columns[0].getAttribute('aria-label')).toBe('2026년 9월 · 3건, 50,000원, 정비 30,000원 · 주유 20,000원')
     expect(columns[1].getAttribute('aria-label')).toBe('2026년 10월 · 0건, 0원')
+  })
+
+  it('지출이 있는 달만 구성에 기타를 붙인다', () => {
+    renderWithProviders(
+      <MonthlyCostChart
+        monthly={[{ ...month('2026-09', 30000, 20000, 4), cost: 62000, expenseCost: 12000 }]}
+        currency="KRW"
+      />,
+    )
+
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe(
+      '2026년 9월 · 4건, 62,000원, 정비 30,000원 · 주유 20,000원 · 기타 12,000원',
+    )
   })
 })
 

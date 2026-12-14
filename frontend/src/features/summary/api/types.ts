@@ -1,3 +1,4 @@
+import type { ExpenseCategory } from '@/features/expenses/api/types'
 import type { ServiceType } from '@/features/maintenance/api/types'
 
 // 홈 요약. 백엔드 summary DTO 대응, 계산은 서버
@@ -6,10 +7,11 @@ import type { ServiceType } from '@/features/maintenance/api/types'
 export interface MonthlyCost {
   /** 'YYYY-MM' */
   month: string
-  /** 정비 + 주유 */
+  /** 정비 + 주유 + 지출 */
   cost: number
   maintenanceCost: number
   fuelCost: number
+  expenseCost: number
   count: number
 }
 
@@ -20,6 +22,13 @@ export interface TypeCost {
   count: number
   /** 금액을 적은 건수. 0 이면 cost 의 0 은 모름 */
   pricedCount: number
+}
+
+/** 지출 종류별 합계. 기록 있는 종류만, 금액 내림차순 */
+export interface CategoryCost {
+  category: ExpenseCategory
+  cost: number
+  count: number
 }
 
 export interface VehicleLine {
@@ -41,11 +50,11 @@ export interface VehicleLine {
 }
 
 /**
- * 최근 활동 한 줄. 정비·주유 공용, kind 로 구분
+ * 최근 활동 한 줄. 정비·주유·지출 공용, kind 로 구분
  * 정렬은 서버 완료
  */
 export interface RecentActivity {
-  kind: 'MAINTENANCE' | 'FUEL'
+  kind: 'MAINTENANCE' | 'FUEL' | 'EXPENSE'
   /** 공개 id */
   recordId: string
   /** 'YYYY-MM-DD' */
@@ -58,6 +67,8 @@ export interface RecentActivity {
   currency: string
   type: ServiceType | null
   liters: number | null
+  /** 지출만 */
+  category: ExpenseCategory | null
 }
 
 /** 다가오는 정비 한 줄. 남은 양은 서버의 오늘·현재 주행거리 기준 */
@@ -79,18 +90,20 @@ export interface UpcomingService {
 export interface HomeData {
   vehicleCount: number
   totalOdometer: number
-  /** 정비 + 주유 건수 */
+  /** 정비 + 주유 + 지출 건수 */
   recordCount: number
   /** 아래 금액·월별·종류별의 통화(사용자 설정) */
   currency: string
   /** 통화가 달라 금액 합계에서 뺀 기록 수 */
   otherCurrencyRecordCount: number
-  /** 정비비 + 유류비. 구성도 함께. 최소 단위 */
+  /** 정비비 + 유류비 + 지출. 구성도 함께. 최소 단위 */
   totalCost: number
   maintenanceCost: number
   fuelCost: number
+  expenseCost: number
   monthly: MonthlyCost[]
   byType: TypeCost[]
+  byExpenseCategory: CategoryCost[]
   vehicles: VehicleLine[]
   recent: RecentActivity[]
   /** 모든 차량에서 급한 순 5건 */

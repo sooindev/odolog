@@ -156,3 +156,31 @@ test('탈퇴하면 처음 화면으로 가고 그 계정으로는 로그인할 �
   await page.getByRole('button', { name: '로그인', exact: true }).last().click()
   await expect(page.getByText('이메일 또는 비밀번호가 올바르지 않습니다.')).toBeVisible()
 })
+
+test('지출을 적으면 목록과 홈의 유지비에 들어가고, 고치고 지울 수 있다', async ({ page }) => {
+  await signUp(page, uniqueEmail('expense'))
+  await registerVehicle(page, '55가5555', 30000)
+  const expenses = card(page, '기타 지출')
+
+  await expenses.getByRole('button', { name: '지출 추가' }).click()
+  await page.locator('#expense-category').selectOption('INSURANCE')
+  await page.locator('#expense-amount').fill('900000')
+  await page.locator('#expense-memo').fill('연간 보험')
+  await expenses.locator('button[type=submit]').click()
+  await expect(expenses.getByText('연간 보험')).toBeVisible()
+  await expect(expenses.getByText('900,000원')).toBeVisible()
+
+  await expenses.getByRole('listitem').filter({ hasText: '연간 보험' }).getByRole('button', { name: '수정' }).click()
+  await expect(page.locator('#expense-amount')).toHaveValue('900000')
+  await page.locator('#expense-amount').fill('950000')
+  await expenses.locator('button[type=submit]').click()
+  await expect(expenses.getByText('950,000원')).toBeVisible()
+
+  // 홈 유지비 칸의 구성에 기타로
+  await page.goto('/')
+  await expect(page.getByText('정비 0 · 주유 0 · 기타 950,000')).toBeVisible()
+
+  await page.goBack()
+  await expenses.getByRole('listitem').filter({ hasText: '연간 보험' }).getByRole('button', { name: '삭제' }).click()
+  await expect(expenses.getByText('연간 보험')).toHaveCount(0)
+})

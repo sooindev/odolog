@@ -86,6 +86,10 @@ struct DashboardView: View {
             MonthlyCostCard(monthly: s.monthly, currency: s.currency)
             TypeCostCard(byType: s.byType, currency: s.currency,
                          hasRecords: s.vehicles.contains { $0.maintenanceCount > 0 })
+            // 지출을 적은 적이 없으면 카드째 숨김
+            if !s.byExpenseCategory.isEmpty {
+                ExpenseCategoryCard(byCategory: s.byExpenseCategory, currency: s.currency)
+            }
             RecentCard(recent: s.recent)
             VehicleBreakdownCard(vehicles: s.vehicles)
         }
@@ -232,11 +236,12 @@ private struct StatTiles: View {
             StatTile(label: String(localized: "기록", bundle: .app), value: f.count(s.recordCount), unit: String(localized: "건", bundle: .app))
             StatTile(
                 label: String(localized: "유지비", bundle: .app), value: cost.value, unit: cost.unit,
-                // 정비·주유 한 줄씩. "·" 뒤에서 어중간하게 갈리지 않게
-                note: [
+                // 정비·주유·지출 한 줄씩. "·" 뒤에서 어중간하게 갈리지 않게. 지출은 있을 때만
+                note: ([
                     String(localized: "정비 \(f.moneyParts(s.maintenanceCost, currency: s.currency).value)", bundle: .app),
                     String(localized: "주유 \(f.moneyParts(s.fuelCost, currency: s.currency).value)", bundle: .app),
-                ].map(\.unbroken).joined(separator: "\n")
+                ] + (s.expenseCost > 0 ? [String(localized: "기타 \(f.moneyParts(s.expenseCost, currency: s.currency).value)", bundle: .app)] : []))
+                    .map(\.unbroken).joined(separator: "\n")
             )
         }
     }
@@ -321,6 +326,9 @@ private struct MonthlyCostCard: View {
         var parts = [String(localized: "\(f.month(entry.month)) · \(f.count(entry.count))건", bundle: .app), f.money(entry.cost, currency: currency)]
         if entry.cost > 0 {
             parts.append(String(localized: "정비 \(f.money(entry.maintenanceCost, currency: currency)) · 주유 \(f.money(entry.fuelCost, currency: currency))", bundle: .app))
+            if entry.expenseCost > 0 {
+                parts[parts.count - 1] += " · " + String(localized: "기타 \(f.money(entry.expenseCost, currency: currency))", bundle: .app)
+            }
         }
         return parts.joined(separator: ", ")
     }
@@ -332,6 +340,7 @@ private struct MonthlyCostCard: View {
                 Text("건수")
                 Text("정비")
                 Text("주유")
+                Text("기타")
                 Text("합계")
             }
             .foregroundStyle(Odo.muted)
@@ -343,6 +352,7 @@ private struct MonthlyCostCard: View {
                     Text(f.count(entry.count))
                     Text(f.moneyParts(entry.maintenanceCost, currency: currency).value)
                     Text(f.moneyParts(entry.fuelCost, currency: currency).value)
+                    Text(f.moneyParts(entry.expenseCost, currency: currency).value)
                     Text(f.moneyParts(entry.cost, currency: currency).value).foregroundStyle(Odo.strong)
                 }
                 .foregroundStyle(Odo.muted)
@@ -416,6 +426,42 @@ private struct TypeCostCard: View {
     }
 }
 
+// MARK: - 지출 종류별
+
+private struct ExpenseCategoryCard: View {
+    let byCategory: [HomeSummary.CategoryCost]
+    let currency: String
+    @Environment(\.formatter) private var f
+
+    var body: some View {
+        let largest = max(byCategory.map(\.cost).max() ?? 1, 1)
+        Card(title: "지출 종류별", description: "전체 기간 합계입니다.\n정비비와 유류비는 포함하지\u{00A0}않습니다.") {
+            VStack(alignment: .leading, spacing: 18) {
+                ForEach(byCategory) { entry in
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(ExpenseCategory.name(of: entry.category))
+                                .type(.body)
+                                .foregroundStyle(Odo.strong)
+                            Text(String(localized: "\(f.count(entry.count))건", bundle: .app))
+                                .type(.unit)
+                                .monospacedDigit()
+                                .foregroundStyle(Odo.muted)
+                            Spacer(minLength: 12)
+                            Text(f.money(entry.cost, currency: currency))
+                                .type(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(Odo.strong)
+                        }
+                        RatioBar(ratio: Double(entry.cost) / Double(largest))
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+}
+
 // MARK: - 최근 활동
 
 private struct RecentCard: View {
@@ -439,13 +485,25 @@ private struct RecentCard: View {
         }
     }
 
+    private func symbol(_ item: HomeSummary.RecentActivity) -> String {
+        if let type = item.type { return ServiceType(rawValue: type)?.symbol ?? "wrench.and.screwdriver" }
+        if let category = item.category { return ExpenseCategory(rawValue: category)?.symbol ?? "receipt" }
+        return "fuelpump"
+    }
+
+    private func title(_ item: HomeSummary.RecentActivity) -> String {
+        if let type = item.type { return ServiceType.name(of: type) }
+        if let category = item.category { return ExpenseCategory.name(of: category) }
+        return String(localized: "주유", bundle: .app)
+    }
+
     private func row(_ item: HomeSummary.RecentActivity) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            // 정비는 종류 아이콘, 주유는 주유기
-            SymbolCircle(symbol: item.type.map { ServiceType(rawValue: $0)?.symbol ?? "wrench.and.screwdriver" } ?? "fuelpump", size: 32)
+            // 정비는 종류 아이콘, 지출은 지출 종류 아이콘, 주유는 주유기
+            SymbolCircle(symbol: symbol(item), size: 32)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(item.type.map { ServiceType.name(of: $0) } ?? String(localized: "주유", bundle: .app))
+                    Text(title(item))
                         .type(.body)
                         .foregroundStyle(Odo.strong)
                     // 주유는 넣은 양

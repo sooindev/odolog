@@ -1,0 +1,145 @@
+import SwiftUI
+
+/// 지출 등록·수정. 주행거리와 무관해 차량 값을 건드리지 않음
+struct ExpenseFormView: View {
+    let vehicle: VehicleResponse
+    let record: ExpenseResponse?
+    let onSaved: () -> Void
+
+    @Environment(\.formatter) private var f
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var category: ExpenseCategory = .insurance
+    @State private var date = Date()
+    @State private var amount = ""
+    @State private var memo = ""
+    @State private var initialAmount = ""
+    @State private var filled = false
+    @State private var saving = false
+    @State private var errorMessage: String?
+
+    /// 수정은 기록의 통화 그대로(서버도 바꾸지 않음), 등록은 지금 통화
+    private var currency: String { record?.currency ?? f.currency }
+
+    var body: some View {
+        NavigationStack {
+            OdoForm {
+                Section {
+                    Picker("종류", selection: $category) {
+                        ForEach(ExpenseCategory.allCases) { category in
+                            Label(category.name, systemImage: category.symbol).tag(category)
+                        }
+                    }
+                    RecordDateField(title: "날짜", date: $date, initial: record.flatMap { DateOnly.date(from: $0.expenseDate, timeZone: f.timeZone) })
+                    NumberField(title: "금액", text: $amount, unit: currency, decimal: Money.fractionDigits(currency) > 0)
+                }
+
+                Section("메모") {
+                    TextField("예: 보험사, 주차장 이름", text: $memo, axis: .vertical)
+                }
+
+                if let errorMessage {
+                    Section { FormError(message: errorMessage) }
+                }
+            }
+            .navigationTitle(record == nil ? "지출 기록" : "지출 기록 수정")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("저장") { save() }.disabled(saving)
+                }
+            }
+            .onAppear(perform: fill)
+        }
+    }
+
+    private func fill() {
+        guard !filled else { return }
+        filled = true
+        guard let record else { return }
+        category = ExpenseCategory(rawValue: record.category) ?? .other
+        date = DateOnly.date(from: record.expenseDate, timeZone: f.timeZone) ?? Date()
+        amount = NumberInput.text(Money.fromMinor(record.amount, record.currency), digits: Money.fractionDigits(record.currency))
+        memo = record.memo ?? ""
+        initialAmount = amount
+    }
+
+    private func save() {
+        errorMessage = nil
+
+        // 손대지 않은 칸은 저장값 그대로(환산 왕복 오차 방지)
+        let minor: Int
+        if let record, amount == initialAmount {
+            minor = record.amount
+        } else {
+            guard let value = NumberInput.parse(amount), value >= 0 else {
+                errorMessage = String(localized: "금액을 숫자로 적어\u{00A0}주세요.", bundle: .app)
+                return
+            }
+            minor = Money.toMinor(value, currency)
+            guard minor <= Limits.maxAmount else {
+                errorMessage = String(localized: "금액이 너무 큽니다.", bundle: .app)
+                return
+            }
+        }
+        let day = DateOnly.string(from: date, timeZone: f.timeZone)
+        let note = memo.nilIfBlank
+
+        saving = true
+        Task {
+            defer { saving = false }
+            do throws(APIError) {
+                if let record {
+                    var request = ExpenseUpdateRequest()
+                    if category.rawValue != record.category { request.category = category.rawValue }
+                    if minor != record.amount { request.amount = minor }
+                    if day != record.expenseDate { request.expenseDate = day }
+                    if note != record.memo { request.memo = note ?? "" }
+                    _ = try await ExpensesAPI.update(vehicle.id, record.id, request)
+                } else {
+                    _ = try await ExpensesAPI.register(vehicle.id, .init(
+                        category: category.rawValue, amount: minor, expenseDate: day, memo: note
+                    ))
+                }
+                dismiss()
+                onSaved()
+            } catch {
+                errorMessage = error.displayMessage
+            }
+        }
+    }
+}
+
+/// 지출 한 줄
+struct ExpenseRow: View {
+    let record: ExpenseResponse
+    @Environment(\.formatter) private var f
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(ExpenseCategory.name(of: record.category))
+                    .type(.body)
+                    .foregroundStyle(Odo.strong)
+                Spacer(minLength: 8)
+                Text(f.money(record.amount, currency: record.currency))
+                    .type(.body)
+                    .foregroundStyle(Odo.strong)
+            }
+            Text(f.date(record.expenseDate))
+                .type(.caption)
+                .foregroundStyle(Odo.muted)
+            if let memo = record.memo {
+                Text(memo)
+                    .type(.caption)
+                    .foregroundStyle(Odo.foreground)
+                    .lineLimit(2)
+            }
+        }
+        .monospacedDigit()
+        .accessibilityElement(children: .combine)
+    }
+}

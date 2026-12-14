@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-import { MonthlyCostChart, TypeCostChart } from '@/features/summary/components/charts/HomeCharts'
+import { ExpenseCategoryChart, MonthlyCostChart, TypeCostChart } from '@/features/summary/components/charts/HomeCharts'
 import type { HomeData } from '@/features/summary/api/types'
 import { UpcomingServices } from '@/features/summary/components/UpcomingServices'
 import { Button } from '@/shared/ui/base/button'
@@ -49,11 +49,18 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
       {/* 두 카드 나란히. grid-cols-1: 열 최소 0, 긴 한 줄 글자가 좁은 화면 폭을 밀지 않게 */}
       {/* items-start: 짧은 카드가 옆 카드 높이로 늘어 아래가 비지 않게 */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <TypeCostChart
-          byType={data.byType}
-          currency={data.currency}
-          hasRecords={data.vehicles.some((line) => line.maintenanceCount > 0)}
-        />
+        {/* 정비와 지출은 같은 열. 최근 활동이 옆 열 */}
+        <div className="flex flex-col gap-6">
+          <TypeCostChart
+            byType={data.byType}
+            currency={data.currency}
+            hasRecords={data.vehicles.some((line) => line.maintenanceCount > 0)}
+          />
+          {/* 지출을 적은 적이 없으면 카드째 숨김. 정비·주유만 쓰는 사람에게 빈 카드 */}
+          {data.byExpenseCategory.length > 0 && (
+            <ExpenseCategoryChart byCategory={data.byExpenseCategory} currency={data.currency} />
+          )}
+        </div>
         <RecentActivities recent={data.recent} />
       </div>
 
@@ -81,10 +88,12 @@ function StatTiles({ data }: { data: HomeData }) {
       label: t.home.tiles.labels.cost,
       value: cost.value,
       unit: cost.unit,
-      // 정비·주유 구성 표시
+      // 정비·주유·지출 구성 표시
       note: t.home.tiles.breakdown(
         f.moneyParts(data.maintenanceCost, data.currency).value,
         f.moneyParts(data.fuelCost, data.currency).value,
+        // 지출을 안 쓰는 사람에게 '기타 0' 을 늘 보이지 않게
+        data.expenseCost > 0 ? f.moneyParts(data.expenseCost, data.currency).value : undefined,
       ),
     },
   ]
@@ -204,7 +213,11 @@ function RecentActivities({ recent }: { recent: HomeData['recent'] }) {
                 >
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <p className="text-body text-strong">
-                    {item.type === null ? t.home.recent.fuel : t.serviceTypes[item.type]}
+                    {item.type !== null
+                      ? t.serviceTypes[item.type]
+                      : item.category !== null
+                        ? t.expenseCategories[item.category]
+                        : t.home.recent.fuel}
                     {/* 주유는 넣은 양. 차량 이름 줄에 두면 긴 이름의 말줄임에 같이 잘림 */}
                     {item.liters !== null && (
                       <span className="text-caption tabular-nums text-muted-foreground"> · {f.volume(item.liters)}</span>

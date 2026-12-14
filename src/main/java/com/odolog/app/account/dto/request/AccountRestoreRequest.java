@@ -1,6 +1,7 @@
 package com.odolog.app.account.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
+import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.maintenance.domain.ServiceType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -50,13 +51,29 @@ public record AccountRestoreRequest(
             @NotNull List<@NotNull @Valid MaintenanceData> maintenanceRecords,
             @NotNull List<@NotNull @Valid FuelData> fuelRecords,
 
+            /** 지출. 옛 파일에는 없을 수 있어 null 허용 */
+            List<@NotNull @Valid ExpenseData> expenses,
+
             /** 차량별 권장 주기. 옛 파일에는 없을 수 있어 null 허용 */
             @Size(max = 30) List<@NotNull @Valid IntervalData> serviceIntervals
     ) {
 
+        /** 지출 칸이 생기기 전의 생성자. 옛 테스트·호출 유지 */
+        public VehicleData(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                           Integer odometer, List<MaintenanceData> maintenanceRecords,
+                           List<FuelData> fuelRecords, List<IntervalData> serviceIntervals) {
+            this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
+                    null, serviceIntervals);
+        }
+
         /** 옛 파일 대비 빈 목록 반환 */
         public List<IntervalData> serviceIntervals() {
             return serviceIntervals == null ? List.of() : serviceIntervals;
+        }
+
+        /** 옛 파일 대비 빈 목록 반환 */
+        public List<ExpenseData> expenses() {
+            return expenses == null ? List.of() : expenses;
         }
     }
 
@@ -75,6 +92,15 @@ public record AccountRestoreRequest(
             @Size(max = 3) String currency,
             @PositiveOrZero @Max(InputLimits.MAX_ODOMETER) Integer serviceOdometer,
             @NotNull LocalDate serviceDate
+    ) {
+    }
+
+    public record ExpenseData(
+            @NotNull ExpenseCategory category,
+            @NotNull @PositiveOrZero @Max(InputLimits.MAX_AMOUNT) Integer amount,
+            @Size(max = 3) String currency,
+            @NotNull LocalDate expenseDate,
+            @Size(max = 255) String memo
     ) {
     }
 

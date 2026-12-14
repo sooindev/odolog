@@ -1,5 +1,6 @@
 package com.odolog.app.account.dto.response;
 
+import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceInterval;
@@ -46,6 +47,7 @@ public record AccountExportResponse(
             OffsetDateTime createdAt,
             List<MaintenanceData> maintenanceRecords,
             List<FuelData> fuelRecords,
+            List<ExpenseData> expenses,
             /** 차량별 권장 주기. 빠지면 복원한 차가 기본값으로 돌아감 */
             List<IntervalData> serviceIntervals
     ) {
@@ -110,6 +112,26 @@ public record AccountExportResponse(
         }
     }
 
+    public record ExpenseData(
+            String category,
+            int amount,
+            /** ISO 4217. 금액은 이 통화의 최소 단위 */
+            String currency,
+            LocalDate expenseDate,
+            String memo,
+            OffsetDateTime createdAt
+    ) {
+        static ExpenseData from(Expense expense, ZoneId zone) {
+            return new ExpenseData(
+                    expense.getCategory().name(),
+                    expense.getAmount(),
+                    expense.getCurrency(),
+                    expense.getExpenseDate(),
+                    expense.getMemo(),
+                    at(expense.getCreatedAt(), zone));
+        }
+    }
+
     /** 기록 시각(JVM 시간대로 저장된 로컬 시각) → 사용자 시간대 + 오프셋 */
     private static OffsetDateTime at(LocalDateTime stored, ZoneId zone) {
         return stored == null ? null
@@ -122,6 +144,7 @@ public record AccountExportResponse(
             List<Vehicle> vehicles,
             Map<Long, List<MaintenanceRecord>> maintenanceByVehicle,
             Map<Long, List<FuelRecord>> fuelByVehicle,
+            Map<Long, List<Expense>> expensesByVehicle,
             Map<Long, List<ServiceInterval>> intervalsByVehicle) {
 
         ZoneId zone = ZoneId.of(user.getTimeZone());
@@ -138,6 +161,9 @@ public record AccountExportResponse(
                                 .toList(),
                         fuelByVehicle.getOrDefault(vehicle.getId(), List.of()).stream()
                                 .map(record -> FuelData.from(record, zone))
+                                .toList(),
+                        expensesByVehicle.getOrDefault(vehicle.getId(), List.of()).stream()
+                                .map(expense -> ExpenseData.from(expense, zone))
                                 .toList(),
                         intervalsByVehicle.getOrDefault(vehicle.getId(), List.of()).stream()
                                 .map(IntervalData::from)

@@ -1,5 +1,6 @@
 package com.odolog.app.summary.dto.response;
 
+import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.maintenance.domain.ServiceType;
 
 import java.math.BigDecimal;
@@ -11,23 +12,26 @@ public record HomeSummaryResponse(
         int vehicleCount,
         long totalOdometer,
 
-        /** 정비 + 주유 건수 */
+        /** 정비 + 주유 + 지출 건수 */
         int recordCount,
         /** 아래 금액들의 통화(사용자 설정). 월별·종류별 금액도 같은 통화만, 건수에는 금액이 빈 기록도 통화 무관하게 셈 */
         String currency,
         /** 통화가 달라 금액 합계에서 뺀 기록 수. 말없이 빼지 않도록 공개 */
         int otherCurrencyRecordCount,
-        /** 정비비 + 유류비. 구성도 함께 */
+        /** 정비비 + 유류비 + 기타 지출. 구성도 함께 */
         long totalCost,
         long maintenanceCost,
         long fuelCost,
+        long expenseCost,
 
         /** 최근 12개월. 빈 달도 0 으로 채운 12칸 */
         List<MonthlyCost> monthly,
         /** 정비 종류별. 기록 있는 종류만, 비용 내림차순 */
         List<TypeCost> byType,
+        /** 지출 종류별. 기록 있는 종류만, 금액 내림차순 */
+        List<CategoryCost> byExpenseCategory,
         List<VehicleLine> vehicles,
-        /** 정비·주유를 섞은 최근 5건 */
+        /** 정비·주유·지출을 섞은 최근 5건 */
         List<RecentActivity> recent,
         /** 모든 차량의 다음 정비 중 급한 순 5건. 지남 → 곧 → 주기 중 남은 몫이 작은 순 */
         List<UpcomingService> upcoming,
@@ -58,6 +62,7 @@ public record HomeSummaryResponse(
             long cost,
             long maintenanceCost,
             long fuelCost,
+            long expenseCost,
             /** 사용자 통화 기록 + 금액이 빈 기록(통화 무관) 건수. 금액 합계에는 0 */
             int count
     ) {
@@ -69,6 +74,13 @@ public record HomeSummaryResponse(
             int count,
             /** 금액을 적은 건수. 0 이면 cost 의 0 은 모름 */
             int pricedCount
+    ) {
+    }
+
+    public record CategoryCost(
+            ExpenseCategory category,
+            long cost,
+            int count
     ) {
     }
 
@@ -91,9 +103,9 @@ public record HomeSummaryResponse(
     ) {
     }
 
-    /** 정비·주유 공용. kind 에 따라 채워지는 필드가 다름 */
+    /** 정비·주유·지출 공용. kind 에 따라 채워지는 필드가 다름 */
     public record RecentActivity(
-            /** "MAINTENANCE" 또는 "FUEL" */
+            /** "MAINTENANCE"·"FUEL"·"EXPENSE" */
             String kind,
             /** 공개 id */
             String recordId,
@@ -108,7 +120,9 @@ public record HomeSummaryResponse(
             /** 정비만 */
             ServiceType type,
             /** 주유만 */
-            BigDecimal liters
+            BigDecimal liters,
+            /** 지출만 */
+            ExpenseCategory category
     ) {
     }
 }

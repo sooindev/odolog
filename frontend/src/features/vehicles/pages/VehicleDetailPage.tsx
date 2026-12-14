@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Fuel, Plus, Sparkles, Wrench } from 'lucide-react'
+import { Fuel, Plus, Receipt, Sparkles, Wrench } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -14,6 +14,7 @@ import { OdometerHero } from '@/features/vehicles/components/OdometerHero'
 import { OdometerForm } from '@/features/vehicles/components/OdometerForm'
 import type { OdometerConflict } from '@/features/vehicles/components/OdometerForm'
 import { FuelSection } from '@/features/fuel/components/FuelSection'
+import { ExpenseSection } from '@/features/expenses/components/ExpenseSection'
 import { FuelSummaryCard } from '@/features/fuel/components/FuelSummaryCard'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
@@ -53,6 +54,7 @@ export function VehicleDetailPage() {
   const [deleting, setDeleting] = useState(false)
   const maintenanceRef = useRef<RecordListHandle>(null)
   const fuelRef = useRef<RecordListHandle>(null)
+  const expenseRef = useRef<RecordListHandle>(null)
 
   // 응답으로 받은 차량으로 캐시 교체. 재조회 불필요
   // 먼저 출발한 재조회(기록 저장 뒤 무효화)가 늦게 도착해 새 값을 옛 값으로 덮지 않게 취소 후 교체
@@ -137,7 +139,7 @@ export function VehicleDetailPage() {
         <CardTitle>{t.vehicles.detail.quickTitle}</CardTitle>
         <CardDescription>{t.vehicles.detail.quickHint}</CardDescription>
       </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Button
           variant="secondary"
           className="h-12 justify-start gap-2.5"
@@ -154,6 +156,15 @@ export function VehicleDetailPage() {
         >
           <Fuel aria-hidden="true" />
           {t.vehicles.detail.recordFuel}
+          <Plus className="ml-auto text-muted-foreground" aria-hidden="true" />
+        </Button>
+        <Button
+          variant="secondary"
+          className="h-12 justify-start gap-2.5"
+          onClick={() => startRecord(expenseRef.current, 'expense-section')}
+        >
+          <Receipt aria-hidden="true" />
+          {t.vehicles.detail.recordExpense}
           <Plus className="ml-auto text-muted-foreground" aria-hidden="true" />
         </Button>
       </CardContent>
@@ -271,6 +282,9 @@ export function VehicleDetailPage() {
                 currentOdometer={vehicle.odometer}
                 onChanged={clearOdometerConflict}
               />
+            </div>
+            <div id="expense-section" tabIndex={-1} className="scroll-mt-28 outline-none">
+              <ExpenseSection ref={expenseRef} vehicleId={vehicle.id} />
             </div>
           </Group>
 

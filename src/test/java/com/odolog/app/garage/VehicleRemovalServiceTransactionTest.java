@@ -1,6 +1,10 @@
 package com.odolog.app.garage;
 
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
+import com.odolog.app.expense.ExpenseRepository;
+import com.odolog.app.expense.ExpenseService;
+import com.odolog.app.expense.domain.ExpenseCategory;
+import com.odolog.app.expense.dto.request.ExpenseRegisterRequest;
 import com.odolog.app.fuel.FuelRecordRepository;
 import com.odolog.app.fuel.FuelRecordService;
 import com.odolog.app.fuel.dto.request.FuelRecordRegisterRequest;
@@ -52,6 +56,12 @@ class VehicleRemovalServiceTransactionTest {
     @Autowired
     private FuelRecordService fuelRecordService;
 
+    @Autowired
+    private ExpenseService expenseService;
+
+    @Autowired
+    private ExpenseRepository expenseRepository;
+
     // 삭제가 차량을 잠그고 자식 기록을 지우기 시작한 순간을 알려 줌
     @MockitoSpyBean
     private MaintenanceRecordService maintenanceRecordService;
@@ -74,6 +84,7 @@ class VehicleRemovalServiceTransactionTest {
     @AfterEach
     void tearDown() {
         // 실패했을 때의 잔여분. 자식 먼저
+        expenseRepository.deleteAll();
         fuelRecordRepository.deleteAll();
         serviceIntervalRepository.deleteAll();
         maintenanceRecordRepository.deleteAll();
@@ -95,7 +106,7 @@ class VehicleRemovalServiceTransactionTest {
         }
         maintenanceRecordRepository.saveAll(records);
 
-        ExecutorService pool = Executors.newFixedThreadPool(2);
+        ExecutorService pool = Executors.newFixedThreadPool(3);
         try {
             CountDownLatch deleting = new CountDownLatch(1);
             doAnswer(invocation -> {
@@ -109,17 +120,23 @@ class VehicleRemovalServiceTransactionTest {
             Future<?> insert = pool.submit(() -> fuelRecordService.register(user.getId(), vehicle.getPublicId(),
                     new FuelRecordRegisterRequest(LocalDate.of(2025, 2, 1), 50, new BigDecimal("40.00"), 70000, null)));
 
+            Future<?> expense = pool.submit(() -> expenseService.register(user.getId(), vehicle.getPublicId(),
+                    new ExpenseRegisterRequest(ExpenseCategory.TOLL, 3000, LocalDate.of(2025, 2, 1), null)));
+
             removal.get(60, TimeUnit.SECONDS);
-            try {
-                insert.get(60, TimeUnit.SECONDS);
-            } catch (ExecutionException e) {
-                // 삭제가 먼저 끝났으면 그 차는 없음
-                assertThat(e.getCause()).isInstanceOf(ResourceNotFoundException.class);
+            for (Future<?> added : List.of(insert, expense)) {
+                try {
+                    added.get(60, TimeUnit.SECONDS);
+                } catch (ExecutionException e) {
+                    // 삭제가 먼저 끝났으면 그 차는 없음
+                    assertThat(e.getCause()).isInstanceOf(ResourceNotFoundException.class);
+                }
             }
 
             // 어느 순서든 남는 것이 없음
             assertThat(vehicleRepository.count()).isZero();
             assertThat(fuelRecordRepository.count()).isZero();
+            assertThat(expenseRepository.count()).isZero();
             assertThat(maintenanceRecordRepository.count()).isZero();
         } finally {
             pool.shutdownNow();

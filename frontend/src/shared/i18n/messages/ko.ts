@@ -101,6 +101,7 @@ export const ko = {
       VEHICLE_NOT_FOUND: '존재하지 않는 차량입니다.',
       MAINTENANCE_RECORD_NOT_FOUND: '존재하지 않는 정비 이력입니다.',
       FUEL_RECORD_NOT_FOUND: '존재하지 않는 주유 기록입니다.',
+      EXPENSE_NOT_FOUND: '존재하지 않는 지출 기록입니다.',
       NOT_FOUND: '요청한 주소를 찾을 수 없습니다.',
       METHOD_NOT_ALLOWED: '허용되지 않는 요청 방식입니다.',
       UNSUPPORTED_MEDIA_TYPE: '지원하지 않는 요청 형식입니다.',
@@ -376,19 +377,20 @@ export const ko = {
     detail: {
       loadFailed: '차량을 불러오지 못했습니다.',
       notFound: '차량을 찾을 수 없습니다.',
-      deleteConfirm: '이 차량과 정비 이력, 주유 기록이 모두 삭제됩니다. 계속할까요?',
-      deleteNote: '삭제하면 정비 이력과 주유 기록도 함께 사라집니다.',
+      deleteConfirm: '이 차량과 정비 이력, 주유 기록, 지출 기록이 모두 삭제됩니다. 계속할까요?',
+      deleteNote: '삭제하면 정비 이력과 주유·지출 기록도 함께 사라집니다.',
       delete: '차량 삭제',
       deleteFailed: '삭제에 실패했습니다.',
       odometerAnnounce: (value: string) => `주행거리 ${value}`,
       quickTitle: '새 기록 적기',
-      quickHint: '정비를 받았거나 주유했다면 여기서 바로 적습니다.',
+      quickHint: '정비를 받았거나 주유했거나 차에 돈을 썼다면 여기서 바로 적습니다.',
       recordService: '정비 기록하기',
       recordFuel: '주유 기록하기',
+      recordExpense: '지출 기록하기',
       autoGroup: '자동 계산',
       autoGroupHint: '아래에 적은 정비·주유 기록으로 계산합니다. 적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다.',
       recordGroup: '내 기록',
-      recordGroupHint: '정비 이력과 주유 기록은 직접 적습니다. 적을수록 위의 계산이 정확해집니다.',
+      recordGroupHint: '정비 이력과 주유·지출 기록은 직접 적습니다. 적을수록 위의 계산이 정확해집니다.',
     },
     odometer: {
       title: '주행거리 갱신',
@@ -499,6 +501,38 @@ export const ko = {
     },
   },
 
+  /** 지출 종류 이름. 키는 백엔드 ExpenseCategory */
+  expenseCategories: {
+    INSURANCE: '보험',
+    TAX: '자동차세',
+    INSPECTION: '검사',
+    FINANCE: '할부·리스',
+    PARKING: '주차',
+    TOLL: '통행료',
+    WASH: '세차',
+    FINE: '과태료',
+    ACCESSORY: '용품',
+    OTHER: '기타',
+  },
+
+  expenses: {
+    title: '기타 지출',
+    description: '보험·세금·주차·통행료처럼 정비와 주유 밖에서 차에 든 돈입니다.',
+    add: '지출 추가',
+    loadFailed: '지출 기록을 불러오지 못했습니다.',
+    empty: '아직 적은 지출이 없습니다. 보험료나 자동차세를 적으면 홈의 유지비에 함께 더해집니다.',
+    deleteConfirm: '이 지출 기록을 삭제할까요?',
+    deleteFailed: '삭제에 실패했습니다.',
+    form: {
+      category: '종류',
+      date: '날짜',
+      amount: (currency: string) => `금액 (${currency})`,
+      memo: '메모',
+      memoPlaceholder: '보험사, 주차장 이름 등',
+      failed: '저장에 실패했습니다.',
+    },
+  },
+
   fuel: {
     title: '주유 기록',
     add: '주유 추가',
@@ -603,7 +637,8 @@ export const ko = {
       distanceNote: '전체 차량 합계',
       vehicles: '대',
       records: '건',
-      breakdown: (maintenance: string, fuel: string) => `정비 ${maintenance} · 주유 ${fuel}`,
+      breakdown: (maintenance: string, fuel: string, expense?: string) =>
+        `정비 ${maintenance} · 주유 ${fuel}` + (expense === undefined ? '' : ` · 기타 ${expense}`),
     },
     otherCurrency: (c: Count, currency: string) =>
       `통화가 ${currency} 가 아닌 기록 ${c.text}건은 금액 합계와 차트에서 뺐습니다.`,
@@ -644,14 +679,20 @@ export const ko = {
     },
     monthly: {
       title: '지난 12개월 유지비',
-      description: '달마다 들어간 정비비와 유류비의 합입니다.',
+      description: '달마다 들어간 정비비·유류비·기타 지출의 합입니다.',
       month: '월',
       count: '건수',
       maintenance: '정비',
       fuel: '주유',
+      expense: '기타',
       total: '합계',
       tooltipCount: (month: string, c: Count) => `${month} · ${c.text}건`,
-      breakdown: (maintenance: string, fuel: string) => `정비 ${maintenance} · 주유 ${fuel}`,
+      breakdown: (maintenance: string, fuel: string, expense?: string) =>
+        `정비 ${maintenance} · 주유 ${fuel}` + (expense === undefined ? '' : ` · 기타 ${expense}`),
+    },
+    byExpenseCategory: {
+      title: '지출 종류별',
+      description: '전체 기간 합계입니다. 정비비와 유류비는 포함하지 않습니다.',
     },
     byType: {
       title: '정비 종류별 비용',

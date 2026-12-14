@@ -99,6 +99,7 @@ export const ja: Messages = {
       VEHICLE_NOT_FOUND: '存在しない車両です。',
       MAINTENANCE_RECORD_NOT_FOUND: '存在しない整備履歴です。',
       FUEL_RECORD_NOT_FOUND: '存在しない給油記録です。',
+      EXPENSE_NOT_FOUND: '存在しない支出記録です。',
       NOT_FOUND: 'リクエストされたアドレスが見つかりません。',
       METHOD_NOT_ALLOWED: '許可されていないリクエスト方式です。',
       UNSUPPORTED_MEDIA_TYPE: '対応していないリクエスト形式です。',
@@ -371,19 +372,20 @@ export const ja: Messages = {
     detail: {
       loadFailed: '車両を読み込めませんでした。',
       notFound: '車両が見つかりません。',
-      deleteConfirm: 'この車両と整備履歴、給油記録がすべて削除されます。続けますか？',
-      deleteNote: '削除すると整備履歴と給油記録も一緒に消えます。',
+      deleteConfirm: 'この車両と整備履歴、給油記録、支出記録がすべて削除されます。続けますか？',
+      deleteNote: '削除すると整備履歴と給油・支出記録も一緒に消えます。',
       delete: '車両を削除',
       deleteFailed: '削除に失敗しました。',
       odometerAnnounce: (value: string) => `走行距離 ${value}`,
       quickTitle: '新しい記録',
-      quickHint: '整備を受けたり給油したりしたら、ここからすぐに記録します。',
+      quickHint: '整備・給油をしたり車にお金を使ったりしたら、ここからすぐに記録します。',
       recordService: '整備を記録',
       recordFuel: '給油を記録',
+      recordExpense: '支出を記録',
       autoGroup: '自動計算',
       autoGroupHint: '下に入力した整備・給油の記録から計算します。入力欄はなく、整備周期の調整と燃費のリセットだけができます。',
       recordGroup: 'マイ記録',
-      recordGroupHint: '整備履歴と給油記録は自分で入力します。入力するほど上の計算が正確になります。',
+      recordGroupHint: '整備履歴と給油・支出記録は自分で入力します。入力するほど上の計算が正確になります。',
     },
     odometer: {
       title: '走行距離の更新',
@@ -493,6 +495,38 @@ export const ja: Messages = {
     },
   },
 
+  /** 지출 종류 이름. 키는 백엔드 ExpenseCategory */
+  expenseCategories: {
+    INSURANCE: '保険',
+    TAX: '自動車税',
+    INSPECTION: '車検・点検',
+    FINANCE: 'ローン・リース',
+    PARKING: '駐車',
+    TOLL: '通行料',
+    WASH: '洗車',
+    FINE: '反則金',
+    ACCESSORY: 'カー用品',
+    OTHER: 'その他',
+  },
+
+  expenses: {
+    title: 'その他の支出',
+    description: '保険・税金・駐車・通行料など、整備と給油以外で車にかかったお金です。',
+    add: '支出を追加',
+    loadFailed: '支出記録を読み込めませんでした。',
+    empty: 'まだ支出の記録がありません。保険料や自動車税を記録すると、ホームの維持費に合算されます。',
+    deleteConfirm: 'この支出記録を削除しますか？',
+    deleteFailed: '削除に失敗しました。',
+    form: {
+      category: '種類',
+      date: '日付',
+      amount: (currency: string) => `金額 (${currency})`,
+      memo: 'メモ',
+      memoPlaceholder: '保険会社、駐車場名など',
+      failed: '保存に失敗しました。',
+    },
+  },
+
   fuel: {
     title: '給油記録',
     add: '給油を追加',
@@ -595,7 +629,8 @@ export const ja: Messages = {
       distanceNote: '全車両の合計',
       vehicles: '台',
       records: '件',
-      breakdown: (maintenance: string, fuel: string) => `整備 ${maintenance} · 給油 ${fuel}`,
+      breakdown: (maintenance: string, fuel: string, expense?: string) =>
+        `整備 ${maintenance} · 給油 ${fuel}` + (expense === undefined ? '' : ` · その他 ${expense}`),
     },
     otherCurrency: (c: Count, currency: string) =>
       `通貨が ${currency} でない記録${c.text}件は、金額の合計とグラフから外しました。`,
@@ -636,14 +671,20 @@ export const ja: Messages = {
     },
     monthly: {
       title: '過去12か月の維持費',
-      description: '月ごとにかかった整備費と燃料費の合計です。',
+      description: '月ごとにかかった整備費・燃料費・その他の支出の合計です。',
       month: '月',
       count: '件数',
       maintenance: '整備',
       fuel: '給油',
+      expense: 'その他',
       total: '合計',
       tooltipCount: (month: string, c: Count) => `${month} · ${c.text}件`,
-      breakdown: (maintenance: string, fuel: string) => `整備 ${maintenance} · 給油 ${fuel}`,
+      breakdown: (maintenance: string, fuel: string, expense?: string) =>
+        `整備 ${maintenance} · 給油 ${fuel}` + (expense === undefined ? '' : ` · その他 ${expense}`),
+    },
+    byExpenseCategory: {
+      title: '支出の種類別',
+      description: '全期間の合計です。整備費と燃料費は含みません。',
     },
     byType: {
       title: '整備の種類別費用',

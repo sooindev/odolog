@@ -2,6 +2,7 @@ package com.odolog.app.account;
 
 import com.odolog.app.account.dto.request.AccountRestoreRequest;
 import com.odolog.app.common.validation.InputText;
+import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 
@@ -9,7 +10,7 @@ import java.math.BigDecimal;
 
 /**
  * 가져오기 중복 판정 열쇠. JSON 에 id 가 없어 내용으로 판정
- * 정비: 종류·날짜·주행거리·비용·통화·설명 / 주유: 날짜·주행거리·주유량·금액·통화
+ * 정비: 종류·날짜·주행거리·비용·통화·설명 / 주유: 날짜·주행거리·주유량·금액·통화 / 지출: 종류·날짜·금액·통화·메모
  * 날짜·주행거리만 보면 같은 날의 서로 다른 기록(와이퍼·경적 수리, 두 번 나눠 넣은 주유)을 하나로 봄
  */
 final class RestoreKeys {
@@ -37,6 +38,16 @@ final class RestoreKeys {
     static String of(AccountRestoreRequest.FuelData record, String currency) {
         return record.fueledAt() + "|" + record.odometer() + "|" + litersKey(record.liters())
                 + "|" + record.totalCost() + "|" + currency;
+    }
+
+    static String of(Expense expense) {
+        return expense.getCategory() + "|" + expense.getExpenseDate() + "|" + expense.getAmount()
+                + "|" + expense.getCurrency() + "|" + InputText.optional(expense.getMemo());
+    }
+
+    static String of(AccountRestoreRequest.ExpenseData expense, String currency) {
+        return expense.category() + "|" + expense.expenseDate() + "|" + expense.amount()
+                + "|" + currency + "|" + InputText.optional(expense.memo());
     }
 
     /** DB 는 32.40, 파일은 32.4 일 수 있어 자릿수 맞춤 */

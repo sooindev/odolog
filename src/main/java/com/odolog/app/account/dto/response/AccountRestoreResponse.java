@@ -16,6 +16,7 @@ public record AccountRestoreResponse(
          * 되살린 차량별 주기 수
          * 이미 설정된 종류는 유지
          */
-        int addedServiceIntervals
+        int addedServiceIntervals,
+        int addedExpenses
 ) {
 }

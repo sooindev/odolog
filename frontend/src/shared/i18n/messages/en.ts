@@ -104,6 +104,7 @@ export const en: Messages = {
       VEHICLE_NOT_FOUND: 'Vehicle not found.',
       MAINTENANCE_RECORD_NOT_FOUND: 'Service record not found.',
       FUEL_RECORD_NOT_FOUND: 'Fuel record not found.',
+      EXPENSE_NOT_FOUND: 'Expense not found.',
       NOT_FOUND: 'Page not found.',
       METHOD_NOT_ALLOWED: 'That request method isn’t allowed.',
       UNSUPPORTED_MEDIA_TYPE: 'That request format isn’t supported.',
@@ -378,19 +379,20 @@ export const en: Messages = {
     detail: {
       loadFailed: 'Couldn’t load this vehicle.',
       notFound: 'Vehicle not found.',
-      deleteConfirm: 'This deletes the vehicle along with its service history and fuel records. Continue?',
-      deleteNote: 'Deleting also removes its service history and fuel records.',
+      deleteConfirm: 'This deletes the vehicle along with its service history, fuel records and expenses. Continue?',
+      deleteNote: 'Deleting also removes its service history, fuel records and expenses.',
       delete: 'Delete vehicle',
       deleteFailed: 'Couldn’t delete.',
       odometerAnnounce: (value: string) => `Odometer ${value}`,
       quickTitle: 'Add a record',
-      quickHint: 'Had a service or filled up? Log it right here.',
+      quickHint: 'Had a service, filled up or paid for the car? Log it right here.',
       recordService: 'Log a service',
       recordFuel: 'Log a fill-up',
+      recordExpense: 'Log an expense',
       autoGroup: 'Calculated for you',
       autoGroupHint: 'Worked out from the service and fuel records below. Nothing to type in here — you can only adjust service intervals or reset fuel economy.',
       recordGroup: 'Your records',
-      recordGroupHint: 'You enter service history and fill-ups yourself. The more you log, the more accurate the figures above.',
+      recordGroupHint: 'You enter service history, fill-ups and expenses yourself. The more you log, the more accurate the figures above.',
     },
     odometer: {
       title: 'Update odometer',
@@ -500,6 +502,38 @@ export const en: Messages = {
     },
   },
 
+  /** 지출 종류 이름. 키는 백엔드 ExpenseCategory */
+  expenseCategories: {
+    INSURANCE: 'Insurance',
+    TAX: 'Tax',
+    INSPECTION: 'Inspection',
+    FINANCE: 'Loan & lease',
+    PARKING: 'Parking',
+    TOLL: 'Tolls',
+    WASH: 'Car wash',
+    FINE: 'Fines',
+    ACCESSORY: 'Accessories',
+    OTHER: 'Other',
+  },
+
+  expenses: {
+    title: 'Other expenses',
+    description: 'Money spent on the car outside service and fuel — insurance, tax, parking, tolls.',
+    add: 'Add expense',
+    loadFailed: 'Couldn’t load expenses.',
+    empty: 'No expenses yet. Insurance or tax you log here is added to your running costs on Home.',
+    deleteConfirm: 'Delete this expense?',
+    deleteFailed: 'Couldn’t delete it.',
+    form: {
+      category: 'Category',
+      date: 'Date',
+      amount: (currency: string) => `Amount (${currency})`,
+      memo: 'Note',
+      memoPlaceholder: 'Insurer, car park, etc.',
+      failed: 'Couldn’t save.',
+    },
+  },
+
   fuel: {
     title: 'Fill-ups',
     add: 'Add fill-up',
@@ -604,7 +638,8 @@ export const en: Messages = {
       distanceNote: 'All vehicles combined',
       vehicles: '',
       records: '',
-      breakdown: (maintenance: string, fuel: string) => `Service ${maintenance} · Fuel ${fuel}`,
+      breakdown: (maintenance: string, fuel: string, expense?: string) =>
+        `Service ${maintenance} · Fuel ${fuel}` + (expense === undefined ? '' : ` · Other ${expense}`),
     },
     otherCurrency: (c: Count, currency: string) =>
       `${c.text} ${plural(c.n, 'record', 'records')} not in ${currency} ${plural(c.n, 'is', 'are')} left out of totals and charts.`,
@@ -645,14 +680,20 @@ export const en: Messages = {
     },
     monthly: {
       title: 'Last 12 months',
-      description: 'Service and fuel spending per month.',
+      description: 'Service, fuel and other spending per month.',
       month: 'Month',
       count: 'Records',
       maintenance: 'Service',
       fuel: 'Fuel',
+      expense: 'Other',
       total: 'Total',
       tooltipCount: (month: string, c: Count) => `${month} · ${c.text} ${plural(c.n, 'record', 'records')}`,
-      breakdown: (maintenance: string, fuel: string) => `Service ${maintenance} · Fuel ${fuel}`,
+      breakdown: (maintenance: string, fuel: string, expense?: string) =>
+        `Service ${maintenance} · Fuel ${fuel}` + (expense === undefined ? '' : ` · Other ${expense}`),
+    },
+    byExpenseCategory: {
+      title: 'Expenses by category',
+      description: 'All-time totals. Excludes service and fuel.',
     },
     byType: {
       title: 'Cost by service type',

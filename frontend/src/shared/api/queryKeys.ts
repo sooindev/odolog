@@ -16,6 +16,8 @@ export const queryKeys = {
   fuel: (vehicleId: string) => ['vehicles', vehicleId, 'fuel'] as const,
   fuelList: (vehicleId: string, page: number) => ['vehicles', vehicleId, 'fuel', 'list', page] as const,
   fuelSummary: (vehicleId: string) => ['vehicles', vehicleId, 'fuel', 'summary'] as const,
+  expenses: (vehicleId: string) => ['vehicles', vehicleId, 'expenses'] as const,
+  expenseList: (vehicleId: string, page: number) => ['vehicles', vehicleId, 'expenses', 'list', page] as const,
   gettingStarted: (vehicleId: string) => ['vehicles', vehicleId, 'getting-started'] as const,
   /**
    * 여러 차량을 합친 화면(홈·차량 목록). 어느 차의 기록이 바뀌어도 달라져서 화면을 떠나면 바로 버림(gcTime 0)
@@ -45,4 +47,9 @@ export function invalidateAfterFuel(queryClient: QueryClient, vehicleId: string)
     queryClient.invalidateQueries({ queryKey: queryKeys.nextServices(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.gettingStarted(vehicleId) }),
   ])
+}
+
+/** 지출 변경 뒤 다시 읽을 것. 주행거리와 무관해 목록만 */
+export function invalidateAfterExpense(queryClient: QueryClient, vehicleId: string) {
+  return queryClient.invalidateQueries({ queryKey: queryKeys.expenses(vehicleId) })
 }

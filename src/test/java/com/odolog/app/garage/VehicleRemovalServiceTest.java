@@ -1,5 +1,6 @@
 package com.odolog.app.garage;
 
+import com.odolog.app.expense.ExpenseService;
 import com.odolog.app.fuel.FuelRecordService;
 import com.odolog.app.maintenance.MaintenanceRecordService;
 import com.odolog.app.user.domain.User;
@@ -30,6 +31,9 @@ class VehicleRemovalServiceTest {
 
     @Mock
     private FuelRecordService fuelRecordService;
+
+    @Mock
+    private ExpenseService expenseService;
 
     @InjectMocks
     private VehicleRemovalService vehicleRemovalService;

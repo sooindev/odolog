@@ -1,6 +1,9 @@
 package com.odolog.app.account;
 
 import com.odolog.app.account.dto.request.WithdrawRequest;
+import com.odolog.app.expense.ExpenseRepository;
+import com.odolog.app.expense.domain.Expense;
+import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.fuel.FuelRecordRepository;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
@@ -62,6 +65,9 @@ class AccountWithdrawalServiceTransactionTest {
     private FuelRecordRepository fuelRecordRepository;
 
     @Autowired
+    private ExpenseRepository expenseRepository;
+
+    @Autowired
     private PasswordResetTokenRepository passwordResetTokenRepository;
 
     @Autowired
@@ -75,6 +81,7 @@ class AccountWithdrawalServiceTransactionTest {
     void tearDown() {
         // 실패했을 때의 잔여분. 자식 먼저
         passwordResetTokenRepository.deleteAll();
+        expenseRepository.deleteAll();
         fuelRecordRepository.deleteAll();
         serviceIntervalRepository.deleteAll();
         maintenanceRecordRepository.deleteAll();
@@ -93,6 +100,8 @@ class AccountWithdrawalServiceTransactionTest {
         serviceIntervalRepository.save(new ServiceInterval(vehicle, ServiceType.ENGINE_OIL, 10000, 12));
         fuelRecordRepository.save(new FuelRecord(vehicle, LocalDate.of(2026, 5, 2), 30100,
                 new BigDecimal("50.00"), 90000, "KRW", null));
+        expenseRepository.save(new Expense(vehicle, ExpenseCategory.INSURANCE, 900000, "KRW",
+                LocalDate.of(2026, 5, 3), null));
         passwordResetTokenRepository.save(new PasswordResetToken(user, "a".repeat(64),
                 LocalDateTime.now().plusMinutes(30)));
 
@@ -103,6 +112,7 @@ class AccountWithdrawalServiceTransactionTest {
         assertThat(maintenanceRecordRepository.count()).isZero();
         assertThat(serviceIntervalRepository.count()).isZero();
         assertThat(fuelRecordRepository.count()).isZero();
+        assertThat(expenseRepository.count()).isZero();
         assertThat(passwordResetTokenRepository.count()).isZero();
     }
 
@@ -124,7 +134,7 @@ class AccountWithdrawalServiceTransactionTest {
     }
 
     @Test
-    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 넷뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
+    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 다섯뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
     void childTablesAreAllCovered() {
         List<String> children = jdbcTemplate.queryForList("""
                 SELECT CONCAT(TABLE_NAME, ' -> ', REFERENCED_TABLE_NAME)
@@ -137,6 +147,7 @@ class AccountWithdrawalServiceTransactionTest {
                 "password_reset_tokens -> users",
                 "maintenance_records -> vehicles",
                 "service_intervals -> vehicles",
-                "fuel_records -> vehicles");
+                "fuel_records -> vehicles",
+                "expenses -> vehicles");
     }
 }

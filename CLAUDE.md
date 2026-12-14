@@ -38,7 +38,7 @@
 - `CLAUDE.md`(이 파일) — 지금 지켜야 할 것. 진행 방식, 개발 환경, 코드 설계 원칙, 구조 지도, 의존 방향.
 - `docs/DESIGN.md` — 프론트엔드 디자인 시스템. 색·글자·모션·레이아웃 규칙.
 - `docs/QA.md` — 로드맵, 눈 확인 체크리스트(Phase 6·7), 완료 판정 기준, 백로그.
-- `docs/ESSENTIALS.md` — 주인(사용자)이 알아야 할 것만. 2분 설명·요청 흐름·표 일곱·설계 결정 다섯·면접 질문 (2026-12-10).
+- `docs/ESSENTIALS.md` — 주인(사용자)이 알아야 할 것만. 2분 설명·요청 흐름·표 여덟·설계 결정 다섯·면접 질문 (2026-12-10).
   사용자의 목표가 실사용 + 포트폴리오라 둔다. 설계 결정이나 구조가 바뀌면 여기 요약도 고친다.
 - `HISTORY.md` — 작업 일지. 이미 끝난 것: 무엇을 왜 그렇게 정했는지. 최신순으로 쌓는다.
 
@@ -366,11 +366,12 @@
     vehicle/       차량 등록·조회·수정·주행거리. user 밖의 기능을 모른다. Vehicle 에 @Version(동시 수정 409)
     maintenance/   정비 이력 · 정비 종류 15종(ServiceType) · 차량별 권장 주기(ServiceInterval) · 다음 정비/지남/곧(NextService)
     fuel/          주유 기록 · 연비(FuelSegment → FuelEfficiency, FuelAnomaly) · 연비 초기화 기준점
-    garage/        조율 ⓪ — 차량 목록(지남·곧 수, 리포지토리 주입) · 차량 삭제(정비·주유 → 차량 순서, 서비스 주입).
+    expense/       기타 지출(보험·세금·주차 등 열 종류, ExpenseCategory). 금액 필수, 통화는 기록마다. 주행거리와 무관
+    garage/        조율 ⓪ — 차량 목록(지남·곧 수, 리포지토리 주입) · 차량 삭제(정비·주유·지출 → 차량 순서, 서비스 주입).
                    URL 은 /api/vehicles 인데 패키지는 garage
     account/       조율 ① — 탈퇴(서비스 주입) · 내보내기(리포지토리) · 가져오기(RestoreKeys 로 중복 판정).
                    URL 은 /api/users/me/… 인데 패키지는 account — user 에 두면 순환
-    summary/       조율 ② — 홈 요약 GET /api/summary(HomeSummary*). 읽어서 합치기만 해서 리포지토리 주입. 쿼리 4번.
+    summary/       조율 ② — 홈 요약 GET /api/summary(HomeSummary*). 읽어서 합치기만 해서 리포지토리 주입. 쿼리 5번. 지출은 유지비·월별·종류별·최근 활동에 들어간다.
                    다가오는 정비(모든 차량, 급한 순 5건)는 차량 상세와 같은 NextService — 여유 있는 것만 남은 날 순(홈은 "언제"를 보는 자리)
     common/
       auth/        세션(LoginUser·SessionConst·리졸버) · CSRF(double submit) · 시도 제한 · 세션 끊기 · ClientIp
@@ -425,7 +426,7 @@
                                              DB_USERNAME·DB_PASSWORD·APP_BASE_URL·CORS_ALLOWED_ORIGINS 는 기본값이 없어 빠지면 기동 실패
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens). 다음은 V8
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses). 다음은 V9
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -433,7 +434,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 502개):
+테스트 종류 (`./gradlew test`, 513개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -461,6 +462,7 @@
       vehicles/     목록·등록·상세. 상세가 정비·주유 카드를 얹는다. OdometerHero·OdometerForm·VehicleInfoForm·GettingStartedCard
       maintenance/  정비 이력 목록·폼·빠른 정비·다음 정비 카드(자기 라우트 없음)
       fuel/         주유 목록·폼·연비 카드(자기 라우트 없음). sort 를 보내지 않는다
+      expenses/     기타 지출 목록·폼(자기 라우트 없음). 차량 상세의 내 기록 맨 아래
       summary/      홈 대시보드(Dashboard)·차트(HomeCharts·niceMax). GET /api/summary 한 번 — 계산은 서버가 한다
     shared/
       api/          client(fetch 래퍼·ApiError·401 전역 처리) · types(PageResponse·ErrorResponse·ERROR_CODES) ·
@@ -525,10 +527,10 @@
 - `index.html` 의 테마 스크립트와 `ThemeContext.ts` 가 `'odolog-theme'` 를, `index.css`·`index.html`·`ThemeProvider.tsx` 가
   다크 배경색을 중복으로 가진다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 169개(파일 28개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 173개(파일 29개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`.
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 26개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 27개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)
@@ -542,7 +544,7 @@
   글자는 `.type(.body)` 같은 타입 스케일(iOS 글자 크기 단계에 얹어 큰 글자를 따른다), 화면 머리말은 `Screen`(웹 `Page`), 콘텐츠는 `Card`, 버튼은 `.primary`(화면당 하나)·`.glass`·`.ghost`.
   지남·곧은 색이 아니라 `Tag`(테두리 대비). 시스템 색(`.red`·`.orange`·`.blue`)을 화면에 쓰지 않는다 — 빨강은 `Odo.destructive`(실패)뿐.
   긴 목록·설정 폼은 iOS 동작(밀어서 삭제·피커)을 지키려고 `OdoList`·`OdoForm`(시스템 List·Form 에 토큰 면만). 날짜는 숫자 표기(`2026. 12. 1.`)
-- **DTO 는 `nonisolated struct`** — 차량 상세가 다섯 조회를 `async let` 으로 함께 해서, 기본 격리(MainActor)면 해독을 못 한다
+- **DTO 는 `nonisolated struct`** — 차량 상세가 여섯 조회를 `async let` 으로 함께 해서, 기본 격리(MainActor)면 해독을 못 한다
 - **시스템이 부르는 클로저를 만드는 함수는 `nonisolated`** — `UIColor { traits in … }` 처럼 UIKit·SwiftUI 에 넘기는 클로저는 기본 격리를 물려받아 메인 전용이 되고,
   다른 스레드에서 불리면 앱이 멈춘다(`_dispatch_assert_queue_fail`). 색 토큰 `Odo.dynamic`·`WidgetColor.dynamic` 이 그렇다
 - 서버 enum(정비 종류·단위·언어)은 모델에 **문자열로** 두고 화면에서 enum 으로 바꾼다(모르는 값은 그대로 보임)
@@ -582,11 +584,12 @@
 ### 의존 방향
 
     백엔드:  account → garage
-             {account, garage, summary} → {fuel, maintenance, vehicle, user},  전부 common 을 쓴다
+             {account, garage, summary} → {fuel, maintenance, expense, vehicle, user},  전부 common 을 쓴다
              fuel → vehicle → user
+             expense → vehicle → user
              maintenance → vehicle → user
     프론트:  app → features → shared
-             기능 사이: vehicles → {maintenance, fuel}, account → auth, summary → maintenance(정비 종류 타입만)
+             기능 사이: vehicles → {maintenance, fuel, expenses}, account → auth, summary → {maintenance, expenses}(종류 타입만)
 
 **이 방향은 테스트가 지킨다** — 백엔드 `DependencyDirectionTest`, 프론트 `src/dependency-direction.test.ts` 가 import 를 훑어
 허용 목록 밖이면 실패한다. **새 패키지·기능을 만들면 허용 목록에 먼저 더한다** — 등록 안 된 패키지가 있으면 그 자체로 실패한다.
@@ -626,7 +629,7 @@ H-9 와 6-G 는 2026-10-16 에 끝냈다.
 배포 준비(PWA·프록시·CI 정렬 규칙·시도 잠금 저장소)는 프로젝트를 완성한 뒤에 따로 한다(사용자 결정). **운영 메일(SMTP) 설정은 배포의 필수 항목이다** — 없으면 가입을 끝낼 수 없다(2026-12-13 가입 메일 확인).
 **배포 전에 "이해하기" 단계를 둔다**(2026-10-24). 사용자가 구성·코드를 아직 이해하지 못한 상태라, 새 기능 없이 README 의 지도와
 흐름을 따라 기존 코드를 함께 읽는다 — 진행 방식(파일 1~2개, 한 줄씩 설명, 대안 비교)을 이 단계에서 다시 지킨다.
-운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13).
+운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). **V8(기타 지출)은 아직 운영에 적용하지 않았다** — 다음 운영 기동 때 Flyway 가 돈다.
 완료한 작업과 그 근거는 `HISTORY.md` 에 있다. 새 작업을 마치면 `HISTORY.md` 맨 위에 항목을 더하고,
 `docs/QA.md` 의 체크리스트에서 그 줄을 지운다. 화면에 무언가를 더하면 6-B 에 확인 줄을 같이 넣는다.
 

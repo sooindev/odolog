@@ -30,6 +30,7 @@ export interface AccountExport {
     createdAt: string | null
     maintenanceRecords: unknown[]
     fuelRecords: unknown[]
+    expenses: unknown[]
     serviceIntervals: unknown[]
   }[]
 }
@@ -45,4 +46,5 @@ export interface AccountRestoreResult {
   skippedRecords: number
   /** 되살린 차량별 주기 수 */
   addedServiceIntervals: number
+  addedExpenses: number
 }

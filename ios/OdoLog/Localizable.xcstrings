@@ -1264,6 +1264,34 @@
         }
       }
     },
+    "검사" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspection"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車検・点検"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검사"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年检"
+          }
+        }
+      }
+    },
     "결제 금액" : {
       "localizations" : {
         "en" : {
@@ -1516,6 +1544,34 @@
         }
       }
     },
+    "과태료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fines"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反則金"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "과태료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "罚款"
+          }
+        }
+      }
+    },
     "구간에 주유량을 모르는 기록이 있어 · 연비 계산 안 됨" : {
       "localizations" : {
         "en" : {
@@ -1764,6 +1820,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请填写大于 0 的金额。"
+          }
+        }
+      }
+    },
+    "금액을 숫자로 적어 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the amount as a number."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額を数字で入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "금액을 숫자로 적어 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请用数字填写金额。"
           }
         }
       }
@@ -2128,6 +2212,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他"
+          }
+        }
+      }
+    },
+    "기타 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他 %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他 %@"
+          }
+        }
+      }
+    },
+    "기타 지출" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other expenses"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の支出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타 지출"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他支出"
           }
         }
       }
@@ -3728,6 +3868,90 @@
         }
       }
     },
+    "보험" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insurance"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保険"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보험"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保险"
+          }
+        }
+      }
+    },
+    "보험·세금·주차·통행료처럼 정비와 주유 밖에서 차에 든 돈을 적습니다.\n홈의 유지비에 함께 더해집니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log money spent on the car outside service and fuel — insurance, tax, parking, tolls.\nIt’s added to your running costs on Home."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保険・税金・駐車・通行料など、整備と給油以外で車にかかったお金を記録します。\nホームの維持費に合算されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보험·세금·주차·통행료처럼 정비와 주유 밖에서 차에 든 돈을 적습니다.\n홈의 유지비에 함께 더해집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录保险、税费、停车、过路费等保养和加油以外的用车花费。\n会一起计入首页的养车费用。"
+          }
+        }
+      }
+    },
+    "보험료나 자동차세를 적으면 홈의 유지비에 함께 더해집니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insurance or tax you log here is added to your running costs on Home."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保険料や自動車税を記録すると、ホームの維持費に合算されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보험료나 자동차세를 적으면 홈의 유지비에 함께 더해집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记下保险费或车船税后，会一起计入首页的养车费用。"
+          }
+        }
+      }
+    },
     "불러오는 중" : {
       "localizations" : {
         "en" : {
@@ -4260,30 +4484,30 @@
         }
       }
     },
-    "삭제하면 정비 이력과 주유 기록도 함께 사라집니다." : {
+    "삭제하면 정비 이력과 주유·지출 기록도 함께 사라집니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deleting also removes its service history and fuel records."
+            "value" : "Deleting also removes its service history, fuel records and expenses."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除すると整備履歴と給油記録も一緒に消えます。"
+            "value" : "削除すると整備履歴と給油・支出記録も一緒に消えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "삭제하면 정비 이력과 주유 기록도 함께 사라집니다."
+            "value" : "삭제하면 정비 이력과 주유·지출 기록도 함께 사라집니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除后，保养记录和加油记录也会一起消失。"
+            "value" : "删除后，保养记录和加油、支出记录也会一起消失。"
           }
         }
       }
@@ -4652,6 +4876,34 @@
         }
       }
     },
+    "세차" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Car wash"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "洗車"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세차"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "洗车"
+          }
+        }
+      }
+    },
     "수정" : {
       "localizations" : {
         "en" : {
@@ -4956,6 +5208,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "还没有可计算油耗的区间。\n需要连续两条里程增加且填写了加油量的记录才能计算。"
+          }
+        }
+      }
+    },
+    "아직 적은 지출이 없습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expenses yet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ支出の記録がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 적은 지출이 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有支出记录"
           }
         }
       }
@@ -5632,6 +5912,34 @@
         }
       }
     },
+    "예: 보험사, 주차장 이름" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. insurer, car park"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例：保険会社、駐車場名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 보험사, 주차장 이름"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如：保险公司、停车场名称"
+          }
+        }
+      }
+    },
     "예: 셀프 주유소" : {
       "localizations" : {
         "en" : {
@@ -5996,6 +6304,34 @@
         }
       }
     },
+    "용품" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessories"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カー用品"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "용품"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汽车用品"
+          }
+        }
+      }
+    },
     "월" : {
       "localizations" : {
         "en" : {
@@ -6136,30 +6472,58 @@
         }
       }
     },
-    "이 차량과 정비 이력, 주유 기록이 모두 삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다." : {
+    "이 지출 기록을 삭제할까요?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This vehicle and all its service and fill-up records will be deleted.\nExport from My account first if you may want them back."
+            "value" : "Delete this expense?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この車両と整備履歴・給油記録がすべて削除されます。\nマイページで先にエクスポートしておけば、後でインポートできます。"
+            "value" : "この支出記録を削除しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 차량과 정비 이력, 주유 기록이 모두 삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다."
+            "value" : "이 지출 기록을 삭제할까요?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此车辆及其全部保养和加油记录都将被删除。\n先在“我的信息”中导出，以后可以再导入。"
+            "value" : "要删除这条支出记录吗？"
+          }
+        }
+      }
+    },
+    "이 차량과 정비 이력, 주유·지출 기록이 모두 삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This vehicle and all its service, fill-up and expense records will be deleted.\nExport from My account first if you may want them back."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この車両と整備履歴・給油記録・支出記録がすべて削除されます。\nマイページで先にエクスポートしておけば、後でインポートできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 차량과 정비 이력, 주유·지출 기록이 모두 삭제됩니다.\n먼저 내 정보에서 내보내기를 해 두면 나중에 가져올 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此车辆及其全部保养、加油和支出记录都将被删除。\n先在“我的信息”中导出，以后可以再导入。"
           }
         }
       }
@@ -6444,6 +6808,34 @@
         }
       }
     },
+    "자동차세" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Car tax"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動車税"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동차세"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "车船税"
+          }
+        }
+      }
+    },
     "자릿수를 잘못 넣은 값을 고칠 때만 쓰세요.\n주행거리는 보통 줄어들지 않습니다." : {
       "localizations" : {
         "en" : {
@@ -6720,6 +7112,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部期间的合计。\n不包括燃油费。"
+          }
+        }
+      }
+    },
+    "전체 기간 합계입니다.\n정비비와 유류비는 포함하지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All-time totals.\nExcludes service and fuel."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全期間の合計です。\n整備費と燃料費は含みません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 기간 합계입니다.\n정비비와 유류비는 포함하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部期间的合计。\n不含保养费和燃油费。"
           }
         }
       }
@@ -7312,30 +7732,30 @@
         }
       }
     },
-    "정비 이력과 주유 기록은 직접 적습니다.\n적을수록 위의 계산이 정확해집니다." : {
+    "정비 이력과 주유·지출 기록은 직접 적습니다.\n적을수록 위의 계산이 정확해집니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You enter service history and fill-ups yourself.\nThe more you log, the more accurate the figures above."
+            "value" : "You enter service history, fill-ups and expenses yourself.\nThe more you log, the more accurate the figures above."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "整備履歴と給油記録は自分で入力します。\n入力するほど上の計算が正確になります。"
+            "value" : "整備履歴と給油・支出記録は自分で入力します。\n入力するほど上の計算が正確になります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정비 이력과 주유 기록은 직접 적습니다.\n적을수록 위의 계산이 정확해집니다."
+            "value" : "정비 이력과 주유·지출 기록은 직접 적습니다.\n적을수록 위의 계산이 정확해집니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保养记录和加油记录需要自己填写。\n填得越多，上面的计算越准确。"
+            "value" : "保养记录和加油、支出记录需要自己填写。\n填得越多，上面的计算越准确。"
           }
         }
       }
@@ -7536,30 +7956,30 @@
         }
       }
     },
-    "정비를 받았거나 주유했다면 여기서 바로 적습니다." : {
+    "정비를 받았거나 주유했거나 차에 돈을 썼다면 여기서 바로 적습니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Had a service or filled up? Log it right here."
+            "value" : "Had a service, filled up or paid for the car? Log it right here."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "整備を受けたり給油したりしたら、ここからすぐに記録します。"
+            "value" : "整備・給油をしたり車にお金を使ったりしたら、ここからすぐに記録します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정비를 받았거나 주유했다면 여기서 바로 적습니다."
+            "value" : "정비를 받았거나 주유했거나 차에 돈을 썼다면 여기서 바로 적습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保养或加油后，可以在这里马上记录。"
+            "value" : "保养、加油或为车花了钱后，可以在这里马上记录。"
           }
         }
       }
@@ -8236,6 +8656,34 @@
         }
       }
     },
+    "주차" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parking"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "駐車"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주차"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停车"
+          }
+        }
+      }
+    },
     "주행" : {
       "localizations" : {
         "en" : {
@@ -8824,6 +9272,174 @@
         }
       }
     },
+    "지출 기록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出の記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출 기록"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出记录"
+          }
+        }
+      }
+    },
+    "지출 기록 수정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit expense"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出の記録を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출 기록 수정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑支出记录"
+          }
+        }
+      }
+    },
+    "지출 기록을 불러오지 못했습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load expenses."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出記録を読み込めませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출 기록을 불러오지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载支出记录。"
+          }
+        }
+      }
+    },
+    "지출 기록하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log an expense"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出を記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출 기록하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录支出"
+          }
+        }
+      }
+    },
+    "지출 종류별" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expenses by category"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出の種類別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출 종류별"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按支出类别"
+          }
+        }
+      }
+    },
+    "지출 추가" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add expense"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加支出"
+          }
+        }
+      }
+    },
     "차고" : {
       "localizations" : {
         "en" : {
@@ -8880,30 +9496,30 @@
         }
       }
     },
-    "차량 %@대, 정비 %@건, 주유 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다." : {
+    "차량 %@대, 정비 %@건, 주유 %@건, 지출 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Added %@ vehicles, %@ services and %@ fill-ups.\nSkipped %@ records you already had."
+            "value" : "Added %@ vehicles, %@ services, %@ fill-ups and %@ expenses.\nSkipped %@ records you already had."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "車両%@台、整備%@件、給油%@件を追加しました。\n既にあった記録%@件はスキップしました。"
+            "value" : "車両%@台、整備%@件、給油%@件、支出%@件を追加しました。\n既にあった記録%@件はスキップしました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "차량 %@대, 정비 %@건, 주유 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다."
+            "value" : "차량 %@대, 정비 %@건, 주유 %@건, 지출 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已添加 %@ 辆车、%@ 条保养、%@ 条加油记录。\n跳过了已有的 %@ 条记录。"
+            "value" : "已添加 %@ 辆车、%@ 条保养、%@ 条加油、%@ 条支出记录。\n跳过了已有的 %@ 条记录。"
           }
         }
       }
@@ -9692,6 +10308,34 @@
         }
       }
     },
+    "통행료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tolls"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通行料"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통행료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "过路费"
+          }
+        }
+      }
+    },
     "통화" : {
       "localizations" : {
         "en" : {
@@ -10052,6 +10696,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "以表格查看"
+          }
+        }
+      }
+    },
+    "할부·리스" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loan & lease"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローン・リース"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할부·리스"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "贷款·租赁"
           }
         }
       }

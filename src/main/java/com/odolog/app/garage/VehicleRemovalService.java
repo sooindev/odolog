@@ -1,5 +1,6 @@
 package com.odolog.app.garage;
 
+import com.odolog.app.expense.ExpenseService;
 import com.odolog.app.fuel.FuelRecordService;
 import com.odolog.app.maintenance.MaintenanceRecordService;
 import com.odolog.app.vehicle.VehicleService;
@@ -10,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * 차량 삭제. vehicle·maintenance·fuel 에 걸친 조율 층
+ * 차량 삭제. vehicle·maintenance·fuel·expense 에 걸친 조율 층
  * 순서만 결정, 실제 삭제는 각 기능 담당
  */
 @Service
@@ -20,13 +21,16 @@ public class VehicleRemovalService {
     private final VehicleService vehicleService;
     private final MaintenanceRecordService maintenanceRecordService;
     private final FuelRecordService fuelRecordService;
+    private final ExpenseService expenseService;
 
     public VehicleRemovalService(VehicleService vehicleService,
                                  MaintenanceRecordService maintenanceRecordService,
-                                 FuelRecordService fuelRecordService) {
+                                 FuelRecordService fuelRecordService,
+                                 ExpenseService expenseService) {
         this.vehicleService = vehicleService;
         this.maintenanceRecordService = maintenanceRecordService;
         this.fuelRecordService = fuelRecordService;
+        this.expenseService = expenseService;
     }
 
     @Transactional
@@ -45,6 +49,7 @@ public class VehicleRemovalService {
         for (Vehicle vehicle : vehicles) {
             maintenanceRecordService.deleteAllOf(vehicle.getId());
             fuelRecordService.deleteAllOf(vehicle.getId());
+            expenseService.deleteAllOf(vehicle.getId());
         }
         vehicleService.remove(vehicles);
     }

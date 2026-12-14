@@ -99,6 +99,7 @@ export const zh: Messages = {
       VEHICLE_NOT_FOUND: '车辆不存在。',
       MAINTENANCE_RECORD_NOT_FOUND: '保养记录不存在。',
       FUEL_RECORD_NOT_FOUND: '加油记录不存在。',
+      EXPENSE_NOT_FOUND: '支出记录不存在。',
       NOT_FOUND: '找不到请求的地址。',
       METHOD_NOT_ALLOWED: '不允许的请求方式。',
       UNSUPPORTED_MEDIA_TYPE: '不支持的请求格式。',
@@ -362,19 +363,20 @@ export const zh: Messages = {
     detail: {
       loadFailed: '无法加载车辆。',
       notFound: '找不到车辆。',
-      deleteConfirm: '这辆车及其保养记录、加油记录都会被删除。要继续吗？',
-      deleteNote: '删除后，保养记录和加油记录也会一起消失。',
+      deleteConfirm: '这辆车及其保养记录、加油记录、支出记录都会被删除。要继续吗？',
+      deleteNote: '删除后，保养记录和加油、支出记录也会一起消失。',
       delete: '删除车辆',
       deleteFailed: '删除失败。',
       odometerAnnounce: (value: string) => `里程 ${value}`,
       quickTitle: '新增记录',
-      quickHint: '保养或加油后，可以在这里马上记录。',
+      quickHint: '保养、加油或为车花了钱后，可以在这里马上记录。',
       recordService: '记录保养',
       recordFuel: '记录加油',
+      recordExpense: '记录支出',
       autoGroup: '自动计算',
       autoGroupHint: '根据下面填写的保养和加油记录计算。这里没有需要填写的内容，只能调整保养周期和重置油耗。',
       recordGroup: '我的记录',
-      recordGroupHint: '保养记录和加油记录需要自己填写。填得越多，上面的计算越准确。',
+      recordGroupHint: '保养记录和加油、支出记录需要自己填写。填得越多，上面的计算越准确。',
     },
     odometer: {
       title: '更新里程',
@@ -481,6 +483,38 @@ export const zh: Messages = {
     },
   },
 
+  /** 지출 종류 이름. 키는 백엔드 ExpenseCategory */
+  expenseCategories: {
+    INSURANCE: '保险',
+    TAX: '车船税',
+    INSPECTION: '年检',
+    FINANCE: '贷款·租赁',
+    PARKING: '停车',
+    TOLL: '过路费',
+    WASH: '洗车',
+    FINE: '罚款',
+    ACCESSORY: '汽车用品',
+    OTHER: '其他',
+  },
+
+  expenses: {
+    title: '其他支出',
+    description: '保险、税费、停车、过路费等保养和加油以外的用车花费。',
+    add: '添加支出',
+    loadFailed: '无法加载支出记录。',
+    empty: '还没有支出记录。记下保险费或车船税后，会一起计入首页的养车费用。',
+    deleteConfirm: '要删除这条支出记录吗？',
+    deleteFailed: '删除失败。',
+    form: {
+      category: '类别',
+      date: '日期',
+      amount: (currency: string) => `金额 (${currency})`,
+      memo: '备注',
+      memoPlaceholder: '保险公司、停车场名称等',
+      failed: '保存失败。',
+    },
+  },
+
   fuel: {
     title: '加油记录',
     add: '添加加油',
@@ -580,7 +614,8 @@ export const zh: Messages = {
       distanceNote: '全部车辆合计',
       vehicles: '辆',
       records: '条',
-      breakdown: (maintenance: string, fuel: string) => `保养 ${maintenance} · 加油 ${fuel}`,
+      breakdown: (maintenance: string, fuel: string, expense?: string) =>
+        `保养 ${maintenance} · 加油 ${fuel}` + (expense === undefined ? '' : ` · 其他 ${expense}`),
     },
     otherCurrency: (c: Count, currency: string) => `货币不是 ${currency} 的 ${c.text} 条记录未计入金额合计和图表。`,
     vehicles: {
@@ -620,14 +655,20 @@ export const zh: Messages = {
     },
     monthly: {
       title: '过去 12 个月的养车费用',
-      description: '每月保养费和燃油费的合计。',
+      description: '每月保养费、燃油费和其他支出的合计。',
       month: '月份',
       count: '笔数',
       maintenance: '保养',
       fuel: '加油',
+      expense: '其他',
       total: '合计',
       tooltipCount: (month: string, c: Count) => `${month} · ${c.text}条`,
-      breakdown: (maintenance: string, fuel: string) => `保养 ${maintenance} · 加油 ${fuel}`,
+      breakdown: (maintenance: string, fuel: string, expense?: string) =>
+        `保养 ${maintenance} · 加油 ${fuel}` + (expense === undefined ? '' : ` · 其他 ${expense}`),
+    },
+    byExpenseCategory: {
+      title: '按支出类别',
+      description: '全部期间的合计。不含保养费和燃油费。',
     },
     byType: {
       title: '按保养项目的费用',

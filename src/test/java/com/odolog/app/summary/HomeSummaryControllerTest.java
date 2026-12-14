@@ -47,15 +47,16 @@ class HomeSummaryControllerTest {
         when(userService.findById(1L)).thenReturn(user);
         when(userToday.of(user)).thenReturn(LocalDate.of(2026, 9, 29));
         when(homeSummaryService.summarize(eq(1L), eq(LocalDate.of(2026, 9, 29)), eq("KRW"))).thenReturn(
-                new HomeSummaryResponse(2, 90000, 5, "KRW", 0, 148000, 80000, 68000,
-                        List.of(new HomeSummaryResponse.MonthlyCost("2026-09", 148000, 80000, 68000, 2)),
-                        List.of(), List.of(), List.of(), List.of(), 0));
+                new HomeSummaryResponse(2, 90000, 6, "KRW", 0, 178000, 80000, 68000, 30000,
+                        List.of(new HomeSummaryResponse.MonthlyCost("2026-09", 178000, 80000, 68000, 30000, 3)),
+                        List.of(), List.of(), List.of(), List.of(), List.of(), 0));
 
         mockMvc.perform(get("/api/summary").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalCost").value(148000))
+                .andExpect(jsonPath("$.totalCost").value(178000))
                 .andExpect(jsonPath("$.maintenanceCost").value(80000))
                 .andExpect(jsonPath("$.fuelCost").value(68000))
+                .andExpect(jsonPath("$.expenseCost").value(30000))
                 .andExpect(jsonPath("$.monthly[0].month").value("2026-09"));
     }
 

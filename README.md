@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 30개 · 화면 13 라우트가 동작하고, 테스트 671개(백엔드 502 · 프론트 169)와 실제 브라우저 E2E 26개가 통과한다.
+백엔드 API 34개 · 화면 13 라우트가 동작하고, 테스트 686개(백엔드 513 · 프론트 173)와 실제 브라우저 E2E 27개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -116,7 +116,7 @@ sequenceDiagram
 3. **실패는 예외로 던지고 `GlobalExceptionHandler` 가 HTTP 응답으로 바꾼다.** 응답 본문은 늘 `{code, message, field?, retryAfterMinutes?}` 이고,
    화면은 `code` 로 자기 언어의 문구를 고른다
 
-### 3. 데이터 모델 — 표 일곱 개
+### 3. 데이터 모델 — 표 여덟 개
 
 ```mermaid
 erDiagram
@@ -125,6 +125,7 @@ erDiagram
     vehicles ||--o{ maintenance_records : "정비 이력"
     vehicles ||--o{ fuel_records : "주유 기록"
     vehicles ||--o{ service_intervals : "차량별 권장 주기"
+    vehicles ||--o{ expenses : "기타 지출"
 
     users {
         bigint id PK
@@ -171,6 +172,16 @@ erDiagram
         bit reset_point "연비 초기화 기준점"
         varchar memo
     }
+    expenses {
+        bigint id PK
+        varchar public_id UK
+        bigint vehicle_id FK
+        varchar category "INSURANCE 등 열 종류"
+        date expense_date
+        int amount "필수, 통화의 최소 단위"
+        varchar currency "기록마다"
+        varchar memo
+    }
     service_intervals {
         bigint id PK
         bigint vehicle_id FK
@@ -206,11 +217,12 @@ flowchart TB
         direction TB
         ACC["account<br/>탈퇴·내보내기·가져오기"] --> GAR["garage<br/>차량 목록·삭제"]
         SUM["summary<br/>홈 요약"]
-        GAR --> FUEL["fuel"] & MNT["maintenance"] & VEH
-        ACC --> FUEL & MNT & VEH
-        SUM --> FUEL & MNT & VEH
+        GAR --> FUEL["fuel"] & MNT["maintenance"] & EXP["expense"] & VEH
+        ACC --> FUEL & MNT & EXP & VEH
+        SUM --> FUEL & MNT & EXP & VEH
         FUEL --> VEH["vehicle"]
         MNT --> VEH
+        EXP --> VEH
         VEH --> USR["user"]
         ACC & SUM --> USR
         COM["common<br/>인증·예외·검증·설정 — 모두가 씀"]
@@ -218,7 +230,7 @@ flowchart TB
 
     subgraph Frontend["프론트엔드 frontend/src"]
         direction TB
-        APP["app<br/>라우트·레이아웃·홈 갈림"] --> FEAT["features<br/>auth · account · vehicles · maintenance · fuel · summary"]
+        APP["app<br/>라우트·레이아웃·홈 갈림"] --> FEAT["features<br/>auth · account · vehicles · maintenance · fuel · expenses · summary"]
         FEAT --> SHR["shared<br/>api · i18n · lib · theme · ui"]
     end
 ```
@@ -231,11 +243,11 @@ flowchart TB
 | `common` | (없음) |
 | `user` | `common` |
 | `vehicle` | `common` · `user` |
-| `maintenance` · `fuel` | `common` · `user` · `vehicle` |
-| `garage` · `summary` | `common` · `user` · `vehicle` · `maintenance` · `fuel` |
+| `maintenance` · `fuel` · `expense` | `common` · `user` · `vehicle` |
+| `garage` · `summary` | `common` · `user` · `vehicle` · `maintenance` · `fuel` · `expense` |
 | `account` | 위 전부 + `garage` |
 
-프론트 기능 사이에서는 `vehicles → maintenance·fuel`(상세 화면이 두 카드를 얹음), `account → auth`, `summary → maintenance`(정비 종류 타입만)가 허용된다.
+프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses`(상세 화면이 세 카드를 얹음), `account → auth`, `summary → maintenance·expenses`(종류 타입만)가 허용된다.
 "회원 탈퇴"처럼 차·정비·주유를 모두 지워야 하는 일을 `UserService` 에 넣으면 거꾸로 가는 화살표가 생긴다 — 그래서 그런 일은
 **조율 층**(`account`·`garage`·`summary`)이 맡는다. 이 방향은 **테스트가 지킨다**: 백엔드 `DependencyDirectionTest`, 프론트
 `src/dependency-direction.test.ts` 가 import 를 훑어 허용 목록 밖이면 실패한다.
@@ -297,7 +309,8 @@ flowchart TB
 | 정비 이력 | 목록·추가·수정·삭제, 종류로 거르기 | `maintenance` |
 | 연비 | 평균, 최근 구간 추이, 합계, 연비 초기화 | `fuel` |
 | 주유 기록 | 목록·추가·수정·삭제. 행마다 그 구간의 연비 | `fuel` |
-| 차량 삭제 | 정비·주유·주기를 먼저 지우고 차를 지운다 | `garage` |
+| 기타 지출 | 보험·세금·주차·통행료 등. 목록·추가·수정·삭제 | `expense` |
+| 차량 삭제 | 정비·주유·지출·주기를 먼저 지우고 차를 지운다 | `garage` |
 
 각 카드는 TanStack Query 로 따로 읽고, 키가 모두 `['vehicles', 공개 id, …]` 아래에 있다. 무언가를 저장하면
 `invalidateAfterFuel`·`invalidateAfterMaintenance` 가 "다시 읽을 카드"를 한 곳에서 정한다 — 주유가 주행거리를 올리면 다음 정비 판정도 바뀌므로 그 카드까지.
@@ -326,8 +339,8 @@ flowchart TB
 맨 위는 **다가오는 정비** — 모든 차량의 다음 정비를 섞어 급한 순 5건(지남 → 곧 → 남은 날이 짧은 순)과 남은 km·기간(`500km 또는 10일 남음`, `6주 지남`).
 처음 들어온 사람이 어떤 정비를 언제 해야 하는지부터 보게 통계보다 위에 둔다. 판정은 차량 상세와 같은 `NextService` 이고 남은 양도 서버의 "오늘"로 센다.
 
-`GET /api/summary` 한 번으로 다 받는다(`HomeSummaryService`) — 다가오는 정비, 차량 수·총 주행거리·기록 수·유지비, 지난 12개월 월별 유지비,
-정비 종류별 비용, 최근 활동, 차량별 요약(지남/곧 수·평균 연비). 계산은 전부 서버가 하고, 합계는 **사용자 통화의 기록만** 더한다
+`GET /api/summary` 한 번으로 다 받는다(`HomeSummaryService`) — 다가오는 정비, 차량 수·총 주행거리·기록 수·유지비(정비 + 주유 + 기타 지출), 지난 12개월 월별 유지비,
+정비 종류별 비용, 지출 종류별 비용, 최근 활동, 차량별 요약(지남/곧 수·평균 연비). 계산은 전부 서버가 하고, 합계는 **사용자 통화의 기록만** 더한다
 (원화와 달러를 그냥 더하면 뜻이 없다). 금액을 안 적은 기록은 더할 금액이 없으니 통화와 상관없이 건수에 들어간다.
 
 ### 9. 설정 바꾸기 — 언어·시간대·통화·단위
@@ -338,7 +351,7 @@ flowchart TB
 
 ### 10. 내보내기·가져오기
 
-- **내보내기**: 내 차량·정비·주유·차량별 주기·기준점을 JSON 파일로 받는다. 계산값과 비밀번호 해시는 넣지 않는다(`AccountExportService`)
+- **내보내기**: 내 차량·정비·주유·지출·차량별 주기·기준점을 JSON 파일로 받는다. 계산값과 비밀번호 해시는 넣지 않는다(`AccountExportService`)
 - **가져오기**: 그 파일을 내 계정에 **더한다**. 같은 번호판의 차가 있으면 새 차를 만들지 않고 그 차에 붙이고, 이미 있는 기록은 그 개수만큼 건너뛴다(똑같은 기록 둘 중 하나를 지웠으면 그 하나는 돌아온다).
   등록과 같은 규칙(날짜 범위·통화·문자열 정리)을 다시 적용한다(`AccountRestoreService`). 한 번에 차량 50대·기록 2만 건까지
 
@@ -463,13 +476,26 @@ flowchart TB
 - **목록 정렬은 서버가 고정한다**(`odometer DESC, id DESC`). 정렬이 곧 연비 계산의 전제라 `sort` 를 받지 않는다.
   행의 연비는 그 쪽(페이지)만이 아니라 **이력 전체**로 계산한다 — 쪽 경계에 걸린 구간도 평균과 같은 값이 나오게
 
+### `expense` — 기타 지출
+
+| | |
+|---|---|
+| 하는 일 | 정비·주유 밖에서 차에 든 돈(보험·자동차세·검사·할부/리스·주차·통행료·세차·과태료·용품·기타) 등록·목록·수정·삭제 |
+| 엔티티·값 | `Expense`, `ExpenseCategory`(열 종류) |
+| 주요 파일 | `ExpenseService` |
+| API | `POST·GET …/expenses`, `PATCH·DELETE …/expenses/{expenseId}` |
+
+- **금액은 필수다** — 정비·주유와 달리 "얼마였는지"가 이 기록의 전부라서. 통화는 정비·주유처럼 기록마다 붙고, 수정해도 바뀌지 않는다
+- **주행거리와 무관하다** — 차량 주행거리를 올리지 않고 다음 정비 계산에도 들어가지 않는다. 그래서 등록·수정도 차량 행만 잠그면 된다
+- 가져오기는 같은 종류·날짜·금액·통화·메모의 지출을 이미 있는 기록으로 본다(정비·주유와 같은 개수 비교)
+
 ### `garage` — 조율 층 ⓪: 차량 목록·삭제
 
 URL 은 `/api/vehicles` 인데 패키지는 `garage` 다. 차량 목록은 차마다 "정비 N건 지남/곧"을 붙여야 해서 정비를 알아야 하고,
-차량 삭제는 정비·주유를 먼저 지워야 해서 둘 다 알아야 한다. `vehicle` 이 그것들을 알면 화살표가 거꾸로 간다.
+차량 삭제는 정비·주유·지출을 먼저 지워야 해서 셋 다 알아야 한다. `vehicle` 이 그것들을 알면 화살표가 거꾸로 간다.
 
 - 목록(`GET /api/vehicles`): **읽어서 합치기만** 하므로 리포지토리를 직접 받는다
-- 삭제(`DELETE /api/vehicles/{id}`): **순서를 조율**하므로 각 기능의 서비스에 맡긴다 — 정비·주유 → 차량. 첫 조회가 차량 행을 잠가, 삭제 중에 들어온 기록이 외래키 오류를 내지 않게 한다
+- 삭제(`DELETE /api/vehicles/{id}`): **순서를 조율**하므로 각 기능의 서비스에 맡긴다 — 정비·주유·지출 → 차량. 첫 조회가 차량 행을 잠가, 삭제 중에 들어온 기록이 외래키 오류를 내지 않게 한다
 
 ### `account` — 조율 층 ①: 탈퇴·내보내기·가져오기
 
@@ -482,7 +508,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 
 ### `summary` — 조율 층 ②: 홈 요약
 
-`GET /api/summary` 하나. 차량·정비·주유·주기를 리포지토리로 한꺼번에 읽어(쿼리 4번) 다가오는 정비, 통계, 월별 12칸, 종류별 비용, 최근 활동, 차량별 요약을 만든다. `NextService` 는 차량마다 한 번만 계산해 차량 줄과 다가오는 정비가 같이 쓴다.
+`GET /api/summary` 하나. 차량·정비·주유·지출·주기를 리포지토리로 한꺼번에 읽어(쿼리 5번) 다가오는 정비, 통계, 월별 12칸, 정비·지출 종류별 비용, 최근 활동, 차량별 요약을 만든다. `NextService` 는 차량마다 한 번만 계산해 차량 줄과 다가오는 정비가 같이 쓴다.
 금액을 모르는 정비는 `0원` 이 아니라 `금액 미입력` 으로 보이도록 "금액을 적은 건수"를 따로 센다.
 
 ### `common` — 모두가 쓰는 것
@@ -514,6 +540,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `features/vehicles/` | 차량 목록·등록·상세. 상세가 정비·주유 카드를 얹는다. 주행거리·차량 정보 폼, 시작하기 카드 |
 | `features/maintenance/` | 정비 이력 목록·폼, 빠른 정비, 다음 정비 카드, 주기 폼(자기 라우트 없음) |
 | `features/fuel/` | 주유 목록·폼, 연비 카드(자기 라우트 없음) |
+| `features/expenses/` | 기타 지출 목록·폼(자기 라우트 없음) |
 | `features/summary/` | 홈 대시보드와 차트(라이브러리 없이 HTML/CSS) |
 | `shared/api/` | `client.ts`(fetch 래퍼 — 쿠키 포함, CSRF 헤더, 오류를 `ApiError` 로, 401 전역 처리), `queryKeys.ts`(캐시 키와 "저장 뒤 다시 읽을 것") |
 | `shared/i18n/` | 사전 네 벌(`messages/ko.ts`·`en.ts`·`ja.ts`·`zh.ts` — 일본어·중국어는 고를 때 받음), 언어 표(`languages.ts`), `useI18n`(`t` 문구, `f` 숫자·날짜·거리·연비·금액 표기), `errorMessage`(오류 코드 → 문구) |
@@ -628,9 +655,9 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 502개
-cd frontend && npm run test     # 프론트 169개 (vitest)
-cd frontend && npm run e2e      # 실제 브라우저 26개 (Playwright). 처음엔 npx playwright install chromium
+./gradlew test                  # 백엔드 513개
+cd frontend && npm run test     # 프론트 173개 (vitest)
+cd frontend && npm run e2e      # 실제 브라우저 27개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)
 ```
@@ -743,6 +770,8 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
 | 주유 기록 등록/목록 | `POST`, `GET /api/vehicles/{vehicleId}/fuel-records` |
 | 주유 기록 수정/삭제 | `PATCH`, `DELETE …/fuel-records/{recordId}` |
 | 연비 요약 | `GET …/fuel-records/summary` |
+| 기타 지출 등록/목록 | `POST`, `GET /api/vehicles/{vehicleId}/expenses` |
+| 기타 지출 수정/삭제 | `PATCH`, `DELETE …/expenses/{expenseId}` |
 
 ### 공통 규약
 

@@ -10,8 +10,10 @@ nonisolated struct HomeSummary: Decodable {
     let totalCost: Int
     let maintenanceCost: Int
     let fuelCost: Int
+    let expenseCost: Int
     let monthly: [MonthlyCost]
     let byType: [TypeCost]
+    let byExpenseCategory: [CategoryCost]
     let vehicles: [VehicleLine]
     let recent: [RecentActivity]
     let upcoming: [UpcomingService]
@@ -23,6 +25,7 @@ nonisolated struct HomeSummary: Decodable {
         let cost: Int
         let maintenanceCost: Int
         let fuelCost: Int
+        let expenseCost: Int
         let count: Int
         var id: String { month }
     }
@@ -34,6 +37,13 @@ nonisolated struct HomeSummary: Decodable {
         /// 금액을 적은 건수. 0 이면 cost 의 0 은 모름
         let pricedCount: Int
         var id: String { type }
+    }
+
+    nonisolated struct CategoryCost: Decodable, Identifiable {
+        let category: String
+        let cost: Int
+        let count: Int
+        var id: String { category }
     }
 
     nonisolated struct VehicleLine: Decodable, Identifiable {
@@ -50,7 +60,7 @@ nonisolated struct HomeSummary: Decodable {
     }
 
     nonisolated struct RecentActivity: Decodable, Identifiable {
-        /// MAINTENANCE · FUEL
+        /// MAINTENANCE · FUEL · EXPENSE
         let kind: String
         let recordId: String
         let date: String
@@ -60,6 +70,8 @@ nonisolated struct HomeSummary: Decodable {
         let currency: String
         let type: String?
         let liters: Double?
+        /// 지출만
+        let category: String?
         var id: String { kind + recordId }
     }
 

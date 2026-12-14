@@ -1,5 +1,8 @@
 package com.odolog.app.summary;
 
+import com.odolog.app.expense.ExpenseRepository;
+import com.odolog.app.expense.domain.Expense;
+import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.fuel.FuelRecordRepository;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
@@ -42,6 +45,9 @@ class HomeSummaryServiceTest {
 
     @Mock
     private FuelRecordRepository fuelRecordRepository;
+
+    @Mock
+    private ExpenseRepository expenseRepository;
 
     @InjectMocks
     private HomeSummaryService homeSummaryService;
@@ -399,5 +405,43 @@ class HomeSummaryServiceTest {
 
         assertThat(summary.upcoming()).extracting(HomeSummaryResponse.UpcomingService::type)
                 .containsExactly(ServiceType.CABIN_FILTER, ServiceType.BATTERY);
+    }
+
+    private Expense expense(Long id, Vehicle vehicle, ExpenseCategory category, int amount, String currency,
+                            LocalDate date) {
+        Expense expense = new Expense(vehicle, category, amount, currency, date, null);
+        ReflectionTestUtils.setField(expense, "id", id);
+        ReflectionTestUtils.setField(expense, "publicId", "E" + id);
+        return expense;
+    }
+
+    @Test
+    @DisplayName("지출은 합계·월별·종류별·최근에 들어가고, 다른 통화 지출은 금액에서 빼고 수를 밝힌다")
+    void includesExpenses() {
+        Vehicle car = vehicle(10L, "12가3456", 50000);
+        given(List.of(car), List.of(record(1L, car, ServiceType.ENGINE_OIL, 80000, TODAY)), List.of());
+        when(expenseRepository.findByVehicle_Owner_IdOrderByExpenseDateDescIdDesc(1L)).thenReturn(List.of(
+                expense(3L, car, ExpenseCategory.TOLL, 3000, "KRW", TODAY),
+                expense(2L, car, ExpenseCategory.INSURANCE, 900000, "KRW", TODAY.minusMonths(1)),
+                expense(1L, car, ExpenseCategory.PARKING, 500, "USD", TODAY)));
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.expenseCost()).isEqualTo(903000);
+        assertThat(summary.totalCost()).isEqualTo(983000);
+        assertThat(summary.recordCount()).isEqualTo(4);
+        assertThat(summary.otherCurrencyRecordCount()).isEqualTo(1);
+        HomeSummaryResponse.MonthlyCost thisMonth = summary.monthly().get(11);
+        assertThat(thisMonth.expenseCost()).isEqualTo(3000);
+        assertThat(thisMonth.cost()).isEqualTo(83000);
+        assertThat(thisMonth.count()).isEqualTo(2);
+        assertThat(summary.monthly().get(10).expenseCost()).isEqualTo(900000);
+        assertThat(summary.byExpenseCategory())
+                .extracting(HomeSummaryResponse.CategoryCost::category, HomeSummaryResponse.CategoryCost::cost)
+                .containsExactly(tuple(ExpenseCategory.INSURANCE, 900000L), tuple(ExpenseCategory.TOLL, 3000L));
+        // 같은 날짜면 정비 → 지출
+        assertThat(summary.recent()).extracting(HomeSummaryResponse.RecentActivity::kind)
+                .startsWith("MAINTENANCE", "EXPENSE", "EXPENSE");
+        assertThat(summary.recent().get(1).category()).isEqualTo(ExpenseCategory.TOLL);
     }
 }

@@ -31,10 +31,11 @@ class DependencyDirectionTest {
             "vehicle", Set.of("common", "user"),
             "maintenance", Set.of("common", "user", "vehicle"),
             "fuel", Set.of("common", "user", "vehicle"),
+            "expense", Set.of("common", "user", "vehicle"),
             // 조율 층. 여러 기능을 동시에 알아도 되는 자리
-            "garage", Set.of("common", "user", "vehicle", "maintenance", "fuel"),
-            "summary", Set.of("common", "user", "vehicle", "maintenance", "fuel"),
-            "account", Set.of("common", "user", "vehicle", "maintenance", "fuel", "garage"));
+            "garage", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense"),
+            "summary", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense"),
+            "account", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "garage"));
 
     private static final Pattern IMPORT = Pattern.compile(
             "^import\\s+(?:static\\s+)?com\\.odolog\\.app\\.([a-z]+)\\.", Pattern.MULTILINE);
