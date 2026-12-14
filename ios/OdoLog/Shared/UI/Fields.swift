@@ -72,4 +72,14 @@ extension String {
 
     /// 비었으면 nil. 선택 입력의 "없음"
     var nilIfBlank: String? { trimmed.isEmpty ? nil : trimmed }
+
+    /// 한 덩어리로 묶음(줄바꿈 금지 공백). "2026. 11. 1." 이 날짜 중간에서 갈리지 않게. 웹 whitespace-nowrap
+    var unbroken: String { replacingOccurrences(of: " ", with: "\u{00A0}") }
+}
+
+extension [String] {
+    /// 덩어리마다 묶고 " · " 로 이음. 좁으면 덩어리째 다음 줄로
+    func joinedUnbroken(separator: String = " · ") -> String {
+        map(\.unbroken).joined(separator: separator)
+    }
 }

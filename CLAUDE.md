@@ -560,8 +560,9 @@
 - **정비 예정일 알림은 로컬 알림**(`ServiceReminders`). 날짜로 정한 다음 정비만 일주일 전·당일 오전 9시(사용자 시간대)에 예약 — 주행거리 기준은 시각을 몰라 안 한다.
   다시 예약은 로그인·설정 변경·앱 열기·백그라운드 진입, 조회가 하나라도 실패하면 이전 예약 유지. 로그아웃은 `AuthStore.endLocally` 가 지운다. 켜기는 기기 설정(`odolog-service-reminders`)
 - 테마(시스템·라이트·다크)는 기기에 `odolog-theme` 로 저장(계정 설정 아님 — 웹도 브라우저에 둔다). 내 정보 "화면" 구역·로그인 화면의 해·달 버튼
-- 화면 확인(Debug 만): `SIMCTL_CHILD_ODOLOG_DEBUG_EMAIL`·`_PASSWORD` 로 자동 로그인, `SIMCTL_CHILD_ODOLOG_DEBUG_SCREEN` 에 `home`·`vehicles`·`profile`·차량 공개 id 로 첫 화면,
-  `SIMCTL_CHILD_ODOLOG_DEBUG_SCROLL` 에 `center`·`bottom` 으로 긴 화면의 가운데·아래부터
+- 화면 확인(Debug 만): `SIMCTL_CHILD_ODOLOG_DEBUG_EMAIL`·`_PASSWORD` 로 자동 로그인, `SIMCTL_CHILD_ODOLOG_DEBUG_SCREEN` 에 `home`·`vehicles`·`profile`·차량 공개 id 로 첫 화면
+  (`widget` 이면 탭 대신 위젯 세 크기 미리보기 — 홈을 한 번 연 뒤라야 저장된 내용이 있다),
+  `SIMCTL_CHILD_ODOLOG_DEBUG_SCROLL` 에 `center`·`bottom`·`0.3` 같은 비율로 긴 화면의 그 높이부터
 - CSRF: 쿠키 저장소의 `XSRF-TOKEN` 을 헤더로. 토큰 없는 첫 쓰기는 403 `CSRF_REJECTED` 응답이 쿠키를 주므로 한 번만 재시도
 - **앱으로 개발 서버에 붙을 땐 백엔드가 `dev` 프로파일이어야 한다.** 기본 설정은 쿠키가 `Secure` 라 `URLSession` 이 http 요청에
   안 실어 보내고, 모든 쓰기가 403 `CSRF_REJECTED` 다. 웹은 브라우저가 `http://localhost` 를 안전한 곳으로 봐서 같은 설정에서도 돈다

@@ -5322,6 +5322,7 @@
         }
       }
     },
+    "오도로그에 로그인하면 다가오는 정비가 여기에 보입니다.": {},
     "오도로그에서 내보낸 파일이 아닙니다.": {
       "localizations": {
         "en": {
@@ -6190,6 +6191,34 @@
         }
       }
     },
+    "접힘": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapsed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折りたたみ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접힘"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已折叠"
+          }
+        }
+      }
+    },
     "정렬할 수 없는 항목입니다.": {
       "localizations": {
         "en": {
@@ -6270,6 +6299,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "保养"
+          }
+        }
+      }
+    },
+    "정비 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整備 %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정비 %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保养 %@"
           }
         }
       }
@@ -6470,6 +6527,7 @@
         }
       }
     },
+    "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다.": {},
     "정비 기록을 하나 적으면 다음 교환 시점을 여기서 알려 드립니다. 언제 했는지만 알아도 됩니다.": {
       "localizations": {
         "en": {
@@ -7194,6 +7252,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "加油"
+          }
+        }
+      }
+    },
+    "주유 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "給油 %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주유 %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加油 %@"
           }
         }
       }
@@ -8374,6 +8460,7 @@
         }
       }
     },
+    "차량을 등록하면 다가오는 정비가 여기에 보입니다.": {},
     "차량을 등록하면 여기에 통계가 모입니다.": {
       "localizations": {
         "en": {
@@ -9098,6 +9185,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "文件太大。一次最多可导入 50 辆车，每辆车保养、加油各 5,000 条，合计 20,000 条记录。"
+          }
+        }
+      }
+    },
+    "펼침": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "펼침"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展开"
           }
         }
       }

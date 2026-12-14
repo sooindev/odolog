@@ -48,11 +48,15 @@ struct RootView: View {
             case .loggedOut:
                 LoginView()
             case let .loggedIn(user):
-                MainTabView()
-                    .environment(\.formatter, Formatter(user: user))
-                    .environment(router)
-                    // 계정이 바뀌면 탭 안의 화면 상태를 통째로 버림
-                    .id(user.email)
+                if DebugLaunch.showsWidgetPreview {
+                    DebugLaunch.widgetPreview
+                } else {
+                    MainTabView()
+                        .environment(\.formatter, Formatter(user: user))
+                        .environment(router)
+                        // 계정이 바뀌면 탭 안의 화면 상태를 통째로 버림
+                        .id(user.email)
+                }
             }
         }
         .id(language)

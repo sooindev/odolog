@@ -16,6 +16,7 @@ enum WidgetSync {
                 WidgetSnapshot.Item(
                     vehicleId: item.vehicleId,
                     typeName: ServiceType.name(of: item.type),
+                    symbol: ServiceType(rawValue: item.type)?.symbol,
                     vehicleName: item.vehicleName,
                     next: item.nextText(f),
                     tag: item.overdue ? String(localized: "지남", bundle: .app)
@@ -46,8 +47,8 @@ extension HomeSummary.UpcomingService {
     /// 다음 시점(주행거리 또는 날짜). 홈 카드와 위젯 공용
     func nextText(_ f: Formatter) -> String {
         var parts: [String] = []
-        if let km = nextOdometer { parts.append(f.distance(km)) }
-        if let date = nextDate { parts.append(f.date(date)) }
+        if let km = nextOdometer { parts.append(f.distance(km).unbroken) }
+        if let date = nextDate { parts.append(f.date(date).unbroken) }
         return String(localized: "다음 \(parts.joined(separator: String(localized: " 또는 ", bundle: .app)))", bundle: .app)
     }
 }

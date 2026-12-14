@@ -191,6 +191,21 @@ struct Eyebrow: View {
     }
 }
 
+/// 회색 원 아이콘(sunken). 묶음 이름·홈 목록 행·위젯이 같은 모양. 장식이라 낭독기에서 숨김
+struct SymbolCircle: View {
+    let symbol: String
+    var size: CGFloat = 28
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.43, weight: .medium))
+            .foregroundStyle(Odo.muted)
+            .frame(width: size, height: size)
+            .background(Odo.sunken, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
 /// 차량 상세의 묶음 이름. 회색 원 아이콘 + 굵은 본문 + 한 줄 설명
 struct GroupHeading: View {
     let symbol: String
@@ -199,13 +214,8 @@ struct GroupHeading: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(Odo.muted)
-                .frame(width: 28, height: 28)
-                .background(Odo.sunken, in: Circle())
+            SymbolCircle(symbol: symbol)
                 .padding(.top, 1)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .type(.body)

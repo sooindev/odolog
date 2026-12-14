@@ -13,6 +13,8 @@ nonisolated struct WidgetSnapshot: Codable, Sendable {
     nonisolated struct Item: Codable, Sendable, Hashable {
         let vehicleId: String
         let typeName: String
+        /// 정비 종류 아이콘(SF Symbol). 옛 저장본에는 없음
+        var symbol: String?
         let vehicleName: String
         /// 다음 시점(주행거리 또는 날짜). 날이 지나도 낡지 않는 값만
         let next: String

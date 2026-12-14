@@ -160,7 +160,8 @@ private struct UpcomingRow: View {
     @Environment(\.formatter) private var f
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
+            SymbolCircle(symbol: ServiceType(rawValue: item.type)?.symbol ?? "wrench.and.screwdriver", size: 32)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
                     Text(ServiceType.name(of: item.type))
@@ -184,6 +185,7 @@ private struct UpcomingRow: View {
             Image(systemName: "chevron.right")
                 .font(.footnote)
                 .foregroundStyle(Odo.faint)
+                .frame(maxHeight: .infinity)
         }
         .accessibilityElement(children: .combine)
     }
@@ -230,7 +232,11 @@ private struct StatTiles: View {
             StatTile(label: String(localized: "기록", bundle: .app), value: f.count(s.recordCount), unit: String(localized: "건", bundle: .app))
             StatTile(
                 label: String(localized: "유지비", bundle: .app), value: cost.value, unit: cost.unit,
-                note: String(localized: "정비 \(f.moneyParts(s.maintenanceCost, currency: s.currency).value) · 주유 \(f.moneyParts(s.fuelCost, currency: s.currency).value)", bundle: .app)
+                // 정비·주유 덩어리째 줄바꿈. "주유" 와 금액이 갈리지 않게
+                note: [
+                    String(localized: "정비 \(f.moneyParts(s.maintenanceCost, currency: s.currency).value)", bundle: .app),
+                    String(localized: "주유 \(f.moneyParts(s.fuelCost, currency: s.currency).value)", bundle: .app),
+                ].joinedUnbroken()
             )
         }
     }
@@ -285,13 +291,27 @@ private struct MonthlyCostCard: View {
                 }
                 .padding(.top, 8)
 
-                DisclosureGroup("표로 보기", isExpanded: $showsTable) {
-                    table
-                        .padding(.top, 12)
+                VStack(alignment: .leading, spacing: 12) {
+                    // 시스템 펼침 화살표는 굵은 검정이라 보조 글자보다 무거움. 같은 회색 작은 화살표로
+                    Button {
+                        withAnimation(Motion.reveal) { showsTable.toggle() }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text("표로 보기")
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 10, weight: .semibold))
+                                .rotationEffect(.degrees(showsTable ? 180 : 0))
+                        }
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(showsTable ? Text("펼침") : Text("접힘"))
+                    if showsTable {
+                        table
+                    }
                 }
-                .type(.caption)
-                .foregroundStyle(Odo.muted)
-                .tint(Odo.muted)
             }
         }
     }
@@ -421,6 +441,8 @@ private struct RecentCard: View {
 
     private func row(_ item: HomeSummary.RecentActivity) -> some View {
         HStack(alignment: .top, spacing: 12) {
+            // 정비는 종류 아이콘, 주유는 주유기
+            SymbolCircle(symbol: item.type.map { ServiceType(rawValue: $0)?.symbol ?? "wrench.and.screwdriver" } ?? "fuelpump", size: 32)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     Text(item.type.map { ServiceType.name(of: $0) } ?? String(localized: "주유", bundle: .app))
@@ -517,10 +539,10 @@ private struct VehicleBreakdownCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// 번호판 · 정비 n건 · 평균 연비(없으면 자리 자체를 비움)
+    /// 번호판 · 정비 n건 · 평균 연비(없으면 자리 자체를 비움). 덩어리째 줄바꿈(16.2 와 km/L 이 갈리지 않게)
     private func caption(_ line: HomeSummary.VehicleLine) -> String {
         var parts = [line.plateNumber, String(localized: "정비 \(f.count(line.maintenanceCount))건", bundle: .app)]
         if let efficiency = line.averageEfficiency { parts.append(f.efficiency(efficiency)) }
-        return parts.joined(separator: " · ")
+        return parts.joinedUnbroken()
     }
 }
