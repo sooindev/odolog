@@ -2104,6 +2104,34 @@
         }
       }
     },
+    "기록 종류" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record type"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録の種類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 종류"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录类型"
+          }
+        }
+      }
+    },
     "기록하러 가기" : {
       "localizations" : {
         "en" : {
@@ -9468,6 +9496,34 @@
         }
       }
     },
+    "지출" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出"
+          }
+        }
+      }
+    },
     "지출 기록" : {
       "localizations" : {
         "en" : {
@@ -9632,6 +9688,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加支出"
+          }
+        }
+      }
+    },
+    "차" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "车辆"
           }
         }
       }
@@ -10080,6 +10164,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加车辆后，统计会汇集在这里。"
+          }
+        }
+      }
+    },
+    "차를 골라 두면 누를 때 그 차의 기록 폼이 바로 열립니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a vehicle, and tapping opens its record form right away."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車を選んでおくと、押したときにその車の記録フォームがすぐ開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차를 골라 두면 누를 때 그 차의 기록 폼이 바로 열립니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选好车辆后，点按即可直接打开该车的记录表单。"
+          }
+        }
+      }
+    },
+    "차를 골라 오도로그의 새 기록 폼을 바로 엽니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a new record form in OdoLog for the vehicle you choose."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車を選んで、OdoLogの新しい記録フォームをすぐに開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차를 골라 오도로그의 새 기록 폼을 바로 엽니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择车辆，直接打开 OdoLog 的新记录表单。"
           }
         }
       }

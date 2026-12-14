@@ -24,6 +24,8 @@ final class QuickActions {
     /// 홈 요약의 차량 목록으로 다시 만듦. 한 대면 주유·정비 둘, 여러 대면 차마다 주유
     static func update(_ vehicles: [HomeSummary.VehicleLine]) {
         shared.vehicles = vehicles
+        // 단축어·제어 센터가 고를 차. 위젯 확장은 서버에 묻지 않음
+        Garage.save(vehicles.map { GarageVehicle(id: $0.id, name: "\($0.manufacturer) \($0.modelName)", plate: $0.plateNumber) })
         let fuel = vehicles.prefix(limit).map { item($0, .fuel) }
         let maintenance = vehicles.count == 1 ? [item(vehicles[0], .maintenance)] : []
         UIApplication.shared.shortcutItems = fuel + maintenance
@@ -32,6 +34,7 @@ final class QuickActions {
     /// 로그아웃·세션 끊김. 다른 계정의 차가 아이콘 메뉴에 남지 않게
     static func clear() {
         shared.vehicles = nil
+        Garage.save([])
         UIApplication.shared.shortcutItems = []
     }
 

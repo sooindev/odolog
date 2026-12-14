@@ -5,6 +5,7 @@ import WidgetKit
 struct OdoLogWidgetBundle: WidgetBundle {
     var body: some Widget {
         UpcomingServiceWidget()
+        RecordControl()
     }
 }
 

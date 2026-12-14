@@ -571,6 +571,10 @@
   위젯 색(`WidgetColor`)은 `Tokens.swift` 의 사본이라 토큰을 바꾸면 같이 고친다
 - 아이콘은 `ios/Tools/AppIcon.swift` 가 웹 `favicon.svg` 와 같은 좌표로 그린다 — favicon 을 바꾸면 이것도 같이 고쳐 `swift ios/Tools/AppIcon.swift ios/OdoLog/Assets.xcassets/AppIcon.appiconset` 로 다시 만든다.
   실행 화면 바탕(`LaunchBackground`)은 `Tokens.swift` 의 `background` 와 같은 값
+- **단축어·Siri·제어 센터**(`WidgetShared/RecordIntents`): `NewRecordIntent`(종류 + 차)는 `OpenURLIntent` 로 빠른 동작과 같은 링크(`odolog://vehicles/{id}?new=`)를 연다 — 앱 코드를 부르지 않아 위젯 확장(제어 센터 버튼 `RecordControl`)에서도 같은 동작이다.
+  고를 차는 서버에 묻지 않고 App Group 의 `Garage`(앱이 홈 요약을 받을 때마다 `QuickActions.update` 가 씀, 로그아웃이면 비움)에서 읽는다. 차를 안 골랐으면 한 대일 때만 그 차, 여러 대면 Siri 가 묻고, 0대면 `odolog://vehicles`(차량 탭).
+  Siri 문장은 `OdoLog/AppShortcuts.xcstrings`(`${applicationName}` 이 들어가야 한다). 인텐트 문구(제목·매개변수·종류 이름)는 **앱과 위젯 두 사전 모두**에 있어야 한다 — 실행되는 쪽 사전에서 찾는다.
+  `@Parameter` 가 있는 인텐트에는 `nonisolated` 를 붙이지 못한다(저장 속성이 가변)
 - **정비 예정일 알림은 로컬 알림**(`ServiceReminders`). 날짜로 정한 다음 정비만 일주일 전·당일 오전 9시(사용자 시간대)에 예약 — 주행거리 기준은 시각을 몰라 안 한다.
   다시 예약은 로그인·설정 변경·앱 열기·백그라운드 진입, 조회가 하나라도 실패하면 이전 예약 유지. 로그아웃은 `AuthStore.endLocally` 가 지운다. 켜기는 기기 설정(`odolog-service-reminders`)
 - 테마(시스템·라이트·다크)는 기기에 `odolog-theme` 로 저장(계정 설정 아님 — 웹도 브라우저에 둔다). 내 정보 "화면" 구역·로그인 화면의 해·달 버튼

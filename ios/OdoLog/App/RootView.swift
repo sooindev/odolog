@@ -119,6 +119,12 @@ struct RootView: View {
 
         // 차량 하나 열기(odolog://vehicles/{공개 id}). new=fuel·maintenance·services·expense 면 새 기록 폼까지
         let parts = path.split(separator: "/")
+        // 차량 탭(odolog://vehicles). 단축어가 0대일 때 등록으로 보냄
+        if parts == ["vehicles"] {
+            router.tab = .vehicles
+            router.vehiclePath = NavigationPath()
+            return
+        }
         if parts.count == 2, parts[0] == "vehicles" {
             let newRecord = query.first(where: { $0.name == "new" })?.value.flatMap(AppRouter.NewRecord.init(rawValue:))
             router.openVehicle(String(parts[1]), newRecord: newRecord)
