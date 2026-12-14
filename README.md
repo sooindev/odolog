@@ -561,7 +561,7 @@ MariaDB 12.3 (`mariadb-java-client`) · **Flyway** · **Spring Session JDBC** ·
 **프론트엔드** — React 19 / TypeScript 7 / Vite 8 · Tailwind CSS v4 + shadcn/ui · **TanStack Query** ·
 vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니라 **oxlint**
 
-**iOS 앱**(`ios/`) — Swift 6 / SwiftUI · Swift Charts · iOS 18 이상 · 외부 라이브러리 없음. 웹의 기능 전부(가입·재설정·홈·차량·시작하기와 빠른 정비·정비·주유·연비·설정·내보내기/가져오기·탈퇴). 웹과 같은 `/api` 를 부른다 —
+**iOS 앱**(`ios/`) — Swift 6 / SwiftUI · Swift Charts · iOS 26 이상 · 외부 라이브러리 없음. 웹의 기능 전부(가입·재설정·홈·차량·시작하기와 빠른 정비·정비·주유·연비·설정·내보내기/가져오기·탈퇴). 웹과 같은 `/api` 를 부른다 —
 로그인 유지도 웹과 같은 세션 쿠키(`JSESSIONID`), 쓰기 요청엔 `XSRF-TOKEN` 쿠키 값을 헤더로 되돌린다
 
 **일부러 안 쓴 것 넷**이 이 저장소의 성격을 말해 준다.

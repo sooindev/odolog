@@ -41,7 +41,7 @@ enum Odo {
 }
 
 extension UIColor {
-    convenience init(rgb: UInt32) {
+    nonisolated convenience init(rgb: UInt32) {
         self.init(
             red: CGFloat((rgb >> 16) & 0xFF) / 255,
             green: CGFloat((rgb >> 8) & 0xFF) / 255,
@@ -118,5 +118,82 @@ enum TypeStyle {
 extension View {
     func type(_ style: TypeStyle) -> some View {
         font(style.font).tracking(style.tracking)
+    }
+}
+
+/// 차체 색(서버 VehicleColor). 유리 뒤의 빛으로만 씀 — 글자·버튼·상태에는 쓰지 않음(DESIGN 3 의 예외)
+/// 다크에서 검정·라이트에서 흰색은 바닥과 같아져 빛이 사라지므로 한 단계 옮긴 값
+enum CarPaint {
+    static let all = ["WHITE", "SILVER", "GRAY", "BLACK", "RED", "BLUE", "GREEN", "YELLOW", "ORANGE", "BROWN"]
+
+    /// 모르는 값·null 은 빛 없음
+    static func glow(_ name: String?) -> Color? {
+        switch name {
+        case "WHITE": return dynamic(0xC9D3DE, 0xFFFFFF)
+        case "SILVER": return dynamic(0xA9B2BD, 0xC4CBD4)
+        case "GRAY": return dynamic(0x7A828C, 0x8C939C)
+        case "BLACK": return dynamic(0x2B2F36, 0x4A5260)
+        case "RED": return dynamic(0xE0353C, 0xE5484D)
+        case "BLUE": return dynamic(0x2F6BDE, 0x3D7BF0)
+        case "GREEN": return dynamic(0x2E9E62, 0x34B06D)
+        case "YELLOW": return dynamic(0xF0B915, 0xF2C230)
+        case "ORANGE": return dynamic(0xF0782A, 0xF5873A)
+        case "BROWN": return dynamic(0x8F5B38, 0xA46B45)
+        default: return nil
+        }
+    }
+
+    /// 고르는 칸의 견본. 실제 차 색에 가깝게(빛 값과 달리 테마로 옮기지 않음)
+    static func swatch(_ name: String) -> Color {
+        switch name {
+        case "WHITE": return Color(UIColor(rgb: 0xF7F7F5))
+        case "SILVER": return Color(UIColor(rgb: 0xC0C5CC))
+        case "GRAY": return Color(UIColor(rgb: 0x6E747C))
+        case "BLACK": return Color(UIColor(rgb: 0x18191C))
+        default: return glow(name) ?? .clear
+        }
+    }
+
+    static func label(_ name: String) -> String {
+        switch name {
+        case "WHITE": return String(localized: "흰색", bundle: .app)
+        case "SILVER": return String(localized: "은색", bundle: .app)
+        case "GRAY": return String(localized: "회색", bundle: .app)
+        case "BLACK": return String(localized: "검정", bundle: .app)
+        case "RED": return String(localized: "빨강", bundle: .app)
+        case "BLUE": return String(localized: "파랑", bundle: .app)
+        case "GREEN": return String(localized: "초록", bundle: .app)
+        case "YELLOW": return String(localized: "노랑", bundle: .app)
+        case "ORANGE": return String(localized: "주황", bundle: .app)
+        case "BROWN": return String(localized: "갈색", bundle: .app)
+        default: return name
+        }
+    }
+
+    nonisolated private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+        let l = UIColor(rgb: light), d = UIColor(rgb: dark)
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? d : l })
+    }
+}
+
+/// 화면 위쪽에 번지는 차 색 빛. 스크롤하면 내용과 함께 올라가 헤더 유리 밑을 지나감
+struct PaintGlow: View {
+    let color: Color
+
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        // 투명도 줄이기면 빛을 옅게만 — 유리가 불투명해져 굴절될 것이 없음
+        let strength = reduceTransparency ? 0.12 : (scheme == .dark ? 0.42 : 0.34)
+        EllipticalGradient(
+            colors: [color.opacity(strength), color.opacity(strength * 0.35), color.opacity(0)],
+            center: .top,
+            startRadiusFraction: 0,
+            endRadiusFraction: 0.75
+        )
+        .frame(height: 560)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

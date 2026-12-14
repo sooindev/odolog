@@ -91,6 +91,7 @@ struct Screen<Content: View, Action: View>: View {
     @ViewBuilder var content: Content
 
     @State private var showsBarTitle = false
+    @Environment(\.screenGlow) private var glow
 
     var body: some View {
         ScrollView {
@@ -101,6 +102,16 @@ struct Screen<Content: View, Action: View>: View {
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 40)
+            // 내용과 함께 스크롤. 위로 끌어올려 헤더 유리 밑까지 번지게
+            .background(alignment: .top) {
+                if let glow {
+                    PaintGlow(color: glow)
+                        .padding(.horizontal, -20)
+                        .offset(y: -200)
+                        .transition(.opacity)
+                }
+            }
+            .animation(Motion.apple(0.6), value: glow == nil)
         }
         .background(Odo.background)
         .defaultScrollAnchor(DebugLaunch.startAnchor)
@@ -120,6 +131,11 @@ struct Screen<Content: View, Action: View>: View {
             }
         }
     }
+}
+
+extension EnvironmentValues {
+    /// Screen 위쪽에 번질 차 색 빛. nil 이면 없음
+    @Entry var screenGlow: Color? = nil
 }
 
 extension Screen where Action == EmptyView {
@@ -393,14 +409,8 @@ extension ButtonStyle where Self == GhostButtonStyle {
 
 extension View {
     /// 유리 캡슐. 투명도 줄이기면 시스템이 불투명하게 바꿈
-    @ViewBuilder
     func glassCapsule() -> some View {
-        if #available(iOS 26.0, *) {
-            glassEffect(.regular.interactive(), in: Capsule())
-        } else {
-            background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().strokeBorder(Odo.border, lineWidth: 1))
-        }
+        glassEffect(.regular.interactive(), in: Capsule())
     }
 }
 

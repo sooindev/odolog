@@ -18,6 +18,7 @@ struct VehicleFormView: View {
     @State private var modelName = ""
     @State private var year = ""
     @State private var odometer = ""
+    @State private var color: String?
     @State private var saving = false
     @State private var errorMessage: String?
 
@@ -36,6 +37,15 @@ struct VehicleFormView: View {
                     TextField("제조사 (예: 현대)", text: $manufacturer)
                     TextField("모델명 (예: 아반떼)", text: $modelName)
                     NumberField(title: "연식", text: $year, prompt: "2020")
+                }
+
+                Section {
+                    PaintPicker(selection: $color)
+                        .listRowInsets(EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
+                } header: {
+                    Text("차 색")
+                } footer: {
+                    Text("차량 화면 위쪽에 이 색이 은은하게\u{00A0}번집니다.")
                 }
 
                 if original == nil {
@@ -71,6 +81,7 @@ struct VehicleFormView: View {
         manufacturer = vehicle.manufacturer
         modelName = vehicle.modelName
         year = vehicle.modelYear.map(String.init) ?? ""
+        color = vehicle.color
     }
 
     private func validate() -> (year: Int?, km: Int)? {
@@ -118,6 +129,9 @@ struct VehicleFormView: View {
                     if manufacturer.trimmed != vehicle.manufacturer { request.manufacturer = manufacturer.trimmed }
                     if modelName.trimmed != vehicle.modelName { request.modelName = modelName.trimmed }
                     if let year = valid.year, year != vehicle.modelYear { request.modelYear = year }
+                    if color != vehicle.color {
+                        if let color { request.color = color } else { request.clearColor = true }
+                    }
                     saved = try await VehiclesAPI.update(vehicle.id, request)
                 } else {
                     saved = try await VehiclesAPI.register(.init(
@@ -125,7 +139,8 @@ struct VehicleFormView: View {
                         manufacturer: manufacturer.trimmed,
                         modelName: modelName.trimmed,
                         modelYear: valid.year ?? 0,
-                        odometer: valid.km
+                        odometer: valid.km,
+                        color: color
                     ))
                 }
                 dismiss()
@@ -134,6 +149,48 @@ struct VehicleFormView: View {
                 errorMessage = error.displayMessage
             }
         }
+    }
+}
+
+/// 차 색 고르기. 견본 원 열 개 + 선택 안 함
+struct PaintPicker: View {
+    @Binding var selection: String?
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 14) {
+            swatch(nil)
+            ForEach(CarPaint.all, id: \.self) { swatch($0) }
+        }
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private func swatch(_ name: String?) -> some View {
+        let selected = selection == name
+        return Button {
+            withAnimation(Motion.spring) { selection = name }
+        } label: {
+            ZStack {
+                if let name {
+                    Circle().fill(CarPaint.swatch(name))
+                } else {
+                    Circle().fill(Odo.sunken)
+                    Image(systemName: "slash.circle")
+                        .font(.title3)
+                        .foregroundStyle(Odo.faint)
+                }
+                Circle().strokeBorder(Odo.borderStrong, lineWidth: 1)
+            }
+            .frame(width: 36, height: 36)
+            .padding(4)
+            .overlay {
+                // 고른 것은 바깥 고리. 색이 아니라 대비로(DESIGN 3)
+                Circle().strokeBorder(Odo.strong, lineWidth: selected ? 2 : 0)
+            }
+            .scaleEffect(selected ? 1 : 0.92)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name.map(CarPaint.label) ?? String(localized: "선택 안 함", bundle: .app))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

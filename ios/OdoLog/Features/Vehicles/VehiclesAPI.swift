@@ -10,6 +10,8 @@ nonisolated struct VehicleResponse: Decodable, Identifiable, Hashable {
     /// 예전 데이터는 null 가능
     let modelYear: Int?
     let odometer: Int
+    /// 차체 색 이름(WHITE…). 모르면 null. 모르는 값도 문자열 그대로
+    let color: String?
     /// 목록 조회에서만 채움
     let overdueServiceCount: Int?
     let dueSoonServiceCount: Int?
@@ -24,6 +26,7 @@ nonisolated struct VehicleRegisterRequest: Encodable {
     let modelYear: Int
     /// 지금 계기판 값(km)
     let odometer: Int
+    let color: String?
 }
 
 /// 부분 수정. 보낸 칸만
@@ -32,6 +35,9 @@ nonisolated struct VehicleUpdateRequest: Encodable {
     var manufacturer: String?
     var modelName: String?
     var modelYear: Int?
+    var color: String?
+    /// 색 지우기. nil 과 "안 보냄" 을 가르려고 따로
+    var clearColor: Bool?
 }
 
 nonisolated struct UpdateOdometerRequest: Encodable {

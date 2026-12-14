@@ -538,10 +538,11 @@
 웹과 **같은 API·같은 세션 쿠키**를 쓰는 두 번째 클라이언트다(2026-12-14 시작). 앱 전용 인증(JWT 등)을 따로 두지 않는다 —
 로그인 경로가 둘이면 시도 제한·세션 끊기 규칙을 두 벌로 맞춰야 한다.
 
-- Swift 6 / SwiftUI, **iOS 18+**(`Tab`), 기본 격리 `MainActor`, 외부 라이브러리 없음(차트는 Swift Charts). 프로젝트는 폴더 동기화 그룹이라 `OdoLog/` 에 파일을 두면 저절로 빌드에 들어간다
+- Swift 6 / SwiftUI, **iOS 26+**(시스템 Liquid Glass 를 조건 없이 — 2026-12-15 사용자 결정), 기본 격리 `MainActor`, 외부 라이브러리 없음(차트는 Swift Charts). 프로젝트는 폴더 동기화 그룹이라 `OdoLog/` 에 파일을 두면 저절로 빌드에 들어간다
 - 폴더는 프론트를 따른다(앱 타깃 `OdoLog/` 안): `App/`(탭·링크·라우터) · `Features/<기능>/`(`XxxAPI.swift` = DTO + 엔드포인트, 나머지는 화면) · `Shared/`(`API` · `Format`(단위·통화·날짜 = 웹 `units.ts`·`money.ts`·`limits.ts` 의 사본) · `UI` · `Design`). `APIClient` 가 웹의 `client.ts` 자리
 - **디자인은 웹 `docs/DESIGN.md` 를 따른다**(`Shared/Design/`). 색은 `Odo.*` 역할 토큰만(웹 `index.css` 와 같은 값 — 웹 토큰을 바꾸면 `Tokens.swift` 도 같이),
   글자는 `.type(.body)` 같은 타입 스케일(iOS 글자 크기 단계에 얹어 큰 글자를 따른다), 화면 머리말은 `Screen`(웹 `Page`), 콘텐츠는 `Card`, 버튼은 `.primary`(화면당 하나)·`.glass`·`.ghost`.
+  **차체 색**(`CarPaint`)은 `Screen` 위쪽 빛(`screenGlow` 환경값 → `PaintGlow`)으로만 — 내용과 함께 스크롤해 헤더 유리 밑을 지나간다.
   지남·곧은 색이 아니라 `Tag`(테두리 대비). 시스템 색(`.red`·`.orange`·`.blue`)을 화면에 쓰지 않는다 — 빨강은 `Odo.destructive`(실패)뿐.
   긴 목록·설정 폼은 iOS 동작(밀어서 삭제·피커)을 지키려고 `OdoList`·`OdoForm`(시스템 List·Form 에 토큰 면만). 날짜는 숫자 표기(`2026. 12. 1.`)
 - **DTO 는 `nonisolated struct`** — 차량 상세가 여섯 조회를 `async let` 으로 함께 해서, 기본 격리(MainActor)면 해독을 못 한다
