@@ -178,6 +178,7 @@ export function VehicleDetailPage() {
       // 차량 식별은 번호판
       eyebrow={vehicle.plateNumber}
       title={`${vehicle.manufacturer} ${vehicle.modelName}`}
+      glow={[vehicle.color]}
       description={
         vehicle.modelYear === null ? t.vehicles.unknownYear : t.vehicles.modelYear(vehicle.modelYear)
       }

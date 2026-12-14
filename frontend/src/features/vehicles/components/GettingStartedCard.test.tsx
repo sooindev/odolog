@@ -24,6 +24,7 @@ const vehicle: VehicleResponse = {
   manufacturer: '기아',
   modelName: '카니발',
   modelYear: 2020,
+  color: null,
   odometer: 30000,
   overdueServiceCount: null,
   dueSoonServiceCount: null,

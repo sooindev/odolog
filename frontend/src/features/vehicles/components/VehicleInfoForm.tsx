@@ -16,6 +16,9 @@ import type {
   VehicleUpdateRequest,
 } from '@/features/vehicles/api/types'
 import { MAX_MANUFACTURER_LENGTH, MAX_MODEL_NAME_LENGTH, MAX_PLATE_LENGTH } from '@/shared/lib/limits'
+import { isPaintColor } from '@/shared/lib/paint'
+import type { PaintColor } from '@/shared/lib/paint'
+import { PaintPicker } from '@/features/vehicles/components/PaintPicker'
 
 /**
  * 차량 정보(번호판·제조사·모델·연식) 수정. 주행거리 제외
@@ -69,6 +72,10 @@ export function VehicleInfoForm({
               label={t.vehicles.form.modelYear}
               value={vehicle.modelYear === null ? t.vehicles.info.unknown : t.vehicles.info.year(vehicle.modelYear)}
             />
+            <InfoRow
+              label={t.vehicles.form.color}
+              value={isPaintColor(vehicle.color) ? t.vehicles.form.colors[vehicle.color] : t.vehicles.form.colorNone}
+            />
           </dl>
         )}
       </CardContent>
@@ -104,6 +111,9 @@ function EditForm({
   const [modelYear, setModelYear] = useState(
     vehicle.modelYear === null ? '' : String(vehicle.modelYear),
   )
+  // 이 화면이 모르는 색(새 서버의 새 값)은 고른 것 없음으로 보이되, 손대지 않으면 보내지 않음
+  const originalColor: PaintColor | null = isPaintColor(vehicle.color) ? vehicle.color : null
+  const [color, setColor] = useState<PaintColor | null>(originalColor)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -118,6 +128,10 @@ function EditForm({
     if (modelName !== vehicle.modelName) request.modelName = modelName
     if (modelYear !== '' && Number(modelYear) !== vehicle.modelYear) {
       request.modelYear = Number(modelYear)
+    }
+    if (color !== originalColor) {
+      if (color === null) request.clearColor = true
+      else request.color = color
     }
 
     // 변경 없으면 요청 생략
@@ -186,6 +200,8 @@ function EditForm({
           onChange={(event) => setModelYear(event.target.value)}
         />
       </Field>
+
+      <PaintPicker name="edit-vehicle-color" value={color} onChange={setColor} />
 
       {error !== null && <ErrorText message={error} />}
 

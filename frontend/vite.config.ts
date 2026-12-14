@@ -60,6 +60,8 @@ export default defineConfig(({ mode }) => ({
   test: {
     // requestAnimationFrame·matchMedia 가 필요해 jsdom
     environment: 'jsdom',
+    // 기본은 CSS 를 빈 문자열로 바꿈. 토큰 값을 읽는 시험(paint.test)을 위해 index.css 만 원문으로
+    css: { include: [/index\.css/] },
     // 테스트는 대상 파일 옆
     include: ['src/**/*.test.{ts,tsx}'],
   },

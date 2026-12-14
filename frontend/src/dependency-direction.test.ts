@@ -41,6 +41,8 @@ function allowed(from: string, to: string) {
   if (ROOT_FILES.includes(from)) return true
   if (from === to) return true
   if (to === 'shared') return true
+  // 토큰 원문을 읽어 값을 재는 시험(paint.test). 화면 코드는 CSS 를 import 하지 않음
+  if (to === 'index.css?raw') return true
   if (from === 'shared') return false
   if (from === 'app') return to.startsWith('features/')
   if (from.startsWith('features/') && to.startsWith('features/')) {

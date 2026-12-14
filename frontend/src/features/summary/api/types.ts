@@ -37,6 +37,8 @@ export interface VehicleLine {
   plateNumber: string
   manufacturer: string
   modelName: string
+  /** 차체 색 이름. 홈 위쪽 빛 */
+  color: string | null
   odometer: number
   maintenanceCount: number
   /** 정비 이력 없으면 null */

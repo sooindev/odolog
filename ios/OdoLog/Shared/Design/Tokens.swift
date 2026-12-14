@@ -126,31 +126,38 @@ extension View {
 enum CarPaint {
     static let all = ["WHITE", "SILVER", "GRAY", "BLACK", "RED", "BLUE", "GREEN", "YELLOW", "ORANGE", "BROWN"]
 
-    /// 모르는 값·null 은 빛 없음
+    /// 모르는 값·null 은 빛 없음. 세기(알파)까지 담음 — 색마다 다름
+    /// 가장 위 글자 자리(최대의 80%)에서 muted 가 AA(4.5)를 넘는 최대치. 웹 index.css 의 --paint-* 와 같은 값
     static func glow(_ name: String?) -> Color? {
         switch name {
-        case "WHITE": return dynamic(0xC9D3DE, 0xFFFFFF)
-        case "SILVER": return dynamic(0xA9B2BD, 0xC4CBD4)
-        case "GRAY": return dynamic(0x7A828C, 0x8C939C)
-        case "BLACK": return dynamic(0x2B2F36, 0x4A5260)
-        case "RED": return dynamic(0xE0353C, 0xE5484D)
-        case "BLUE": return dynamic(0x2F6BDE, 0x3D7BF0)
-        case "GREEN": return dynamic(0x2E9E62, 0x34B06D)
-        case "YELLOW": return dynamic(0xF0B915, 0xF2C230)
-        case "ORANGE": return dynamic(0xF0782A, 0xF5873A)
-        case "BROWN": return dynamic(0x8F5B38, 0xA46B45)
+        case "WHITE": return dynamic(0xC9D3DE, 0.34, 0xFFFFFF, 0.14)
+        case "SILVER": return dynamic(0xA9B2BD, 0.34, 0xC4CBD4, 0.17)
+        case "GRAY": return dynamic(0x7A828C, 0.27, 0x8C939C, 0.26)
+        case "BLACK": return dynamic(0x2B2F36, 0.16, 0x4A5260, 0.42)
+        case "RED": return dynamic(0xE0353C, 0.21, 0xE5484D, 0.31)
+        case "BLUE": return dynamic(0x2F6BDE, 0.22, 0x3D7BF0, 0.30)
+        case "GREEN": return dynamic(0x2E9E62, 0.29, 0x34B06D, 0.24)
+        case "YELLOW": return dynamic(0xF0B915, 0.34, 0xF2C230, 0.17)
+        case "ORANGE": return dynamic(0xF0782A, 0.32, 0xF5873A, 0.22)
+        case "BROWN": return dynamic(0x8F5B38, 0.22, 0xA46B45, 0.33)
         default: return nil
         }
     }
 
-    /// 고르는 칸의 견본. 실제 차 색에 가깝게(빛 값과 달리 테마로 옮기지 않음)
+    /// 고르는 칸의 견본. 실제 차 색(빛 값과 달리 테마로 옮기지 않고 불투명)
     static func swatch(_ name: String) -> Color {
         switch name {
         case "WHITE": return Color(UIColor(rgb: 0xF7F7F5))
         case "SILVER": return Color(UIColor(rgb: 0xC0C5CC))
         case "GRAY": return Color(UIColor(rgb: 0x6E747C))
         case "BLACK": return Color(UIColor(rgb: 0x18191C))
-        default: return glow(name) ?? .clear
+        case "RED": return Color(UIColor(rgb: 0xE0353C))
+        case "BLUE": return Color(UIColor(rgb: 0x2F6BDE))
+        case "GREEN": return Color(UIColor(rgb: 0x2E9E62))
+        case "YELLOW": return Color(UIColor(rgb: 0xF0B915))
+        case "ORANGE": return Color(UIColor(rgb: 0xF0782A))
+        case "BROWN": return Color(UIColor(rgb: 0x8F5B38))
+        default: return .clear
         }
     }
 
@@ -170,8 +177,8 @@ enum CarPaint {
         }
     }
 
-    nonisolated private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
-        let l = UIColor(rgb: light), d = UIColor(rgb: dark)
+    nonisolated private static func dynamic(_ light: UInt32, _ lightAlpha: CGFloat, _ dark: UInt32, _ darkAlpha: CGFloat) -> Color {
+        let l = UIColor(rgb: light).withAlphaComponent(lightAlpha), d = UIColor(rgb: dark).withAlphaComponent(darkAlpha)
         return Color(UIColor { $0.userInterfaceStyle == .dark ? d : l })
     }
 }
@@ -181,15 +188,13 @@ enum CarPaint {
 struct PaintGlow: View {
     let colors: [Color]
 
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         let shown = Array(colors.prefix(3))
-        // 투명도 줄이기면 빛을 옅게만 — 유리가 불투명해져 굴절될 것이 없음
-        // 겹치는 빛은 더해지므로 여럿이면 하나씩 옅게
-        let base = reduceTransparency ? 0.12 : (scheme == .dark ? 0.42 : 0.34)
-        let strength = shown.count > 1 ? base * 0.8 : base
+        // 세기는 색 토큰에 담김. 투명도 줄이기면 35% — 유리가 불투명해져 굴절될 것이 없음
+        // 겹치는 빛은 더해지므로 여럿이면 하나씩 70%
+        let strength = (reduceTransparency ? 0.35 : 1) * (shown.count > 1 ? 0.7 : 1)
         ZStack {
             ForEach(Array(shown.enumerated()), id: \.offset) { index, color in
                 EllipticalGradient(

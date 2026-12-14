@@ -7,6 +7,8 @@ export interface VehicleRegisterRequest {
   modelYear: number
   /** 지금 계기판 값(km). 타던 차는 0 이 아니라 여기서 시작 */
   odometer: number
+  /** 차체 색(VehicleColor 이름). 고르지 않으면 null */
+  color: string | null
 }
 
 /** 부분 수정. 주행거리는 전용 엔드포인트 */
@@ -15,6 +17,9 @@ export interface VehicleUpdateRequest {
   manufacturer?: string
   modelName?: string
   modelYear?: number
+  color?: string
+  /** 색 지우기. JSON 은 키 없음과 null 이 같아 따로(서버 규칙 8) */
+  clearColor?: boolean
 }
 
 export interface UpdateOdometerRequest {
@@ -32,6 +37,8 @@ export interface VehicleResponse {
   /** 예전 데이터는 null 가능 */
   modelYear: number | null
   odometer: number
+  /** 차체 색 이름. 고르지 않았거나 이 화면이 모르는 값이면 빛 없음 */
+  color: string | null
   /** 권장 주기가 지난 정비 종류 수. 목록 조회에서만 채움, 그 밖에는 null */
   overdueServiceCount: number | null
   /** 곧 해야 할 정비 종류 수(지난 것 제외). 목록에서만 */
