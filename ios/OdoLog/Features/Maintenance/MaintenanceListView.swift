@@ -14,6 +14,10 @@ struct MaintenanceListView: View {
     @State private var creating = false
     @State private var deleting: MaintenanceRecordResponse?
     @State private var actionError: String?
+    /// 지금 차량 값. 여기서 적은 기록이 주행거리를 올리면 다음 폼의 기본값·급증 판정이 따라감
+    @State private var latest: VehicleResponse?
+
+    private var current: VehicleResponse { latest ?? vehicle }
 
     var body: some View {
         Group {
@@ -71,10 +75,10 @@ struct MaintenanceListView: View {
         }
         .refreshable { await reload() }
         .sheet(item: $editing) { record in
-            MaintenanceFormView(vehicle: vehicle, record: record) { Task { await reload() } }
+            MaintenanceFormView(vehicle: current, record: record) { Task { await reload() } }
         }
         .sheet(isPresented: $creating) {
-            MaintenanceFormView(vehicle: vehicle, record: nil) { Task { await reload() } }
+            MaintenanceFormView(vehicle: current, record: nil) { Task { await reload() } }
         }
         .confirmationDialog("이 정비 기록을\u{00A0}삭제할까요?", isPresented: .constant(deleting != nil), titleVisibility: .visible, presenting: deleting) { record in
             Button("삭제", role: .destructive) { delete(record) }
@@ -89,15 +93,19 @@ struct MaintenanceListView: View {
 
     private func reload() async {
         do {
-            let first = try await MaintenanceAPI.list(vehicle.id, page: 0, type: filter)
+            async let list = MaintenanceAPI.list(vehicle.id, page: 0, type: filter)
+            async let fetched = VehiclesAPI.fetch(vehicle.id)
+            let first = try await list
+            latest = try await fetched
             records = first.items
             page = 0
             hasNext = first.hasNext
             loaded = true
             error = nil
-        } catch .cancelled {
         } catch {
-            self.error = error
+            // 화면을 떠나 취소된 조회는 오류로 보이지 않게
+            if case .cancelled = error.api { return }
+            self.error = error.api
         }
     }
 

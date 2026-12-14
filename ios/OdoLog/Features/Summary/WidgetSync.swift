@@ -3,9 +3,13 @@ import WidgetKit
 
 /// 홈 요약의 다가오는 정비를 위젯 저장소에 씀. 알림 예약과 같은 때에 부름
 enum WidgetSync {
+    /// 로그아웃마다 오름. 그 전에 보낸 조회가 늦게 와서 앞 계정의 차를 다시 쓰지 않게
+    private static var generation = 0
+
     static func refresh(for user: UserResponse) async {
+        let started = generation
         // 실패하면 이전 내용 유지(오프라인으로 켜도 위젯이 비지 않게)
-        guard let summary = try? await SummaryAPI.fetch() else { return }
+        guard let summary = try? await SummaryAPI.fetch(), started == generation else { return }
         // 같은 요약으로 아이콘 빠른 동작도
         QuickActions.update(summary.vehicles)
         let f = Formatter(user: user)
@@ -32,6 +36,7 @@ enum WidgetSync {
 
     /// 로그아웃·세션 끊김. 다른 계정의 차가 홈 화면에 남지 않게
     static func clear() {
+        generation += 1
         write(WidgetSnapshot(
             title: String(localized: "다가오는 정비", bundle: .app),
             emptyText: String(localized: "오도로그에 로그인하면 다가오는 정비가 여기에\u{00A0}보입니다.", bundle: .app),

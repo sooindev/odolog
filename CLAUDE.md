@@ -559,7 +559,7 @@
   새 문구는 네 언어(`ko` 포함 — 없으면 기기 언어로 샌다)를 같이 채운다. 숫자·날짜·통화 표기도 계정 언어를 따른다.
   **두 문장 이상인 문구는 문장 사이를 `\n` 으로**, 한국어·영어는 문장의 마지막 공백을 `\u{00A0}` 로 적는다(줄 끝에 한 단어만 남지 않게). 키와 네 언어 값이 같이 바뀐다 —
   그리는 자리에서 바꿀 수는 없다(SwiftUI `Text` 는 `Bundle.main` 조회를 거치지 않고 `locale` 로 찾는다)
-- **위젯(`OdoLogWidget/` 확장 타깃)은 서버에 묻지 않는다.** 앱이 홈 요약의 다가오는 정비를 계정 언어·단위의 문구로 만들어 App Group(`group.com.odolog.app`)에 쓰고(`WidgetSync`),
+- **위젯(`OdoLogWidget/` 확장 타깃)은 서버에 묻지 않는다.** 앱이 홈 요약의 다가오는 정비를 계정 언어·단위의 문구로 만들어 App Group(`group.app.odolog.ios`)에 쓰고(`WidgetSync`),
   위젯은 그리기만 한다 — 로그인 경로를 하나로 두려고. 두 타깃이 같이 쓰는 파일은 `WidgetShared/`. 날이 지나면 낡는 값("3일 남음")은 싣지 않는다.
   위젯 색(`WidgetColor`)은 `Tokens.swift` 의 사본이라 토큰을 바꾸면 같이 고친다
 - 아이콘은 `ios/Tools/AppIcon.swift` 가 웹 `favicon.svg` 와 같은 좌표로 그린다 — favicon 을 바꾸면 이것도 같이 고쳐 `swift ios/Tools/AppIcon.swift ios/OdoLog/Assets.xcassets/AppIcon.appiconset` 로 다시 만든다.

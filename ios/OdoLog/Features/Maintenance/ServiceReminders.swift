@@ -22,18 +22,23 @@ enum ServiceReminders {
 
     private static var running: Task<Void, Never>?
 
+    /// 로그아웃마다 오름. 그 전에 시작한 예약이 끝난 뒤에 다른 계정의 차를 남기지 않게
+    private static var generation = 0
+
     /// 켜져 있으면 모든 차량의 예정일로 다시 예약. 조회가 하나라도 실패하면 이전 예약 유지
     static func refresh(for user: UserResponse) async {
         running?.cancel()
+        let started = generation
         let task = Task {
-            guard isEnabled else { return clear() }
+            guard isEnabled else { return await removeOurs() }
             let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
             guard status == .authorized || status == .provisional else { return }
-            guard let requests = try? await buildRequests(for: user), !Task.isCancelled else { return }
+            guard let requests = try? await buildRequests(for: user), !Task.isCancelled, started == generation else { return }
 
-            clear()
+            // 지우기를 마친 뒤에 넣음. 나란히 돌면 방금 넣은 예약까지 지움(같은 식별자)
+            await removeOurs()
             let center = UNUserNotificationCenter.current()
-            for request in requests where !Task.isCancelled {
+            for request in requests where !Task.isCancelled && started == generation {
                 try? await center.add(request)
             }
         }
@@ -43,13 +48,19 @@ enum ServiceReminders {
 
     /// 로그아웃·세션 끊김·끄기. 다른 계정의 차가 알림으로 남지 않게
     static func clear() {
+        generation += 1
+        running?.cancel()
+        running = nil
+        Task { await removeOurs() }
+    }
+
+    /// 우리 접두사의 예약만 지움
+    private static func removeOurs() async {
         let center = UNUserNotificationCenter.current()
-        Task {
-            let ids = await center.pendingNotificationRequests()
-                .map(\.identifier)
-                .filter { $0.hasPrefix(prefix) }
-            center.removePendingNotificationRequests(withIdentifiers: ids)
-        }
+        let ids = await center.pendingNotificationRequests()
+            .map(\.identifier)
+            .filter { $0.hasPrefix(prefix) }
+        center.removePendingNotificationRequests(withIdentifiers: ids)
     }
 
     /// 권한 요청. 거절했으면 false

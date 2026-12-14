@@ -52,9 +52,16 @@ enum Units {
         system.usesMiles ? km / kmPerMile : km
     }
 
-    /// 화면 단위 → km 정수
+    /// 화면 단위 → km 정수. 너무 큰 값은 Int.max 로(상한 검사가 "너무 큽니다"로 거름)
     static func toKm(_ value: Double, _ system: UnitSystem) -> Int {
-        Int((system.usesMiles ? value * kmPerMile : value).rounded())
+        clampedInt(system.usesMiles ? value * kmPerMile : value)
+    }
+
+    /// Double → Int. 범위 밖·무한을 그대로 바꾸면 앱이 멈춤(20자리 입력·붙여 넣은 inf)
+    static func clampedInt(_ value: Double) -> Int {
+        let rounded = value.rounded()
+        guard rounded.isFinite, rounded < 1e15 else { return rounded < 0 ? Int.min : Int.max }
+        return rounded > -1e15 ? Int(rounded) : Int.min
     }
 
     static func fromLiters(_ liters: Double, _ system: UnitSystem) -> Double {
@@ -99,7 +106,7 @@ enum Money {
     static func fractionDigits(_ currency: String) -> Int { minorUnits[currency] ?? 2 }
 
     static func toMinor(_ major: Double, _ currency: String) -> Int {
-        Int((major * pow(10, Double(fractionDigits(currency)))).rounded())
+        Units.clampedInt(major * pow(10, Double(fractionDigits(currency))))
     }
 
     static func fromMinor(_ minor: Int, _ currency: String) -> Double {
