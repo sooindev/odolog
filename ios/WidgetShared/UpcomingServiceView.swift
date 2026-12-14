@@ -182,7 +182,8 @@ enum WidgetColor {
     static let border = dynamic(.black.withAlphaComponent(0.08), .white.withAlphaComponent(0.08))
     static let sunken = dynamic(.black.withAlphaComponent(0.045), .white.withAlphaComponent(0.07))
 
-    private static func dynamic(_ light: UIColor, _ dark: UIColor) -> Color {
+    /// 색 판정은 그리기 스레드에서도 불림. 메인 전용(기본 격리)이면 멈춤
+    nonisolated private static func dynamic(_ light: UIColor, _ dark: UIColor) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
     }
 }

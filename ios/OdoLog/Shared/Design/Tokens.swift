@@ -34,7 +34,8 @@ enum Odo {
     // 유리 위 테두리의 1px 빛. 카드도 같은 빛을 받음
     static let glassHighlight = dynamic(.white.withAlphaComponent(0.9), .white.withAlphaComponent(0.12))
 
-    private static func dynamic(_ light: UIColor, _ dark: UIColor) -> Color {
+    /// 색 판정은 SwiftUI 그리기 스레드에서도 불림. 메인 전용(기본 격리)이면 그 자리에서 앱이 멈춤
+    nonisolated private static func dynamic(_ light: UIColor, _ dark: UIColor) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
     }
 }
