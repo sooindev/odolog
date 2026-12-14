@@ -73,14 +73,19 @@ struct VehicleFormView: View {
         year = vehicle.modelYear.map(String.init) ?? ""
     }
 
-    private func validate() -> (year: Int, km: Int)? {
+    private func validate() -> (year: Int?, km: Int)? {
         guard !plate.trimmed.isEmpty, !manufacturer.trimmed.isEmpty, !modelName.trimmed.isEmpty else {
             errorMessage = String(localized: "차량 번호·제조사·모델명을 모두 적어\u{00A0}주세요.", bundle: .app)
             return nil
         }
-        guard let year = Int(year.trimmed), (1900...2100).contains(year) else {
-            errorMessage = String(localized: "연식은 1900~2100 사이의 연도로 적어\u{00A0}주세요.", bundle: .app)
-            return nil
+        // 수정에서 빈 칸은 그대로 둠(연식 없는 옛 차량). 서버는 연식을 지우지 않음
+        let year: Int? = Int(self.year.trimmed)
+        let blankEdit = original != nil && self.year.trimmed.isEmpty
+        if !blankEdit {
+            guard let year, (1900...2100).contains(year) else {
+                errorMessage = String(localized: "연식은 1900~2100 사이의 연도로 적어\u{00A0}주세요.", bundle: .app)
+                return nil
+            }
         }
         if original != nil {
             return (year, 0)
@@ -112,14 +117,14 @@ struct VehicleFormView: View {
                     if plate.trimmed != vehicle.plateNumber { request.plateNumber = plate.trimmed }
                     if manufacturer.trimmed != vehicle.manufacturer { request.manufacturer = manufacturer.trimmed }
                     if modelName.trimmed != vehicle.modelName { request.modelName = modelName.trimmed }
-                    if valid.year != vehicle.modelYear { request.modelYear = valid.year }
+                    if let year = valid.year, year != vehicle.modelYear { request.modelYear = year }
                     saved = try await VehiclesAPI.update(vehicle.id, request)
                 } else {
                     saved = try await VehiclesAPI.register(.init(
                         plateNumber: plate.trimmed,
                         manufacturer: manufacturer.trimmed,
                         modelName: modelName.trimmed,
-                        modelYear: valid.year,
+                        modelYear: valid.year ?? 0,
                         odometer: valid.km
                     ))
                 }

@@ -27,7 +27,9 @@ enum WidgetSync {
                     next: item.nextText(f),
                     tag: item.overdue ? String(localized: "지남", bundle: .app)
                         : item.dueSoon ? String(localized: "곧", bundle: .app) : nil,
-                    overdue: item.overdue
+                    overdue: item.overdue,
+                    overdueFrom: item.nextDate.flatMap { DateOnly.date(from: $0, timeZone: f.timeZone) },
+                    overdueTag: String(localized: "지남", bundle: .app)
                 )
             }
         )

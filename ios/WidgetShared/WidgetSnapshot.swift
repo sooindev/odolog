@@ -19,8 +19,31 @@ nonisolated struct WidgetSnapshot: Codable, Sendable {
         /// 다음 시점(주행거리 또는 날짜). 날이 지나도 낡지 않는 값만
         let next: String
         /// 지남·곧 이름표. 둘 다 아니면 nil
-        let tag: String?
-        let overdue: Bool
+        var tag: String?
+        var overdue: Bool
+        /// 날짜로 지나게 되는 때(사용자 시간대의 그날 0시). 위젯이 앱 없이 지남으로 바꾸는 기준
+        var overdueFrom: Date?
+        /// 그때 달 이름표(계정 언어)
+        var overdueTag: String?
+
+        /// 그 시각의 모습. 지남만 스스로 바꿈(곧의 기준은 서버만 앎)
+        func at(_ date: Date) -> Item {
+            guard !overdue, let from = overdueFrom, date >= from else { return self }
+            var copy = self
+            copy.overdue = true
+            copy.tag = overdueTag ?? tag
+            return copy
+        }
+    }
+
+    /// 그 시각의 모습
+    func at(_ date: Date) -> WidgetSnapshot {
+        WidgetSnapshot(title: title, emptyText: emptyText, items: items.map { $0.at(date) })
+    }
+
+    /// 이름표가 바뀌는 앞으로의 시각들. 위젯 타임라인의 칸
+    func changes(after date: Date) -> [Date] {
+        Set(items.compactMap { $0.overdue ? nil : $0.overdueFrom }.filter { $0 > date }).sorted()
     }
 
     /// 앱과 위젯이 같이 여는 저장소

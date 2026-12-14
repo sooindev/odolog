@@ -4,14 +4,15 @@ import SwiftUI
 struct SignUpView: View {
     @State private var email = ""
     @State private var sending = false
-    @State private var sent = false
+    /// 링크를 보낸 주소. 보낸 뒤 칸을 고쳐도 안내는 보낸 주소로
+    @State private var sentTo: String?
     @State private var errorMessage: String?
 
     var body: some View {
         OdoForm {
-            if sent {
+            if let sentTo {
                 Section {
-                    Label("\(email.trimmed) 로 가입 링크를\u{00A0}보냈습니다.\n메일의 링크를 열어 비밀번호와 닉네임을 정하면 가입이\u{00A0}끝납니다.", systemImage: "envelope.badge")
+                    Label("\(sentTo) 로 가입 링크를\u{00A0}보냈습니다.\n메일의 링크를 열어 비밀번호와 닉네임을 정하면 가입이\u{00A0}끝납니다.", systemImage: "envelope.badge")
                 } footer: {
                     Text("메일이 오지 않으면 스팸함을 확인하거나 잠시 뒤 다시 요청해\u{00A0}주세요.")
                 }
@@ -28,7 +29,7 @@ struct SignUpView: View {
             }
 
             Section {
-                Button(sent ? "다시 보내기" : "가입 링크 받기", action: send)
+                Button(sentTo == email.trimmed ? "다시 보내기" : "가입 링크 받기", action: send)
                     .disabled(email.trimmed.isEmpty || sending)
             }
         }
@@ -40,9 +41,10 @@ struct SignUpView: View {
         errorMessage = nil
         Task {
             defer { sending = false }
+            let address = email.trimmed
             do throws(APIError) {
-                try await AuthAPI.requestSignUp(.init(email: email.trimmed, language: AppLanguage.chosen.rawValue))
-                sent = true
+                try await AuthAPI.requestSignUp(.init(email: address, language: AppLanguage.chosen.rawValue))
+                sentTo = address
             } catch {
                 errorMessage = error.displayMessage
             }

@@ -60,7 +60,7 @@ private struct AccountSection: View {
                     .multilineTextAlignment(.trailing)
                 if nickname.trimmed != user.nickname {
                     Button("저장", action: save)
-                        .disabled(nickname.trimmed.isEmpty || nickname.trimmed.count > Limits.maxNicknameLength || saving)
+                        .disabled(nickname.trimmed.isEmpty || nickname.trimmed.utf16.count > Limits.maxNicknameLength || saving)
                 }
             }
         } header: {

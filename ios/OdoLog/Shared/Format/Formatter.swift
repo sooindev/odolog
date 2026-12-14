@@ -163,16 +163,18 @@ enum DateOnly {
     }
 }
 
-/// 입력칸 문자열 → 숫자. 쉼표 소수점·천 단위 공백 허용
+/// 입력칸 문자열 → 숫자. 천 단위 공백 허용
 enum NumberInput {
-    static func parse(_ text: String) -> Double? {
+    /// 숫자 자판의 소수점은 기기 지역을 따름(독일 지역이면 쉼표)
+    static func parse(_ text: String, decimalSeparator: String? = Locale.current.decimalSeparator) -> Double? {
         let cleaned = text
             .trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: " ", with: "")
         guard !cleaned.isEmpty else { return nil }
-        // 쉼표 하나에 점이 없으면 소수점, 그 밖의 쉼표는 천 단위
-        let normalized = (cleaned.filter { $0 == "," }.count == 1 && !cleaned.contains("."))
-            ? cleaned.replacingOccurrences(of: ",", with: ".")
+        // 쉼표가 소수점인 지역에서만 쉼표 하나를 소수점으로(점은 천 단위), 그 밖의 쉼표는 천 단위(붙여 넣은 12,345)
+        let commaIsDecimal = decimalSeparator == "," && cleaned.filter { $0 == "," }.count == 1
+        let normalized = commaIsDecimal
+            ? cleaned.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
             : cleaned.replacingOccurrences(of: ",", with: "")
         return Double(normalized)
     }

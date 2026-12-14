@@ -50,6 +50,6 @@ tasks.named('test') {
 
     // 화면 파일을 읽는 동기화 테스트(ErrorCodeSyncTest·CurrencyMinorUnitsSyncTest)의 입력.
     // 등록하지 않으면 화면만 고쳤을 때 test 가 up-to-date 로 건너뛴다
-    inputs.files('frontend/src/shared/api/types.ts', 'frontend/src/shared/lib/money.ts')
+    inputs.files('frontend/src/shared/api/types.ts', 'frontend/src/shared/lib/money.ts', 'ios/OdoLog/Shared/Format/Units.swift')
         .withPropertyName('frontendSyncSources')
 }

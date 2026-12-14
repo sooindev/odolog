@@ -433,7 +433,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 501개):
+테스트 종류 (`./gradlew test`, 502개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -441,7 +441,7 @@
   실패하는 것까지 확인**하고 넣었다. **세션 쿠키를 보는 `LoginSessionFlowTest` 는 실제 포트로 띄운다**(`RANDOM_PORT`) —
   웹 서버 없이 뜨면 `server.servlet.session.cookie.*` 가 세션 쿠키에 안 붙어 이름이 `SESSION` 이 된다(운영은 붙는다)
 - 화면 파일을 읽는 동기화 테스트 둘 — `ErrorCodeSyncTest`(오류 코드)·`CurrencyMinorUnitsSyncTest`(서버가 받는 통화마다 화면
-  `money.ts` 의 소수 자리가 JDK 와 같은지). 두 화면 파일은 `build.gradle` 에 테스트 입력으로 등록돼 화면만 고쳐도 다시 돈다
+  `money.ts`·iOS `Units.swift` 의 소수 자리가 JDK 와 같은지). 세 화면 파일은 `build.gradle` 에 테스트 입력으로 등록돼 화면만 고쳐도 다시 돈다
 - 루트의 `FlywayMigrationTest`(전용 스키마 `odolog_migration_test` — 빈 스키마·운영 경로 + `SchemaDrift` 대조와 일부러 어긋낸 아홉 경우) ·
   `ConfigParityTest` · `DependencyDirectionTest` · `TestOdoLogApplication`(E2E 용 백엔드)
 
@@ -561,6 +561,7 @@
   그리는 자리에서 바꿀 수는 없다(SwiftUI `Text` 는 `Bundle.main` 조회를 거치지 않고 `locale` 로 찾는다)
 - **위젯(`OdoLogWidget/` 확장 타깃)은 서버에 묻지 않는다.** 앱이 홈 요약의 다가오는 정비를 계정 언어·단위의 문구로 만들어 App Group(`group.app.odolog.ios`)에 쓰고(`WidgetSync`),
   위젯은 그리기만 한다 — 로그인 경로를 하나로 두려고. 두 타깃이 같이 쓰는 파일은 `WidgetShared/`. 날이 지나면 낡는 값("3일 남음")은 싣지 않는다.
+  날짜로 정한 정비는 그날 0시를 함께 실어 위젯 타임라인이 스스로 `지남` 으로 바꾼다(서버와 같은 판정). `곧` 은 기준이 서버에만 있어 앱이 다시 써야 바뀐다
   위젯 색(`WidgetColor`)은 `Tokens.swift` 의 사본이라 토큰을 바꾸면 같이 고친다
 - 아이콘은 `ios/Tools/AppIcon.swift` 가 웹 `favicon.svg` 와 같은 좌표로 그린다 — favicon 을 바꾸면 이것도 같이 고쳐 `swift ios/Tools/AppIcon.swift ios/OdoLog/Assets.xcassets/AppIcon.appiconset` 로 다시 만든다.
   실행 화면 바탕(`LaunchBackground`)은 `Tokens.swift` 의 `background` 와 같은 값
