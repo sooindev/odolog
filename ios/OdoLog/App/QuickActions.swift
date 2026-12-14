@@ -33,7 +33,7 @@ final class QuickActions {
     private static func item(_ vehicle: HomeSummary.VehicleLine, _ kind: AppRouter.NewRecord) -> UIApplicationShortcutItem {
         let fuel = kind == .fuel
         return UIApplicationShortcutItem(
-            type: "com.odolog.app.new-\(kind.rawValue)",
+            type: "app.odolog.ios.new-\(kind.rawValue)",
             localizedTitle: fuel ? String(localized: "주유 기록하기", bundle: .app) : String(localized: "정비 기록하기", bundle: .app),
             localizedSubtitle: "\(vehicle.modelName) · \(vehicle.plateNumber)",
             icon: UIApplicationShortcutIcon(systemImageName: fuel ? "fuelpump" : "wrench.and.screwdriver"),

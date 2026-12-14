@@ -24,7 +24,7 @@ nonisolated struct WidgetSnapshot: Codable, Sendable {
     }
 
     /// 앱과 위젯이 같이 여는 저장소
-    static let appGroup = "group.com.odolog.app"
+    static let appGroup = "group.app.odolog.ios"
     private static let key = "odolog-widget-snapshot"
 
     static func load() -> WidgetSnapshot? {
