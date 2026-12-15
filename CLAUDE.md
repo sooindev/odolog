@@ -308,7 +308,7 @@
     `createdAt` 같은 기록 시각에만 남는다. 바꾸면 저장된 시각의 뜻이 9시간 밀리므로 따로 떼어 결정한다.
 18. **계산 결과는 저장하지 않고 읽을 때 계산한다**(연비·단가·구간 거리·다음 정비·지남/곧). 앞 기록이 바뀌면
     뒤 기록의 값이 따라 바뀌기 때문이다. 같은 계산을 두 화면이 쓰면 **한 곳에 둔다** — `fuel/domain/FuelEfficiency`·
-    `FuelAnomaly`(둘 다 `FuelSegment` 의 구간 순회를 쓴다 — 구간은 **가득 주유 → 가득 주유**, 사이의 덜 채운 양과 같은 주행거리로 나눠 넣은 양을 합친다. 출발 주행거리의 기록 중 하나라도 가득이면 가득에서 출발하고, 그 주행거리에서 넣은 양은 출발 전의 양이라 구간에 안 넣는다. 목록 행도 같은 구간을 `byClosingRecord` 로 받고, 평균·추이도 이력 전체를 순회한 뒤 최근 기준점 뒤에서 닫힌 구간만 고르고(잘라서 돌면 기준점과 같은 주행거리의 가득 주유를 못 본다), 주유량이 어느 구간에 들어갔는지(`LitersUse`)·가득 주유인데 연비가 빠진 이유(`Gap`)도 같은 순회에서 받는다 — 행의 안내를 화면이 짐작하지 않게), `maintenance/domain/NextService` 를 차량 상세·목록·홈이 공유한다.
+    `FuelAnomaly`(둘 다 `FuelSegment` 의 구간 순회를 쓴다 — 구간은 **가득 주유 → 가득 주유**, 사이의 덜 채운 양과 같은 주행거리로 나눠 넣은 양을 합친다. 출발 주행거리의 기록 중 하나라도 가득이면 가득에서 출발하고, 그 주행거리에서 넣은 양은 출발 전의 양이라 구간에 안 넣는다. 목록 행도 같은 구간을 `byClosingRecord` 로 받고, 평균·추이도 이력 전체를 순회한 뒤 최근 기준점 뒤에서 닫힌 구간만 고르고(잘라서 돌면 기준점과 같은 주행거리의 가득 주유를 못 본다), 주유량이 어느 구간에 들어갔는지(`LitersUse`)·가득 주유인데 연비가 빠진 이유(`Gap`)도 같은 순회에서 받는다 — 행의 안내를 화면이 짐작하지 않게), `maintenance/domain/NextService` 를 차량 상세·목록·홈이 공유한다(주행거리 기준의 예상 날짜는 `vehicle/domain/DrivingPace` — 최근 1년 정비·주유의 하루 평균, 30일 미만이면 없음. 판정에는 안 쓴다).
     두 벌이면 한 화면은 지났다 하고 다른 화면은 아무 말도 안 한다. 판정을 화면이 아니라 서버가 하는 이유도 같다.
 19. **목록 정렬은 화이트리스트다**(`common/dto/SortGuard`). Spring Data 는 `?sort=owner.password` 처럼 연관을
     타고 들어가는 정렬을 그대로 받는다. 통과하면 같은 방향의 `id` 를 보조 키로 붙인다(동점 페이지 겹침 방지).
@@ -367,7 +367,8 @@
     maintenance/   정비 이력 · 정비 종류 15종(ServiceType) · 차량별 권장 주기(ServiceInterval) · 다음 정비/지남/곧(NextService)
     fuel/          주유 기록 · 연비(FuelSegment → FuelEfficiency, FuelAnomaly) · 연비 초기화 기준점
     expense/       기타 지출(보험·세금·주차 등 열 종류, ExpenseCategory). 금액 필수, 통화는 기록마다. 주행거리와 무관
-    garage/        조율 ⓪ — 차량 목록(지남·곧 수, 리포지토리 주입) · 차량 삭제(정비·주유·지출 → 차량 순서, 서비스 주입).
+    garage/        조율 ⓪ — 차량 목록(지남·곧 수, 리포지토리 주입) · 차량 삭제(정비·주유·지출 → 차량 순서, 서비스 주입) ·
+                   다음 정비(예상 날짜에 주유 기록이 필요해 maintenance 밖, 주소는 …/maintenance-records/next-services).
                    URL 은 /api/vehicles 인데 패키지는 garage
     account/       조율 ① — 탈퇴(서비스 주입) · 내보내기(리포지토리) · 가져오기(RestoreKeys 로 중복 판정).
                    URL 은 /api/users/me/… 인데 패키지는 account — user 에 두면 순환
@@ -434,7 +435,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 514개):
+테스트 종류 (`./gradlew test`, 529개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -528,7 +529,7 @@
 - `index.html` 의 테마 스크립트와 `ThemeContext.ts` 가 `'odolog-theme'` 를, `index.css`·`index.html`·`ThemeProvider.tsx` 가
   다크 배경색을 중복으로 가진다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 193개(파일 30개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 194개(파일 30개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`.
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
 실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 27개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
@@ -575,7 +576,7 @@
   고를 차는 서버에 묻지 않고 App Group 의 `Garage`(앱이 홈 요약을 받을 때마다 `QuickActions.update` 가 씀, 로그아웃이면 비움)에서 읽는다. 차를 안 골랐으면 한 대일 때만 그 차, 여러 대면 Siri 가 묻고, 0대면 `odolog://vehicles`(차량 탭).
   Siri 문장은 `OdoLog/AppShortcuts.xcstrings`(`${applicationName}` 이 들어가야 한다). 인텐트 문구(제목·매개변수·종류 이름)는 **앱과 위젯 두 사전 모두**에 있어야 한다 — 실행되는 쪽 사전에서 찾는다.
   `@Parameter` 가 있는 인텐트에는 `nonisolated` 를 붙이지 못한다(저장 속성이 가변)
-- **정비 예정일 알림은 로컬 알림**(`ServiceReminders`). 날짜로 정한 다음 정비만 일주일 전·당일 오전 9시(사용자 시간대)에 예약 — 주행거리 기준은 시각을 몰라 안 한다.
+- **정비 예정일 알림은 로컬 알림**(`ServiceReminders`). 다음 정비 날짜(주행거리 기준은 서버의 예상 날짜가 있을 때만 — 문구에 "예상")를 일주일 전·당일 오전 9시(사용자 시간대)에 예약.
   다시 예약은 로그인·설정 변경·앱 열기·백그라운드 진입, 조회가 하나라도 실패하면 이전 예약 유지. 로그아웃은 `AuthStore.endLocally` 가 지운다. 켜기는 기기 설정(`odolog-service-reminders`)
 - 테마(시스템·라이트·다크)는 기기에 `odolog-theme` 로 저장(계정 설정 아님 — 웹도 브라우저에 둔다). 내 정보 "화면" 구역·로그인 화면의 해·달 버튼
 - 화면 확인(Debug 만): `SIMCTL_CHILD_ODOLOG_DEBUG_EMAIL`·`_PASSWORD` 로 자동 로그인, `SIMCTL_CHILD_ODOLOG_DEBUG_SCREEN` 에 `home`·`vehicles`·`profile`·차량 공개 id 로 첫 화면

@@ -30,7 +30,9 @@ public record NextServiceResponse(
         Integer customIntervalMonths,
         /** 종류의 기본 주기. 편집 폼에서 칸을 비우면 쓰일 값이라 그대로 보여 줌 */
         Integer defaultIntervalKm,
-        Integer defaultIntervalMonths
+        Integer defaultIntervalMonths,
+        /** 주행거리 기준에 닿을 예상 날. 기록이 30일 넘게 쌓였고 날짜 기준보다 이를 때만, 아니면 null */
+        LocalDate estimatedServiceDate
 ) {
 
     public static NextServiceResponse from(NextService next) {
@@ -48,6 +50,7 @@ public record NextServiceResponse(
                 next.customIntervalKm(),
                 next.customIntervalMonths(),
                 next.type().getRecommendedIntervalKm(),
-                next.type().getRecommendedIntervalMonths());
+                next.type().getRecommendedIntervalMonths(),
+                next.estimatedDate());
     }
 }

@@ -284,10 +284,20 @@ function describeNext(result: NextServiceResponse, { t, f }: I18nValue) {
     return t.maintenance.next.noInterval
   }
 
-  return parts.map((part, index) => (
-    <Fragment key={part}>
-      {index > 0 && t.maintenance.next.or}
-      <span className="whitespace-nowrap">{part}</span>
-    </Fragment>
-  ))
+  return (
+    <>
+      {parts.map((part, index) => (
+        <Fragment key={part}>
+          {index > 0 && t.maintenance.next.or}
+          <span className="whitespace-nowrap">{part}</span>
+        </Fragment>
+      ))}
+      {/* 예상은 판정이 아니라 보조 글자로 한 줄 아래 */}
+      {result.estimatedServiceDate !== null && (
+        <span className="block whitespace-nowrap text-muted-foreground" title={t.maintenance.next.estimatedHint}>
+          {t.maintenance.next.estimated(f.date(result.estimatedServiceDate))}
+        </span>
+      )}
+    </>
+  )
 }

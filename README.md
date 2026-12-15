@@ -215,7 +215,7 @@ erDiagram
 flowchart TB
     subgraph Backend["백엔드 com.odolog.app"]
         direction TB
-        ACC["account<br/>탈퇴·내보내기·가져오기"] --> GAR["garage<br/>차량 목록·삭제"]
+        ACC["account<br/>탈퇴·내보내기·가져오기"] --> GAR["garage<br/>차량 목록·삭제·다음 정비"]
         SUM["summary<br/>홈 요약"]
         GAR --> FUEL["fuel"] & MNT["maintenance"] & EXP["expense"] & VEH
         ACC --> FUEL & MNT & EXP & VEH
@@ -321,6 +321,7 @@ flowchart TB
 2. 정비를 저장하면 서버는 그때 주행거리가 차량보다 크면 차량 주행거리도 올린다(`liftOdometerTo`)
 3. 다음 정비는 저장하지 않고 **물을 때마다 계산한다**(`NextService`): 종류별 마지막 정비 + 권장 주기 → "주행거리 기준"과 "날짜 기준" 두 시점.
    지났으면 `지남`, 1,000km 또는 한 달 안이면 `곧`. "오늘"은 서버 시계가 아니라 **사용자 시간대의 오늘**이다(`UserToday`)
+   주행거리 기준은 최근 1년 기록(정비·주유)의 하루 평균으로 **예상 날짜**도 붙인다(`DrivingPace`) — 판정에는 쓰지 않는다
 4. 권장 주기는 `ServiceType` enum 에 기본값이 있고(엔진오일 5,000km·6개월 등), 차량마다 바꾸면 `service_intervals` 에 저장된다
 
 ### 7. 주유 기록과 연비
@@ -425,7 +426,7 @@ flowchart TB
 | 하는 일 | 정비 이력 등록·목록(종류로 거르기)·수정·삭제, 다음 정비 시점, 차량별 권장 주기 |
 | 엔티티·값 | `MaintenanceRecord`, `ServiceInterval`, enum `ServiceType`(15종), 계산 `NextService` |
 | 주요 파일 | `MaintenanceRecordService` |
-| API | `POST·GET …/maintenance-records`, `PATCH·DELETE …/maintenance-records/{recordId}`, `GET …/next-services`, `PATCH …/intervals/{type}` |
+| API | `POST·GET …/maintenance-records`, `PATCH·DELETE …/maintenance-records/{recordId}`, `PATCH …/intervals/{type}` (`GET …/next-services` 는 주소만 여기, 담당은 `garage`) |
 
 정비 종류와 기본 주기(`ServiceType`):
 
@@ -446,6 +447,9 @@ flowchart TB
 - 차량 목록과 홈에도 `정비 N건 지남/곧` 이 붙는다. 세 화면이 같은 `NextService` 를 쓴다 — 두 벌이면 한 화면은 지났다 하고 다른 화면은 말이 없다
 - 기본 주기는 광유 기준이라 엔진오일이 5,000km 다. 합성유를 쓰면 차량마다 주기를 바꾼다 — 손잡이가 없으면 `지남` 이 늘 켜져 아무도 안 보는 경고등이 된다
 - 정비의 비용·그때 주행거리는 비워도 된다. 주행거리가 비면 날짜 기준만 계산한다. **이력이 없는 종류는 응답에서 뺀다**
+- **예상 날짜**(`estimatedServiceDate`): 주행거리 기준에 닿을 날을 하루 평균 주행거리(`vehicle/domain/DrivingPace`)로 계산한다.
+  재료는 최근 1년의 정비(주행거리를 적은 것)·주유 기록 — 가장 이른 점과 가장 늦은 점 사이가 30일 미만이거나 거리가 늘지 않았으면 말하지 않는다.
+  날짜 기준이 먼저 오면 군더더기라 빼고, 지남·곧 판정에는 쓰지 않는다(짐작이라서). 홈의 다가오는 정비는 여유 있는 것을 줄 세울 때 날짜 기준과 예상 중 이른 쪽을 쓴다
 - 색을 늘리지 않고 대비로 표현한다 — 빨강은 "실패"이고, 정비 시기가 지난 것은 실패가 아니라 할 일이다
 
 ### `fuel` — 주유와 연비
@@ -489,12 +493,13 @@ flowchart TB
 - **주행거리와 무관하다** — 차량 주행거리를 올리지 않고 다음 정비 계산에도 들어가지 않는다. 그래서 등록·수정도 차량 행만 잠그면 된다
 - 가져오기는 같은 종류·날짜·금액·통화·메모의 지출을 이미 있는 기록으로 본다(정비·주유와 같은 개수 비교)
 
-### `garage` — 조율 층 ⓪: 차량 목록·삭제
+### `garage` — 조율 층 ⓪: 차량 목록·삭제·다음 정비
 
 URL 은 `/api/vehicles` 인데 패키지는 `garage` 다. 차량 목록은 차마다 "정비 N건 지남/곧"을 붙여야 해서 정비를 알아야 하고,
 차량 삭제는 정비·주유·지출을 먼저 지워야 해서 셋 다 알아야 한다. `vehicle` 이 그것들을 알면 화살표가 거꾸로 간다.
 
 - 목록(`GET /api/vehicles`): **읽어서 합치기만** 하므로 리포지토리를 직접 받는다
+- 다음 정비(`GET …/maintenance-records/next-services`): 예상 날짜에 주유 기록까지 필요해 `maintenance` 가 아니라 여기서 읽는다(`NextServiceQueryService`). 계산은 홈과 같은 `NextService`
 - 삭제(`DELETE /api/vehicles/{id}`): **순서를 조율**하므로 각 기능의 서비스에 맡긴다 — 정비·주유·지출 → 차량. 첫 조회가 차량 행을 잠가, 삭제 중에 들어온 기록이 외래키 오류를 내지 않게 한다
 
 ### `account` — 조율 층 ①: 탈퇴·내보내기·가져오기

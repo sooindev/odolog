@@ -52,7 +52,11 @@ public record HomeSummaryResponse(
             /** 다음 날짜까지 남은 날. 지났으면 음수, 기간 기준이 없으면 null */
             Integer remainingDays,
             Integer nextOdometer,
-            LocalDate nextDate
+            LocalDate nextDate,
+            /** 주행거리 기준에 닿을 예상 날. 하루 평균으로 계산, 날짜 기준보다 이를 때만. 아니면 null */
+            LocalDate estimatedDate,
+            /** 예상 날까지 남은 날. estimatedDate 가 없으면 null */
+            Integer estimatedDays
     ) {
     }
 

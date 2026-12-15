@@ -87,6 +87,10 @@ export interface UpcomingService {
   nextOdometer: number | null
   /** 'YYYY-MM-DD' */
   nextDate: string | null
+  /** 주행거리 기준에 닿을 예상 날. 날짜 기준보다 이를 때만 */
+  estimatedDate: string | null
+  /** 예상 날까지 남은 날 */
+  estimatedDays: number | null
 }
 
 export interface HomeData {

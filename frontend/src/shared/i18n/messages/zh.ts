@@ -480,7 +480,7 @@ export const zh: Messages = {
     },
     next: {
       title: '下次保养时间',
-      description: '根据各项目的建议周期和上次保养计算。已过期和即将到期的排在前面。',
+      description: '根据各项目的建议周期和上次保养计算。已过期和即将到期的排在前面。按里程计算的项目还会根据近期的日均里程预计日期。',
       loadFailed: '无法加载下次保养时间。',
       empty: '还没有可计算的记录。添加保养记录后，会按该项目的建议周期告诉你下次时间。',
       overdue: '已过期',
@@ -490,6 +490,8 @@ export const zh: Messages = {
       last: (parts: string) => `上次 ${parts}`,
       or: ' 或 ',
       noInterval: '无建议周期',
+      estimated: (date: string) => `预计 ${date}`,
+      estimatedHint: '根据近一年记录的日均行驶里程推算的日期。',
       intervalDistance: (unit: string) => `里程周期 (${unit})`,
       intervalMonths: '时间周期 (月)',
       intervalEmptyHint: '留空时使用默认值（灰色数字）。',

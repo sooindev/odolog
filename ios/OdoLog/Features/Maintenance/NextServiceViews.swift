@@ -43,6 +43,12 @@ struct NextServiceRow: View {
                     .type(.caption)
                     .fontWeight(service.overdue ? .medium : .regular)
                     .foregroundStyle(service.overdue ? Odo.strong : Odo.foreground)
+                // 예상은 판정이 아니라 보조 글자
+                if let estimated = service.estimatedServiceDate {
+                    Text("예상 \(f.date(estimated))")
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                }
                 Text("마지막 \(f.date(service.lastServiceDate))\(service.lastServiceOdometer.map { " · " + f.distance($0) } ?? "")")
                     .type(.caption)
                     .foregroundStyle(Odo.muted)

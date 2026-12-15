@@ -2,7 +2,7 @@ import SwiftUI
 import UserNotifications
 
 /// 정비 예정일 로컬 알림. 서버가 준 다음 정비 날짜로 이 기기에 예약
-/// 주행거리 기준은 시각을 알 수 없어 예약하지 않음
+/// 주행거리 기준은 서버의 예상 날(하루 평균)이 있을 때만, 문구에 예상이라고 밝힘
 enum ServiceReminders {
     /// 켜고 끄기. 계정이 아니라 이 기기 설정(테마와 같음)
     static let storageKey = "odolog-service-reminders"
@@ -81,7 +81,10 @@ enum ServiceReminders {
         var pending: [(fire: Date, request: UNNotificationRequest)] = []
         for vehicle in try await allVehicles() {
             for next in try await MaintenanceAPI.nextServices(vehicle.id) where !next.overdue {
-                guard let due = next.nextServiceDate.flatMap({ day($0, in: calendar) }) else { continue }
+                // 예상 날은 날짜 기준보다 이를 때만 오므로 있으면 그쪽이 먼저
+                let estimated = next.estimatedServiceDate != nil
+                guard let due = (next.estimatedServiceDate ?? next.nextServiceDate).flatMap({ day($0, in: calendar) })
+                else { continue }
 
                 for kind in [Kind.weekBefore, .dueDay] {
                     let date = kind == .weekBefore ? calendar.date(byAdding: .day, value: -7, to: due) : due
@@ -93,7 +96,7 @@ enum ServiceReminders {
 
                     let request = UNNotificationRequest(
                         identifier: "\(prefix)\(vehicle.id).\(next.type).\(kind.rawValue)",
-                        content: content(for: next, vehicle: vehicle, kind: kind),
+                        content: content(for: next, vehicle: vehicle, kind: kind, estimated: estimated),
                         trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
                     )
                     pending.append((fire, request))
@@ -104,12 +107,16 @@ enum ServiceReminders {
     }
 
     /// 문구는 예약하는 순간의 화면 언어. 언어를 바꾸면 다시 예약
-    private static func content(for next: NextServiceResponse, vehicle: VehicleResponse, kind: Kind) -> UNNotificationContent {
+    private static func content(for next: NextServiceResponse, vehicle: VehicleResponse, kind: Kind,
+                                estimated: Bool) -> UNNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "\(ServiceType.name(of: next.type)) · \(vehicle.displayName)", bundle: .app)
-        content.body = switch kind {
-        case .weekBefore: String(localized: "일주일 뒤가 정비\u{00A0}예정일입니다.", bundle: .app)
-        case .dueDay: String(localized: "오늘이 정비 예정일입니다.\n마쳤다면 기록을 남겨\u{00A0}주세요.", bundle: .app)
+        content.body = switch (kind, estimated) {
+        case (.weekBefore, false): String(localized: "일주일 뒤가 정비\u{00A0}예정일입니다.", bundle: .app)
+        case (.dueDay, false): String(localized: "오늘이 정비 예정일입니다.\n마쳤다면 기록을 남겨\u{00A0}주세요.", bundle: .app)
+        // 주행거리 기준은 하루 평균으로 짐작한 날이라 예상이라고 밝힘
+        case (.weekBefore, true): String(localized: "일주일쯤 뒤 정비 주행거리에 닿을 것으로\u{00A0}예상됩니다.", bundle: .app)
+        case (.dueDay, true): String(localized: "오늘쯤 정비 주행거리에 닿을 것으로 예상됩니다.\n마쳤다면 기록을 남겨\u{00A0}주세요.", bundle: .app)
         }
         content.sound = .default
         content.threadIdentifier = vehicle.id

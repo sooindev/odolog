@@ -92,6 +92,8 @@ export interface NextServiceResponse {
   /** 종류의 기본 주기. 칸을 비우면 쓰이는 값 */
   defaultIntervalKm: number | null
   defaultIntervalMonths: number | null
+  /** 주행거리 기준에 닿을 예상 날(YYYY-MM-DD). 기록이 30일 넘게 쌓였고 날짜 기준보다 이를 때만 */
+  estimatedServiceDate: string | null
 }
 
 /** 차량별 권장 주기. 전체 교체, 둘 다 null 이면 기본값 */

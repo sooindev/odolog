@@ -491,7 +491,7 @@ export const ja: Messages = {
     },
     next: {
       title: '次の整備時期',
-      description: '種類ごとの推奨周期と最後の整備から計算します。期限切れとまもなくのものが上に来ます。',
+      description: '種類ごとの推奨周期と最後の整備から計算します。期限切れとまもなくのものが上に来ます。走行距離の基準は、最近の記録の1日平均から日付も予測します。',
       loadFailed: '次の整備時期を読み込めませんでした。',
       empty:
         'まだ計算できる履歴がありません。整備履歴を登録すると、その種類の推奨周期で次の時期をお知らせします。',
@@ -502,6 +502,8 @@ export const ja: Messages = {
       last: (parts: string) => `前回 ${parts}`,
       or: ' または ',
       noInterval: '推奨周期なし',
+      estimated: (date: string) => `予測 ${date}`,
+      estimatedHint: '直近1年の記録の1日平均走行距離から計算した日付です。',
       intervalDistance: (unit: string) => `走行距離の周期 (${unit})`,
       intervalMonths: '期間の周期 (か月)',
       intervalEmptyHint: '空欄なら既定値（灰色の数字）を使います。',

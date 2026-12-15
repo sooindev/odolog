@@ -61,6 +61,8 @@ extension HomeSummary.UpcomingService {
         // "또는" 을 뒤 값에 붙임. 넘치면 "또는 2027. 1. 1." 이 통째로 다음 줄로
         let or = String(localized: " 또는 ", bundle: .app)
         let separator = or.hasSuffix(" ") ? String(or.dropLast()) + "\u{00A0}" : or
-        return String(localized: "다음 \(parts.joined(separator: separator))", bundle: .app)
+        let next = String(localized: "다음 \(parts.joined(separator: separator))", bundle: .app)
+        guard let estimatedDate else { return next }
+        return next + " · " + String(localized: "예상 \(f.date(estimatedDate))", bundle: .app).unbroken
     }
 }

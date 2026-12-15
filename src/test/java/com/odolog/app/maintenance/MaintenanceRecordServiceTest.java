@@ -8,12 +8,10 @@ import com.odolog.app.maintenance.domain.ServiceInterval;
 import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.maintenance.dto.request.MaintenanceRecordRegisterRequest;
 import com.odolog.app.maintenance.dto.request.MaintenanceRecordUpdateRequest;
-import com.odolog.app.maintenance.dto.response.NextServiceResponse;
 import com.odolog.app.user.UserToday;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.VehicleService;
 import com.odolog.app.vehicle.domain.Vehicle;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,7 +31,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -55,12 +52,6 @@ class MaintenanceRecordServiceTest {
 
     @InjectMocks
     private MaintenanceRecordService maintenanceRecordService;
-
-    @BeforeEach
-    void today() {
-        // 다음 정비 계산 테스트만 사용. 나머지 테스트에서 안 불려도 실패하지 않게 lenient
-        lenient().when(userToday.of(1L)).thenReturn(LocalDate.now());
-    }
 
     private Vehicle createVehicle(Long id) {
         // 등록 시 소유자의 통화를 읽으므로 소유자 필요
@@ -201,110 +192,6 @@ class MaintenanceRecordServiceTest {
         // 단언용 공개 id 고정
         ReflectionTestUtils.setField(record, "publicId", "R" + id);
         return record;
-    }
-
-    @Test
-    @DisplayName("전체 조회는 이력이 있는 종류만, 종류별 최신 1건으로 돌려준다")
-    void calculateAllNextServices() {
-        Vehicle vehicle = createVehicle(10L);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
-        // 정렬된 목록이라 같은 종류는 앞이 최신
-        when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
-                .thenReturn(List.of(
-                        record(3L, vehicle, ServiceType.ENGINE_OIL, 20000, LocalDate.of(2026, 9, 1)),
-                        record(2L, vehicle, ServiceType.TRANSMISSION_FLUID, 15000, LocalDate.of(2026, 6, 1)),
-                        record(1L, vehicle, ServiceType.ENGINE_OIL, 10000, LocalDate.of(2026, 1, 1))));
-
-        List<NextServiceResponse> responses =
-                maintenanceRecordService.calculateAllNextServices(1L, "V10");
-
-        // 15종 중 이력 있는 2종만
-        assertThat(responses).hasSize(2);
-        // enum 선언 순서. ENGINE_OIL 이 TRANSMISSION_FLUID 보다 앞
-        assertThat(responses).extracting(NextServiceResponse::type)
-                .containsExactly(ServiceType.ENGINE_OIL, ServiceType.TRANSMISSION_FLUID);
-        // 나중 것(20000) 선택. 10000 이면 정렬 전제 붕괴
-        assertThat(responses.get(0).lastServiceOdometer()).isEqualTo(20000);
-        assertThat(responses.get(0).nextServiceOdometer()).isEqualTo(25000);
-    }
-
-    @Test
-    @DisplayName("이력이 하나도 없으면 전체 조회 결과가 빈 목록이다")
-    void calculateAllNextServicesEmpty() {
-        Vehicle vehicle = createVehicle(10L);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
-        when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
-                .thenReturn(List.of());
-
-        assertThat(maintenanceRecordService.calculateAllNextServices(1L, "V10")).isEmpty();
-    }
-
-    /** 종류 하나짜리 목록 헬퍼 */
-    private NextServiceResponse onlyType(Vehicle vehicle, MaintenanceRecord record) {
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
-        when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
-                .thenReturn(List.of(record));
-
-        List<NextServiceResponse> responses =
-                maintenanceRecordService.calculateAllNextServices(1L, "V10");
-        assertThat(responses).hasSize(1);
-        return responses.get(0);
-    }
-
-    @Test
-    @DisplayName("권장 주기가 있으면 주행거리·날짜 두 기준이 모두 계산된다")
-    void nextServiceBothCriteria() {
-        Vehicle vehicle = createVehicle(10L);
-        NextServiceResponse response = onlyType(vehicle,
-                record(1L, vehicle, ServiceType.ENGINE_OIL, 40000, LocalDate.of(2026, 1, 15)));
-
-        // ENGINE_OIL = 5,000km / 6개월
-        assertThat(response.nextServiceOdometer()).isEqualTo(45000);
-        assertThat(response.nextServiceDate()).isEqualTo(LocalDate.of(2026, 7, 15));
-    }
-
-    @Test
-    @DisplayName("OTHER 는 권장 주기가 없어 둘 다 계산되지 않는다")
-    void nextServiceForOther() {
-        Vehicle vehicle = createVehicle(10L);
-        NextServiceResponse response = onlyType(vehicle,
-                record(1L, vehicle, ServiceType.OTHER, 40000, LocalDate.of(2026, 1, 15)));
-
-        assertThat(response.nextServiceOdometer()).isNull();
-        assertThat(response.nextServiceDate()).isNull();
-    }
-
-    @Test
-    @DisplayName("주기가 개월만 있는 종류(와이퍼)는 날짜만 계산된다")
-    void nextServiceWithMonthsOnly() {
-        Vehicle vehicle = createVehicle(10L);
-        NextServiceResponse response = onlyType(vehicle,
-                record(1L, vehicle, ServiceType.WIPER, 30000, LocalDate.of(2026, 3, 10)));
-
-        assertThat(response.nextServiceOdometer()).isNull();
-        assertThat(response.nextServiceDate()).isEqualTo(LocalDate.of(2027, 3, 10));
-    }
-
-    @Test
-    @DisplayName("주기가 주행거리만 있는 종류(타이밍 벨트)는 거리만 계산된다")
-    void nextServiceWithKmOnly() {
-        Vehicle vehicle = createVehicle(10L);
-        NextServiceResponse response = onlyType(vehicle,
-                record(1L, vehicle, ServiceType.TIMING_BELT, 90000, LocalDate.of(2026, 3, 10)));
-
-        assertThat(response.nextServiceOdometer()).isEqualTo(190000);
-        assertThat(response.nextServiceDate()).isNull();
-    }
-
-    @Test
-    @DisplayName("말일 보정 — 8/31 에 6개월을 더하면 다음 해 2/28 이다")
-    void nextServiceHandlesMonthEnd() {
-        Vehicle vehicle = createVehicle(10L);
-        NextServiceResponse response = onlyType(vehicle,
-                record(1L, vehicle, ServiceType.ENGINE_OIL, 10000, LocalDate.of(2026, 8, 31)));
-
-        // plusMonths 사용. 없는 날(2/31)은 그 달 말일로
-        assertThat(response.nextServiceDate()).isEqualTo(LocalDate.of(2027, 2, 28));
     }
 
     @Test

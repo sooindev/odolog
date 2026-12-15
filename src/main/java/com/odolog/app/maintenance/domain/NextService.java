@@ -1,5 +1,7 @@
 package com.odolog.app.maintenance.domain;
 
+import com.odolog.app.vehicle.domain.DrivingPace;
+
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -17,6 +19,7 @@ import java.util.Map;
  * @param customized 기본값 덮어씀 여부
  * @param customIntervalKm     차량별로 직접 정한 km 주기. 기본값을 쓰면 null
  * @param customIntervalMonths 차량별로 직접 정한 개월 주기. 기본값을 쓰면 null
+ * @param estimatedDate 주행거리 기준에 닿을 예상 날. 하루 평균으로 계산, 날짜 기준보다 이를 때만. 판정에는 안 씀
  */
 public record NextService(
         ServiceType type,
@@ -30,8 +33,16 @@ public record NextService(
         Integer intervalMonths,
         boolean customized,
         Integer customIntervalKm,
-        Integer customIntervalMonths
+        Integer customIntervalMonths,
+        LocalDate estimatedDate
 ) {
+
+    /** 예상 날짜 없이. 지남·곧 수만 필요한 차량 목록용 */
+    public static List<NextService> of(List<MaintenanceRecord> records,
+                                       List<ServiceInterval> overrides,
+                                       int currentOdometer, LocalDate today) {
+        return of(records, overrides, currentOdometer, today, null);
+    }
 
     /**
      * 종류별 다음 정비 시점. 이력 있는 종류만, 지난 것 먼저
@@ -39,10 +50,11 @@ public record NextService(
      * @param records         한 차량의 정비 이력(정렬 무관)
      * @param currentOdometer 그 차량의 현재 주행거리
      * @param today           오늘. 테스트 고정용으로 밖에서 주입
+     * @param pace            하루 평균 주행거리. 모르면 null
      */
     public static List<NextService> of(List<MaintenanceRecord> records,
                                        List<ServiceInterval> overrides,
-                                       int currentOdometer, LocalDate today) {
+                                       int currentOdometer, LocalDate today, DrivingPace pace) {
 
         Map<ServiceType, MaintenanceRecord> latest = new EnumMap<>(ServiceType.class);
         for (MaintenanceRecord record : records) {
@@ -59,7 +71,7 @@ public record NextService(
         for (ServiceType type : ServiceType.values()) {
             MaintenanceRecord record = latest.get(type);
             if (record != null) {
-                results.add(from(type, record, custom.get(type), currentOdometer, today));
+                results.add(from(type, record, custom.get(type), currentOdometer, today, pace));
             }
         }
 
@@ -104,7 +116,8 @@ public record NextService(
     }
 
     private static NextService from(ServiceType type, MaintenanceRecord record,
-                                    ServiceInterval override, int currentOdometer, LocalDate today) {
+                                    ServiceInterval override, int currentOdometer, LocalDate today,
+                                    DrivingPace pace) {
 
         // km·개월 개별 덮어쓰기
         Integer customKm = override == null ? null : override.getIntervalKm();
@@ -128,9 +141,16 @@ public record NextService(
                 && ((nextOdometer != null && currentOdometer >= soonFromOdometer(record.getServiceOdometer(), intervalKm))
                 || (nextDate != null && !today.isBefore(soonFromDate(record.getServiceDate(), nextDate))));
 
+        // 날짜 기준이 먼저 오면 예상은 군더더기
+        LocalDate estimatedDate = (overdue || pace == null || nextOdometer == null) ? null
+                : pace.dateAfter(nextOdometer - currentOdometer, today);
+        if (estimatedDate != null && nextDate != null && !estimatedDate.isBefore(nextDate)) {
+            estimatedDate = null;
+        }
+
         return new NextService(type, record.getServiceOdometer(), nextOdometer,
                 record.getServiceDate(), nextDate, overdue, dueSoon,
-                intervalKm, intervalMonths, override != null, customKm, customMonths);
+                intervalKm, intervalMonths, override != null, customKm, customMonths, estimatedDate);
     }
 
     /** 주기 중 남은 몫. 지났으면 음수, 작을수록 급함. km·날짜 중 급한 쪽. 홈이 여러 차량을 섞어 줄 세울 때도 씀 */

@@ -6,12 +6,10 @@ import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.common.validation.InputText;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
-import com.odolog.app.maintenance.domain.NextService;
 import com.odolog.app.maintenance.domain.ServiceInterval;
 import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.maintenance.dto.request.MaintenanceRecordRegisterRequest;
 import com.odolog.app.maintenance.dto.request.MaintenanceRecordUpdateRequest;
-import com.odolog.app.maintenance.dto.response.NextServiceResponse;
 import com.odolog.app.user.UserToday;
 import com.odolog.app.vehicle.VehicleService;
 import com.odolog.app.vehicle.domain.Vehicle;
@@ -20,7 +18,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Set;
 
 @Service
@@ -99,22 +96,6 @@ public class MaintenanceRecordService {
         return type == null
                 ? maintenanceRecordRepository.findByVehicleId(id, guarded)
                 : maintenanceRecordRepository.findByVehicleIdAndType(id, type, guarded);
-    }
-
-    /**
-     * 전체 종류의 다음 정비 시점. 이력 없는 종류 제외
-     * 계산·지남 판정은 NextService(홈 요약과 공용)
-     */
-    public List<NextServiceResponse> calculateAllNextServices(Long requesterId, String vehicleId) {
-        Vehicle vehicle = vehicleService.findOwnedVehicle(requesterId, vehicleId);
-
-        return NextService.of(
-                        maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(vehicle.getId()),
-                        serviceIntervalRepository.findByVehicleId(vehicle.getId()),
-                        vehicle.getOdometer(), userToday.of(requesterId))
-                .stream()
-                .map(NextServiceResponse::from)
-                .toList();
     }
 
     @Transactional

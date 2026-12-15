@@ -407,6 +407,54 @@ class HomeSummaryServiceTest {
                 .containsExactly(ServiceType.CABIN_FILTER, ServiceType.BATTERY);
     }
 
+    @Test
+    @DisplayName("주행거리 기준 정비는 그 차의 하루 평균으로 예상 날을 싣고, 그 날로 줄 선다")
+    void upcomingEstimatedByPace() {
+        Vehicle car = vehicle(10L, "12가3456", 13000);
+        // 타이밍 벨트(km 만) 10,000km → 110,000km. 하루 50km 로 남은 97,000km 는 1,940일
+        // 배터리(36개월) 1년 전 → 약 2년(730일) 남음. 예상이 없으면 타이밍 벨트는 끝으로 감
+        MaintenanceRecord belt = record(1L, car, ServiceType.TIMING_BELT, 10000, TODAY.minusDays(60));
+        MaintenanceRecord battery = undatedOdometer(2L, car, ServiceType.BATTERY, TODAY.minusYears(1));
+        given(List.of(car), List.of(belt, battery), List.of(
+                fuel(3L, car, 10000, "40", 70000, TODAY.minusDays(60)),
+                fuel(4L, car, 13000, "40", 70000, TODAY)));
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        HomeSummaryResponse.UpcomingService beltLine = summary.upcoming().stream()
+                .filter(line -> line.type() == ServiceType.TIMING_BELT).findFirst().orElseThrow();
+        assertThat(beltLine.estimatedDate()).isEqualTo(TODAY.plusDays(1940));
+        assertThat(beltLine.estimatedDays()).isEqualTo(1940);
+        assertThat(summary.upcoming()).extracting(HomeSummaryResponse.UpcomingService::type)
+                .containsExactly(ServiceType.BATTERY, ServiceType.TIMING_BELT);
+    }
+
+    @Test
+    @DisplayName("예상 날이 날짜 기준보다 가까우면 그 날로 앞에 선다")
+    void upcomingSortedBySoonerEstimate() {
+        Vehicle car = vehicle(10L, "12가3456", 108000);
+        // 타이밍 벨트 남은 2,000km(아직 곧 아님) → 하루 50km 로 40일. 배터리는 약 2년
+        // 벨트 기록은 1년 밖이라 하루 평균에 안 들어감
+        MaintenanceRecord belt = record(1L, car, ServiceType.TIMING_BELT, 10000, TODAY.minusDays(400));
+        MaintenanceRecord battery = undatedOdometer(2L, car, ServiceType.BATTERY, TODAY.minusYears(1));
+        given(List.of(car), List.of(battery, belt), List.of(
+                fuel(3L, car, 105000, "40", 70000, TODAY.minusDays(60)),
+                fuel(4L, car, 108000, "40", 70000, TODAY)));
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.upcoming()).extracting(HomeSummaryResponse.UpcomingService::type)
+                .containsExactly(ServiceType.TIMING_BELT, ServiceType.BATTERY);
+    }
+
+    /** 주행거리를 안 적은 정비. 하루 평균 계산에 안 들어감 */
+    private MaintenanceRecord undatedOdometer(Long id, Vehicle vehicle, ServiceType type, LocalDate date) {
+        MaintenanceRecord record = new MaintenanceRecord(vehicle, type, null, null, "KRW", null, date);
+        ReflectionTestUtils.setField(record, "id", id);
+        ReflectionTestUtils.setField(record, "publicId", "R" + id);
+        return record;
+    }
+
     private Expense expense(Long id, Vehicle vehicle, ExpenseCategory category, int amount, String currency,
                             LocalDate date) {
         Expense expense = new Expense(vehicle, category, amount, currency, date, null);

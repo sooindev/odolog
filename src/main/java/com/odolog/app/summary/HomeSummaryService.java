@@ -20,6 +20,7 @@ import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingService;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.VehicleLine;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse;
 import com.odolog.app.vehicle.VehicleRepository;
+import com.odolog.app.vehicle.domain.DrivingPace;
 import com.odolog.app.vehicle.domain.Vehicle;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,8 +102,10 @@ public class HomeSummaryService {
         // 차량마다 한 번 계산해 차량 줄과 다가오는 정비가 같이 씀
         Map<Long, List<NextService>> nextByVehicle = new LinkedHashMap<>();
         for (Vehicle vehicle : vehicles) {
-            nextByVehicle.put(vehicle.getId(), NextService.of(recordsOf(records, vehicle.getId()),
-                    intervalsOf(overrides, vehicle.getId()), vehicle.getOdometer(), today));
+            List<MaintenanceRecord> mine = recordsOf(records, vehicle.getId());
+            DrivingPace pace = DrivingPace.of(readings(mine, fuelsOf(fuels, vehicle.getId())), today).orElse(null);
+            nextByVehicle.put(vehicle.getId(), NextService.of(mine,
+                    intervalsOf(overrides, vehicle.getId()), vehicle.getOdometer(), today, pace));
         }
         List<UpcomingService> upcoming = upcoming(vehicles, nextByVehicle, today);
 
@@ -212,6 +215,27 @@ public class HomeSummaryService {
                 .toList();
     }
 
+    /** 한 차량의 주유 기록 */
+    private List<FuelRecord> fuelsOf(List<FuelRecord> fuels, Long vehicleId) {
+        return fuels.stream()
+                .filter(record -> record.getVehicle().getId().equals(vehicleId))
+                .toList();
+    }
+
+    /** 하루 평균 주행거리의 재료. 주행거리를 적은 정비와 모든 주유(차량 상세와 같은 재료) */
+    private List<DrivingPace.Reading> readings(List<MaintenanceRecord> records, List<FuelRecord> fuels) {
+        List<DrivingPace.Reading> readings = new ArrayList<>(records.size() + fuels.size());
+        for (MaintenanceRecord record : records) {
+            if (record.getServiceOdometer() != null) {
+                readings.add(new DrivingPace.Reading(record.getServiceDate(), record.getServiceOdometer()));
+            }
+        }
+        for (FuelRecord fuel : fuels) {
+            readings.add(new DrivingPace.Reading(fuel.getFueledAt(), fuel.getOdometer()));
+        }
+        return readings;
+    }
+
     /** 다음 시점이 있는 정비 전부, 급한 순. 차량 상세의 정렬을 여러 차량에 걸쳐 적용 */
     private List<UpcomingService> upcoming(List<Vehicle> vehicles, Map<Long, List<NextService>> nextByVehicle,
                                            LocalDate today) {
@@ -230,13 +254,15 @@ public class HomeSummaryService {
                         vehicle.getPublicId(), name, next.type(), next.overdue(), next.dueSoon(),
                         next.nextOdometer() == null ? null : next.nextOdometer() - vehicle.getOdometer(),
                         next.nextDate() == null ? null : (int) ChronoUnit.DAYS.between(today, next.nextDate()),
-                        next.nextOdometer(), next.nextDate()),
+                        next.nextOdometer(), next.nextDate(), next.estimatedDate(),
+                        next.estimatedDate() == null ? null
+                                : (int) ChronoUnit.DAYS.between(today, next.estimatedDate())),
                         next.remainingShare(vehicle.getOdometer(), today)));
             }
         }
 
         // 지남·곧은 주기 중 남은 몫으로(차량 상세와 같은 급함), 나머지는 남은 날이 짧은 순(홈은 "언제"를 보는 자리)
-        // 날짜 기준이 없는 종류는 나머지의 끝. 같으면 차량 순서·종류 순서 그대로
+        // 남은 날은 날짜 기준과 예상 날 중 이른 쪽. 둘 다 없으면 나머지의 끝. 같으면 차량 순서·종류 순서 그대로
         Comparator<Candidate> byGroup = Comparator.comparing((Candidate candidate) -> candidate.service().overdue())
                 .thenComparing(candidate -> candidate.service().dueSoon()).reversed();
         Comparator<Candidate> withinGroup = (left, right) -> {
@@ -244,8 +270,8 @@ public class HomeSummaryService {
             if (urgent) {
                 return Double.compare(left.share(), right.share());
             }
-            Integer leftDays = left.service().remainingDays();
-            Integer rightDays = right.service().remainingDays();
+            Integer leftDays = soonerDays(left.service());
+            Integer rightDays = soonerDays(right.service());
             int byDays = Comparator.nullsLast(Comparator.<Integer>naturalOrder()).compare(leftDays, rightDays);
             return byDays != 0 ? byDays : Double.compare(left.share(), right.share());
         };
@@ -255,15 +281,23 @@ public class HomeSummaryService {
                 .toList();
     }
 
+    /** 날짜 기준과 예상 날 중 이른 쪽까지 남은 날. 둘 다 없으면 null */
+    private static Integer soonerDays(UpcomingService service) {
+        Integer days = service.remainingDays();
+        Integer estimated = service.estimatedDays();
+        if (days == null) {
+            return estimated;
+        }
+        return estimated == null ? days : Math.min(days, estimated);
+    }
+
     private List<VehicleLine> vehicleLines(List<Vehicle> vehicles, List<MaintenanceRecord> records,
                                            List<FuelRecord> fuels, Map<Long, List<NextService>> nextByVehicle) {
         List<VehicleLine> lines = new ArrayList<>(vehicles.size());
 
         for (Vehicle vehicle : vehicles) {
             List<MaintenanceRecord> mine = recordsOf(records, vehicle.getId());
-            List<FuelRecord> myFuels = fuels.stream()
-                    .filter(record -> record.getVehicle().getId().equals(vehicle.getId()))
-                    .toList();
+            List<FuelRecord> myFuels = fuelsOf(fuels, vehicle.getId());
 
             List<NextService> next = nextByVehicle.get(vehicle.getId());
             int overdue = (int) next.stream().filter(NextService::overdue).count();

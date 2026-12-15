@@ -497,7 +497,7 @@ export const ko = {
     },
     next: {
       title: '다음 정비 시점',
-      description: '종류별 권장 주기와 마지막 정비로 계산합니다. 지난 것과 곧 할 것이 위에 옵니다.',
+      description: '종류별 권장 주기와 마지막 정비로 계산합니다. 지난 것과 곧 할 것이 위에 옵니다. 주행거리 기준은 최근 기록의 하루 평균으로 날짜도 예상합니다.',
       loadFailed: '다음 정비 시점을 불러오지 못했습니다.',
       empty:
         '아직 계산할 이력이 없습니다. 정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려 드립니다.',
@@ -508,6 +508,8 @@ export const ko = {
       last: (parts: string) => `마지막 ${parts}`,
       or: ' 또는 ',
       noInterval: '권장 주기 없음',
+      estimated: (date: string) => `예상 ${date}`,
+      estimatedHint: '최근 1년 기록의 하루 평균 주행거리로 계산한 날입니다.',
       intervalDistance: (unit: string) => `주행거리 주기 (${unit})`,
       intervalMonths: '기간 주기 (개월)',
       intervalEmptyHint: '비어 있으면 기본값(회색 숫자)을 씁니다.',

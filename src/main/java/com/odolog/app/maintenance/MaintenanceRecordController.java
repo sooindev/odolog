@@ -8,7 +8,6 @@ import com.odolog.app.maintenance.dto.request.MaintenanceRecordRegisterRequest;
 import com.odolog.app.maintenance.dto.request.MaintenanceRecordUpdateRequest;
 import com.odolog.app.maintenance.dto.request.ServiceIntervalRequest;
 import com.odolog.app.maintenance.dto.response.MaintenanceRecordResponse;
-import com.odolog.app.maintenance.dto.response.NextServiceResponse;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -26,7 +25,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/vehicles/{vehicleId}/maintenance-records")
@@ -62,15 +60,8 @@ public class MaintenanceRecordController {
         return ResponseEntity.ok(records);
     }
 
-    /** 전체 종류의 다음 정비 시점. 이력 있는 종류만 */
-    @GetMapping("/next-services")
-    public ResponseEntity<List<NextServiceResponse>> calculateAllNextServices(
-            @PathVariable String vehicleId, @LoginUser Long requesterId) {
-        return ResponseEntity.ok(maintenanceRecordService.calculateAllNextServices(requesterId, vehicleId));
-    }
-
     /**
-     * 차량별 권장 주기 설정. 204 후 화면이 /next-services 재조회
+     * 차량별 권장 주기 설정. 204 후 화면이 /next-services(NextServiceController) 재조회
      * 의미는 전체 교체지만 PATCH 사용. PUT 추가 비용 회피, 두 값을 항상 함께 전송
      */
     @PatchMapping("/intervals/{type}")

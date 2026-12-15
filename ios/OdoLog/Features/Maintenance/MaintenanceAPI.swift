@@ -108,6 +108,8 @@ nonisolated struct NextServiceResponse: Decodable, Identifiable, Hashable {
     let customIntervalMonths: Int?
     let defaultIntervalKm: Int?
     let defaultIntervalMonths: Int?
+    /// 주행거리 기준에 닿을 예상 날. 하루 평균으로 서버가 계산, 날짜 기준보다 이를 때만
+    let estimatedServiceDate: String?
 
     var id: String { type }
 }

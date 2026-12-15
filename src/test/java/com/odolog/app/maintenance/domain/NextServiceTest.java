@@ -1,5 +1,7 @@
 package com.odolog.app.maintenance.domain;
 
+import com.odolog.app.vehicle.domain.DrivingPace;
+
 import com.odolog.app.maintenance.dto.response.NextServiceResponse;
 import com.odolog.app.vehicle.domain.Vehicle;
 import org.junit.jupiter.api.DisplayName;
@@ -364,5 +366,55 @@ class NextServiceTest {
 
         assertThat(compute(records, 48500).get(0).dueSoon()).isFalse();
         assertThat(compute(records, 49000).get(0).dueSoon()).isTrue();
+    }
+
+    @Test
+    @DisplayName("하루 평균이 있으면 주행거리 기준에 닿을 날을 예상한다")
+    void estimatesDateFromPace() {
+        // 하루 50km. 타이밍 벨트 100,000km 주기, 남은 5,000km → 100일 뒤
+        DrivingPace pace = new DrivingPace(3000, 60);
+        NextService next = NextService.of(List.of(record(ServiceType.TIMING_BELT, 20000, TODAY.minusYears(1), 1L)),
+                List.of(), 115000, TODAY, pace).get(0);
+
+        assertThat(next.estimatedDate()).isEqualTo(TODAY.plusDays(100));
+        // 판정은 그대로. 예상 날이 가까워도 곧이 되지 않음
+        assertThat(next.dueSoon()).isFalse();
+    }
+
+    @Test
+    @DisplayName("날짜 기준이 예상보다 먼저 오면 예상을 말하지 않는다")
+    void noEstimateAfterNextDate() {
+        // 엔진오일 6개월 뒤가 먼저. 하루 10km 로 남은 4,000km 는 400일
+        DrivingPace pace = new DrivingPace(600, 60);
+        NextService next = NextService.of(List.of(oil(20000, TODAY.minusMonths(1))),
+                List.of(), 21000, TODAY, pace).get(0);
+
+        assertThat(next.estimatedDate()).isNull();
+    }
+
+    @Test
+    @DisplayName("예상이 날짜 기준보다 이르면 말한다")
+    void estimateBeforeNextDate() {
+        // 하루 100km 로 남은 4,000km 는 40일. 날짜 기준은 5개월 뒤
+        DrivingPace pace = new DrivingPace(6000, 60);
+        NextService next = NextService.of(List.of(oil(20000, TODAY.minusMonths(1))),
+                List.of(), 21000, TODAY, pace).get(0);
+
+        assertThat(next.estimatedDate()).isEqualTo(TODAY.plusDays(40));
+    }
+
+    @Test
+    @DisplayName("지났거나 주행거리를 모르거나 하루 평균이 없으면 예상하지 않는다")
+    void noEstimateWhenNotApplicable() {
+        DrivingPace pace = new DrivingPace(6000, 60);
+
+        assertThat(NextService.of(List.of(oil(20000, TODAY.minusMonths(1))), List.of(), 25000, TODAY, pace)
+                .get(0).estimatedDate()).isNull();
+        assertThat(NextService.of(List.of(oil(20000, TODAY.minusMonths(1))), List.of(), 21000, TODAY, null)
+                .get(0).estimatedDate()).isNull();
+        MaintenanceRecord unknownOdometer = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, null, null, "KRW",
+                null, TODAY.minusMonths(1));
+        assertThat(NextService.of(List.of(unknownOdometer), List.of(), 21000, TODAY, pace)
+                .get(0).estimatedDate()).isNull();
     }
 }

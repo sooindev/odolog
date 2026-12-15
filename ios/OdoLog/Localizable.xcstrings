@@ -6164,6 +6164,34 @@
         }
       }
     },
+    "예상 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Est. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予測 %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计 %@"
+          }
+        }
+      }
+    },
     "오늘 이후 날짜는 입력할 수 없습니다." : {
       "localizations" : {
         "en" : {
@@ -6244,6 +6272,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天保养到期。\n完成后请记录下来。"
+          }
+        }
+      }
+    },
+    "오늘쯤 정비 주행거리에 닿을 것으로 예상됩니다.\n마쳤다면 기록을 남겨 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You'll likely reach the service distance today.\nOnce it's done, add a record."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日ごろ整備の走行距離に達する見込みです。\n済んだら記録を残してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘쯤 정비 주행거리에 닿을 것으로 예상됩니다.\n마쳤다면 기록을 남겨 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计今天前后达到保养里程。\n完成后请记录下来。"
           }
         }
       }
@@ -6944,6 +7000,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "距离保养到期还有一周。"
+          }
+        }
+      }
+    },
+    "일주일쯤 뒤 정비 주행거리에 닿을 것으로 예상됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You'll likely reach the service distance in about a week."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約1週間後に整備の走行距離に達する見込みです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일주일쯤 뒤 정비 주행거리에 닿을 것으로 예상됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计大约一周后达到保养里程。"
           }
         }
       }

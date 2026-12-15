@@ -17,6 +17,8 @@ function item(overrides: Partial<UpcomingService>): UpcomingService {
     remainingDays: 95,
     nextOdometer: 50000,
     nextDate: '2027-03-20',
+    estimatedDate: null,
+    estimatedDays: null,
     ...overrides,
   }
 }
@@ -53,6 +55,17 @@ describe('UpcomingServices', () => {
     expect(screen.getByText('7개월 남음')).toBeTruthy()
     // 행을 누르면 그 차량으로
     expect(screen.getAllByRole('link')[0].getAttribute('href')).toBe('/vehicles/V1')
+  })
+
+  it('주행거리 기준의 예상 날을 다음 시점 옆에 붙인다', () => {
+    render(home([
+      item({ type: 'TIMING_BELT', remainingKm: 2000, remainingDays: null, nextOdometer: 49700, nextDate: null,
+        estimatedDate: '2026-11-10', estimatedDays: 40 }),
+    ]))
+
+    expect(screen.getByText(/다음 49,700km · 예상 2026\. 11\. 10\./)).toBeTruthy()
+    // 오른쪽 남은 양은 판정 기준(거리)만
+    expect(screen.getByText('2,000km 남음')).toBeTruthy()
   })
 
   it('다섯 건 밖의 수를 밝히고, 비었으면 정비를 적으러 가는 길을 준다', () => {

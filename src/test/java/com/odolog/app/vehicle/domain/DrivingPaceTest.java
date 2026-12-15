@@ -1,0 +1,85 @@
+package com.odolog.app.vehicle.domain;
+
+import com.odolog.app.vehicle.domain.DrivingPace.Reading;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class DrivingPaceTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 1);
+
+    @Test
+    @DisplayName("가장 이른 점과 가장 늦은 점으로 하루 평균을 낸다")
+    void fromFirstAndLast() {
+        DrivingPace pace = DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(30), 11000),
+                new Reading(TODAY.minusDays(100), 10000),
+                new Reading(TODAY, 13000)), TODAY).orElseThrow();
+
+        // 3,000km ÷ 100일 = 하루 30km
+        assertThat(pace.dateAfter(300, TODAY)).isEqualTo(TODAY.plusDays(10));
+    }
+
+    @Test
+    @DisplayName("딱 나누어떨어지는 거리는 그날, 남으면 다음 날로 올린다")
+    void roundsUp() {
+        DrivingPace pace = new DrivingPace(3000, 100);
+
+        assertThat(pace.dateAfter(30, TODAY)).isEqualTo(TODAY.plusDays(1));
+        assertThat(pace.dateAfter(31, TODAY)).isEqualTo(TODAY.plusDays(2));
+    }
+
+    @Test
+    @DisplayName("두 점이 30일보다 가까우면 말하지 않는다")
+    void needsThirtyDays() {
+        assertThat(DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(29), 10000),
+                new Reading(TODAY, 11000)), TODAY)).isEmpty();
+        assertThat(DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(30), 10000),
+                new Reading(TODAY, 11000)), TODAY)).isPresent();
+    }
+
+    @Test
+    @DisplayName("한 점뿐이거나 기록이 없으면 말하지 않는다")
+    void needsTwoReadings() {
+        assertThat(DrivingPace.of(List.of(), TODAY)).isEmpty();
+        assertThat(DrivingPace.of(List.of(new Reading(TODAY.minusDays(60), 10000)), TODAY)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("1년보다 오래된 기록은 쓰지 않는다")
+    void ignoresOldReadings() {
+        // 오래전 점까지 쓰면 2년 동안 2,000km 라 하루 3km 남짓
+        assertThat(DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(700), 10000),
+                new Reading(TODAY.minusDays(10), 12000)), TODAY)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("주행거리가 줄었거나 그대로면 말하지 않는다")
+    void needsDistance() {
+        assertThat(DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(60), 12000),
+                new Reading(TODAY, 12000)), TODAY)).isEmpty();
+        assertThat(DrivingPace.of(List.of(
+                new Reading(TODAY.minusDays(60), 12000),
+                new Reading(TODAY, 11000)), TODAY)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("10년보다 먼 예상과 이미 닿은 거리는 말하지 않는다")
+    void boundsOfEstimate() {
+        // 하루 1km
+        DrivingPace slow = new DrivingPace(100, 100);
+
+        assertThat(slow.dateAfter(3650, TODAY)).isEqualTo(TODAY.plusDays(3650));
+        assertThat(slow.dateAfter(3651, TODAY)).isNull();
+        assertThat(slow.dateAfter(0, TODAY)).isNull();
+    }
+}

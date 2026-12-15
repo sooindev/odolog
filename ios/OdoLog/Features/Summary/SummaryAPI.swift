@@ -88,6 +88,9 @@ nonisolated struct HomeSummary: Decodable {
         let remainingDays: Int?
         let nextOdometer: Int?
         let nextDate: String?
+        /// 주행거리 기준에 닿을 예상 날. 날짜 기준보다 이를 때만
+        let estimatedDate: String?
+        let estimatedDays: Int?
         var id: String { vehicleId + type }
     }
 }

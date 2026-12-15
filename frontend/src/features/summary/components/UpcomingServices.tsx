@@ -106,7 +106,9 @@ function describeNext(item: UpcomingService, { t, f }: I18nValue) {
   const parts: string[] = []
   if (item.nextOdometer !== null) parts.push(f.distance(item.nextOdometer))
   if (item.nextDate !== null) parts.push(f.date(item.nextDate))
-  return t.home.upcoming.next(parts.map((part) => part.replaceAll(' ', '\u00a0')).join(t.maintenance.next.or))
+  const next = t.home.upcoming.next(parts.map((part) => part.replaceAll(' ', '\u00a0')).join(t.maintenance.next.or))
+  if (item.estimatedDate === null) return next
+  return `${next} · ${t.maintenance.next.estimated(f.date(item.estimatedDate)).replaceAll(' ', '\u00a0')}`
 }
 
 /** 남은(지난) 양. 지났으면 지난 기준만, 아니면 둘 다 "또는" 으로 */
@@ -122,6 +124,7 @@ function describeRemaining(item: UpcomingService, { t, f }: I18nValue) {
     return parts.length === 0 ? t.home.upcoming.dueToday : t.home.upcoming.over(parts.join(' · '))
   }
 
+  // 예상 날은 거리 대신이 아니라 거리 옆의 보조. 오른쪽 "남음" 은 판정 기준만
   const parts: string[] = []
   if (km !== null) parts.push(f.distance(km))
   if (days !== null) parts.push(duration(days, t, f))

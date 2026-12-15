@@ -499,7 +499,7 @@ export const en: Messages = {
     },
     next: {
       title: 'Next service',
-      description: 'Based on each type’s recommended interval and your last service. Overdue and due-soon items come first.',
+      description: 'Based on each type’s recommended interval and your last service. Overdue and due-soon items come first. Distance-based items also get an estimated date from your recent daily average.',
       loadFailed: 'Couldn’t load upcoming services.',
       empty: 'Nothing to calculate yet. Add a service record and we’ll show when that type is due next.',
       overdue: 'Overdue',
@@ -509,6 +509,8 @@ export const en: Messages = {
       last: (parts: string) => `Last ${parts}`,
       or: ' or ',
       noInterval: 'No recommended interval',
+      estimated: (date: string) => `Est. ${date}`,
+      estimatedHint: 'Estimated from your average daily distance over the past year of records.',
       intervalDistance: (unit: string) => `Distance interval (${unit})`,
       intervalMonths: 'Time interval (months)',
       intervalEmptyHint: 'Leave blank to use the default (grey number).',
