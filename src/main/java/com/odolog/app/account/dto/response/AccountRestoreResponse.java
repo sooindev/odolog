@@ -17,6 +17,7 @@ public record AccountRestoreResponse(
          * 이미 설정된 종류는 유지
          */
         int addedServiceIntervals,
-        int addedExpenses
+        int addedExpenses,
+        int addedRenewals
 ) {
 }

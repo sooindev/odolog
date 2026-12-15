@@ -4,6 +4,7 @@ import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.vehicle.domain.VehicleColor;
 import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.maintenance.domain.ServiceType;
+import com.odolog.app.renewal.domain.RenewalKind;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Digits;
@@ -59,15 +60,27 @@ public record AccountRestoreRequest(
             @Size(max = 30) List<@NotNull @Valid IntervalData> serviceIntervals,
 
             /** 차체 색. 옛 파일에는 없어 null 허용 */
-            VehicleColor color
+            VehicleColor color,
+
+            /** 날짜로 돌아오는 일. 옛 파일에는 없어 null 허용 */
+            List<@NotNull @Valid RenewalData> renewals
     ) {
+
+        /** 일정 칸이 생기기 전의 생성자 */
+        public VehicleData(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                           Integer odometer, List<MaintenanceData> maintenanceRecords,
+                           List<FuelData> fuelRecords, List<ExpenseData> expenses,
+                           List<IntervalData> serviceIntervals, VehicleColor color) {
+            this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
+                    expenses, serviceIntervals, color, null);
+        }
 
         /** 지출 칸이 생기기 전의 생성자. 옛 테스트·호출 유지 */
         public VehicleData(String plateNumber, String manufacturer, String modelName, Integer modelYear,
                            Integer odometer, List<MaintenanceData> maintenanceRecords,
                            List<FuelData> fuelRecords, List<IntervalData> serviceIntervals) {
             this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    null, serviceIntervals, null);
+                    null, serviceIntervals, null, null);
         }
 
         /** 색 칸이 생기기 전의 생성자 */
@@ -76,7 +89,12 @@ public record AccountRestoreRequest(
                            List<FuelData> fuelRecords, List<ExpenseData> expenses,
                            List<IntervalData> serviceIntervals) {
             this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    expenses, serviceIntervals, null);
+                    expenses, serviceIntervals, null, null);
+        }
+
+        /** 옛 파일 대비 빈 목록 반환 */
+        public List<RenewalData> renewals() {
+            return renewals == null ? List.of() : renewals;
         }
 
         /** 옛 파일 대비 빈 목록 반환 */
@@ -105,6 +123,17 @@ public record AccountRestoreRequest(
             @Size(max = 3) String currency,
             @PositiveOrZero @Max(InputLimits.MAX_ODOMETER) Integer serviceOdometer,
             @NotNull LocalDate serviceDate
+    ) {
+    }
+
+    /** 등록과 같은 검증. 이름 규칙·마감일 범위는 서비스 */
+    public record RenewalData(
+            @NotNull RenewalKind kind,
+            @Size(max = InputLimits.MAX_RENEWAL_NAME)
+            @Pattern(regexp = InputLimits.SINGLE_LINE_TEXT, message = "줄바꿈·제어 문자는 쓸 수 없습니다")
+            String name,
+            @NotNull LocalDate dueDate,
+            @Positive @Max(InputLimits.MAX_INTERVAL_MONTHS) Integer repeatMonths
     ) {
     }
 

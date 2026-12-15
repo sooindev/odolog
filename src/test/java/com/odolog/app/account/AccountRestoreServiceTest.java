@@ -1,6 +1,7 @@
 package com.odolog.app.account;
 
 import com.odolog.app.expense.ExpenseRepository;
+import com.odolog.app.renewal.RenewalRepository;
 import com.odolog.app.account.dto.request.AccountRestoreRequest;
 import com.odolog.app.account.dto.response.AccountRestoreResponse;
 import com.odolog.app.common.exception.ErrorCode;
@@ -68,6 +69,9 @@ class AccountRestoreServiceTest {
 
     @Mock
     private ExpenseRepository expenseRepository;
+
+    @Mock
+    private RenewalRepository renewalRepository;
 
     @InjectMocks
     private AccountRestoreService accountRestoreService;

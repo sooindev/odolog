@@ -12,10 +12,13 @@ import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.NextService;
 import com.odolog.app.maintenance.domain.ServiceInterval;
 import com.odolog.app.maintenance.domain.ServiceType;
+import com.odolog.app.renewal.RenewalRepository;
+import com.odolog.app.renewal.domain.Renewal;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.CategoryCost;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.MonthlyCost;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.RecentActivity;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.TypeCost;
+import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingRenewal;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingService;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.VehicleLine;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse;
@@ -36,7 +39,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 홈 요약. vehicle·maintenance·fuel·expense 를 읽는 조회 전용 조율 층
+ * 홈 요약. vehicle·maintenance·fuel·expense·renewal 을 읽는 조회 전용 조율 층
  * 집계에는 비즈니스 규칙이 필요 없어 리포지토리 주입
  */
 @Service
@@ -52,22 +55,25 @@ public class HomeSummaryService {
     private final ServiceIntervalRepository serviceIntervalRepository;
     private final FuelRecordRepository fuelRecordRepository;
     private final ExpenseRepository expenseRepository;
+    private final RenewalRepository renewalRepository;
 
     public HomeSummaryService(VehicleRepository vehicleRepository,
                               MaintenanceRecordRepository maintenanceRecordRepository,
                               ServiceIntervalRepository serviceIntervalRepository,
                               FuelRecordRepository fuelRecordRepository,
-                              ExpenseRepository expenseRepository) {
+                              ExpenseRepository expenseRepository,
+                              RenewalRepository renewalRepository) {
         this.vehicleRepository = vehicleRepository;
         this.maintenanceRecordRepository = maintenanceRecordRepository;
         this.serviceIntervalRepository = serviceIntervalRepository;
         this.fuelRecordRepository = fuelRecordRepository;
         this.expenseRepository = expenseRepository;
+        this.renewalRepository = renewalRepository;
     }
 
     /** currency: 합계에 넣을 통화(사용자 설정). 다른 통화 기록은 금액 합계에서만 제외 */
     public HomeSummaryResponse summarize(Long ownerId, LocalDate today, String currency) {
-        // 쿼리 5번(차량·정비·주유·지출·주기)
+        // 쿼리 6번(차량·정비·주유·지출·주기·일정)
         List<Vehicle> vehicles = vehicleRepository.findAllByOwnerId(ownerId);
         List<MaintenanceRecord> records =
                 maintenanceRecordRepository.findByVehicle_Owner_IdOrderByServiceDateDescIdDesc(ownerId);
@@ -108,6 +114,8 @@ public class HomeSummaryService {
                     intervalsOf(overrides, vehicle.getId()), vehicle.getOdometer(), today, pace));
         }
         List<UpcomingService> upcoming = upcoming(vehicles, nextByVehicle, today);
+        // 마감 이른 순으로 읽음. 지난 것이 자연히 먼저
+        List<Renewal> renewals = renewalRepository.findByVehicle_Owner_IdOrderByDueDateAscIdAsc(ownerId);
 
         return new HomeSummaryResponse(
                 vehicles.size(),
@@ -125,7 +133,9 @@ public class HomeSummaryService {
                 vehicleLines(vehicles, records, fuels, nextByVehicle),
                 recent(records, fuels, expenses, vehicles),
                 upcoming.stream().limit(UPCOMING_LIMIT).toList(),
-                upcoming.size());
+                upcoming.size(),
+                renewalLines(renewals, vehicles, today),
+                renewals.size());
     }
 
     /** 빈 달도 0 으로 채움. 가로축 등간격 유지 */
@@ -212,6 +222,25 @@ public class HomeSummaryService {
     private List<MaintenanceRecord> recordsOf(List<MaintenanceRecord> records, Long vehicleId) {
         return records.stream()
                 .filter(record -> record.getVehicle().getId().equals(vehicleId))
+                .toList();
+    }
+
+    /** 일정 앞 5건. 차량 이름은 이미 읽은 목록에서(LAZY 프록시 초기화 회피) */
+    private List<UpcomingRenewal> renewalLines(List<Renewal> renewals, List<Vehicle> vehicles, LocalDate today) {
+        Map<Long, Vehicle> byId = new LinkedHashMap<>();
+        for (Vehicle vehicle : vehicles) {
+            byId.put(vehicle.getId(), vehicle);
+        }
+        return renewals.stream()
+                .limit(UPCOMING_LIMIT)
+                .map(renewal -> {
+                    Vehicle vehicle = byId.get(renewal.getVehicle().getId());
+                    return new UpcomingRenewal(vehicle.getPublicId(),
+                            vehicle.getManufacturer() + " " + vehicle.getModelName(),
+                            renewal.getPublicId(), renewal.getKind(), renewal.getName(), renewal.getDueDate(),
+                            renewal.getRepeatMonths(), renewal.isOverdue(today), renewal.isDueSoon(today),
+                            renewal.remainingDays(today));
+                })
                 .toList();
     }
 

@@ -1,6 +1,7 @@
 package com.odolog.app.garage;
 
 import com.odolog.app.expense.ExpenseService;
+import com.odolog.app.renewal.RenewalService;
 import com.odolog.app.fuel.FuelRecordService;
 import com.odolog.app.maintenance.MaintenanceRecordService;
 import com.odolog.app.user.domain.User;
@@ -35,6 +36,9 @@ class VehicleRemovalServiceTest {
     @Mock
     private ExpenseService expenseService;
 
+    @Mock
+    private RenewalService renewalService;
+
     @InjectMocks
     private VehicleRemovalService vehicleRemovalService;
 
@@ -54,9 +58,10 @@ class VehicleRemovalServiceTest {
         vehicleRemovalService.delete(1L, "V10");
 
         // 자식(정비·주유) 먼저, 차량 마지막
-        InOrder order = inOrder(maintenanceRecordService, fuelRecordService, vehicleService);
+        InOrder order = inOrder(maintenanceRecordService, fuelRecordService, renewalService, vehicleService);
         order.verify(maintenanceRecordService).deleteAllOf(10L);
         order.verify(fuelRecordService).deleteAllOf(10L);
+        order.verify(renewalService).deleteAllOf(10L);
         order.verify(vehicleService).remove(List.of(vehicle));
     }
 

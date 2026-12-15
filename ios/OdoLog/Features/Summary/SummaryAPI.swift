@@ -18,6 +18,24 @@ nonisolated struct HomeSummary: Decodable {
     let recent: [RecentActivity]
     let upcoming: [UpcomingService]
     let upcomingTotal: Int
+    /// 모든 차량의 날짜로 돌아오는 일, 마감 이른 순 5건
+    let renewals: [UpcomingRenewal]
+    let renewalTotal: Int
+
+    nonisolated struct UpcomingRenewal: Decodable, Identifiable {
+        let vehicleId: String
+        let vehicleName: String
+        let renewalId: String
+        let kind: String
+        let name: String?
+        let dueDate: String
+        let repeatMonths: Int?
+        let overdue: Bool
+        let dueSoon: Bool
+        /// 지났으면 음수
+        let remainingDays: Int
+        var id: String { renewalId }
+    }
 
     nonisolated struct MonthlyCost: Decodable, Identifiable {
         /// YYYY-MM

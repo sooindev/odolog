@@ -47,4 +47,5 @@ export interface AccountRestoreResult {
   /** 되살린 차량별 주기 수 */
   addedServiceIntervals: number
   addedExpenses: number
+  addedRenewals: number
 }

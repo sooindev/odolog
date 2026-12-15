@@ -4,6 +4,7 @@ import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceInterval;
+import com.odolog.app.renewal.domain.Renewal;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.domain.Vehicle;
 
@@ -51,8 +52,22 @@ public record AccountExportResponse(
             List<FuelData> fuelRecords,
             List<ExpenseData> expenses,
             /** 차량별 권장 주기. 빠지면 복원한 차가 기본값으로 돌아감 */
-            List<IntervalData> serviceIntervals
+            List<IntervalData> serviceIntervals,
+            /** 날짜로 돌아오는 일. 지금 마감일 그대로(지남·곧은 계산값이라 뺌) */
+            List<RenewalData> renewals
     ) {
+    }
+
+    public record RenewalData(
+            String kind,
+            String name,
+            LocalDate dueDate,
+            Integer repeatMonths
+    ) {
+        static RenewalData from(Renewal renewal) {
+            return new RenewalData(renewal.getKind().name(), renewal.getName(),
+                    renewal.getDueDate(), renewal.getRepeatMonths());
+        }
     }
 
     public record IntervalData(
@@ -147,7 +162,8 @@ public record AccountExportResponse(
             Map<Long, List<MaintenanceRecord>> maintenanceByVehicle,
             Map<Long, List<FuelRecord>> fuelByVehicle,
             Map<Long, List<Expense>> expensesByVehicle,
-            Map<Long, List<ServiceInterval>> intervalsByVehicle) {
+            Map<Long, List<ServiceInterval>> intervalsByVehicle,
+            Map<Long, List<Renewal>> renewalsByVehicle) {
 
         ZoneId zone = ZoneId.of(user.getTimeZone());
         List<VehicleData> vehicleData = vehicles.stream()
@@ -170,6 +186,9 @@ public record AccountExportResponse(
                                 .toList(),
                         intervalsByVehicle.getOrDefault(vehicle.getId(), List.of()).stream()
                                 .map(IntervalData::from)
+                                .toList(),
+                        renewalsByVehicle.getOrDefault(vehicle.getId(), List.of()).stream()
+                                .map(RenewalData::from)
                                 .toList()))
                 .toList();
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Fuel, Plus, Receipt, Sparkles, Wrench } from 'lucide-react'
+import { CalendarClock, Fuel, Plus, Receipt, Sparkles, Wrench } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -15,6 +15,7 @@ import { OdometerForm } from '@/features/vehicles/components/OdometerForm'
 import type { OdometerConflict } from '@/features/vehicles/components/OdometerForm'
 import { FuelSection } from '@/features/fuel/components/FuelSection'
 import { ExpenseSection } from '@/features/expenses/components/ExpenseSection'
+import { RenewalCard } from '@/features/renewals/components/RenewalCard'
 import { FuelSummaryCard } from '@/features/fuel/components/FuelSummaryCard'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
@@ -254,6 +255,16 @@ export function VehicleDetailPage() {
           >
             <NextServiceCard vehicleId={vehicle.id} />
             <FuelSummaryCard vehicleId={vehicle.id} />
+          </Group>
+
+          {/* 직접 적는 앞날. 계산도 이력도 아니라 따로 묶음 */}
+          <Group
+            id="schedule-group"
+            icon={<CalendarClock aria-hidden="true" />}
+            title={t.vehicles.detail.scheduleGroup}
+            hint={t.vehicles.detail.scheduleGroupHint}
+          >
+            <RenewalCard vehicleId={vehicle.id} />
           </Group>
 
           <Group

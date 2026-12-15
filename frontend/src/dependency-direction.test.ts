@@ -8,13 +8,14 @@ const FEATURE_DEPENDENCIES: Record<string, string[]> = {
   // 백엔드 account → user 와 같은 방향. 프로필 화면이 계정 구역을 얹음
   account: ['auth'],
   auth: [],
-  // 차량 상세가 정비·주유·지출을 얹음
-  vehicles: ['maintenance', 'fuel', 'expenses'],
+  // 차량 상세가 정비·주유·지출·일정을 얹음
+  vehicles: ['maintenance', 'fuel', 'expenses', 'renewals'],
   maintenance: [],
   fuel: [],
   expenses: [],
-  // 홈 요약. 정비 종류(ServiceType)·지출 종류(ExpenseCategory) 타입만
-  summary: ['maintenance', 'expenses'],
+  renewals: [],
+  // 홈 요약. 정비 종류(ServiceType)·지출 종류(ExpenseCategory) 타입, 일정의 이름·남은 날 문구
+  summary: ['maintenance', 'expenses', 'renewals'],
 }
 
 // ?raw 로 소스 읽기. node:fs 는 tsconfig 변경 필요

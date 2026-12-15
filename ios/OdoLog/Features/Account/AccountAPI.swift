@@ -28,6 +28,8 @@ nonisolated struct AccountRestoreResult: Decodable {
     let skippedRecords: Int
     let addedServiceIntervals: Int
     let addedExpenses: Int
+    /// 옛 서버에는 없음
+    let addedRenewals: Int?
 }
 
 enum AccountAPI {

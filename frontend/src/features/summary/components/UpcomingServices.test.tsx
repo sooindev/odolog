@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { UpcomingServices } from '@/features/summary/components/UpcomingServices'
+import { UpcomingRenewals } from '@/features/summary/components/UpcomingRenewals'
 import type { HomeData, UpcomingService } from '@/features/summary/api/types'
 import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 
@@ -33,6 +34,8 @@ function home(upcoming: UpcomingService[], upcomingTotal = upcoming.length): Hom
     }],
     upcoming,
     upcomingTotal,
+    renewals: [],
+    renewalTotal: 0,
   }
 }
 
@@ -75,5 +78,27 @@ describe('UpcomingServices', () => {
 
     render(home([]))
     expect(screen.getByText('정비 적으러 가기')).toBeTruthy()
+  })
+
+  it('일정은 남은 날과 지남을 말하고, 없으면 카드를 그리지 않는다', () => {
+    const data = home([])
+    data.renewals = [
+      { vehicleId: 'V1', vehicleName: '기아 카니발', renewalId: 'N1', kind: 'INSPECTION', name: null,
+        dueDate: '2026-09-30', repeatMonths: 24, overdue: true, dueSoon: false, remainingDays: -2 },
+      { vehicleId: 'V1', vehicleName: '기아 카니발', renewalId: 'N2', kind: 'OTHER', name: '리스 만기',
+        dueDate: '2026-10-02', repeatMonths: null, overdue: false, dueSoon: true, remainingDays: 0 },
+    ]
+    data.renewalTotal = 3
+    renderWithProviders(<MemoryRouter><UpcomingRenewals data={data} /></MemoryRouter>)
+
+    expect(screen.getByText('정기검사')).toBeTruthy()
+    expect(screen.getByText('2일 지남')).toBeTruthy()
+    expect(screen.getByText('리스 만기')).toBeTruthy()
+    expect(screen.getByText('오늘 마감')).toBeTruthy()
+    expect(screen.getByText('그 밖의 1건은 각 차량 화면에 있습니다.')).toBeTruthy()
+    cleanup()
+
+    renderWithProviders(<MemoryRouter><UpcomingRenewals data={home([])} /></MemoryRouter>)
+    expect(screen.queryByText('다가오는 일정')).toBeNull()
   })
 })

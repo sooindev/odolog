@@ -1,5 +1,6 @@
 import type { ExpenseCategory } from '@/features/expenses/api/types'
 import type { ServiceType } from '@/features/maintenance/api/types'
+import type { RenewalKind } from '@/features/renewals/api/types'
 
 // 홈 요약. 백엔드 summary DTO 대응, 계산은 서버
 
@@ -93,6 +94,22 @@ export interface UpcomingService {
   estimatedDays: number | null
 }
 
+export interface UpcomingRenewal {
+  vehicleId: string
+  vehicleName: string
+  /** 일정의 공개 id */
+  renewalId: string
+  kind: RenewalKind
+  name: string | null
+  /** 'YYYY-MM-DD' */
+  dueDate: string
+  repeatMonths: number | null
+  overdue: boolean
+  dueSoon: boolean
+  /** 지났으면 음수 */
+  remainingDays: number
+}
+
 export interface HomeData {
   vehicleCount: number
   totalOdometer: number
@@ -116,4 +133,7 @@ export interface HomeData {
   upcoming: UpcomingService[]
   /** 다음 시점이 있는 정비 전체 수 */
   upcomingTotal: number
+  /** 모든 차량의 일정, 마감 이른 순 5건 */
+  renewals: UpcomingRenewal[]
+  renewalTotal: number
 }

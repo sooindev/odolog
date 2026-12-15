@@ -29,6 +29,8 @@ struct RecordDateField: View {
     let title: LocalizedStringKey
     @Binding var date: Date
     let initial: Date?
+    /// 앞날을 받는 칸(마감일). 없으면 오늘까지
+    var yearsAhead: Int? = nil
 
     @Environment(\.formatter) private var f
 
@@ -41,7 +43,11 @@ struct RecordDateField: View {
     private var range: ClosedRange<Date> {
         let lower = DateOnly.date(from: Limits.minRecordDate, timeZone: f.timeZone) ?? .distantPast
         let today = DateOnly.date(from: f.todayString, timeZone: f.timeZone) ?? Date()
-        let upper = max(today, initial ?? today)
+        var upper = max(today, initial ?? today)
+        if let yearsAhead, let year = Int(f.todayString.prefix(4)),
+           let last = DateOnly.date(from: "\(year + yearsAhead - 1)-12-31", timeZone: f.timeZone) {
+            upper = last
+        }
         // 그날 끝까지 고를 수 있게
         return lower...upper.addingTimeInterval(86_399)
     }

@@ -102,6 +102,7 @@ export const ko = {
       MAINTENANCE_RECORD_NOT_FOUND: '존재하지 않는 정비 이력입니다.',
       FUEL_RECORD_NOT_FOUND: '존재하지 않는 주유 기록입니다.',
       EXPENSE_NOT_FOUND: '존재하지 않는 지출 기록입니다.',
+      RENEWAL_NOT_FOUND: '존재하지 않는 일정입니다.',
       NOT_FOUND: '요청한 주소를 찾을 수 없습니다.',
       METHOD_NOT_ALLOWED: '허용되지 않는 요청 방식입니다.',
       UNSUPPORTED_MEDIA_TYPE: '지원하지 않는 요청 형식입니다.',
@@ -406,6 +407,8 @@ export const ko = {
       autoGroupHint: '아래에 적은 정비·주유 기록으로 계산합니다. 적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수 있습니다.',
       recordGroup: '내 기록',
       recordGroupHint: '정비 이력과 주유·지출 기록은 직접 적습니다. 적을수록 위의 계산이 정확해집니다.',
+      scheduleGroup: '일정',
+      scheduleGroupHint: '마감이 돌아오는 일입니다. 마감 한 달 전부터 곧, 지나면 지남이 붙습니다.',
     },
     odometer: {
       title: '주행거리 갱신',
@@ -515,6 +518,44 @@ export const ko = {
       intervalEmptyHint: '비어 있으면 기본값(회색 숫자)을 씁니다.',
       intervalNote: '이 차량에만 적용됩니다. 둘 다 비우면 기본 권장 주기로 돌아갑니다.',
       intervalFailed: '주기를 저장하지 못했습니다.',
+    },
+  },
+
+  /** 날짜로 돌아오는 일의 종류. 키는 백엔드 RenewalKind */
+  renewalKinds: {
+    INSPECTION: '정기검사',
+    INSURANCE: '보험 만기',
+    TAX: '자동차세',
+    OTHER: '기타',
+  },
+
+  renewals: {
+    title: '날짜로 돌아오는 일',
+    description: '정기검사·보험 만기·자동차세처럼 마감이 있는 일입니다. 마치고 했음을 누르면 다음 마감으로 넘어갑니다.',
+    add: '일정 추가',
+    loadFailed: '일정을 불러오지 못했습니다.',
+    empty: '아직 적은 일정이 없습니다. 보험 만기일을 적어 두면 한 달 전부터 곧으로 알려 드립니다.',
+    due: (date: string) => `마감 ${date}`,
+    every: (c: Count) => `${c.text}개월마다`,
+    once: '한 번',
+    daysLeft: (c: Count) => `${c.text}일 남음`,
+    dueToday: '오늘 마감',
+    daysOver: (c: Count) => `${c.text}일 지남`,
+    complete: '했음',
+    completeOf: (name: string) => `${name} 했음`,
+    completing: '넘기는 중…',
+    completeFailed: '다음 마감으로 넘기지 못했습니다.',
+    completeOnceConfirm: '한 번뿐인 일이라 했음을 누르면 목록에서 사라집니다.',
+    deleteConfirm: '이 일정을 지울까요?',
+    deleteFailed: '일정을 지우지 못했습니다.',
+    form: {
+      kind: '종류',
+      name: '이름',
+      namePlaceholder: '예: 리스 만기',
+      dueDate: '마감일',
+      repeat: '반복 (개월)',
+      repeatHint: '비우면 한 번뿐입니다. 했음을 누르면 이만큼 넘어갑니다.',
+      failed: '일정을 저장하지 못했습니다.',
     },
   },
 
@@ -664,6 +705,11 @@ export const ko = {
       maintenanceCount: (c: Count) => `정비 ${c.text}건`,
       noService: '정비 이력 없음',
       lastService: (date: string) => `마지막 정비 ${date}`,
+    },
+    renewals: {
+      title: '다가오는 일정',
+      description: '모든 차량의 마감을 이른 순으로 보여 줍니다. 했음은 차량 화면에서 누릅니다.',
+      more: (c: Count) => `그 밖의 ${c.text}건은 각 차량 화면에 있습니다.`,
     },
     upcoming: {
       title: '다가오는 정비',

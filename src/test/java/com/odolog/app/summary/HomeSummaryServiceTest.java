@@ -1,6 +1,9 @@
 package com.odolog.app.summary;
 
 import com.odolog.app.expense.ExpenseRepository;
+import com.odolog.app.renewal.RenewalRepository;
+import com.odolog.app.renewal.domain.Renewal;
+import com.odolog.app.renewal.domain.RenewalKind;
 import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.fuel.FuelRecordRepository;
@@ -48,6 +51,9 @@ class HomeSummaryServiceTest {
 
     @Mock
     private ExpenseRepository expenseRepository;
+
+    @Mock
+    private RenewalRepository renewalRepository;
 
     @InjectMocks
     private HomeSummaryService homeSummaryService;
@@ -445,6 +451,30 @@ class HomeSummaryServiceTest {
 
         assertThat(summary.upcoming()).extracting(HomeSummaryResponse.UpcomingService::type)
                 .containsExactly(ServiceType.TIMING_BELT, ServiceType.BATTERY);
+    }
+
+    @Test
+    @DisplayName("날짜로 돌아오는 일은 마감 이른 순 5건과 전체 수를 싣는다")
+    void renewals() {
+        Vehicle car = vehicle(10L, "12가3456", 10000);
+        given(List.of(car), List.of(), List.of());
+        List<Renewal> all = new java.util.ArrayList<>();
+        for (int day = -1; day < 5; day++) {
+            Renewal renewal = new Renewal(car, RenewalKind.TAX, null, TODAY.plusDays(day), 12);
+            ReflectionTestUtils.setField(renewal, "publicId", "N" + (day + 1));
+            all.add(renewal);
+        }
+        when(renewalRepository.findByVehicle_Owner_IdOrderByDueDateAscIdAsc(1L)).thenReturn(all);
+
+        HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
+
+        assertThat(summary.renewalTotal()).isEqualTo(6);
+        assertThat(summary.renewals()).hasSize(5);
+        HomeSummaryResponse.UpcomingRenewal first = summary.renewals().get(0);
+        assertThat(first.overdue()).isTrue();
+        assertThat(first.remainingDays()).isEqualTo(-1);
+        assertThat(first.vehicleName()).isEqualTo("현대 아반떼");
+        assertThat(summary.renewals().get(1).dueSoon()).isTrue();
     }
 
     /** 주행거리를 안 적은 정비. 하루 평균 계산에 안 들어감 */

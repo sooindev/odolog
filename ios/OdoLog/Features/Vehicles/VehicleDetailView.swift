@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 차량 상세. 새 기록 적기 → 자동 계산(다음 정비·연비) → 내 기록 순(웹과 같은 묶음)
+/// 차량 상세. 새 기록 적기 → 자동 계산(다음 정비·연비) → 일정 → 내 기록 순(웹과 같은 묶음)
 struct VehicleDetailView: View {
     let vehicleId: String
 
@@ -19,13 +19,15 @@ struct VehicleDetailView: View {
         var maintenance: Page<MaintenanceRecordResponse>
         var fuelRecords: Page<FuelRecordResponse>
         var expenses: Page<ExpenseResponse>
+        var renewals: [RenewalResponse]
     }
 
     enum Sheet: Identifiable {
-        case odometer, editVehicle, newMaintenance, newFuel, newExpense, quickService
+        case odometer, editVehicle, newMaintenance, newFuel, newExpense, quickService, newRenewal
         case editMaintenance(MaintenanceRecordResponse)
         case editFuel(FuelRecordResponse)
         case editExpense(ExpenseResponse)
+        case editRenewal(RenewalResponse)
         case interval(NextServiceResponse)
 
         var id: String {
@@ -36,6 +38,8 @@ struct VehicleDetailView: View {
             case .newFuel: return "newFuel"
             case .newExpense: return "newExpense"
             case .quickService: return "quickService"
+            case .newRenewal: return "newRenewal"
+            case let .editRenewal(renewal): return "r" + renewal.id
             case let .editMaintenance(record): return "m" + record.id
             case let .editFuel(record): return "f" + record.id
             case let .editExpense(record): return "e" + record.id
@@ -58,17 +62,21 @@ struct VehicleDetailView: View {
         case maintenance(MaintenanceRecordResponse)
         case fuel(FuelRecordResponse)
         case expense(ExpenseResponse)
+        case renewal(RenewalResponse)
 
         var id: String {
             switch self {
             case let .maintenance(record): return "m" + record.id
             case let .fuel(record): return "f" + record.id
             case let .expense(record): return "e" + record.id
+            case let .renewal(renewal): return "r" + renewal.id
             }
         }
     }
 
     @State private var pendingDelete: PendingDelete?
+    /// 했음을 누르면 사라지는 한 번뿐인 일. 먼저 물음
+    @State private var pendingOnce: RenewalResponse?
 
     var body: some View {
         LoadStateView(loader: loader, retry: reload) { detail in
@@ -113,6 +121,10 @@ struct VehicleDetailView: View {
                 Text("지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게\u{00A0}나옵니다.")
             }
         }
+        .confirmationDialog("한 번뿐인 일이라 했음을 누르면 목록에서\u{00A0}사라집니다.", isPresented: .constant(pendingOnce != nil), titleVisibility: .visible, presenting: pendingOnce) { renewal in
+            Button("했음") { completeRenewal(renewal) }
+            Button("취소", role: .cancel) { pendingOnce = nil }
+        }
         .alert("처리하지 못했습니다", isPresented: .constant(actionError != nil)) {
             Button("확인") { actionError = nil }
         } message: {
@@ -123,6 +135,7 @@ struct VehicleDetailView: View {
     private var deleteTitle: String {
         if case .fuel = pendingDelete { return String(localized: "이 주유 기록을\u{00A0}삭제할까요?", bundle: .app) }
         if case .expense = pendingDelete { return String(localized: "이 지출 기록을\u{00A0}삭제할까요?", bundle: .app) }
+        if case .renewal = pendingDelete { return String(localized: "이 일정을\u{00A0}지울까요?", bundle: .app) }
         return String(localized: "이 정비 이력을\u{00A0}삭제할까요?", bundle: .app)
     }
 
@@ -159,6 +172,24 @@ struct VehicleDetailView: View {
                     )
                     NextServiceCard(services: detail.nextServices) { sheet = .interval($0) }
                     FuelSummaryCard(vehicleId: vehicleId, summary: detail.fuel) { Task { await reload() } }
+                }
+
+                // 직접 적는 앞날. 계산도 이력도 아니라 따로 묶음
+                VStack(alignment: .leading, spacing: 20) {
+                    GroupHeading(
+                        symbol: "calendar.badge.clock",
+                        title: "일정",
+                        hint: "마감이 돌아오는 일입니다.\n마감 한 달 전부터 곧, 지나면 지남이\u{00A0}붙습니다."
+                    )
+                    RenewalCard(
+                        renewals: detail.renewals,
+                        add: { sheet = .newRenewal },
+                        edit: { sheet = .editRenewal($0) },
+                        complete: { renewal in
+                            if renewal.repeatMonths == nil { pendingOnce = renewal } else { completeRenewal(renewal) }
+                        },
+                        delete: { pendingDelete = .renewal($0) }
+                    )
                 }
 
                 VStack(alignment: .leading, spacing: 20) {
@@ -324,10 +355,14 @@ struct VehicleDetailView: View {
             QuickServiceView(vehicle: vehicle) { _ = refresh() }
         case let .interval(service):
             IntervalSheet(vehicleId: vehicleId, service: service) { _ = refresh() }
+        case .newRenewal:
+            RenewalFormView(vehicle: vehicle, renewal: nil) { _ = refresh() }
+        case let .editRenewal(renewal):
+            RenewalFormView(vehicle: vehicle, renewal: renewal) { _ = refresh() }
         }
     }
 
-    /// 여섯 조회를 함께. 기록 하나가 주행거리·다음 정비·연비를 같이 바꿈
+    /// 일곱 조회를 함께. 기록 하나가 주행거리·다음 정비·연비를 같이 바꿈
     /// 빠른 동작·링크로 온 새 기록 폼. 다른 폼이 열려 있으면 그 폼을 지키고 열지 않음
     private func openPendingForm() {
         guard let pending = router.pendingForm, pending.vehicleId == vehicleId, loader.value != nil else { return }
@@ -349,13 +384,15 @@ struct VehicleDetailView: View {
             async let maintenance = MaintenanceAPI.list(vehicleId, page: 0, type: nil, size: 5)
             async let fuelRecords = FuelAPI.list(vehicleId, page: 0, size: 5)
             async let expenses = ExpensesAPI.list(vehicleId, page: 0, size: 5)
+            async let renewals = RenewalsAPI.list(vehicleId)
             return try await Detail(
                 vehicle: vehicle,
                 nextServices: next,
                 fuel: fuel,
                 maintenance: maintenance,
                 fuelRecords: fuelRecords,
-                expenses: expenses
+                expenses: expenses,
+                renewals: renewals
             )
         }
     }
@@ -368,8 +405,22 @@ struct VehicleDetailView: View {
                 case let .maintenance(record): try await MaintenanceAPI.delete(vehicleId, record.id)
                 case let .fuel(record): try await FuelAPI.delete(vehicleId, record.id)
                 case let .expense(record): try await ExpensesAPI.delete(vehicleId, record.id)
+                case let .renewal(renewal): try await RenewalsAPI.delete(vehicleId, renewal.id)
                 }
                 // 주행거리·다음 정비·연비가 같이 바뀜
+                await reload()
+            } catch {
+                actionError = error.displayMessage
+            }
+        }
+    }
+
+    /// 했음. 반복이면 다음 마감으로, 한 번뿐이면 사라짐
+    private func completeRenewal(_ renewal: RenewalResponse) {
+        pendingOnce = nil
+        Task {
+            do throws(APIError) {
+                try await RenewalsAPI.complete(vehicleId, renewal.id)
                 await reload()
             } catch {
                 actionError = error.displayMessage

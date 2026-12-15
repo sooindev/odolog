@@ -2,6 +2,7 @@ package com.odolog.app.summary.dto.response;
 
 import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.maintenance.domain.ServiceType;
+import com.odolog.app.renewal.domain.RenewalKind;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -36,8 +37,31 @@ public record HomeSummaryResponse(
         /** 모든 차량의 다음 정비 중 급한 순 5건. 지남 → 곧 → 주기 중 남은 몫이 작은 순 */
         List<UpcomingService> upcoming,
         /** 다음 시점이 있는 정비 전체 수. 5건 밖의 수를 밝히려고 */
-        int upcomingTotal
+        int upcomingTotal,
+        /** 모든 차량의 날짜로 돌아오는 일 중 마감 이른 순 5건(지난 것이 자연히 먼저) */
+        List<UpcomingRenewal> renewals,
+        /** 일정 전체 수 */
+        int renewalTotal
 ) {
+
+    /** 홈의 다가오는 일정 한 줄. 판정·남은 날은 서버의 오늘 기준 */
+    public record UpcomingRenewal(
+            /** 공개 id */
+            String vehicleId,
+            String vehicleName,
+            /** 일정의 공개 id. 했음·수정은 차량 화면에서 */
+            String renewalId,
+            RenewalKind kind,
+            /** 직접 붙인 이름. 없으면 종류 이름으로 */
+            String name,
+            LocalDate dueDate,
+            Integer repeatMonths,
+            boolean overdue,
+            boolean dueSoon,
+            /** 지났으면 음수 */
+            int remainingDays
+    ) {
+    }
 
     /** 홈의 다가오는 정비 한 줄. 남은 양은 서버의 오늘·현재 주행거리 기준 */
     public record UpcomingService(

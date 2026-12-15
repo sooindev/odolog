@@ -94,13 +94,13 @@ export function RestoreForm() {
       {result !== null && (
         <NoticeText
           message={
-            (result.addedVehicles === 0 && result.addedMaintenanceRecords + result.addedFuelRecords + result.addedExpenses === 0
+            (result.addedVehicles === 0 && result.addedMaintenanceRecords + result.addedFuelRecords + result.addedExpenses + result.addedRenewals === 0
               ? result.addedServiceIntervals === 0
                 ? t.profile.data.nothingNew
                 : t.profile.data.onlyIntervals(f.count(result.addedServiceIntervals))
               : t.profile.data.imported(
                   f.count(result.addedVehicles),
-                  f.count(result.addedMaintenanceRecords + result.addedFuelRecords + result.addedExpenses),
+                  f.count(result.addedMaintenanceRecords + result.addedFuelRecords + result.addedExpenses + result.addedRenewals),
                 ) +
                 (result.mergedVehicles > 0 ? t.profile.data.merged(f.count(result.mergedVehicles)) : '') +
                 (result.addedServiceIntervals > 0 ? t.profile.data.intervals(f.count(result.addedServiceIntervals)) : '')) +

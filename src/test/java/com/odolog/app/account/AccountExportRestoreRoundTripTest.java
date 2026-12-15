@@ -4,6 +4,9 @@ import tools.jackson.databind.ObjectMapper;
 import com.odolog.app.account.dto.request.AccountRestoreRequest;
 import com.odolog.app.account.dto.response.AccountRestoreResponse;
 import com.odolog.app.expense.ExpenseRepository;
+import com.odolog.app.renewal.RenewalRepository;
+import com.odolog.app.renewal.domain.Renewal;
+import com.odolog.app.renewal.domain.RenewalKind;
 import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.fuel.FuelRecordRepository;
@@ -64,9 +67,13 @@ class AccountExportRestoreRoundTripTest {
     @Autowired
     private ExpenseRepository expenseRepository;
 
+    @Autowired
+    private RenewalRepository renewalRepository;
+
     @AfterEach
     void tearDown() {
         // 자식 먼저
+        renewalRepository.deleteAll();
         expenseRepository.deleteAll();
         fuelRecordRepository.deleteAll();
         serviceIntervalRepository.deleteAll();
@@ -98,6 +105,7 @@ class AccountExportRestoreRoundTripTest {
         serviceIntervalRepository.save(new ServiceInterval(vehicle, ServiceType.ENGINE_OIL, 10000, 12));
         expenseRepository.save(new Expense(vehicle, ExpenseCategory.INSURANCE, 4567, "USD",
                 LocalDate.of(2026, 3, 1), "연간 보험"));
+        renewalRepository.save(new Renewal(vehicle, RenewalKind.OTHER, "리스 만기", LocalDate.of(2028, 2, 29), null));
 
         // 화면이 하는 그대로: 받은 JSON 문자열을 다시 보냄
         String file = objectMapper.writeValueAsString(accountExportService.export(source.getId(), Instant.now()));
@@ -111,6 +119,7 @@ class AccountExportRestoreRoundTripTest {
         assertThat(result.addedFuelRecords()).isEqualTo(3);
         assertThat(result.addedServiceIntervals()).isEqualTo(1);
         assertThat(result.addedExpenses()).isEqualTo(1);
+        assertThat(result.addedRenewals()).isEqualTo(1);
 
         Vehicle restored = vehicleRepository.findAllByOwnerId(target.getId()).get(0);
         assertThat(restored.getModelYear()).isNull();
@@ -137,11 +146,19 @@ class AccountExportRestoreRoundTripTest {
             assertThat(expense.getMemo()).isEqualTo("연간 보험");
         });
 
+        assertThat(renewalRepository.findByVehicleIdOrderByDueDateAscIdAsc(restored.getId()))
+                .singleElement().satisfies(renewal -> {
+                    assertThat(renewal.getKind()).isEqualTo(RenewalKind.OTHER);
+                    assertThat(renewal.getName()).isEqualTo("리스 만기");
+                    assertThat(renewal.getDueDate()).isEqualTo(LocalDate.of(2028, 2, 29));
+                    assertThat(renewal.getRepeatMonths()).isNull();
+                });
+
         // 같은 파일을 한 번 더: 늘지 않고, 붙인 것이 없으니 "더한 차량" 도 0
         AccountRestoreResponse again = accountRestoreService.restore(target.getId(), request);
         assertThat(again.addedFuelRecords() + again.addedMaintenanceRecords() + again.addedServiceIntervals()
-                + again.addedExpenses()).isZero();
+                + again.addedExpenses() + again.addedRenewals()).isZero();
         assertThat(again.mergedVehicles()).isZero();
-        assertThat(again.skippedRecords()).isEqualTo(5);
+        assertThat(again.skippedRecords()).isEqualTo(6);
     }
 }

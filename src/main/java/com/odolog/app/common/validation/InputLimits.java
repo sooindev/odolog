@@ -34,6 +34,12 @@ public final class InputLimits {
     public static final int MAX_INTERVAL_KM = 500_000;
     public static final int MAX_INTERVAL_MONTHS = 120;
 
+    /** 날짜로 돌아오는 일의 이름 길이. 한 줄 */
+    public static final int MAX_RENEWAL_NAME = 50;
+
+    /** 마감일 상한. 오늘에서 이만큼 뒤까지. 연도 오타(2206)가 목록 끝에 영영 남지 않게 */
+    public static final int MAX_DUE_YEARS_AHEAD = 30;
+
     /** 이메일 길이 상한. 가입·로그인·재설정 공용 */
     public static final int MAX_EMAIL_LENGTH = 100;
 

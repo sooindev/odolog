@@ -76,6 +76,10 @@ struct DashboardView: View {
             .buttonStyle(.glass(.small))
         } content: {
             UpcomingCard(summary: s)
+            // 일정을 적은 적이 없으면 카드째 숨김
+            if !s.renewals.isEmpty {
+                RenewalsCard(summary: s)
+            }
 
             VStack(alignment: .leading, spacing: 10) {
                 StatTiles(summary: s)
@@ -157,6 +161,58 @@ private struct UpcomingCard: View {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - 다가오는 일정
+
+private struct RenewalsCard: View {
+    let summary: HomeSummary
+    @Environment(\.formatter) private var f
+
+    var body: some View {
+        Card(title: "다가오는 일정", description: "모든 차량의 마감을 이른 순으로 보여\u{00A0}줍니다.\n했음은 차량 화면에서\u{00A0}누릅니다.") {
+            VStack(alignment: .leading, spacing: 0) {
+                RowList(data: summary.renewals) { item in
+                    NavigationLink(value: VehicleRoute(id: item.vehicleId)) {
+                        HStack(alignment: .top, spacing: 12) {
+                            SymbolCircle(symbol: RenewalKind(rawValue: item.kind)?.symbol ?? "calendar", size: 32)
+                            VStack(alignment: .leading, spacing: 3) {
+                                HStack(spacing: 8) {
+                                    Text(RenewalKind.title(kind: item.kind, name: item.name))
+                                        .type(.body)
+                                        .fontWeight(.medium)
+                                        .foregroundStyle(Odo.strong)
+                                    StatusBadge(overdue: item.overdue, dueSoon: item.dueSoon)
+                                }
+                                Text(RenewalKind.remaining(item.remainingDays, f))
+                                    .type(.caption)
+                                    .fontWeight(item.overdue ? .medium : .regular)
+                                    .foregroundStyle(item.overdue ? Odo.strong : Odo.foreground)
+                                Text("\(item.vehicleName.unbroken) · \(String(localized: "마감 \(f.date(item.dueDate))", bundle: .app).unbroken)")
+                                    .type(.caption)
+                                    .foregroundStyle(Odo.muted)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .monospacedDigit()
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote)
+                                .foregroundStyle(Odo.faint)
+                                .frame(maxHeight: .infinity)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    .buttonStyle(.row)
+                }
+                if summary.renewalTotal > summary.renewals.count {
+                    Text("그 밖의 \(f.count(summary.renewalTotal - summary.renewals.count))건은 각 차량 화면에\u{00A0}있습니다.")
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                        .padding(.top, 6)
                 }
             }
         }

@@ -49,7 +49,7 @@ class HomeSummaryControllerTest {
         when(homeSummaryService.summarize(eq(1L), eq(LocalDate.of(2026, 9, 29)), eq("KRW"))).thenReturn(
                 new HomeSummaryResponse(2, 90000, 6, "KRW", 0, 178000, 80000, 68000, 30000,
                         List.of(new HomeSummaryResponse.MonthlyCost("2026-09", 178000, 80000, 68000, 30000, 3)),
-                        List.of(), List.of(), List.of(), List.of(), List.of(), 0));
+                        List.of(), List.of(), List.of(), List.of(), List.of(), 0, List.of(), 0));
 
         mockMvc.perform(get("/api/summary").session(session))
                 .andExpect(status().isOk())

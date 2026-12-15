@@ -15,6 +15,8 @@ import com.odolog.app.maintenance.ServiceIntervalRepository;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceInterval;
 import com.odolog.app.maintenance.domain.ServiceType;
+import com.odolog.app.renewal.RenewalRepository;
+import com.odolog.app.renewal.domain.Renewal;
 import com.odolog.app.user.UserService;
 import com.odolog.app.user.UserToday;
 import com.odolog.app.user.domain.User;
@@ -56,6 +58,7 @@ public class AccountRestoreService {
     private final ServiceIntervalRepository serviceIntervalRepository;
     private final FuelRecordRepository fuelRecordRepository;
     private final ExpenseRepository expenseRepository;
+    private final RenewalRepository renewalRepository;
     private final UserToday userToday;
 
     public AccountRestoreService(UserService userService,
@@ -64,6 +67,7 @@ public class AccountRestoreService {
                                  ServiceIntervalRepository serviceIntervalRepository,
                                  FuelRecordRepository fuelRecordRepository,
                                  ExpenseRepository expenseRepository,
+                                 RenewalRepository renewalRepository,
                                  UserToday userToday) {
         this.userService = userService;
         this.vehicleRepository = vehicleRepository;
@@ -71,6 +75,7 @@ public class AccountRestoreService {
         this.serviceIntervalRepository = serviceIntervalRepository;
         this.fuelRecordRepository = fuelRecordRepository;
         this.expenseRepository = expenseRepository;
+        this.renewalRepository = renewalRepository;
         this.userToday = userToday;
     }
 
@@ -89,7 +94,7 @@ public class AccountRestoreService {
         }
 
         return new AccountRestoreResponse(tally.addedVehicles, tally.addedMaintenance, tally.addedFuel,
-                tally.mergedVehicles, tally.skipped, tally.addedIntervals, tally.addedExpenses);
+                tally.mergedVehicles, tally.skipped, tally.addedIntervals, tally.addedExpenses, tally.addedRenewals);
     }
 
     /** 차량 하나. 같은 번호판이면 찾은 차에, 없으면 새로 만들어 기록·주기 추가 */
@@ -109,15 +114,16 @@ public class AccountRestoreService {
         }
 
         // 이번에 실제로 넣은 기록 중 가장 큰 주행거리. 있던 차량은 이것만 따라 올림
-        int addedBefore = tally.addedMaintenance + tally.addedFuel + tally.addedIntervals + tally.addedExpenses;
+        int addedBefore = tally.added();
         int addedHighest = Math.max(
                 restoreMaintenance(vehicle, data.maintenanceRecords(), tally),
                 restoreFuel(vehicle, created, data.fuelRecords(), tally));
         restoreIntervals(vehicle, data.serviceIntervals(), tally);
         restoreExpenses(vehicle, data.expenses(), tally);
+        restoreRenewals(vehicle, data.renewals(), tally);
 
         // 있던 차량은 실제로 무언가 붙였을 때만 셈. 전부 건너뛴 차까지 세면 "기록만 붙였습니다" 가 거짓
-        if (!created && tally.addedMaintenance + tally.addedFuel + tally.addedIntervals + tally.addedExpenses > addedBefore) {
+        if (!created && tally.added() > addedBefore) {
             tally.mergedVehicles++;
         }
 
@@ -214,6 +220,26 @@ public class AccountRestoreService {
         }
     }
 
+    /** 일정 추가. 마감일은 파일 값 그대로(지난 마감도 그대로 지남으로 보임) */
+    private void restoreRenewals(Vehicle vehicle, List<AccountRestoreRequest.RenewalData> renewals, Tally tally) {
+        Map<String, Integer> existing = new HashMap<>();
+        for (Renewal renewal : renewalRepository.findByVehicleIdOrderByDueDateAscIdAsc(vehicle.getId())) {
+            existing.merge(RestoreKeys.of(renewal), 1, Integer::sum);
+        }
+
+        for (AccountRestoreRequest.RenewalData renewal : renewals) {
+            String name = Renewal.cleanName(renewal.kind(), renewal.name());
+            if (consume(existing, RestoreKeys.of(renewal, name))) {
+                tally.skipped++;
+                continue;
+            }
+
+            renewalRepository.save(new Renewal(vehicle, renewal.kind(), name, renewal.dueDate(),
+                    renewal.repeatMonths()));
+            tally.addedRenewals++;
+        }
+    }
+
     /**
      * 이미 있던 같은 기록이 남았으면 하나 써 버리고 true
      * 개수로 셈. 같은 기록 둘 중 하나를 지운 계정에 백업을 넣으면 지운 하나가 돌아오게
@@ -263,10 +289,12 @@ public class AccountRestoreService {
         for (AccountRestoreRequest.VehicleData data : request.vehicles()) {
             if (data.maintenanceRecords().size() > MAX_RECORDS_PER_KIND
                     || data.fuelRecords().size() > MAX_RECORDS_PER_KIND
-                    || data.expenses().size() > MAX_RECORDS_PER_KIND) {
-                throw tooLarge("차량 하나에 정비·주유·지출 각 " + MAX_RECORDS_PER_KIND + "건까지 가져올 수 있습니다");
+                    || data.expenses().size() > MAX_RECORDS_PER_KIND
+                    || data.renewals().size() > MAX_RECORDS_PER_KIND) {
+                throw tooLarge("차량 하나에 정비·주유·지출·일정 각 " + MAX_RECORDS_PER_KIND + "건까지 가져올 수 있습니다");
             }
-            total += data.maintenanceRecords().size() + data.fuelRecords().size() + data.expenses().size();
+            total += data.maintenanceRecords().size() + data.fuelRecords().size() + data.expenses().size()
+                    + data.renewals().size();
         }
         if (total > MAX_TOTAL_RECORDS) {
             throw tooLarge("한 파일에 기록 " + MAX_TOTAL_RECORDS + "건까지 가져올 수 있습니다: " + total);
@@ -288,6 +316,10 @@ public class AccountRestoreService {
             }
             for (AccountRestoreRequest.ExpenseData expense : data.expenses()) {
                 UserToday.rejectOutOfRange(today, expense.expenseDate(), "expenses.expenseDate");
+            }
+            // 일정은 앞날이 정상. 범위만
+            for (AccountRestoreRequest.RenewalData renewal : data.renewals()) {
+                Renewal.rejectOutOfRange(today, renewal.dueDate(), "renewals.dueDate");
             }
         }
     }
@@ -317,7 +349,7 @@ public class AccountRestoreService {
         return ordered;
     }
 
-    /** 결과 집계. 응답의 일곱 수 */
+    /** 결과 집계. 응답의 여덟 수 */
     private static final class Tally {
         private int addedVehicles;
         private int mergedVehicles;
@@ -326,5 +358,11 @@ public class AccountRestoreService {
         private int skipped;
         private int addedIntervals;
         private int addedExpenses;
+        private int addedRenewals;
+
+        /** 차량에 실제로 붙인 것의 합. 병합 차량 판정용 */
+        private int added() {
+            return addedMaintenance + addedFuel + addedIntervals + addedExpenses + addedRenewals;
+        }
     }
 }

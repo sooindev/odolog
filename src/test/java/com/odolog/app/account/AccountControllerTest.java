@@ -143,7 +143,7 @@ class AccountControllerTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(SessionConst.LOGIN_USER_ID, 1L);
         when(accountRestoreService.restore(eq(1L), any()))
-                .thenReturn(new AccountRestoreResponse(1, 2, 3, 0, 4, 1, 5));
+                .thenReturn(new AccountRestoreResponse(1, 2, 3, 0, 4, 1, 5, 2));
 
         mockMvc.perform(post("/api/users/me/restore")
                         .session(session)

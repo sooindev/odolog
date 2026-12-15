@@ -53,8 +53,8 @@ function DateWheel({
   const { year, month, day } = parse(shown, timeZone)
 
   // 칸 목록도 max 까지만
-  // 기본 20년치, 현재 값이 더 오래됐으면 그 해까지 확장
-  const firstYear = Math.min(lastYear - YEARS_BACK, year)
+  // 오늘에서 20년 전부터, 현재 값이 더 오래됐으면 그 해까지 확장. 앞날을 받는 칸도 지난해를 고를 수 있게 오늘 기준
+  const firstYear = Math.min(parse(todayString(timeZone)).year - YEARS_BACK, year)
   const columns: Record<DatePart, { label: string; values: number[]; value: number; pick: (next: number) => string }> = {
     year: {
       label: t.dateWheel.year,
@@ -259,6 +259,7 @@ export function DateInput({
   onChange,
   required,
   ariaLabel,
+  yearsAhead,
 }: {
   id: string
   value: string
@@ -267,6 +268,8 @@ export function DateInput({
   required?: boolean
   /** label 로 이름을 줄 수 없는 자리 전용 */
   ariaLabel?: string
+  /** 앞날을 받는 칸(마감일). 오늘에서 이만큼 뒤 해의 전년 말까지. 서버 상한(오늘 + n년)을 넘지 않게 */
+  yearsAhead?: number
 }) {
   const { timeZone } = useI18n()
   const hintId = useHintId(id)
@@ -276,7 +279,12 @@ export function DateInput({
   // 시간대를 서쪽으로 바꾸면 저장된 오늘이 '내일'이 되어, 날짜를 안 고친 수정까지 막힘
   const [initialValue] = useState(value)
   const today = todayString(timeZone)
-  const max = initialValue > today ? initialValue : today
+  const max =
+    yearsAhead !== undefined
+      ? `${Number(today.slice(0, 4)) + yearsAhead - 1}-12-31`
+      : initialValue > today
+        ? initialValue
+        : today
 
   useEffect(() => {
     // 포인터 종류 변경 추적

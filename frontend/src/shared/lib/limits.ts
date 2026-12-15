@@ -27,6 +27,10 @@ export const MAX_MEMO_LENGTH = 255
 export const MAX_INTERVAL_KM = 500_000
 export const MAX_INTERVAL_MONTHS = 120
 
+/** 날짜로 돌아오는 일. 백엔드 InputLimits.MAX_RENEWAL_NAME·MAX_DUE_YEARS_AHEAD */
+export const MAX_RENEWAL_NAME_LENGTH = 50
+export const MAX_DUE_YEARS_AHEAD = 30
+
 /** 기록 날짜 하한. 백엔드 InputLimits.MIN_RECORD_DATE */
 export const MIN_RECORD_DATE = '1900-01-01'
 

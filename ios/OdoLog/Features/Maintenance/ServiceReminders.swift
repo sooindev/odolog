@@ -3,6 +3,7 @@ import UserNotifications
 
 /// 정비 예정일 로컬 알림. 서버가 준 다음 정비 날짜로 이 기기에 예약
 /// 주행거리 기준은 서버의 예상 날(하루 평균)이 있을 때만, 문구에 예상이라고 밝힘
+/// 날짜로 돌아오는 일(정기검사·보험 만기)의 마감도 같은 때에
 enum ServiceReminders {
     /// 켜고 끄기. 계정이 아니라 이 기기 설정(테마와 같음)
     static let storageKey = "odolog-service-reminders"
@@ -102,6 +103,24 @@ enum ServiceReminders {
                     pending.append((fire, request))
                 }
             }
+            for renewal in try await RenewalsAPI.list(vehicle.id) where !renewal.overdue {
+                guard let due = day(renewal.dueDate, in: calendar) else { continue }
+                for kind in [Kind.weekBefore, .dueDay] {
+                    let date = kind == .weekBefore ? calendar.date(byAdding: .day, value: -7, to: due) : due
+                    guard let date else { continue }
+                    var parts = calendar.dateComponents([.year, .month, .day], from: date)
+                    parts.hour = hour
+                    parts.timeZone = calendar.timeZone
+                    guard let fire = calendar.date(from: parts), fire > now else { continue }
+
+                    let request = UNNotificationRequest(
+                        identifier: "\(prefix)\(vehicle.id).renewal.\(renewal.id).\(kind.rawValue)",
+                        content: content(for: renewal, vehicle: vehicle, kind: kind),
+                        trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+                    )
+                    pending.append((fire, request))
+                }
+            }
         }
         return pending.sorted { $0.fire < $1.fire }.prefix(maxPending).map(\.request)
     }
@@ -117,6 +136,19 @@ enum ServiceReminders {
         // 주행거리 기준은 하루 평균으로 짐작한 날이라 예상이라고 밝힘
         case (.weekBefore, true): String(localized: "일주일쯤 뒤 정비 주행거리에 닿을 것으로\u{00A0}예상됩니다.", bundle: .app)
         case (.dueDay, true): String(localized: "오늘쯤 정비 주행거리에 닿을 것으로 예상됩니다.\n마쳤다면 기록을 남겨\u{00A0}주세요.", bundle: .app)
+        }
+        content.sound = .default
+        content.threadIdentifier = vehicle.id
+        content.userInfo = ["vehicleId": vehicle.id]
+        return content
+    }
+
+    private static func content(for renewal: RenewalResponse, vehicle: VehicleResponse, kind: Kind) -> UNNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "\(RenewalKind.title(kind: renewal.kind, name: renewal.name)) · \(vehicle.displayName)", bundle: .app)
+        content.body = switch kind {
+        case .weekBefore: String(localized: "일주일 뒤가\u{00A0}마감입니다.", bundle: .app)
+        case .dueDay: String(localized: "오늘이 마감입니다.\n마쳤다면 차량 화면에서 했음을 눌러\u{00A0}주세요.", bundle: .app)
         }
         content.sound = .default
         content.threadIdentifier = vehicle.id

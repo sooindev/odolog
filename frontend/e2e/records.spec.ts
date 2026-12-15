@@ -184,3 +184,50 @@ test('지출을 적으면 목록과 홈의 유지비에 들어가고, 고치고 
   await expenses.getByRole('listitem').filter({ hasText: '연간 보험' }).getByRole('button', { name: '삭제' }).click()
   await expect(expenses.getByText('연간 보험')).toHaveCount(0)
 })
+
+/** 오늘에서 days 뒤의 YYYY-MM-DD(브라우저와 같은 지역 시각) */
+function daysFromToday(days: number) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+test('일정은 마감이 가까우면 곧이 붙고, 했음이 다음 마감으로 넘기거나 한 번뿐이면 지운다', async ({ page }) => {
+  await signUp(page, uniqueEmail('renewal'))
+  await registerVehicle(page, '66가6666', 30000)
+  const renewals = card(page, '날짜로 돌아오는 일')
+
+  await renewals.getByRole('button', { name: '일정 추가' }).click()
+  await page.locator('#renewal-kind').selectOption('INSURANCE')
+  await expect(page.locator('#renewal-repeat')).toHaveValue('12')
+  await page.locator('#renewal-due').fill(daysFromToday(10))
+  await renewals.locator('button[type=submit]').click()
+  const insurance = renewals.getByRole('listitem').filter({ hasText: '보험 만기' })
+  await expect(insurance.getByText('곧', { exact: true })).toBeVisible()
+
+  // 홈에도 같은 일정
+  await page.goto('/')
+  await expect(card(page, '다가오는 일정').getByText('보험 만기')).toBeVisible()
+  await page.goBack()
+
+  // 12개월 뒤로 넘어가 곧이 사라짐
+  await insurance.getByRole('button', { name: /했음/ }).click()
+  await expect(insurance.getByText(/^3\d\d일 남음$/)).toBeVisible()
+  await expect(insurance.getByText('곧', { exact: true })).toHaveCount(0)
+
+  // 한 번뿐인 일은 묻고 나서 사라짐(확인 창은 errorGuard 가 누름)
+  await renewals.getByRole('button', { name: '일정 추가' }).click()
+  await page.locator('#renewal-kind').selectOption('OTHER')
+  await page.locator('#renewal-name').fill('리스 만기')
+  await page.locator('#renewal-repeat').fill('')
+  await page.locator('#renewal-due').fill(daysFromToday(400))
+  await renewals.locator('button[type=submit]').click()
+  const lease = renewals.getByRole('listitem').filter({ hasText: '리스 만기' })
+  await expect(lease.getByText('한 번')).toBeVisible()
+  await lease.getByRole('button', { name: /했음/ }).click()
+  await expect(lease).toHaveCount(0)
+
+  await insurance.getByRole('button', { name: /삭제/ }).click()
+  await expect(insurance).toHaveCount(0)
+})

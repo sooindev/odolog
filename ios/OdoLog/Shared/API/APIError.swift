@@ -66,6 +66,8 @@ enum APIError: Error {
         case "VEHICLE_NOT_FOUND": return String(localized: "존재하지 않는 차량입니다.", bundle: .app)
         case "MAINTENANCE_RECORD_NOT_FOUND": return String(localized: "존재하지 않는 정비\u{00A0}이력입니다.", bundle: .app)
         case "FUEL_RECORD_NOT_FOUND": return String(localized: "존재하지 않는 주유\u{00A0}기록입니다.", bundle: .app)
+        case "EXPENSE_NOT_FOUND": return String(localized: "존재하지 않는 지출\u{00A0}기록입니다.", bundle: .app)
+        case "RENEWAL_NOT_FOUND": return String(localized: "존재하지 않는\u{00A0}일정입니다.", bundle: .app)
         case "NOT_FOUND": return String(localized: "요청한 주소를 찾을 수\u{00A0}없습니다.", bundle: .app)
         case "METHOD_NOT_ALLOWED": return String(localized: "허용되지 않는 요청\u{00A0}방식입니다.", bundle: .app)
         case "UNSUPPORTED_MEDIA_TYPE": return String(localized: "지원하지 않는 요청\u{00A0}형식입니다.", bundle: .app)
@@ -102,6 +104,9 @@ enum APIError: Error {
         case "serviceDate", "fueledAt": return String(localized: "날짜", bundle: .app)
         case "description", "memo": return String(localized: "메모", bundle: .app)
         case "intervalKm", "intervalMonths": return String(localized: "주기", bundle: .app)
+        case "dueDate": return String(localized: "마감일", bundle: .app)
+        case "name": return String(localized: "이름", bundle: .app)
+        case "repeatMonths": return String(localized: "반복", bundle: .app)
         default: return field
         }
     }

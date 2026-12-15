@@ -18,6 +18,7 @@ export const queryKeys = {
   fuelSummary: (vehicleId: string) => ['vehicles', vehicleId, 'fuel', 'summary'] as const,
   expenses: (vehicleId: string) => ['vehicles', vehicleId, 'expenses'] as const,
   expenseList: (vehicleId: string, page: number) => ['vehicles', vehicleId, 'expenses', 'list', page] as const,
+  renewals: (vehicleId: string) => ['vehicles', vehicleId, 'renewals'] as const,
   gettingStarted: (vehicleId: string) => ['vehicles', vehicleId, 'getting-started'] as const,
   /**
    * 여러 차량을 합친 화면(홈·차량 목록). 어느 차의 기록이 바뀌어도 달라져서 화면을 떠나면 바로 버림(gcTime 0)

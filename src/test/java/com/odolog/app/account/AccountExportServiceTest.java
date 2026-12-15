@@ -1,6 +1,7 @@
 package com.odolog.app.account;
 
 import com.odolog.app.expense.ExpenseRepository;
+import com.odolog.app.renewal.RenewalRepository;
 import com.odolog.app.account.dto.response.AccountExportResponse;
 import com.odolog.app.fuel.FuelRecordRepository;
 import com.odolog.app.fuel.domain.FuelRecord;
@@ -51,6 +52,9 @@ class AccountExportServiceTest {
 
     @Mock
     private ExpenseRepository expenseRepository;
+
+    @Mock
+    private RenewalRepository renewalRepository;
 
     @InjectMocks
     private AccountExportService accountExportService;
