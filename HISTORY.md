@@ -20,6 +20,11 @@
 
 ---
 
+- [x] 홈에서 바로 차량 등록 (2026-12-16, 사용성)
+      → 홈 대시보드 머리말에 `차량 등록` 버튼(ghost)을 `기록하러 가기`·`내 차량` 옆에 더했다(`summary/components/Dashboard.tsx`).
+        차량이 한 대면 홈 버튼이 그 차 상세로 가서, 등록 버튼이 있는 목록에는 상세의 `내 차량` 뒤로 가기로만 닿았다(사용자 지적).
+        헤더에 `내 차량` 링크를 두는 안은 360px 에서 닉네임·로그아웃과 한 줄에 안 들어가 버렸다. 문구는 목록의 `vehicles.list.register` 를 그대로 쓴다.
+
 - [x] X-6 전기차 충전(kWh) (2026-12-16, 기능 확장)
       → 차량에 동력(`vehicle/domain/Powertrain` — 연료·전기·플러그인, `vehicles.powertrain`)을, 주유 기록에 에너지(`fuel/domain/Energy` — FUEL·ELECTRIC, `fuel_records.energy`)와
         충전량 칸(`kwh`)을 더했다(V12). 일반 하이브리드는 충전하지 않으니 연료다.

@@ -23,16 +23,22 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
       glow={data.vehicles.map((vehicle) => vehicle.color)}
       description={t.home.description}
       action={
-        // 한 대면 그 차로 바로 이동, 여러 대면 목록으로
-        <Button
-          size="sm"
-          variant="secondary"
-          render={
-            <Link to={data.vehicles.length === 1 ? `/vehicles/${data.vehicles[0].id}` : '/vehicles'} />
-          }
-        >
-          {data.vehicles.length === 1 ? t.home.goRecord : t.home.myVehicles}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* 한 대면 아래 버튼이 상세로 가서 목록의 등록 버튼에 닿을 길이 없음. 홈에서 바로 */}
+          <Button size="sm" variant="ghost" render={<Link to="/vehicles/new" />}>
+            {t.vehicles.list.register}
+          </Button>
+          {/* 한 대면 그 차로 바로 이동, 여러 대면 목록으로 */}
+          <Button
+            size="sm"
+            variant="secondary"
+            render={
+              <Link to={data.vehicles.length === 1 ? `/vehicles/${data.vehicles[0].id}` : '/vehicles'} />
+            }
+          >
+            {data.vehicles.length === 1 ? t.home.goRecord : t.home.myVehicles}
+          </Button>
+        </div>
       }
     >
       {/* 첫눈에 할 일. 통계보다 위 */}
