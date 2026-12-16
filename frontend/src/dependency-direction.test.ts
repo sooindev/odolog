@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 /** 기능 → import 해도 되는 다른 기능 */
 const FEATURE_DEPENDENCIES: Record<string, string[]> = {
   // 백엔드 account → user 와 같은 방향. 프로필 화면이 계정 구역을 얹음
-  account: ['auth'],
+  account: ['auth', 'maintenance'],
   auth: [],
   // 차량 상세가 정비·주유·지출·일정을 얹음
   vehicles: ['maintenance', 'fuel', 'expenses', 'renewals'],

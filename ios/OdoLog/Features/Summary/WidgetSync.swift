@@ -16,7 +16,7 @@ enum WidgetSync {
         let services = summary.upcoming.map { item in
             WidgetSnapshot.Item(
                 vehicleId: item.vehicleId,
-                typeName: ServiceType.name(of: item.type),
+                typeName: item.name,
                 symbol: ServiceType(rawValue: item.type)?.symbol,
                 vehicleName: item.vehicleName,
                 next: item.nextText(f),

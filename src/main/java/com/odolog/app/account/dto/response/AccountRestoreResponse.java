@@ -18,6 +18,8 @@ public record AccountRestoreResponse(
          */
         int addedServiceIntervals,
         int addedExpenses,
-        int addedRenewals
+        int addedRenewals,
+        /** 새로 만든 정비 종류 수. 같은 이름이 있으면 그것을 씀(주기는 그대로) */
+        int addedServiceTypes
 ) {
 }

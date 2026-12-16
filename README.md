@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 39개 · 화면 13 라우트가 동작하고, 테스트 746개(백엔드 547 · 프론트 199)와 실제 브라우저 E2E 28개가 통과한다.
+백엔드 API 43개 · 화면 13 라우트가 동작하고, 테스트 764개(백엔드 563 · 프론트 201)와 실제 브라우저 E2E 29개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -116,12 +116,14 @@ sequenceDiagram
 3. **실패는 예외로 던지고 `GlobalExceptionHandler` 가 HTTP 응답으로 바꾼다.** 응답 본문은 늘 `{code, message, field?, retryAfterMinutes?}` 이고,
    화면은 `code` 로 자기 언어의 문구를 고른다
 
-### 3. 데이터 모델 — 표 아홉 개
+### 3. 데이터 모델 — 표 열 개
 
 ```mermaid
 erDiagram
     users ||--o{ vehicles : "가진다"
     users ||--o{ password_reset_tokens : "재설정 링크"
+    users ||--o{ custom_service_types : "만든 정비 종류"
+    custom_service_types |o--o{ maintenance_records : "그 종류의 기록"
     vehicles ||--o{ maintenance_records : "정비 이력"
     vehicles ||--o{ fuel_records : "주유 기록"
     vehicles ||--o{ service_intervals : "차량별 권장 주기"
@@ -154,6 +156,7 @@ erDiagram
         varchar public_id UK
         bigint vehicle_id FK
         varchar type "ENGINE_OIL 등 15종"
+        bigint custom_type_id FK "만든 종류면 type 은 OTHER"
         date service_date
         int service_odometer "모르면 null"
         int cost "통화의 최소 단위, 모르면 null"
@@ -191,6 +194,14 @@ erDiagram
         varchar name "기타는 필수"
         date due_date "마감일"
         int repeat_months "비면 한 번뿐"
+    }
+    custom_service_types {
+        bigint id PK
+        varchar public_id UK
+        bigint user_id FK
+        varchar name "사용자 안에서 유일"
+        int interval_km "둘 중 하나는 있음"
+        int interval_months
     }
     service_intervals {
         bigint id PK
@@ -258,7 +269,7 @@ flowchart TB
 | `garage` · `summary` | `common` · `user` · `vehicle` · `maintenance` · `fuel` · `expense` · `renewal` |
 | `account` | 위 전부 + `garage` |
 
-프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals`(상세 화면이 네 카드를 얹음), `account → auth`, `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
+프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals`(상세 화면이 네 카드를 얹음), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
 "회원 탈퇴"처럼 차·정비·주유를 모두 지워야 하는 일을 `UserService` 에 넣으면 거꾸로 가는 화살표가 생긴다 — 그래서 그런 일은
 **조율 층**(`account`·`garage`·`summary`)이 맡는다. 이 방향은 **테스트가 지킨다**: 백엔드 `DependencyDirectionTest`, 프론트
 `src/dependency-direction.test.ts` 가 import 를 훑어 허용 목록 밖이면 실패한다.
@@ -335,6 +346,8 @@ flowchart TB
    지났으면 `지남`, 1,000km 또는 한 달 안이면 `곧`. "오늘"은 서버 시계가 아니라 **사용자 시간대의 오늘**이다(`UserToday`)
    주행거리 기준은 최근 1년 기록(정비·주유)의 하루 평균으로 **예상 날짜**도 붙인다(`DrivingPace`) — 판정에는 쓰지 않는다
 4. 권장 주기는 `ServiceType` enum 에 기본값이 있고(엔진오일 5,000km·6개월 등), 차량마다 바꾸면 `service_intervals` 에 저장된다
+5. 목록에 없는 정비는 **내 정보 > 내 정비 종류**에서 이름과 주기로 만든다(`custom_service_types`). 모든 차가 함께 쓰고, 그 종류로 적은 기록은
+   `기타` + 그 종류를 가리켜 다음 정비에 종류마다 한 줄로 들어간다. 종류를 지우면 기록은 `기타`로 남고 이름은 메모 앞으로 옮긴다
 
 ### 7. 주유 기록과 연비
 
@@ -435,10 +448,10 @@ flowchart TB
 
 | | |
 |---|---|
-| 하는 일 | 정비 이력 등록·목록(종류로 거르기)·수정·삭제, 다음 정비 시점, 차량별 권장 주기 |
-| 엔티티·값 | `MaintenanceRecord`, `ServiceInterval`, enum `ServiceType`(15종), 계산 `NextService` |
-| 주요 파일 | `MaintenanceRecordService` |
-| API | `POST·GET …/maintenance-records`, `PATCH·DELETE …/maintenance-records/{recordId}`, `PATCH …/intervals/{type}` (`GET …/next-services` 는 주소만 여기, 담당은 `garage`) |
+| 하는 일 | 정비 이력 등록·목록(종류로 거르기)·수정·삭제, 다음 정비 시점, 차량별 권장 주기, 사용자가 만든 정비 종류 |
+| 엔티티·값 | `MaintenanceRecord`, `ServiceInterval`, `CustomServiceType`, enum `ServiceType`(15종), 계산 `NextService` |
+| 주요 파일 | `MaintenanceRecordService`, `CustomServiceTypeService` |
+| API | `POST·GET …/maintenance-records`, `PATCH·DELETE …/maintenance-records/{recordId}`, `PATCH …/intervals/{type}` (`GET …/next-services` 는 주소만 여기, 담당은 `garage`), `GET·POST /api/service-types`, `PATCH·DELETE /api/service-types/{typeId}` |
 
 정비 종류와 기본 주기(`ServiceType`):
 
@@ -463,6 +476,13 @@ flowchart TB
   재료는 최근 1년의 정비(주행거리를 적은 것)·주유 기록 — 가장 이른 점과 가장 늦은 점 사이가 30일 미만이거나 거리가 늘지 않았으면 말하지 않는다.
   날짜 기준이 먼저 오면 군더더기라 빼고, 지남·곧 판정에는 쓰지 않는다(짐작이라서). 홈의 다가오는 정비는 여유 있는 것을 줄 세울 때 날짜 기준과 예상 중 이른 쪽을 쓴다
 - 색을 늘리지 않고 대비로 표현한다 — 빨강은 "실패"이고, 정비 시기가 지난 것은 실패가 아니라 할 일이다
+
+사용자가 만든 종류(`CustomServiceType`):
+- **사용자 단위**다(차량 단위가 아님) — "블랙박스 점검"은 차마다 다시 만들 일이 아니다. 그래서 주기도 종류에 하나뿐이고 차량별로 덮어쓰지 않는다
+- 기록은 `type = OTHER` 에 `custom_type_id` 를 단다. enum 을 늘리지 않으니 옛 앱·옛 내보내기 파일이 모르는 값을 받을 일이 없다
+- 다음 정비는 만든 종류마다 한 줄(기본 종류 뒤, 이름 순). 이름 없는 `기타` 는 전처럼 계산하지 않는다
+- 이름이 같은지는 DB 정렬 규칙이 판단한다(유니크 `uk_custom_service_types_user_name` → 409 `SERVICE_TYPE_DUPLICATE`)
+- 지우면 기록은 남는다 — 종류를 떼고 이름을 메모 앞에 붙인다(255자를 넘으면 메모 그대로). 지우는 동안 종류 행을 잠가 그 사이 붙는 기록이 FK 로 실패하지 않게 한다
 
 ### `fuel` — 주유와 연비
 
@@ -532,10 +552,12 @@ URL 은 `/api/vehicles` 인데 패키지는 `garage` 다. 차량 목록은 차�
 
 URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두면 `user → vehicle` 역방향이 생긴다.
 
-- **탈퇴**(`DELETE /api/users/me`): 비밀번호는 URL 이 아니라 본문에(URL 은 로그에 남는다). BCrypt 를 먼저 하고, 사용자 행을 잠근 뒤 맞춰 본 해시가 그대로인지만 본다
+- **탈퇴**(`DELETE /api/users/me`): 비밀번호는 URL 이 아니라 본문에(URL 은 로그에 남는다). BCrypt 를 먼저 하고, 사용자 행을 잠근 뒤 맞춰 본 해시가 그대로인지만 본다.
+  지우는 순서는 차량(기록 포함) → 만든 정비 종류 → 사용자 — 기록이 종류를 가리켜서
 - **내보내기**(`GET /api/users/me/export`): 계산값·비밀번호 해시는 빼고 **차량별 주기는 넣는다** — 빠지면 복원한 차의 `지남` 이 기본 주기로 돌아간다
 - **가져오기**(`POST /api/users/me/restore`): 사용자 정보는 받지 않는다 — 내 계정에 기록을 더할 뿐이다. 기록 2만 건을 한 트랜잭션에 넣는 일괄 작업이라
-  조율 층 중 유일하게 리포지토리에 직접 쓰고, 대신 등록 규칙을 그 안에서 다시 적용한다
+  조율 층 중 유일하게 리포지토리에 직접 쓰고, 대신 등록 규칙을 그 안에서 다시 적용한다.
+  만든 정비 종류는 **이름으로** 맞춘다 — 같은 이름이 이미 있으면 그 종류(와 그 주기)를 쓰고, 없을 때만 새로 만든다
 
 ### `summary` — 조율 층 ②: 홈 요약
 
@@ -689,7 +711,7 @@ npm run dev     # http://localhost:5173
 ```
 ./gradlew test                  # 백엔드 513개
 cd frontend && npm run test     # 프론트 193개 (vitest)
-cd frontend && npm run e2e      # 실제 브라우저 28개 (Playwright). 처음엔 npx playwright install chromium
+cd frontend && npm run e2e      # 실제 브라우저 29개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)
 ```
@@ -799,6 +821,7 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
 | 정비 이력 수정/삭제 | `PATCH`, `DELETE …/maintenance-records/{recordId}` — `recordId` 도 12자 공개 id |
 | 다음 정비 시점 | `GET …/maintenance-records/next-services` |
 | 차량별 권장 주기 | `PATCH …/maintenance-records/intervals/{type}` |
+| 내가 만든 정비 종류 | `GET`, `POST /api/service-types` · `PATCH`(전체 교체), `DELETE /api/service-types/{typeId}` — 지우면 기록은 기타로 남음. 기록 목록은 `?customTypeId=` 로 거르기 |
 | 주유 기록 등록/목록 | `POST`, `GET /api/vehicles/{vehicleId}/fuel-records` |
 | 주유 기록 수정/삭제 | `PATCH`, `DELETE …/fuel-records/{recordId}` |
 | 연비 요약 | `GET …/fuel-records/summary` |

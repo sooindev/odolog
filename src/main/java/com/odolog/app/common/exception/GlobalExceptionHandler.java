@@ -80,7 +80,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     /** 이름 붙은 유니크 제약(규칙 6) → 서비스의 중복 검사가 던지는 것과 같은 코드 */
     private static final Map<String, ErrorResponse> UNIQUE_CONSTRAINT_ERRORS = Map.of(
             "uk_users_email", ErrorResponse.of(ErrorCode.EMAIL_DUPLICATE, "이미 가입된 이메일입니다."),
-            "uk_vehicles_user_plate_number", ErrorResponse.of(ErrorCode.PLATE_DUPLICATE, "이미 등록하신 차량 번호입니다."));
+            "uk_vehicles_user_plate_number", ErrorResponse.of(ErrorCode.PLATE_DUPLICATE, "이미 등록하신 차량 번호입니다."),
+            "uk_custom_service_types_user_name",
+            ErrorResponse.of(ErrorCode.SERVICE_TYPE_DUPLICATE, "이미 같은 이름의 정비 종류가 있습니다."));
 
     private static final ErrorResponse DUPLICATE_VALUE = ErrorResponse.of(ErrorCode.DUPLICATE_VALUE,
             "이미 등록된 값입니다. 새로고침 후 다시 시도해 주세요.");

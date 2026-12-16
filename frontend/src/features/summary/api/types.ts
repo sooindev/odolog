@@ -23,6 +23,8 @@ export interface TypeCost {
   count: number
   /** 금액을 적은 건수. 0 이면 cost 의 0 은 모름 */
   pricedCount: number
+  /** 만든 종류는 종류마다 한 줄. 이름, 없으면 null */
+  customTypeName: string | null
 }
 
 /** 지출 종류별 합계. 기록 있는 종류만, 금액 내림차순 */
@@ -72,6 +74,8 @@ export interface RecentActivity {
   liters: number | null
   /** 지출만 */
   category: ExpenseCategory | null
+  /** 정비 중 만든 종류만 */
+  customTypeName: string | null
 }
 
 /** 다가오는 정비 한 줄. 남은 양은 서버의 오늘·현재 주행거리 기준 */
@@ -92,6 +96,8 @@ export interface UpcomingService {
   estimatedDate: string | null
   /** 예상 날까지 남은 날 */
   estimatedDays: number | null
+  /** 만든 종류의 이름. 있으면 type 은 OTHER */
+  customTypeName: string | null
 }
 
 export interface UpcomingRenewal {

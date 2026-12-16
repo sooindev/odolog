@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { Page } from '@/shared/ui/layout/page'
 import { Skeleton } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 
 /** 홈 통계. 차량이 한 대 이상일 때의 얼굴 */
 export function Dashboard({ data, nickname }: { data: HomeData; nickname: string }) {
@@ -218,7 +219,7 @@ function RecentActivities({ recent }: { recent: HomeData['recent'] }) {
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <p className="text-body text-strong">
                     {item.type !== null
-                      ? t.serviceTypes[item.type]
+                      ? serviceTypeName(t, item.type, item.customTypeName)
                       : item.category !== null
                         ? t.expenseCategories[item.category]
                         : t.home.recent.fuel}

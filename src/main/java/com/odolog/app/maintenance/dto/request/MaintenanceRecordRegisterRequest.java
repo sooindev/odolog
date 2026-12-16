@@ -14,6 +14,10 @@ public record MaintenanceRecordRegisterRequest(
         @NotNull
         ServiceType type,
 
+        /** 만든 종류의 공개 id. 있으면 type 은 OTHER 여야 함 */
+        @Size(max = 12)
+        String customTypeId,
+
         @Size(max = 255)
         String description,
 
@@ -29,4 +33,10 @@ public record MaintenanceRecordRegisterRequest(
         @NotNull
         LocalDate serviceDate
 ) {
+
+    /** 만든 종류 없이 */
+    public MaintenanceRecordRegisterRequest(ServiceType type, String description, Integer cost,
+                                            Integer serviceOdometer, LocalDate serviceDate) {
+        this(type, null, description, cost, serviceOdometer, serviceDate);
+    }
 }

@@ -9,7 +9,8 @@ struct MaintenanceFormView: View {
     @Environment(\.formatter) private var f
     @Environment(\.dismiss) private var dismiss
 
-    @State private var type: ServiceType = .engineOil
+    @State private var type: TypeChoice = .builtin(.engineOil)
+    @State private var customTypes: [CustomServiceType] = []
     @State private var date = Date()
     @State private var odometer = ""
     @State private var cost = ""
@@ -33,7 +34,11 @@ struct MaintenanceFormView: View {
                 Section {
                     Picker("정비 종류", selection: $type) {
                         ForEach(ServiceType.allCases) { type in
-                            Label(type.name, systemImage: type.symbol).tag(type)
+                            Label(type.name, systemImage: type.symbol).tag(TypeChoice.builtin(type))
+                        }
+                        // 내가 만든 종류. 고치는 기록의 종류가 아직 목록에 없으면 그 이름으로
+                        ForEach(customOptions, id: \.id) { custom in
+                            Label(custom.name, systemImage: "wrench.adjustable").tag(TypeChoice.custom(custom.id))
                         }
                     }
                     RecordDateField(title: "정비한 날", date: $date, initial: record.flatMap { DateOnly.date(from: $0.serviceDate, timeZone: f.timeZone) })
@@ -66,14 +71,24 @@ struct MaintenanceFormView: View {
             }
             .odometerJumpConfirm($pendingJump) { save(jumpConfirmed: true) }
             .onAppear(perform: fill)
+            // 못 읽어도 기본 종류로는 적을 수 있어 오류를 띄우지 않음
+            .task { customTypes = (try? await ServiceTypesAPI.list()) ?? [] }
         }
+    }
+
+    private var customOptions: [(id: String, name: String)] {
+        var options = customTypes.map { (id: $0.id, name: $0.name) }
+        if let record, let id = record.customTypeId, !options.contains(where: { $0.id == id }) {
+            options.append((id: id, name: record.customTypeName ?? ""))
+        }
+        return options
     }
 
     private func fill() {
         guard !filled else { return }
         filled = true
         if let record {
-            type = ServiceType(rawValue: record.type) ?? .other
+            type = TypeChoice(type: record.type, customTypeId: record.customTypeId)
             date = DateOnly.date(from: record.serviceDate, timeZone: f.timeZone) ?? Date()
             odometer = record.serviceOdometer.map { NumberInput.text(Units.fromKm(Double($0), f.units), digits: 0) } ?? ""
             cost = record.cost.map { NumberInput.text(Money.fromMinor($0, record.currency), digits: Money.fractionDigits(record.currency)) } ?? ""
@@ -136,7 +151,11 @@ struct MaintenanceFormView: View {
             do throws(APIError) {
                 if let record {
                     var request = MaintenanceRecordUpdateRequest()
-                    if type.rawValue != record.type { request.type = type.rawValue }
+                    // 종류와 만든 종류는 한 짝으로
+                    if type != TypeChoice(type: record.type, customTypeId: record.customTypeId) {
+                        request.type = type.type
+                        request.customTypeId = type.customTypeId
+                    }
                     if day != record.serviceDate { request.serviceDate = day }
                     if note != record.description { request.description = note ?? "" }
                     if km != record.serviceOdometer {
@@ -148,7 +167,7 @@ struct MaintenanceFormView: View {
                     _ = try await MaintenanceAPI.update(vehicle.id, record.id, request)
                 } else {
                     _ = try await MaintenanceAPI.register(vehicle.id, .init(
-                        type: type.rawValue, description: note, cost: minor, serviceOdometer: km, serviceDate: day
+                        type: type.type, customTypeId: type.customTypeId, description: note, cost: minor, serviceOdometer: km, serviceDate: day
                     ))
                 }
                 dismiss()
@@ -168,7 +187,7 @@ struct MaintenanceRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(ServiceType.name(of: record.type))
+                Text(ServiceType.name(of: record.type, custom: record.customTypeName))
                     .type(.body)
                     .foregroundStyle(Odo.strong)
                 Spacer(minLength: 8)

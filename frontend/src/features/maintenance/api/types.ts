@@ -21,6 +21,26 @@ export const SERVICE_TYPES = [
 
 export type ServiceType = (typeof SERVICE_TYPES)[number]
 
+/** 종류 선택값 하나. 기본 종류이거나 만든 종류(`custom:공개 id`) */
+export type TypeChoice = ServiceType | `custom:${string}`
+
+/** 사용자가 만든 정비 종류. 모든 차에서 함께 씀 */
+export interface CustomServiceType {
+  /** 공개 id(12자) */
+  id: string
+  name: string
+  /** km. km·개월 중 하나는 있음 */
+  intervalKm: number | null
+  intervalMonths: number | null
+}
+
+/** 등록·수정 공용. 수정도 전체 교체 */
+export interface CustomServiceTypeRequest {
+  name: string
+  intervalKm: number | null
+  intervalMonths: number | null
+}
+
 /** 선택 목록 구역. 이름은 문구 사전(t.serviceTypeGroups), 종류 이름은 t.serviceTypes */
 export const SERVICE_TYPE_GROUPS = [
   { key: 'engine', types: ['ENGINE_OIL', 'TRANSMISSION_FLUID', 'SPARK_PLUG', 'TIMING_BELT', 'COOLANT'] },
@@ -32,6 +52,8 @@ export const SERVICE_TYPE_GROUPS = [
 
 export interface MaintenanceRecordRegisterRequest {
   type: ServiceType
+  /** 만든 종류. 있으면 type 은 OTHER */
+  customTypeId?: string
   description?: string
   /** 모르면 null. 0 은 "0원" 이라는 다른 뜻 */
   cost: number | null
@@ -42,7 +64,9 @@ export interface MaintenanceRecordRegisterRequest {
 }
 
 export interface MaintenanceRecordUpdateRequest {
+  /** 보내면 customTypeId 와 한 짝(없으면 만든 종류를 뗌) */
   type?: ServiceType
+  customTypeId?: string
   description?: string
   cost?: number
   serviceOdometer?: number
@@ -57,6 +81,9 @@ export interface MaintenanceRecordResponse {
   /** 공개 id(12자) */
   id: string
   type: ServiceType
+  /** 만든 종류. 없으면 둘 다 null */
+  customTypeId: string | null
+  customTypeName: string | null
   description: string | null
   /** 통화의 최소 단위. 안 적었으면 null */
   cost: number | null
@@ -94,6 +121,9 @@ export interface NextServiceResponse {
   defaultIntervalMonths: number | null
   /** 주행거리 기준에 닿을 예상 날(YYYY-MM-DD). 기록이 30일 넘게 쌓였고 날짜 기준보다 이를 때만 */
   estimatedServiceDate: string | null
+  /** 만든 종류. 주기는 종류 자체에서 바꿈(차량별 아님) */
+  customTypeId: string | null
+  customTypeName: string | null
 }
 
 /** 차량별 권장 주기. 전체 교체, 둘 다 null 이면 기본값 */

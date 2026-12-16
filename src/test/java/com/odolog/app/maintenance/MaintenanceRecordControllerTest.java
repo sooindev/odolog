@@ -61,7 +61,7 @@ class MaintenanceRecordControllerTest {
         MaintenanceRecord record = new MaintenanceRecord(null, ServiceType.ENGINE_OIL, "정기 교체",
                 50000, "KRW", 40000, LocalDate.of(2026, 1, 1));
 
-        when(maintenanceRecordService.findByVehicle(eq(1L), eq("10"), isNull(), any(Pageable.class)))
+        when(maintenanceRecordService.findByVehicle(eq(1L), eq("10"), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(record), PageRequest.of(0, 20), 1));
 
         mockMvc.perform(get("/api/vehicles/10/maintenance-records").session(loginSessionOf(1L)))
@@ -76,7 +76,7 @@ class MaintenanceRecordControllerTest {
     @DisplayName("type 을 주면 그 종류만 조회한다 — 이력이 쌓이면 페이지를 넘겨 가며 찾게 된다")
     void findByVehicleFilteredByType() throws Exception {
         when(maintenanceRecordService.findByVehicle(eq(1L), eq("10"), eq(ServiceType.ENGINE_OIL),
-                any(Pageable.class)))
+                isNull(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 
         mockMvc.perform(get("/api/vehicles/10/maintenance-records?type=ENGINE_OIL")

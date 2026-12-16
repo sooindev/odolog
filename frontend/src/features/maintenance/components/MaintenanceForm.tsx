@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { useQuery } from '@tanstack/react-query'
 
 import { Button } from '@/shared/ui/base/button'
 import { NativeSelect } from '@/shared/ui/form/native-select'
@@ -17,13 +18,15 @@ import { MAX_MEMO_LENGTH, MAX_ODOMETER } from '@/shared/lib/limits'
 import { fromMinor, inputStep, maxMajor, toMinor } from '@/shared/lib/money'
 import { looksBigJump, looksPast } from '@/shared/lib/odometer'
 import { fromKm, toKm } from '@/shared/lib/units'
-import { registerRecord, updateRecord } from '@/features/maintenance/api/endpoints'
+import { queryKeys } from '@/shared/api/queryKeys'
+import { fetchCustomServiceTypes, registerRecord, updateRecord } from '@/features/maintenance/api/endpoints'
 import { SERVICE_TYPE_GROUPS } from '@/features/maintenance/api/types'
 import type {
   MaintenanceRecordResponse,
   MaintenanceRecordUpdateRequest,
-  ServiceType,
+  TypeChoice,
 } from '@/features/maintenance/api/types'
+import { choiceOf, splitChoice } from '@/features/maintenance/components/serviceTypeName'
 
 interface Props {
   vehicleId: string
@@ -32,7 +35,7 @@ interface Props {
   /** 등록 시 주행거리 기본값(차량의 현재 값, km) */
   defaultOdometer: number
   /** 저장한 종류 전달. 목록 필터 해제 판단용 */
-  onSaved: (savedType: ServiceType) => void
+  onSaved: (savedType: TypeChoice) => void
   onCancel: () => void
 }
 
@@ -55,7 +58,18 @@ export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, o
     record === null || record.cost === null ? '' : String(fromMinor(record.cost, currency)),
   )
 
-  const [type, setType] = useState<ServiceType>(record?.type ?? 'ENGINE_OIL')
+  const initialChoice = record === null ? 'ENGINE_OIL' : choiceOf(record.type, record.customTypeId)
+  const [type, setType] = useState<TypeChoice>(initialChoice)
+  // 내가 만든 종류. 못 읽어도 기본 종류로는 적을 수 있어 오류를 띄우지 않음
+  const { data: customTypes = [] } = useQuery({
+    queryKey: queryKeys.serviceTypes(),
+    queryFn: fetchCustomServiceTypes,
+  })
+  // 고치는 기록의 종류가 목록에 아직 없으면(읽는 중) 선택지를 잃지 않게 그 이름으로 둠
+  const customOptions =
+    record?.customTypeId != null && !customTypes.some((custom) => custom.id === record.customTypeId)
+      ? [...customTypes, { id: record.customTypeId, name: record.customTypeName ?? '' }]
+      : customTypes
   const [description, setDescription] = useState(record?.description ?? '')
   const [cost, setCost] = useState(initialCost)
   const [serviceOdometer, setServiceOdometer] = useState(initialOdometer)
@@ -124,7 +138,7 @@ export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, o
     try {
       if (record === null) {
         await registerRecord(vehicleId, {
-          type,
+          ...splitChoice(type),
           description,
           cost: costMinor,
           serviceOdometer: odometerKm,
@@ -133,7 +147,8 @@ export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, o
       } else {
         // 바뀐 필드만
         const request: MaintenanceRecordUpdateRequest = {}
-        if (type !== record.type) request.type = type
+        // 종류와 만든 종류는 한 짝으로
+        if (type !== initialChoice) Object.assign(request, splitChoice(type))
         if (description !== (record.description ?? '')) request.description = description
         // 비움은 clear 플래그. null 을 보내면 '안 보냄' 과 구분되지 않음
         if (costMinor !== record.cost) {
@@ -173,7 +188,7 @@ export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, o
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label={t.maintenance.form.type} htmlFor="type">
           {/* 정비 종류에 첫 포커스 */}
-          <NativeSelect id="type" autoFocus value={type} onChange={(next) => setType(next as ServiceType)}>
+          <NativeSelect id="type" autoFocus value={type} onChange={(next) => setType(next as TypeChoice)}>
             {/* optgroup 으로 부위별 묶음 */}
             {SERVICE_TYPE_GROUPS.map((group) => (
               <optgroup key={group.key} label={t.serviceTypeGroups[group.key]}>
@@ -184,6 +199,15 @@ export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, o
                 ))}
               </optgroup>
             ))}
+            {customOptions.length > 0 && (
+              <optgroup label={t.maintenance.customGroup}>
+                {customOptions.map((custom) => (
+                  <option key={custom.id} value={`custom:${custom.id}`}>
+                    {custom.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </NativeSelect>
         </Field>
 

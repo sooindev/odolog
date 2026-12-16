@@ -1,7 +1,10 @@
 import { api } from '@/shared/api/client'
 import type { PageResponse } from '@/shared/api/types'
 import type {
+  CustomServiceType,
+  CustomServiceTypeRequest,
   ServiceType,
+  TypeChoice,
   MaintenanceRecordRegisterRequest,
   MaintenanceRecordResponse,
   MaintenanceRecordUpdateRequest,
@@ -14,14 +17,16 @@ function basePath(vehicleId: string) {
   return `/api/vehicles/${vehicleId}/maintenance-records`
 }
 
-/** type 이 없으면 전체 */
+/** 종류가 없으면 전체. 만든 종류는 공개 id 로 거름 */
 export function fetchRecords(
   vehicleId: string,
   page: number,
-  type: ServiceType | null = null,
+  type: TypeChoice | null = null,
   size = 10,
 ) {
-  const query = `page=${page}&size=${size}${type === null ? '' : `&type=${type}`}`
+  const filter =
+    type === null ? '' : type.startsWith('custom:') ? `&customTypeId=${type.slice('custom:'.length)}` : `&type=${type}`
+  const query = `page=${page}&size=${size}${filter}`
 
   return api.get<PageResponse<MaintenanceRecordResponse>>(`${basePath(vehicleId)}?${query}`)
 }
@@ -58,4 +63,22 @@ export function changeServiceInterval(
   request: ServiceIntervalRequest,
 ) {
   return api.patch(`${basePath(vehicleId)}/intervals/${type}`, request)
+}
+
+/** 만든 정비 종류. 사용자 단위라 차량 경로 밖 */
+export function fetchCustomServiceTypes() {
+  return api.get<CustomServiceType[]>('/api/service-types')
+}
+
+export function createCustomServiceType(request: CustomServiceTypeRequest) {
+  return api.post<CustomServiceType>('/api/service-types', request)
+}
+
+export function updateCustomServiceType(typeId: string, request: CustomServiceTypeRequest) {
+  return api.patch<CustomServiceType>(`/api/service-types/${typeId}`, request)
+}
+
+/** 이 종류로 적은 기록은 지워지지 않고 기타로 남음(이름은 메모로) */
+export function deleteCustomServiceType(typeId: string) {
+  return api.del(`/api/service-types/${typeId}`)
 }

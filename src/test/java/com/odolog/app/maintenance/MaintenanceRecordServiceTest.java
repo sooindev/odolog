@@ -3,6 +3,7 @@ package com.odolog.app.maintenance;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
+import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceInterval;
 import com.odolog.app.maintenance.domain.ServiceType;
@@ -46,6 +47,9 @@ class MaintenanceRecordServiceTest {
 
     @Mock
     private VehicleService vehicleService;
+
+    @Mock
+    private CustomServiceTypeService customServiceTypeService;
 
     @Mock
     private UserToday userToday;
@@ -332,9 +336,56 @@ class MaintenanceRecordServiceTest {
     void listRejectsUnknownSort() {
         when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(createVehicle(10L));
 
-        assertThatThrownBy(() -> maintenanceRecordService.findByVehicle(1L, "V10", null,
+        assertThatThrownBy(() -> maintenanceRecordService.findByVehicle(1L, "V10", null, null,
                 PageRequest.of(0, 10, Sort.by("vehicle.owner.password"))))
                 .isInstanceOf(InvalidRequestException.class);
         verify(maintenanceRecordRepository, never()).findByVehicleId(any(), any());
+    }
+
+    @Test
+    @DisplayName("만든 종류는 기타(OTHER)로만 적는다 — 다른 종류와 함께 오면 400")
+    void customTypeRequiresOther() {
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(createVehicle(10L));
+
+        assertThatThrownBy(() -> maintenanceRecordService.register(1L, "V10", new MaintenanceRecordRegisterRequest(
+                ServiceType.TIRE, "TYPE00000001", null, null, null, LocalDate.of(2026, 6, 1))))
+                .isInstanceOf(InvalidRequestException.class)
+                .satisfies(e -> assertThat(((InvalidRequestException) e).getField()).isEqualTo("customTypeId"));
+        verify(maintenanceRecordRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("만든 종류로 등록하면 그 종류를 가리키고, 종류만 바꿔 보내면 만든 종류를 뗀다")
+    void registerAndDetachCustomType() {
+        Vehicle vehicle = createVehicle(10L);
+        CustomServiceType dashcam = new CustomServiceType(vehicle.getOwner(), "블랙박스 점검", null, 12);
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(customServiceTypeService.findForRecord(1L, "TYPE00000001")).thenReturn(dashcam);
+        when(maintenanceRecordRepository.save(any(MaintenanceRecord.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        MaintenanceRecord saved = maintenanceRecordService.register(1L, "V10", new MaintenanceRecordRegisterRequest(
+                ServiceType.OTHER, "TYPE00000001", null, null, null, LocalDate.of(2026, 6, 1)));
+        assertThat(saved.getCustomType()).isSameAs(dashcam);
+
+        when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R100", 10L)).thenReturn(Optional.of(saved));
+        maintenanceRecordService.update(1L, "V10", "R100", new MaintenanceRecordUpdateRequest(
+                ServiceType.WIPER, null, null, null, null, null, null));
+        assertThat(saved.getCustomType()).isNull();
+        assertThat(saved.getType()).isEqualTo(ServiceType.WIPER);
+    }
+
+    @Test
+    @DisplayName("수정에서 만든 종류만 보내고 종류(type)를 빠뜨리면 400 — 둘은 한 짝")
+    void updateCustomTypeNeedsType() {
+        Vehicle vehicle = createVehicle(10L);
+        MaintenanceRecord record = new MaintenanceRecord(vehicle, ServiceType.OTHER, null, null, "KRW", null,
+                LocalDate.of(2026, 6, 1));
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R100", 10L)).thenReturn(Optional.of(record));
+
+        assertThatThrownBy(() -> maintenanceRecordService.update(1L, "V10", "R100", new MaintenanceRecordUpdateRequest(
+                null, "TYPE00000001", null, null, null, null, null, null)))
+                .isInstanceOf(InvalidRequestException.class);
     }
 }

@@ -48,4 +48,6 @@ export interface AccountRestoreResult {
   addedServiceIntervals: number
   addedExpenses: number
   addedRenewals: number
+  /** 새로 만든 정비 종류. 같은 이름이 있으면 그것을 씀 */
+  addedServiceTypes: number
 }

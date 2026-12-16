@@ -20,6 +20,8 @@ export const queryKeys = {
   expenseList: (vehicleId: string, page: number) => ['vehicles', vehicleId, 'expenses', 'list', page] as const,
   renewals: (vehicleId: string) => ['vehicles', vehicleId, 'renewals'] as const,
   gettingStarted: (vehicleId: string) => ['vehicles', vehicleId, 'getting-started'] as const,
+  /** 만든 정비 종류. 사용자 단위라 차량 밖. 바뀌면 모든 차량의 캐시도 버림(이름·주기가 기록과 다음 정비에 실림) */
+  serviceTypes: () => ['service-types'] as const,
   /**
    * 여러 차량을 합친 화면(홈·차량 목록). 어느 차의 기록이 바뀌어도 달라져서 화면을 떠나면 바로 버림(gcTime 0)
    * 남겨 두면 다시 열 때 옛 숫자가 먼저 보임

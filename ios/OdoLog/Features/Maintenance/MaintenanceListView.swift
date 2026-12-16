@@ -4,7 +4,8 @@ import SwiftUI
 struct MaintenanceListView: View {
     let vehicle: VehicleResponse
 
-    @State private var filter: ServiceType?
+    @State private var filter: TypeChoice?
+    @State private var customTypes: [CustomServiceType] = []
     @State private var records: [MaintenanceRecordResponse] = []
     @State private var page = 0
     @State private var hasNext = false
@@ -31,7 +32,7 @@ struct MaintenanceListView: View {
             } else if records.isEmpty {
                 EmptyState(
                     symbol: "wrench.and.screwdriver",
-                    title: filter.map { String(localized: "\($0.name) 이력이 없습니다", bundle: .app) } ?? String(localized: "아직 등록된 정비 이력이 없습니다", bundle: .app)
+                    title: filterName.map { String(localized: "\($0) 이력이 없습니다", bundle: .app) } ?? String(localized: "아직 등록된 정비 이력이 없습니다", bundle: .app)
                 )
             } else {
                 OdoList {
@@ -56,9 +57,12 @@ struct MaintenanceListView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Picker("종류", selection: $filter) {
-                        Text("전체").tag(ServiceType?.none)
+                        Text("전체").tag(TypeChoice?.none)
                         ForEach(ServiceType.allCases) { type in
-                            Text(type.name).tag(ServiceType?.some(type))
+                            Text(type.name).tag(TypeChoice?.some(.builtin(type)))
+                        }
+                        ForEach(customTypes) { custom in
+                            Text(custom.name).tag(TypeChoice?.some(.custom(custom.id)))
                         }
                     }
                 } label: {
@@ -73,6 +77,7 @@ struct MaintenanceListView: View {
             loaded = false
             await reload()
         }
+        .task { customTypes = (try? await ServiceTypesAPI.list()) ?? [] }
         .refreshable { await reload() }
         .sheet(item: $editing) { record in
             MaintenanceFormView(vehicle: current, record: record) { Task { await reload() } }
@@ -88,6 +93,14 @@ struct MaintenanceListView: View {
             Button("확인") { actionError = nil }
         } message: {
             Text(actionError ?? "")
+        }
+    }
+
+    private var filterName: String? {
+        switch filter {
+        case nil: nil
+        case let .builtin(type): type.name
+        case let .custom(id): customTypes.first { $0.id == id }?.name ?? String(localized: "내 종류", bundle: .app)
         }
     }
 

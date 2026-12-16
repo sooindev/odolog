@@ -13,8 +13,13 @@ struct NextServiceCard: View {
                     .foregroundStyle(Odo.muted)
             } else {
                 RowList(data: services) { service in
-                    Button { editInterval(service) } label: { NextServiceRow(service: service) }
-                        .buttonStyle(.row)
+                    // 만든 종류의 주기는 내 정보에서(모든 차 공통). 차량별 덮어쓰기 없음
+                    if service.customTypeId == nil {
+                        Button { editInterval(service) } label: { NextServiceRow(service: service) }
+                            .buttonStyle(.row)
+                    } else {
+                        NextServiceRow(service: service)
+                    }
                 }
             }
         }
@@ -30,7 +35,7 @@ struct NextServiceRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    Text(ServiceType.name(of: service.type))
+                    Text(service.name)
                         .type(.body)
                         .fontWeight(.medium)
                         .foregroundStyle(Odo.strong)
@@ -55,13 +60,15 @@ struct NextServiceRow: View {
             }
             .monospacedDigit()
             Spacer(minLength: 8)
-            Image(systemName: "slider.horizontal.3")
-                .font(.footnote)
-                .foregroundStyle(Odo.faint)
-                .accessibilityHidden(true)
+            if service.customTypeId == nil {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.footnote)
+                    .foregroundStyle(Odo.faint)
+                    .accessibilityHidden(true)
+            }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityHint(Text("정비 주기 바꾸기"))
+        .accessibilityHint(service.customTypeId == nil ? Text("정비 주기 바꾸기") : Text("주기는 내 정보의 내 정비 종류에서\u{00A0}바꿉니다."))
     }
 
     private var next: String {

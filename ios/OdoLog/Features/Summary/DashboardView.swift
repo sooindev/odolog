@@ -228,7 +228,7 @@ private struct UpcomingRow: View {
             SymbolCircle(symbol: ServiceType(rawValue: item.type)?.symbol ?? "wrench.and.screwdriver", size: 32)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Text(ServiceType.name(of: item.type))
+                    Text(item.name)
                         .type(.body)
                         .fontWeight(.medium)
                         .foregroundStyle(Odo.strong)
@@ -448,7 +448,7 @@ private struct TypeCostCard: View {
                     ForEach(byType) { entry in
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text(ServiceType.name(of: entry.type))
+                                Text(entry.name)
                                     .type(.body)
                                     .foregroundStyle(Odo.strong)
                                 Text(countNote(entry))
@@ -552,7 +552,7 @@ private struct RecentCard: View {
     }
 
     private func title(_ item: HomeSummary.RecentActivity) -> String {
-        if let type = item.type { return ServiceType.name(of: type) }
+        if let type = item.type { return ServiceType.name(of: type, custom: item.customTypeName) }
         if let category = item.category { return ExpenseCategory.name(of: category) }
         return String(localized: "주유", bundle: .app)
     }

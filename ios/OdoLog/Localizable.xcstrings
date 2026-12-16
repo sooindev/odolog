@@ -620,6 +620,34 @@
         }
       }
     },
+    "%@마다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ごと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@마다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每%@"
+          }
+        }
+      }
+    },
     "%@일" : {
       "localizations" : {
         "en" : {
@@ -1288,6 +1316,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "距离周期过长。"
+          }
+        }
+      }
+    },
+    "거리가 너무 큽니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The distance is too large."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距離が大きすぎます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "거리가 너무 큽니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距离太大。"
           }
         }
       }
@@ -2104,6 +2160,34 @@
         }
       }
     },
+    "기간은 1~%lld개월로 적어 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time must be 1–%lld months."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期間は1〜%lldか月で入れてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기간은 1~%lld개월로 적어 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间请填写1到%lld个月。"
+          }
+        }
+      }
+    },
     "기간을 개월 수로 적어 주세요." : {
       "localizations" : {
         "en" : {
@@ -2660,6 +2744,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我的信息"
+          }
+        }
+      }
+    },
+    "내 정비 종류" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My service types"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイ整備種類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 정비 종류"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的保养类型"
+          }
+        }
+      }
+    },
+    "내 종류" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My types"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイ種類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 종류"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的类型"
           }
         }
       }
@@ -3420,6 +3560,34 @@
         }
       }
     },
+    "둘 중 하나 이상 적습니다.\n먼저 오는 쪽이 다음 정비입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in at least one.\nWhichever comes first is the next service."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どちらか一つ以上を入力します。\n先に来るほうが次回整備です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "둘 중 하나 이상 적습니다.\n먼저 오는 쪽이 다음 정비입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "至少填写一项。\n先到的那个就是下次保养。"
+          }
+        }
+      }
+    },
     "라이트 모드" : {
       "localizations" : {
         "en" : {
@@ -4172,6 +4340,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不知道"
+          }
+        }
+      }
+    },
+    "목록에 없는 정비를 이름과 주기로 만들어 둡니다.\n모든 차에서 함께 쓰고, 다음 정비 시점에도 들어갑니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add services that aren’t on the list, with a name and interval.\nThey’re shared by all your vehicles and count toward next service."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧にない整備を名前と周期で作っておけます。\nすべての車で共有し、次回整備にも反映されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록에 없는 정비를 이름과 주기로 만들어 둡니다.\n모든 차에서 함께 쓰고, 다음 정비 시점에도 들어갑니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为列表中没有的保养设定名称和周期。\n所有车辆共用，并计入下次保养。"
+          }
+        }
+      }
+    },
+    "목록에 없는 정비를 이름과 주기로 만들어 둡니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add services that aren’t on the list, with a name and interval."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧にない整備を名前と周期で作っておけます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록에 없는 정비를 이름과 주기로 만들어 둡니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为列表中没有的保养设定名称和周期。"
           }
         }
       }
@@ -5828,6 +6052,34 @@
         }
       }
     },
+    "아직 만든 종류가 없습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No service types yet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ作った種類はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 만든 종류가 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有自定义类型"
+          }
+        }
+      }
+    },
     "아직 연비를 계산할 수 있는 구간이 없습니다.\n주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야 계산됩니다." : {
       "localizations" : {
         "en" : {
@@ -6612,6 +6864,34 @@
         }
       }
     },
+    "예: 블랙박스 점검" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Dashcam check"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: ドラレコ点検"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 블랙박스 점검"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例：行车记录仪检查"
+          }
+        }
+      }
+    },
     "예: 셀프 주유소" : {
       "localizations" : {
         "en" : {
@@ -7284,6 +7564,62 @@
         }
       }
     },
+    "이 정비 종류를 지울까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this service type?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この整備の種類を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 정비 종류를 지울까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除这个保养类型吗？"
+          }
+        }
+      }
+    },
+    "이 종류로 적은 기록은 지워지지 않고 기타로 남습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records of this type aren’t deleted; they stay as Other."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この種類の記録は削除されず「その他」として残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 종류로 적은 기록은 지워지지 않고 기타로 남습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该类型的记录不会被删除，会作为“其他”保留。"
+          }
+        }
+      }
+    },
     "이 주유 기록을 삭제할까요?" : {
       "localizations" : {
         "en" : {
@@ -7480,6 +7816,34 @@
         }
       }
     },
+    "이름을 적어 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a name."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름을 적어 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请填写名称。"
+          }
+        }
+      }
+    },
     "이메일" : {
       "localizations" : {
         "en" : {
@@ -7560,6 +7924,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该邮箱已注册。"
+          }
+        }
+      }
+    },
+    "이미 같은 이름의 정비 종류가 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have a service type with this name."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ名前の整備の種類がすでにあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 같은 이름의 정비 종류가 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有同名的保养类型。"
           }
         }
       }
@@ -8936,6 +9328,34 @@
         }
       }
     },
+    "정비 종류를 불러오지 못했습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load your service types."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整備の種類を読み込めませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정비 종류를 불러오지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载保养类型。"
+          }
+        }
+      }
+    },
     "정비 종류별 비용" : {
       "localizations" : {
         "en" : {
@@ -9188,6 +9608,34 @@
         }
       }
     },
+    "존재하지 않는 정비 종류입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service type not found."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存在しない整備の種類です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "존재하지 않는 정비 종류입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保养类型不存在。"
+          }
+        }
+      }
+    },
     "존재하지 않는 주유 기록입니다." : {
       "localizations" : {
         "en" : {
@@ -9328,6 +9776,62 @@
         }
       }
     },
+    "종류 수정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit type"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種類を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종류 수정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑类型"
+          }
+        }
+      }
+    },
+    "종류 추가" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add type"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種類を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종류 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加类型"
+          }
+        }
+      }
+    },
     "종류별 권장 주기와 마지막 정비로 계산합니다.\n줄을 누르면 이 차의 주기를 바꿉니다." : {
       "localizations" : {
         "en" : {
@@ -9408,6 +9912,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "周期已修改"
+          }
+        }
+      }
+    },
+    "주기는 내 정보의 내 정비 종류에서 바꿉니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the interval under My service types in your profile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周期はマイページのマイ整備種類で変更します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주기는 내 정보의 내 정비 종류에서 바꿉니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周期请在个人信息的“我的保养类型”中修改。"
+          }
+        }
+      }
+    },
+    "주기를 주행거리나 개월 중 하나 이상 적어 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a distance or a number of months."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周期を走行距離か月数のどちらか一つ以上入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주기를 주행거리나 개월 중 하나 이상 적어 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请至少填写里程或月数中的一项。"
           }
         }
       }
@@ -10360,6 +10920,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该记录的加油量也会一并删除，下一条记录的油耗会显得比实际更好。"
+          }
+        }
+      }
+    },
+    "지워도 그 종류로 적은 기록은 기타로 남고, 이름은 메모로 옮깁니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting a type keeps its records as Other and moves the name to the note."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除してもその種類の記録は「その他」として残り、名前はメモに移ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지워도 그 종류로 적은 기록은 기타로 남고, 이름은 메모로 옮깁니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除后，该类型的记录会作为“其他”保留，名称移到备注。"
           }
         }
       }

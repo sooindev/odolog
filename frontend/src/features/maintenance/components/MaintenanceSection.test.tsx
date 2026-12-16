@@ -13,6 +13,7 @@ vi.mock('@/features/maintenance/api/endpoints', () => ({
   deleteRecord: vi.fn(),
   registerRecord: vi.fn(),
   updateRecord: vi.fn(),
+  fetchCustomServiceTypes: vi.fn(async () => []),
 }))
 
 const { fetchRecords, deleteRecord, updateRecord } = await import('@/features/maintenance/api/endpoints')
@@ -21,6 +22,8 @@ function record(id: string, description: string, serviceDate: string): Maintenan
   return {
     id,
     type: 'ENGINE_OIL',
+    customTypeId: null,
+    customTypeName: null,
     description,
     cost: 50000,
     currency: 'KRW',

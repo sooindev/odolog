@@ -7,6 +7,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,6 +21,7 @@ import java.util.Map;
  * @param customIntervalKm     차량별로 직접 정한 km 주기. 기본값을 쓰면 null
  * @param customIntervalMonths 차량별로 직접 정한 개월 주기. 기본값을 쓰면 null
  * @param estimatedDate 주행거리 기준에 닿을 예상 날. 하루 평균으로 계산, 날짜 기준보다 이를 때만. 판정에는 안 씀
+ * @param customType    사용자가 만든 종류. 있으면 type 은 OTHER, 주기는 이 종류의 것
  */
 public record NextService(
         ServiceType type,
@@ -34,7 +36,8 @@ public record NextService(
         boolean customized,
         Integer customIntervalKm,
         Integer customIntervalMonths,
-        LocalDate estimatedDate
+        LocalDate estimatedDate,
+        CustomServiceType customType
 ) {
 
     /** 예상 날짜 없이. 지남·곧 수만 필요한 차량 목록용 */
@@ -57,8 +60,14 @@ public record NextService(
                                        int currentOdometer, LocalDate today, DrivingPace pace) {
 
         Map<ServiceType, MaintenanceRecord> latest = new EnumMap<>(ServiceType.class);
+        // 만든 종류는 따로 묶음. 공개 id 로(프록시도 같은 값), 이름 순
+        Map<String, MaintenanceRecord> latestCustom = new HashMap<>();
         for (MaintenanceRecord record : records) {
-            latest.merge(record.getType(), record, NextService::newerOf);
+            if (record.getCustomType() == null) {
+                latest.merge(record.getType(), record, NextService::newerOf);
+            } else {
+                latestCustom.merge(record.getCustomType().getPublicId(), record, NextService::newerOf);
+            }
         }
 
         Map<ServiceType, ServiceInterval> custom = new EnumMap<>(ServiceType.class);
@@ -74,6 +83,9 @@ public record NextService(
                 results.add(from(type, record, custom.get(type), currentOdometer, today, pace));
             }
         }
+        latestCustom.values().stream()
+                .sorted(Comparator.comparing(record -> record.getCustomType().getName()))
+                .forEach(record -> results.add(from(ServiceType.OTHER, record, null, currentOdometer, today, pace)));
 
         // 지난 것 → 곧 → 나머지. 이 목록은 "뭘 해야 하나" 를 보는 자리
         // 지남·곧 안에서는 급한 순. 나머지는 선언 순서 그대로
@@ -119,11 +131,12 @@ public record NextService(
                                     ServiceInterval override, int currentOdometer, LocalDate today,
                                     DrivingPace pace) {
 
-        // km·개월 개별 덮어쓰기
+        // km·개월 개별 덮어쓰기. 만든 종류는 그 종류의 주기(차량별 덮어쓰기 없음)
+        CustomServiceType customType = record.getCustomType();
         Integer customKm = override == null ? null : override.getIntervalKm();
         Integer customMonths = override == null ? null : override.getIntervalMonths();
-        Integer intervalKm = customKm != null ? customKm : type.getRecommendedIntervalKm();
-        Integer intervalMonths = customMonths != null ? customMonths : type.getRecommendedIntervalMonths();
+        Integer intervalKm = customKm != null ? customKm : defaultKm(type, customType);
+        Integer intervalMonths = customMonths != null ? customMonths : defaultMonths(type, customType);
 
         // 주행거리를 모르는 기록은 날짜 기준만
         Integer nextOdometer = (intervalKm == null || record.getServiceOdometer() == null)
@@ -150,7 +163,24 @@ public record NextService(
 
         return new NextService(type, record.getServiceOdometer(), nextOdometer,
                 record.getServiceDate(), nextDate, overdue, dueSoon,
-                intervalKm, intervalMonths, override != null, customKm, customMonths, estimatedDate);
+                intervalKm, intervalMonths, override != null, customKm, customMonths, estimatedDate, customType);
+    }
+
+    /** 기본 주기. 편집 폼이 "비우면 쓰일 값" 으로 보여 줌 */
+    public Integer defaultIntervalKm() {
+        return defaultKm(type, customType);
+    }
+
+    public Integer defaultIntervalMonths() {
+        return defaultMonths(type, customType);
+    }
+
+    private static Integer defaultKm(ServiceType type, CustomServiceType customType) {
+        return customType != null ? customType.getIntervalKm() : type.getRecommendedIntervalKm();
+    }
+
+    private static Integer defaultMonths(ServiceType type, CustomServiceType customType) {
+        return customType != null ? customType.getIntervalMonths() : type.getRecommendedIntervalMonths();
     }
 
     /** 주기 중 남은 몫. 지났으면 음수, 작을수록 급함. km·날짜 중 급한 쪽. 홈이 여러 차량을 섞어 줄 세울 때도 씀 */

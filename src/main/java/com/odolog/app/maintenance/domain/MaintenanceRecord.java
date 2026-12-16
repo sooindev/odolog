@@ -53,8 +53,17 @@ public class MaintenanceRecord extends BaseTimeEntity {
     @Column(nullable = false, length = 30)
     private ServiceType type;
 
-    @Column(length = 255)
+    /** 사용자가 만든 종류. 있으면 type 은 OTHER. 없을 수 있어 optional */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "custom_type_id",
+            foreignKey = @ForeignKey(name = "fk_maintenance_records_custom_type"))
+    private CustomServiceType customType;
+
+    @Column(length = DESCRIPTION_LENGTH)
     private String description;
+
+    static final int DESCRIPTION_LENGTH = 255;
 
     /**
      * 통화의 최소 단위(원·센트)
@@ -80,9 +89,16 @@ public class MaintenanceRecord extends BaseTimeEntity {
 
     public MaintenanceRecord(Vehicle vehicle, ServiceType type, String description,
                               Integer cost, String currency, Integer serviceOdometer, LocalDate serviceDate) {
+        this(vehicle, type, null, description, cost, currency, serviceOdometer, serviceDate);
+    }
+
+    /** customType 이 있으면 type 은 OTHER 로 고정 */
+    public MaintenanceRecord(Vehicle vehicle, ServiceType type, CustomServiceType customType, String description,
+                              Integer cost, String currency, Integer serviceOdometer, LocalDate serviceDate) {
         this.publicId = PublicId.generate();
+        this.customType = customType;
         this.vehicle = vehicle;
-        this.type = type;
+        this.type = customType == null ? type : ServiceType.OTHER;
         this.description = description;
         this.cost = cost;
         this.currency = currency;
@@ -110,6 +126,11 @@ public class MaintenanceRecord extends BaseTimeEntity {
         return type;
     }
 
+    /** 없으면 null */
+    public CustomServiceType getCustomType() {
+        return customType;
+    }
+
     public String getDescription() {
         return description;
     }
@@ -131,8 +152,24 @@ public class MaintenanceRecord extends BaseTimeEntity {
         return serviceDate;
     }
 
-    public void changeType(ServiceType type) {
-        this.type = type;
+    /** 종류와 만든 종류는 함께 바뀜. customType 이 있으면 OTHER */
+    public void changeType(ServiceType type, CustomServiceType customType) {
+        this.customType = customType;
+        this.type = customType == null ? type : ServiceType.OTHER;
+    }
+
+    /** 만든 종류를 지울 때. 기록은 기타로 남고 이름은 설명에 옮김(설명 칸 길이 안에서) */
+    public void detachCustomType() {
+        if (customType == null) {
+            return;
+        }
+        String name = customType.getName();
+        if (description == null) {
+            description = name;
+        } else if (name.length() + 3 + description.length() <= DESCRIPTION_LENGTH) {
+            description = name + " · " + description;
+        }
+        customType = null;
     }
 
     public void changeDescription(String description) {

@@ -231,3 +231,38 @@ test('일정은 마감이 가까우면 곧이 붙고, 했음이 다음 마감으
   await insurance.getByRole('button', { name: /삭제/ }).click()
   await expect(insurance).toHaveCount(0)
 })
+
+test('내가 만든 정비 종류로 기록하면 다음 정비에 그 주기로 들어가고, 종류를 지우면 기록은 기타로 남는다', async ({ page }) => {
+  await signUp(page, uniqueEmail('service-type'))
+  const vehicleUrl = await registerVehicle(page, '77가7777', 30000)
+
+  await page.goto('/me')
+  const types = page.locator('#service-types')
+  await types.getByRole('button', { name: '종류 추가' }).click()
+  await page.locator('#service-type-name').fill('블랙박스 점검')
+  await page.locator('#service-type-months').fill('12')
+  await types.locator('button[type=submit]').click()
+  await expect(types.getByText('12개월마다')).toBeVisible()
+
+  await page.goto(vehicleUrl)
+  const history = card(page, '정비 이력')
+  await history.getByRole('button', { name: '정비 추가' }).click()
+  await page.locator('#type').selectOption({ label: '블랙박스 점검' })
+  await page.locator('#description').fill('메모리 카드 교체')
+  await history.locator('button[type=submit]').click()
+  await expect(history.getByRole('listitem').filter({ hasText: '블랙박스 점검' })).toBeVisible()
+
+  // 다음 정비에 만든 종류의 주기로. 주기는 차량이 아니라 내 정보에서
+  const next = card(page, '다음 정비 시점')
+  await expect(next.getByText('블랙박스 점검')).toBeVisible()
+  await next.getByRole('link', { name: /블랙박스 점검 주기/ }).click()
+  await expect(page).toHaveURL(/\/me#service-types$/)
+
+  // 지우면 기록은 남고 이름은 메모로(확인 창은 errorGuard 가 누름)
+  await types.getByRole('button', { name: '블랙박스 점검 삭제' }).click()
+  // 빈 목록 안내의 예시에도 같은 이름이 있어 목록 줄로 봄
+  await expect(types.getByRole('listitem')).toHaveCount(0)
+  await page.goto(vehicleUrl)
+  await expect(history.getByText('블랙박스 점검 · 메모리 카드 교체')).toBeVisible()
+  await expect(next.getByText('블랙박스 점검')).toHaveCount(0)
+})

@@ -45,7 +45,7 @@ describe('MonthlyCostChart', () => {
 describe('TypeCostChart', () => {
   afterEach(cleanup)
 
-  const entry = (type: TypeCost['type'], cost: number, count: number, pricedCount: number): TypeCost => ({ type, cost, count, pricedCount })
+  const entry = (type: TypeCost['type'], cost: number, count: number, pricedCount: number): TypeCost => ({ type, cost, count, pricedCount, customTypeName: null })
 
   it('금액을 안 적은 종류는 기호 대신 글자로 말하고, 전부 그렇다면 채우는 법을 알린다', () => {
     renderWithProviders(<TypeCostChart byType={[entry('ENGINE_OIL', 0, 1, 0)]} currency="KRW" hasRecords />)

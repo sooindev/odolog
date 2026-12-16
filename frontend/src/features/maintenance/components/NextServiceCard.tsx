@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { ErrorText, Skeleton } from '@/shared/ui/state'
@@ -17,7 +18,8 @@ import {
   changeServiceInterval,
   fetchNextServices,
 } from '@/features/maintenance/api/endpoints'
-import type { NextServiceResponse, ServiceType } from '@/features/maintenance/api/types'
+import type { NextServiceResponse, TypeChoice } from '@/features/maintenance/api/types'
+import { choiceOf, serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 import { MAX_INTERVAL_KM, MAX_INTERVAL_MONTHS } from '@/shared/lib/limits'
 
 /**
@@ -34,7 +36,7 @@ export function NextServiceCard({ vehicleId }: { vehicleId: string }) {
   })
 
   // 주기 편집 중인 종류. 한 번에 하나
-  const [editing, setEditing] = useState<ServiceType | null>(null)
+  const [editing, setEditing] = useState<TypeChoice | null>(null)
 
   // 껍데기는 항상 렌더. 아래 내용 튐 방지
   return (
@@ -69,77 +71,89 @@ export function NextServiceCard({ vehicleId }: { vehicleId: string }) {
         {!loading && results !== undefined && results.length > 0 && (
           // divide-y: 항목 사이에만 선
           <ul className="divide-y divide-border">
-            {results.map((result) => (
-              // 넓은 화면 3열(종류 / 마지막 정비 / 다음 정비), 좁으면 2열
-              // 좁으면 양쪽 모두 줄바꿈. 다음 정비 문구는 가장 긴 덩어리 폭을 보장
-              <li
-                key={result.type}
-                className="grid grid-cols-[auto_minmax(min-content,1fr)] items-baseline gap-x-4 gap-y-1.5 py-5 first:pt-0 last:pb-0 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:gap-x-6"
-              >
-                {/* 배지는 자리가 모자라면 이름 아래로 */}
-                <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="text-body font-medium tracking-[-0.015em] text-strong">
-                    {t.serviceTypes[result.type]}
+            {results.map((result) => {
+              const key = choiceOf(result.type, result.customTypeId)
+              const name = serviceTypeName(t, result.type, result.customTypeName)
+              return (
+                // 넓은 화면 3열(종류 / 마지막 정비 / 다음 정비), 좁으면 2열
+                // 좁으면 양쪽 모두 줄바꿈. 다음 정비 문구는 가장 긴 덩어리 폭을 보장
+                <li
+                  key={key}
+                  className="grid grid-cols-[auto_minmax(min-content,1fr)] items-baseline gap-x-4 gap-y-1.5 py-5 first:pt-0 last:pb-0 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:gap-x-6"
+                >
+                  {/* 배지는 자리가 모자라면 이름 아래로 */}
+                  <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="text-body font-medium tracking-[-0.015em] text-strong">{name}</span>
+                    {/* 지남 표시. 빨강(실패) 대신 테두리 + strong */}
+                    {result.overdue && (
+                      <span className="shrink-0 rounded-full border border-strong/30 px-2 py-0.5 text-unit font-medium text-strong">
+                        {t.maintenance.next.overdue}
+                      </span>
+                    )}
+                    {/* 곧. 지남보다 한 단계 낮은 대비(기본 괘선 + 보조 글자) */}
+                    {result.dueSoon && (
+                      <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-unit text-muted-foreground">
+                        {t.maintenance.next.dueSoon}
+                      </span>
+                    )}
                   </span>
-                  {/* 지남 표시. 빨강(실패) 대신 테두리 + strong */}
-                  {result.overdue && (
-                    <span className="shrink-0 rounded-full border border-strong/30 px-2 py-0.5 text-unit font-medium text-strong">
-                      {t.maintenance.next.overdue}
-                    </span>
-                  )}
-                  {/* 곧. 지남보다 한 단계 낮은 대비(기본 괘선 + 보조 글자) */}
-                  {result.dueSoon && (
-                    <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-unit text-muted-foreground">
-                      {t.maintenance.next.dueSoon}
-                    </span>
-                  )}
-                </span>
 
-                {/* 좁으면 아래 줄 전체 폭. 오른쪽 열 폭에 눌려 세 줄로 접히지 않게 */}
-                <span className="order-3 col-span-full text-caption tabular-nums text-muted-foreground md:order-none md:col-auto">
-                  {describeLast(result, i18n)}
-                </span>
-
-                {/* 주기 버튼은 자리가 모자라면 문구 아래로 */}
-                <span className="flex flex-wrap items-baseline justify-end gap-x-2 gap-y-1 text-right">
-                  <span
-                    className={`text-caption tabular-nums ${
-                      result.overdue ? 'font-medium text-strong' : 'text-foreground'
-                    }`}
-                  >
-                    {describeNext(result, i18n)}
+                  {/* 좁으면 아래 줄 전체 폭. 오른쪽 열 폭에 눌려 세 줄로 접히지 않게 */}
+                  <span className="order-3 col-span-full text-caption tabular-nums text-muted-foreground md:order-none md:col-auto">
+                    {describeLast(result, i18n)}
                   </span>
-                  {/* 주기 편집 버튼 */}
-                  <button
-                    type="button"
-                    className="shrink-0 whitespace-nowrap text-unit text-muted-foreground underline-offset-4 transition-opacity duration-200 ease-apple hover:opacity-70 hover:underline"
-                    aria-expanded={editing === result.type}
-                    onClick={() => setEditing(editing === result.type ? null : result.type)}
-                    // 종류마다 같은 글자라 이름에 종류를 붙임
-                    aria-label={`${t.serviceTypes[result.type]} ${
-                      result.customized ? t.maintenance.next.intervalCustomized : t.maintenance.next.interval
-                    }`}
-                  >
-                    {result.customized ? t.maintenance.next.intervalCustomized : t.maintenance.next.interval}
-                  </button>
-                </span>
 
-                {editing === result.type && (
-                  // 편집 폼은 행 전체 폭. 좁으면 order-3 인 마지막 줄보다 아래
-                  <div className="order-4 col-span-full md:order-none">
-                    <IntervalForm
-                      vehicleId={vehicleId}
-                      result={result}
-                      onSaved={() => {
-                        setEditing(null)
-                        void queryClient.invalidateQueries({ queryKey: queryKeys.nextServices(vehicleId) })
-                      }}
-                      onCancel={() => setEditing(null)}
-                    />
-                  </div>
-                )}
-              </li>
-            ))}
+                  {/* 주기 버튼은 자리가 모자라면 문구 아래로 */}
+                  <span className="flex flex-wrap items-baseline justify-end gap-x-2 gap-y-1 text-right">
+                    <span
+                      className={`text-caption tabular-nums ${
+                        result.overdue ? 'font-medium text-strong' : 'text-foreground'
+                      }`}
+                    >
+                      {describeNext(result, i18n)}
+                    </span>
+                    {/* 만든 종류의 주기는 종류 자체에서(모든 차 공통). 차량별 덮어쓰기 없음 */}
+                    {result.customTypeId !== null ? (
+                      <Link
+                        to="/me#service-types"
+                        className="shrink-0 whitespace-nowrap text-unit text-muted-foreground underline-offset-4 transition-opacity duration-200 ease-apple hover:opacity-70 hover:underline"
+                        aria-label={t.maintenance.next.customIntervalLabel(name)}
+                      >
+                        {t.maintenance.next.customInterval}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        className="shrink-0 whitespace-nowrap text-unit text-muted-foreground underline-offset-4 transition-opacity duration-200 ease-apple hover:opacity-70 hover:underline"
+                        aria-expanded={editing === key}
+                        onClick={() => setEditing(editing === key ? null : key)}
+                        // 종류마다 같은 글자라 이름에 종류를 붙임
+                        aria-label={`${name} ${
+                          result.customized ? t.maintenance.next.intervalCustomized : t.maintenance.next.interval
+                        }`}
+                      >
+                        {result.customized ? t.maintenance.next.intervalCustomized : t.maintenance.next.interval}
+                      </button>
+                    )}
+                  </span>
+
+                  {editing === key && (
+                    // 편집 폼은 행 전체 폭. 좁으면 order-3 인 마지막 줄보다 아래
+                    <div className="order-4 col-span-full md:order-none">
+                      <IntervalForm
+                        vehicleId={vehicleId}
+                        result={result}
+                        onSaved={() => {
+                          setEditing(null)
+                          void queryClient.invalidateQueries({ queryKey: queryKeys.nextServices(vehicleId) })
+                        }}
+                        onCancel={() => setEditing(null)}
+                      />
+                    </div>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         )}
       </CardContent>

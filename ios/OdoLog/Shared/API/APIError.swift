@@ -68,12 +68,14 @@ enum APIError: Error {
         case "FUEL_RECORD_NOT_FOUND": return String(localized: "존재하지 않는 주유\u{00A0}기록입니다.", bundle: .app)
         case "EXPENSE_NOT_FOUND": return String(localized: "존재하지 않는 지출\u{00A0}기록입니다.", bundle: .app)
         case "RENEWAL_NOT_FOUND": return String(localized: "존재하지 않는\u{00A0}일정입니다.", bundle: .app)
+        case "SERVICE_TYPE_NOT_FOUND": return String(localized: "존재하지 않는 정비\u{00A0}종류입니다.", bundle: .app)
         case "NOT_FOUND": return String(localized: "요청한 주소를 찾을 수\u{00A0}없습니다.", bundle: .app)
         case "METHOD_NOT_ALLOWED": return String(localized: "허용되지 않는 요청\u{00A0}방식입니다.", bundle: .app)
         case "UNSUPPORTED_MEDIA_TYPE": return String(localized: "지원하지 않는 요청\u{00A0}형식입니다.", bundle: .app)
         case "PAYLOAD_TOO_LARGE": return String(localized: "보낸 내용이 너무\u{00A0}큽니다.\n파일 크기를 확인해\u{00A0}주세요.", bundle: .app)
         case "EMAIL_DUPLICATE": return String(localized: "이미 가입된 이메일입니다.", bundle: .app)
         case "PLATE_DUPLICATE": return String(localized: "이미 등록하신 차량\u{00A0}번호입니다.", bundle: .app)
+        case "SERVICE_TYPE_DUPLICATE": return String(localized: "이미 같은 이름의 정비 종류가\u{00A0}있습니다.", bundle: .app)
         case "ODOMETER_DECREASE": return String(localized: "주행거리는 줄어들 수\u{00A0}없습니다.", bundle: .app)
         case "DUPLICATE_VALUE": return String(localized: "이미 등록된 값입니다.\n새로고침 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         case "CONCURRENT_UPDATE": return String(localized: "다른 곳에서 먼저\u{00A0}바뀌었습니다.\n새로고침 후 다시 시도해\u{00A0}주세요.", bundle: .app)
@@ -107,6 +109,7 @@ enum APIError: Error {
         case "dueDate": return String(localized: "마감일", bundle: .app)
         case "name": return String(localized: "이름", bundle: .app)
         case "repeatMonths": return String(localized: "반복", bundle: .app)
+        case "customTypeId": return String(localized: "정비 종류", bundle: .app)
         default: return field
         }
     }

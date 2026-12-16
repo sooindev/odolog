@@ -1,4 +1,4 @@
-import type { ServiceType } from '@/features/maintenance/api/types'
+import type { TypeChoice } from '@/features/maintenance/api/types'
 
 // 컴포넌트 파일에서 값을 내보내면 핫 리로드가 깨져 따로 둠
 
@@ -6,7 +6,7 @@ import type { ServiceType } from '@/features/maintenance/api/types'
 export interface MaintenanceView {
   page: number
   /** null 이면 전체 */
-  filter: ServiceType | null
+  filter: TypeChoice | null
 }
 
 export const ALL_MAINTENANCE: MaintenanceView = { page: 0, filter: null }

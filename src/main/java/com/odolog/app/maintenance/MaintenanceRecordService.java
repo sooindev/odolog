@@ -3,8 +3,10 @@ package com.odolog.app.maintenance;
 import com.odolog.app.common.dto.PageGuard;
 import com.odolog.app.common.dto.SortGuard;
 import com.odolog.app.common.exception.ErrorCode;
+import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.common.validation.InputText;
+import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceInterval;
 import com.odolog.app.maintenance.domain.ServiceType;
@@ -27,15 +29,18 @@ public class MaintenanceRecordService {
     private final MaintenanceRecordRepository maintenanceRecordRepository;
     private final ServiceIntervalRepository serviceIntervalRepository;
     private final VehicleService vehicleService;
+    private final CustomServiceTypeService customServiceTypeService;
     private final UserToday userToday;
 
     public MaintenanceRecordService(MaintenanceRecordRepository maintenanceRecordRepository,
                                      ServiceIntervalRepository serviceIntervalRepository,
                                      VehicleService vehicleService,
+                                     CustomServiceTypeService customServiceTypeService,
                                      UserToday userToday) {
         this.maintenanceRecordRepository = maintenanceRecordRepository;
         this.serviceIntervalRepository = serviceIntervalRepository;
         this.vehicleService = vehicleService;
+        this.customServiceTypeService = customServiceTypeService;
         this.userToday = userToday;
     }
 
@@ -69,8 +74,10 @@ public class MaintenanceRecordService {
         Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
         userToday.rejectOutOfRange(requesterId, request.serviceDate(), "serviceDate");
 
+        CustomServiceType customType = customTypeOf(requesterId, request.type(), request.customTypeId());
+
         // 통화는 기록 시점의 사용자 설정
-        MaintenanceRecord record = new MaintenanceRecord(vehicle, request.type(),
+        MaintenanceRecord record = new MaintenanceRecord(vehicle, request.type(), customType,
                 InputText.optional(request.description()),
                 request.cost(), vehicle.getOwner().getCurrency(),
                 request.serviceOdometer(), request.serviceDate());
@@ -87,12 +94,15 @@ public class MaintenanceRecordService {
     private static final Set<String> SORTABLE =
             Set.of("serviceDate", "id", "cost", "serviceOdometer", "type");
 
-    /** type 이 null 이면 전체. 소유권 검사·정렬 가드 한 곳 유지 */
+    /** 둘 다 null 이면 전체. 만든 종류가 있으면 그것으로. 소유권 검사·정렬 가드 한 곳 유지 */
     public Page<MaintenanceRecord> findByVehicle(Long requesterId, String vehicleId,
-                                                 ServiceType type, Pageable pageable) {
+                                                 ServiceType type, String customTypeId, Pageable pageable) {
         Long id = vehicleService.findOwnedVehicle(requesterId, vehicleId).getId();
         Pageable guarded = SortGuard.allowOnly(PageGuard.rejectOverflow(pageable), SORTABLE);
 
+        if (customTypeId != null) {
+            return maintenanceRecordRepository.findByVehicleIdAndCustomType_PublicId(id, customTypeId, guarded);
+        }
         return type == null
                 ? maintenanceRecordRepository.findByVehicleId(id, guarded)
                 : maintenanceRecordRepository.findByVehicleIdAndType(id, type, guarded);
@@ -106,7 +116,10 @@ public class MaintenanceRecordService {
         userToday.rejectOutOfRange(requesterId, request.serviceDate(), "serviceDate");
 
         if (request.type() != null) {
-            record.changeType(request.type());
+            record.changeType(request.type(), customTypeOf(requesterId, request.type(), request.customTypeId()));
+        } else if (request.customTypeId() != null) {
+            throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED,
+                    "customTypeId: 종류(type)와 함께 보내야 합니다.", "customTypeId");
         }
         if (request.description() != null) {
             record.changeDescription(InputText.optional(request.description()));
@@ -144,6 +157,18 @@ public class MaintenanceRecordService {
     public void deleteAllOf(Long vehicleId) {
         maintenanceRecordRepository.deleteByVehicleId(vehicleId);
         serviceIntervalRepository.deleteByVehicleId(vehicleId);
+    }
+
+    /** 만든 종류는 기타(OTHER)에만. 남의 종류·없는 종류는 404 */
+    private CustomServiceType customTypeOf(Long requesterId, ServiceType type, String customTypeId) {
+        if (customTypeId == null) {
+            return null;
+        }
+        if (type != ServiceType.OTHER) {
+            throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED,
+                    "customTypeId: 만든 종류는 기타(OTHER)로만 적습니다.", "customTypeId");
+        }
+        return customServiceTypeService.findForRecord(requesterId, customTypeId);
     }
 
     private MaintenanceRecord findRecordInVehicle(Long vehicleId, String recordId) {

@@ -31,8 +31,31 @@ public record AccountRestoreRequest(
         // 원소 null 은 400. 없으면 서비스에서 NPE 로 500
         // 개수 상한은 서비스(IMPORT_TOO_LARGE). @Size 면 화면이 이유를 말하지 못하는 VALIDATION_FAILED
         @NotNull
-        List<@NotNull @Valid VehicleData> vehicles
+        List<@NotNull @Valid VehicleData> vehicles,
+
+        /** 만든 정비 종류. 옛 파일에는 없어 null 허용 */
+        @Size(max = 200) List<@NotNull @Valid ServiceTypeData> customServiceTypes
 ) {
+
+    /** 만든 정비 종류 칸이 생기기 전의 생성자 */
+    public AccountRestoreRequest(List<VehicleData> vehicles) {
+        this(vehicles, null);
+    }
+
+    /** 옛 파일 대비 빈 목록 반환 */
+    public List<ServiceTypeData> customServiceTypes() {
+        return customServiceTypes == null ? List.of() : customServiceTypes;
+    }
+
+    /** 등록과 같은 검증. 주기 하나 이상은 서비스 */
+    public record ServiceTypeData(
+            @NotBlank @Size(max = InputLimits.MAX_SERVICE_TYPE_NAME)
+            @Pattern(regexp = InputLimits.SINGLE_LINE_TEXT, message = "줄바꿈·제어 문자는 쓸 수 없습니다")
+            String name,
+            @Positive @Max(InputLimits.MAX_INTERVAL_KM) Integer intervalKm,
+            @Positive @Max(InputLimits.MAX_INTERVAL_MONTHS) Integer intervalMonths
+    ) {
+    }
 
     public record VehicleData(
             // 등록과 같은 한 줄 규칙. 파일로 들어온 줄바꿈·방향 뒤집기 문자 차단
@@ -117,6 +140,10 @@ public record AccountRestoreRequest(
 
     public record MaintenanceData(
             @NotNull ServiceType type,
+            /** 만든 종류의 이름. 옛 파일에는 없음 */
+            @Size(max = InputLimits.MAX_SERVICE_TYPE_NAME)
+            @Pattern(regexp = InputLimits.SINGLE_LINE_TEXT, message = "줄바꿈·제어 문자는 쓸 수 없습니다")
+            String customType,
             @Size(max = 255) String description,
             @PositiveOrZero @Max(InputLimits.MAX_AMOUNT) Integer cost,
             // 없으면 옛 파일(원화). 목록 검사는 서비스
@@ -124,6 +151,12 @@ public record AccountRestoreRequest(
             @PositiveOrZero @Max(InputLimits.MAX_ODOMETER) Integer serviceOdometer,
             @NotNull LocalDate serviceDate
     ) {
+
+        /** 만든 종류 칸이 생기기 전의 생성자 */
+        public MaintenanceData(ServiceType type, String description, Integer cost, String currency,
+                               Integer serviceOdometer, LocalDate serviceDate) {
+            this(type, null, description, cost, currency, serviceOdometer, serviceDate);
+        }
     }
 
     /** 등록과 같은 검증. 이름 규칙·마감일 범위는 서비스 */

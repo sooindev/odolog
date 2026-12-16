@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import type { I18nValue } from '@/shared/i18n/I18nContext'
+import { serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 
 /** 홈 맨 위. 어떤 정비를 언제 해야 하는지 차량을 가로질러 급한 순 */
 export function UpcomingServices({ data }: { data: HomeData }) {
@@ -34,14 +35,16 @@ export function UpcomingServices({ data }: { data: HomeData }) {
           <>
             <ul className="divide-y divide-border">
               {upcoming.map((item) => (
-                <li key={`${item.vehicleId}-${item.type}`} className="py-4 first:pt-0 last:pb-0">
+                <li key={`${item.vehicleId}-${item.type}-${item.customTypeName ?? ''}`} className="py-4 first:pt-0 last:pb-0">
                   <Link
                     to={`/vehicles/${item.vehicleId}`}
                     className="flex items-center justify-between gap-4 transition-opacity duration-200 ease-apple hover:opacity-70"
                   >
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <span className="text-body font-medium text-strong">{t.serviceTypes[item.type]}</span>
+                        <span className="text-body font-medium text-strong">
+                          {serviceTypeName(t, item.type, item.customTypeName)}
+                        </span>
                         {/* 차량 상세의 다음 정비 카드와 같은 배지 */}
                         {item.overdue && (
                           <span className="shrink-0 rounded-full border border-strong/30 px-2 py-0.5 text-unit font-medium text-strong">

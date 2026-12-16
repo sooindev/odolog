@@ -5,6 +5,7 @@ import { RegionForm } from '@/features/account/components/RegionForm'
 import { AppearanceCard } from '@/features/account/components/AppearanceCard'
 import { ExportCard } from '@/features/account/components/ExportCard'
 import { WithdrawCard } from '@/features/account/components/WithdrawCard'
+import { CustomServiceTypes } from '@/features/maintenance/components/CustomServiceTypes'
 import { Page } from '@/shared/ui/layout/page'
 import { Section } from '@/shared/ui/layout/section'
 import { useI18n } from '@/shared/i18n/I18nContext'
@@ -38,6 +39,11 @@ export function ProfilePage() {
       {/* 헤더 토글과 같은 상태 공유. 여기서는 현재 설정 확인용 */}
       <Section title={t.profile.appearance.title} description={t.profile.appearance.description}>
         <AppearanceCard />
+      </Section>
+
+      {/* 모든 차가 함께 쓰는 종류라 차량 화면이 아니라 계정에 */}
+      <Section title={t.maintenance.custom.title} description={t.maintenance.custom.description}>
+        <CustomServiceTypes />
       </Section>
 
       <Section title={t.profile.data.title} description={t.profile.data.description}>

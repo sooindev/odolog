@@ -417,4 +417,52 @@ class NextServiceTest {
         assertThat(NextService.of(List.of(unknownOdometer), List.of(), 21000, TODAY, pace)
                 .get(0).estimatedDate()).isNull();
     }
+
+    @Test
+    @DisplayName("만든 종류는 종류마다 따로 묶여 그 종류의 주기로 계산되고, 기본 종류 뒤에 이름 순으로 온다")
+    void customTypesUseTheirOwnInterval() {
+        CustomServiceType dashcam = new CustomServiceType(null, "블랙박스 점검", null, 12);
+        CustomServiceType belt = new CustomServiceType(null, "구동 벨트", 40000, null);
+        MaintenanceRecord olderDashcam = new MaintenanceRecord(vehicle, ServiceType.OTHER, dashcam,
+                null, null, "KRW", null, LocalDate.of(2025, 3, 1));
+        MaintenanceRecord newerDashcam = new MaintenanceRecord(vehicle, ServiceType.OTHER, dashcam,
+                null, null, "KRW", null, LocalDate.of(2026, 3, 1));
+        MaintenanceRecord beltRecord = new MaintenanceRecord(vehicle, ServiceType.OTHER, belt,
+                null, null, "KRW", 10000, LocalDate.of(2026, 1, 1));
+        // 만든 종류 없는 기타는 기존처럼 따로
+        MaintenanceRecord plainOther = new MaintenanceRecord(vehicle, ServiceType.OTHER,
+                "경적 수리", null, "KRW", null, LocalDate.of(2026, 2, 1));
+        List<MaintenanceRecord> records = List.of(olderDashcam, newerDashcam, beltRecord, plainOther,
+                oil(20000, LocalDate.of(2026, 9, 1)));
+        for (int i = 0; i < records.size(); i++) {
+            ReflectionTestUtils.setField(records.get(i), "id", i + 10L);
+        }
+
+        List<NextService> all = compute(records, 21000);
+
+        assertThat(all).extracting(next -> next.customType() == null ? next.type().name() : next.customType().getName())
+                .containsExactly("ENGINE_OIL", "OTHER", "구동 벨트", "블랙박스 점검");
+        assertThat(all.get(2).nextOdometer()).isEqualTo(50000);
+        assertThat(all.get(2).type()).isEqualTo(ServiceType.OTHER);
+        // 같은 종류 중 최신 기록에서 12개월
+        assertThat(all.get(3).nextDate()).isEqualTo(LocalDate.of(2027, 3, 1));
+        assertThat(all.get(3).customized()).isFalse();
+
+        NextServiceResponse response = NextServiceResponse.from(all.get(3));
+        assertThat(response.customTypeName()).isEqualTo("블랙박스 점검");
+        assertThat(response.defaultIntervalMonths()).isEqualTo(12);
+        assertThat(response.defaultIntervalKm()).isNull();
+    }
+
+    @Test
+    @DisplayName("만든 종류의 주기가 지나면 기본 종류와 같이 지남이다")
+    void customTypeOverdue() {
+        CustomServiceType dashcam = new CustomServiceType(null, "블랙박스 점검", null, 6);
+        MaintenanceRecord record = new MaintenanceRecord(vehicle, ServiceType.OTHER, dashcam,
+                null, null, "KRW", null, LocalDate.of(2026, 3, 1));
+        ReflectionTestUtils.setField(record, "id", 1L);
+
+        assertThat(compute(List.of(record), 20000)).singleElement()
+                .satisfies(next -> assertThat(next.overdue()).isTrue());
+    }
 }

@@ -54,7 +54,9 @@ nonisolated struct HomeSummary: Decodable {
         let count: Int
         /// 금액을 적은 건수. 0 이면 cost 의 0 은 모름
         let pricedCount: Int
-        var id: String { type }
+        /// 만든 종류는 종류마다 한 줄
+        let customTypeName: String?
+        var id: String { type + (customTypeName ?? "") }
     }
 
     nonisolated struct CategoryCost: Decodable, Identifiable {
@@ -92,6 +94,8 @@ nonisolated struct HomeSummary: Decodable {
         let liters: Double?
         /// 지출만
         let category: String?
+        /// 정비 중 만든 종류만
+        let customTypeName: String?
         var id: String { kind + recordId }
     }
 
@@ -109,7 +113,9 @@ nonisolated struct HomeSummary: Decodable {
         /// 주행거리 기준에 닿을 예상 날. 날짜 기준보다 이를 때만
         let estimatedDate: String?
         let estimatedDays: Int?
-        var id: String { vehicleId + type }
+        /// 만든 종류의 이름. 있으면 type 은 OTHER
+        let customTypeName: String?
+        var id: String { vehicleId + type + (customTypeName ?? "") }
     }
 }
 
@@ -117,4 +123,13 @@ enum SummaryAPI {
     static func fetch() async throws(APIError) -> HomeSummary {
         try await APIClient.shared.get("/api/summary")
     }
+}
+
+// 화면 이름은 화면 쪽 격리에서(사전 조회가 메인 전용)
+extension HomeSummary.TypeCost {
+    var name: String { ServiceType.name(of: type, custom: customTypeName) }
+}
+
+extension HomeSummary.UpcomingService {
+    var name: String { ServiceType.name(of: type, custom: customTypeName) }
 }

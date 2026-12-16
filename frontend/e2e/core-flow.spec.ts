@@ -118,9 +118,8 @@ test('다른 기기에서 비밀번호를 바꾸면 이 기기는 이유와 함�
   await expect(other.getByText('비밀번호를 변경했습니다.')).toBeVisible()
 
   // 이 기기의 다음 요청이 401. 새로 불러오면 첫 /me 가 비로그인으로 보므로 화면 안에서 이동
+  // 내 정보 화면이 열리며 정비 종류를 읽는 요청이 그 401
   await page.getByRole('button', { name: 'e2e' }).click()
-  await page.locator('#nickname').fill('바뀐닉네임')
-  await page.getByRole('button', { name: '저장', exact: true }).first().click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByText('로그인이 끝났습니다.', { exact: false })).toBeVisible()
 })
@@ -170,8 +169,6 @@ test('세션 끊김 안내는 한 번만 — 로그인하지 않고 나갔다가
   await changePasswordElsewhere(browser, email)
 
   await page.getByRole('button', { name: 'e2e' }).click()
-  await page.locator('#nickname').fill('바뀐닉네임')
-  await page.getByRole('button', { name: '저장', exact: true }).first().click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByText('로그인이 끝났습니다.', { exact: false })).toBeVisible()
 

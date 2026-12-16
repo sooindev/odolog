@@ -119,7 +119,7 @@ class AccountControllerTest {
         AccountExportResponse response = new AccountExportResponse(
                 java.time.OffsetDateTime.of(2026, 9, 21, 12, 0, 0, 0, java.time.ZoneOffset.ofHours(9)),
                 new AccountExportResponse.UserData("me@odolog.com", "닉네임", null),
-                java.util.List.of());
+                java.util.List.of(), java.util.List.of());
         when(accountExportService.export(eq(1L), any())).thenReturn(response);
 
         mockMvc.perform(get("/api/users/me/export").session(session))
@@ -143,7 +143,7 @@ class AccountControllerTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(SessionConst.LOGIN_USER_ID, 1L);
         when(accountRestoreService.restore(eq(1L), any()))
-                .thenReturn(new AccountRestoreResponse(1, 2, 3, 0, 4, 1, 5, 2));
+                .thenReturn(new AccountRestoreResponse(1, 2, 3, 0, 4, 1, 5, 2, 0));
 
         mockMvc.perform(post("/api/users/me/restore")
                         .session(session)

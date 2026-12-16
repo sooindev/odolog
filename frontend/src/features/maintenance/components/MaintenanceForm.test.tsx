@@ -9,6 +9,7 @@ import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 vi.mock('@/features/maintenance/api/endpoints', () => ({
   registerRecord: vi.fn(),
   updateRecord: vi.fn(),
+  fetchCustomServiceTypes: vi.fn(async () => [{ id: 'typeAAAAAAAA', name: '블랙박스 점검', intervalKm: null, intervalMonths: 12 }]),
 }))
 
 const { registerRecord, updateRecord } = await import('@/features/maintenance/api/endpoints')
@@ -16,6 +17,8 @@ const { registerRecord, updateRecord } = await import('@/features/maintenance/ap
 const SAVED: MaintenanceRecordResponse = {
   id: 'mntAAAAAAAAA',
   type: 'ENGINE_OIL',
+  customTypeId: null,
+  customTypeName: null,
   description: null,
   cost: null,
   currency: 'KRW',
@@ -119,5 +122,32 @@ describe('MaintenanceForm 수정', () => {
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled())
     // 달러로 바꾸면 5,000,000(센트)이 됨
     expect(vi.mocked(updateRecord).mock.calls[0][2].cost).toBe(50000)
+  })
+
+  it('만든 종류로 바꾸면 기타 + 그 종류를, 기본 종류로 되돌리면 종류만 보내 만든 종류를 뗀다', async () => {
+    const onSaved = vi.fn()
+    const { container } = renderWithProviders(
+      <MaintenanceForm vehicleId="vehicle00001" record={SAVED} defaultOdometer={45000} onSaved={onSaved} onCancel={() => {}} />,
+    )
+
+    // 목록을 받은 뒤 내 종류 묶음이 생김
+    await screen.findByRole('option', { name: '블랙박스 점검' })
+    fireEvent.change(screen.getByLabelText('정비 종류'), { target: { value: 'custom:typeAAAAAAAA' } })
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith('custom:typeAAAAAAAA'))
+    expect(vi.mocked(updateRecord).mock.calls[0][2]).toEqual({ type: 'OTHER', customTypeId: 'typeAAAAAAAA' })
+    cleanup()
+
+    const custom = { ...SAVED, type: 'OTHER' as const, customTypeId: 'typeAAAAAAAA', customTypeName: '블랙박스 점검' }
+    const second = renderWithProviders(
+      <MaintenanceForm vehicleId="vehicle00001" record={custom} defaultOdometer={45000} onSaved={onSaved} onCancel={() => {}} />,
+    )
+    expect(screen.getByLabelText('정비 종류')).toHaveProperty('value', 'custom:typeAAAAAAAA')
+    fireEvent.change(screen.getByLabelText('정비 종류'), { target: { value: 'WIPER' } })
+    fireEvent.submit(second.container.querySelector('form') as HTMLFormElement)
+
+    await vi.waitFor(() => expect(updateRecord).toHaveBeenCalledTimes(2))
+    expect(vi.mocked(updateRecord).mock.calls[1][2]).toEqual({ type: 'WIPER' })
   })
 })

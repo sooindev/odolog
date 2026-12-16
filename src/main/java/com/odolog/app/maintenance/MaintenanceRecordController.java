@@ -50,11 +50,13 @@ public class MaintenanceRecordController {
             @LoginUser Long requesterId,
             /** 없으면 전체. 잘못된 값은 400 */
             @RequestParam(required = false) ServiceType type,
+            /** 만든 종류의 공개 id. 있으면 type 보다 우선 */
+            @RequestParam(required = false) String customTypeId,
             @ParameterObject
             @PageableDefault(size = 20, sort = {"serviceDate", "id"}, direction = Sort.Direction.DESC) Pageable pageable) {
 
         PageResponse<MaintenanceRecordResponse> records = PageResponse.from(
-                maintenanceRecordService.findByVehicle(requesterId, vehicleId, type, pageable)
+                maintenanceRecordService.findByVehicle(requesterId, vehicleId, type, customTypeId, pageable)
                         .map(MaintenanceRecordResponse::from));
 
         return ResponseEntity.ok(records);

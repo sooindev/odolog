@@ -36,6 +36,7 @@ public final class InputLimits {
 
     /** 날짜로 돌아오는 일의 이름 길이. 한 줄 */
     public static final int MAX_RENEWAL_NAME = 50;
+    public static final int MAX_SERVICE_TYPE_NAME = 50;
 
     /** 마감일 상한. 오늘에서 이만큼 뒤까지. 연도 오타(2206)가 목록 끝에 영영 남지 않게 */
     public static final int MAX_DUE_YEARS_AHEAD = 30;

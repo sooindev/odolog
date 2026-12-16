@@ -4,6 +4,8 @@ import tools.jackson.databind.ObjectMapper;
 import com.odolog.app.account.dto.request.AccountRestoreRequest;
 import com.odolog.app.account.dto.response.AccountRestoreResponse;
 import com.odolog.app.expense.ExpenseRepository;
+import com.odolog.app.maintenance.CustomServiceTypeRepository;
+import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.renewal.RenewalRepository;
 import com.odolog.app.renewal.domain.Renewal;
 import com.odolog.app.renewal.domain.RenewalKind;
@@ -70,6 +72,9 @@ class AccountExportRestoreRoundTripTest {
     @Autowired
     private RenewalRepository renewalRepository;
 
+    @Autowired
+    private CustomServiceTypeRepository customServiceTypeRepository;
+
     @AfterEach
     void tearDown() {
         // 자식 먼저
@@ -78,6 +83,7 @@ class AccountExportRestoreRoundTripTest {
         fuelRecordRepository.deleteAll();
         serviceIntervalRepository.deleteAll();
         maintenanceRecordRepository.deleteAll();
+        customServiceTypeRepository.deleteAll();
         vehicleRepository.deleteAll();
         userRepository.deleteAll();
     }
@@ -106,16 +112,23 @@ class AccountExportRestoreRoundTripTest {
         expenseRepository.save(new Expense(vehicle, ExpenseCategory.INSURANCE, 4567, "USD",
                 LocalDate.of(2026, 3, 1), "연간 보험"));
         renewalRepository.save(new Renewal(vehicle, RenewalKind.OTHER, "리스 만기", LocalDate.of(2028, 2, 29), null));
+        CustomServiceType dashcam = customServiceTypeRepository.save(
+                new CustomServiceType(source, "블랙박스 점검", null, 12));
+        maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, ServiceType.OTHER, dashcam, null, null,
+                "KRW", null, LocalDate.of(2026, 4, 1)));
 
         // 화면이 하는 그대로: 받은 JSON 문자열을 다시 보냄
         String file = objectMapper.writeValueAsString(accountExportService.export(source.getId(), Instant.now()));
         AccountRestoreRequest request = objectMapper.readValue(file, AccountRestoreRequest.class);
 
         User target = userRepository.save(new User("target@odolog.com", "encoded-pw", "대상"));
+        // 같은 이름(대소문자·공백만 다른 것이 아니라 그대로)이 이미 있으면 새로 만들지 않고 그 종류를 씀
+        customServiceTypeRepository.save(new CustomServiceType(target, "블랙박스 점검", null, 6));
         AccountRestoreResponse result = accountRestoreService.restore(target.getId(), request);
 
         assertThat(result.addedVehicles()).isEqualTo(1);
-        assertThat(result.addedMaintenanceRecords()).isEqualTo(1);
+        assertThat(result.addedMaintenanceRecords()).isEqualTo(2);
+        assertThat(result.addedServiceTypes()).isZero();
         assertThat(result.addedFuelRecords()).isEqualTo(3);
         assertThat(result.addedServiceIntervals()).isEqualTo(1);
         assertThat(result.addedExpenses()).isEqualTo(1);
@@ -124,6 +137,17 @@ class AccountExportRestoreRoundTripTest {
         Vehicle restored = vehicleRepository.findAllByOwnerId(target.getId()).get(0);
         assertThat(restored.getModelYear()).isNull();
         assertThat(restored.getOdometer()).isEqualTo(41000);
+
+        // 기록은 대상 계정의 같은 이름 종류를 가리키고, 그 종류의 주기는 그대로(6개월)
+        assertThat(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(restored.getId()))
+                .filteredOn(record -> record.getCustomType() != null)
+                .singleElement()
+                .satisfies(record -> {
+                    assertThat(record.getType()).isEqualTo(ServiceType.OTHER);
+                    assertThat(record.getCustomType().getName()).isEqualTo("블랙박스 점검");
+                    assertThat(record.getCustomType().getIntervalMonths()).isEqualTo(6);
+                });
+        assertThat(customServiceTypeRepository.findByOwnerIdOrderByNameAscIdAsc(target.getId())).hasSize(1);
 
         List<FuelRecord> fuels = fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(restored.getId());
         assertThat(fuels).extracting(FuelRecord::getOdometer).containsExactly(40500, 40700, 41000);
@@ -159,6 +183,6 @@ class AccountExportRestoreRoundTripTest {
         assertThat(again.addedFuelRecords() + again.addedMaintenanceRecords() + again.addedServiceIntervals()
                 + again.addedExpenses() + again.addedRenewals()).isZero();
         assertThat(again.mergedVehicles()).isZero();
-        assertThat(again.skippedRecords()).isEqualTo(6);
+        assertThat(again.skippedRecords()).isEqualTo(7);
     }
 }

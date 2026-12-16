@@ -32,7 +32,10 @@ public record NextServiceResponse(
         Integer defaultIntervalKm,
         Integer defaultIntervalMonths,
         /** 주행거리 기준에 닿을 예상 날. 기록이 30일 넘게 쌓였고 날짜 기준보다 이를 때만, 아니면 null */
-        LocalDate estimatedServiceDate
+        LocalDate estimatedServiceDate,
+        /** 만든 종류. 있으면 type 은 OTHER, 주기 조정은 종류 자체에서(차량별 아님) */
+        String customTypeId,
+        String customTypeName
 ) {
 
     public static NextServiceResponse from(NextService next) {
@@ -49,8 +52,10 @@ public record NextServiceResponse(
                 next.customized(),
                 next.customIntervalKm(),
                 next.customIntervalMonths(),
-                next.type().getRecommendedIntervalKm(),
-                next.type().getRecommendedIntervalMonths(),
-                next.estimatedDate());
+                next.defaultIntervalKm(),
+                next.defaultIntervalMonths(),
+                next.estimatedDate(),
+                next.customType() == null ? null : next.customType().getPublicId(),
+                next.customType() == null ? null : next.customType().getName());
     }
 }

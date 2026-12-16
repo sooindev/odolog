@@ -2,6 +2,7 @@ package com.odolog.app.account.dto.response;
 
 import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.fuel.domain.FuelRecord;
+import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceInterval;
 import com.odolog.app.renewal.domain.Renewal;
@@ -25,8 +26,20 @@ import java.util.Map;
 public record AccountExportResponse(
         OffsetDateTime exportedAt,
         UserData user,
-        List<VehicleData> vehicles
+        List<VehicleData> vehicles,
+        /** 사용자가 만든 정비 종류. 기록은 이름으로 가리킴 */
+        List<ServiceTypeData> customServiceTypes
 ) {
+
+    public record ServiceTypeData(
+            String name,
+            Integer intervalKm,
+            Integer intervalMonths
+    ) {
+        static ServiceTypeData from(CustomServiceType type) {
+            return new ServiceTypeData(type.getName(), type.getIntervalKm(), type.getIntervalMonths());
+        }
+    }
 
     public record UserData(
             String email,
@@ -83,6 +96,8 @@ public record AccountExportResponse(
 
     public record MaintenanceData(
             String type,
+            /** 만든 종류의 이름. 없으면 null */
+            String customType,
             String description,
             /** 안 적었으면 null */
             Integer cost,
@@ -95,6 +110,7 @@ public record AccountExportResponse(
         static MaintenanceData from(MaintenanceRecord record, ZoneId zone) {
             return new MaintenanceData(
                     record.getType().name(),
+                    record.getCustomType() == null ? null : record.getCustomType().getName(),
                     record.getDescription(),
                     record.getCost(),
                     record.getCurrency(),
@@ -163,7 +179,8 @@ public record AccountExportResponse(
             Map<Long, List<FuelRecord>> fuelByVehicle,
             Map<Long, List<Expense>> expensesByVehicle,
             Map<Long, List<ServiceInterval>> intervalsByVehicle,
-            Map<Long, List<Renewal>> renewalsByVehicle) {
+            Map<Long, List<Renewal>> renewalsByVehicle,
+            List<CustomServiceType> customServiceTypes) {
 
         ZoneId zone = ZoneId.of(user.getTimeZone());
         List<VehicleData> vehicleData = vehicles.stream()
@@ -193,6 +210,7 @@ public record AccountExportResponse(
                 .toList();
 
         return new AccountExportResponse(exportedAt.atZone(zone).toOffsetDateTime(),
-                UserData.from(user, zone), vehicleData);
+                UserData.from(user, zone), vehicleData,
+                customServiceTypes.stream().map(ServiceTypeData::from).toList());
     }
 }

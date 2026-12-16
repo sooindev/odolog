@@ -2,6 +2,7 @@ import type { CategoryCost, MonthlyCost, TypeCost } from '@/features/summary/api
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { niceMax } from '@/features/summary/components/charts/niceMax'
+import { serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 
 // 홈 차트 둘. 라이브러리 없이 HTML·CSS
 // 계열 하나라 범례 없음. 눈금선은 1px 실선(점선은 예측선으로 읽힘)
@@ -261,10 +262,10 @@ export function TypeCostChart({
         ) : (
           <ul className="flex flex-col gap-5">
             {byType.map((entry, index) => (
-              <li key={entry.type} className="flex flex-col gap-2">
+              <li key={`${entry.type}-${entry.customTypeName ?? ''}`} className="flex flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-4">
                   <span className="text-body text-strong">
-                    {t.serviceTypes[entry.type]}
+                    {serviceTypeName(t, entry.type, entry.customTypeName)}
                     <span className="ml-2 text-unit tabular-nums text-muted-foreground">
                       {t.common.records(f.count(entry.count))}
                       {/* 일부만 금액이 있으면 합계가 무엇을 뺐는지 */}

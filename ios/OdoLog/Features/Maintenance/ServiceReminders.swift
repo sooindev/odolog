@@ -129,7 +129,7 @@ enum ServiceReminders {
     private static func content(for next: NextServiceResponse, vehicle: VehicleResponse, kind: Kind,
                                 estimated: Bool) -> UNNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "\(ServiceType.name(of: next.type)) · \(vehicle.displayName)", bundle: .app)
+        content.title = String(localized: "\(next.name) · \(vehicle.displayName)", bundle: .app)
         content.body = switch (kind, estimated) {
         case (.weekBefore, false): String(localized: "일주일 뒤가 정비\u{00A0}예정일입니다.", bundle: .app)
         case (.dueDay, false): String(localized: "오늘이 정비 예정일입니다.\n마쳤다면 기록을 남겨\u{00A0}주세요.", bundle: .app)

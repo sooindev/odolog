@@ -20,6 +20,7 @@ function item(overrides: Partial<UpcomingService>): UpcomingService {
     nextDate: '2027-03-20',
     estimatedDate: null,
     estimatedDays: null,
+    customTypeName: null,
     ...overrides,
   }
 }
@@ -78,6 +79,16 @@ describe('UpcomingServices', () => {
 
     render(home([]))
     expect(screen.getByText('정비 적으러 가기')).toBeTruthy()
+  })
+
+  it('만든 종류는 그 이름으로 보인다', () => {
+    renderWithProviders(
+      <MemoryRouter>
+        <UpcomingServices data={home([item({ type: 'OTHER', customTypeName: '블랙박스 점검', remainingKm: null })])} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('블랙박스 점검')).toBeTruthy()
+    expect(screen.queryByText('기타')).toBeNull()
   })
 
   it('일정은 남은 날과 지남을 말하고, 없으면 카드를 그리지 않는다', () => {

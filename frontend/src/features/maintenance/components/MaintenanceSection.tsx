@@ -14,11 +14,12 @@ import { useShownPage } from '@/shared/lib/hooks/useShownPage'
 import { useRecordList } from '@/shared/lib/hooks/useRecordList'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterMaintenance, queryKeys } from '@/shared/api/queryKeys'
-import { deleteRecord, fetchRecords } from '@/features/maintenance/api/endpoints'
+import { deleteRecord, fetchCustomServiceTypes, fetchRecords } from '@/features/maintenance/api/endpoints'
 import { SERVICE_TYPES } from '@/features/maintenance/api/types'
+import { serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 import { controlClassName } from '@/shared/ui/form/control'
 import { cn } from '@/shared/ui/cn'
-import type { MaintenanceRecordResponse, ServiceType } from '@/features/maintenance/api/types'
+import type { MaintenanceRecordResponse, TypeChoice } from '@/features/maintenance/api/types'
 import { ALL_MAINTENANCE } from '@/features/maintenance/components/maintenanceView'
 import type { MaintenanceView } from '@/features/maintenance/components/maintenanceView'
 
@@ -55,6 +56,17 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
     placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[5] === filter ? previous : undefined),
   })
   usePageInRange(data ?? null, setPage)
+  // 거르기 목록에 내가 만든 종류도. 못 읽으면 기본 종류만
+  const { data: customTypes = [] } = useQuery({
+    queryKey: queryKeys.serviceTypes(),
+    queryFn: fetchCustomServiceTypes,
+  })
+  const filterName =
+    filter === null
+      ? ''
+      : filter.startsWith('custom:')
+        ? (customTypes.find((custom) => `custom:${custom.id}` === filter)?.name ?? '')
+        : t.serviceTypes[filter as keyof typeof t.serviceTypes]
 
   const addButtonRef = useRef<HTMLButtonElement>(null)
   const list = useRecordList<MaintenanceRecordResponse>({
@@ -93,7 +105,7 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
    * 방금 저장한 종류
    * 필터 밖 종류로 저장했으면 필터 해제. 저장 실패로 오해해 중복 등록하는 문제 방지
    */
-  function handleSaved(savedType: ServiceType, created: boolean) {
+  function handleSaved(savedType: TypeChoice, created: boolean) {
     if (filter !== null && filter !== savedType) {
       onViewChange(ALL_MAINTENANCE)
     }
@@ -119,7 +131,7 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
               onChange={(event) =>
                 onViewChange({
                   page: 0,
-                  filter: event.target.value === '' ? null : (event.target.value as ServiceType),
+                  filter: event.target.value === '' ? null : (event.target.value as TypeChoice),
                 })
               }
             >
@@ -129,6 +141,15 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
                   {t.serviceTypes[type]}
                 </option>
               ))}
+              {customTypes.map((custom) => (
+                <option key={custom.id} value={`custom:${custom.id}`}>
+                  {custom.name}
+                </option>
+              ))}
+              {/* 지운 종류로 거르던 중이면 그 값이 select 에서 사라지지 않게 */}
+              {filter !== null && filter.startsWith('custom:') && filterName === '' && (
+                <option value={filter}>{t.maintenance.customGroup}</option>
+              )}
             </select>
 
             <Button ref={addButtonRef} size="sm" variant="secondary" onClick={list.openNew}>
@@ -173,7 +194,7 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
           <p className="py-4 text-caption text-muted-foreground">
             {filter === null
               ? t.maintenance.empty
-              : t.maintenance.emptyFiltered(t.serviceTypes[filter])}
+              : t.maintenance.emptyFiltered(filterName)}
           </p>
         ) : (
           <ul className="divide-y divide-border">
@@ -188,7 +209,7 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
                 <div className="flex min-w-0 flex-1 basis-full flex-col gap-1 sm:basis-auto">
                   <div className="flex items-baseline gap-2.5">
                     <span className="text-body font-medium tracking-[-0.01em] text-strong">
-                      {t.serviceTypes[record.type]}
+                      {serviceTypeName(t, record.type, record.customTypeName)}
                     </span>
                     <span className="text-caption tabular-nums text-muted-foreground">
                       {f.date(record.serviceDate)}
@@ -225,7 +246,7 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
                     variant="ghost"
                     disabled={isDeleting(record.id)}
                     onClick={(event) => list.edit(record, event.currentTarget)}
-                    aria-label={t.common.editOf(`${t.serviceTypes[record.type]} ${f.date(record.serviceDate)}`)}
+                    aria-label={t.common.editOf(`${serviceTypeName(t, record.type, record.customTypeName)} ${f.date(record.serviceDate)}`)}
                   >
                     {t.common.edit}
                   </Button>
@@ -235,7 +256,7 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
                     disabled={isDeleting(record.id)}
                     onClick={() => list.handleDelete(record.id)}
                     // 삭제 중에는 보이는 글자 그대로. 이름을 덮어쓰면 삭제 중… 이 안 읽힘
-                    aria-label={isDeleting(record.id) ? t.common.deleting : t.common.deleteOf(`${t.serviceTypes[record.type]} ${f.date(record.serviceDate)}`)}
+                    aria-label={isDeleting(record.id) ? t.common.deleting : t.common.deleteOf(`${serviceTypeName(t, record.type, record.customTypeName)} ${f.date(record.serviceDate)}`)}
                   >
                     <StableLabel shown={isDeleting(record.id) ? t.common.deleting : t.common.delete} widest={t.common.deleting} />
                   </Button>

@@ -135,6 +135,7 @@ enum Limits {
     static let maxIntervalMonths = 120
     static let minRecordDate = "1900-01-01"
     static let maxRenewalNameLength = 50
+    static let maxServiceTypeNameLength = 50
     /// 마감일 상한. 오늘에서 이만큼 뒤 해의 전년 말까지(서버 상한 안쪽)
     static let maxDueYearsAhead = 30
 }

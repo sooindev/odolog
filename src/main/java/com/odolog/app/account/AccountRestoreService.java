@@ -10,8 +10,10 @@ import com.odolog.app.expense.ExpenseRepository;
 import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.fuel.FuelRecordRepository;
 import com.odolog.app.fuel.domain.FuelRecord;
+import com.odolog.app.maintenance.CustomServiceTypeRepository;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
 import com.odolog.app.maintenance.ServiceIntervalRepository;
+import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceInterval;
 import com.odolog.app.maintenance.domain.ServiceType;
@@ -59,6 +61,7 @@ public class AccountRestoreService {
     private final FuelRecordRepository fuelRecordRepository;
     private final ExpenseRepository expenseRepository;
     private final RenewalRepository renewalRepository;
+    private final CustomServiceTypeRepository customServiceTypeRepository;
     private final UserToday userToday;
 
     public AccountRestoreService(UserService userService,
@@ -68,6 +71,7 @@ public class AccountRestoreService {
                                  FuelRecordRepository fuelRecordRepository,
                                  ExpenseRepository expenseRepository,
                                  RenewalRepository renewalRepository,
+                                 CustomServiceTypeRepository customServiceTypeRepository,
                                  UserToday userToday) {
         this.userService = userService;
         this.vehicleRepository = vehicleRepository;
@@ -76,6 +80,7 @@ public class AccountRestoreService {
         this.fuelRecordRepository = fuelRecordRepository;
         this.expenseRepository = expenseRepository;
         this.renewalRepository = renewalRepository;
+        this.customServiceTypeRepository = customServiceTypeRepository;
         this.userToday = userToday;
     }
 
@@ -89,16 +94,60 @@ public class AccountRestoreService {
         rejectOutOfRangeDates(userToday.of(owner), request);
 
         Tally tally = new Tally();
+        // 종류를 먼저. 기록이 이름으로 가리킴
+        Map<String, CustomServiceType> serviceTypes = restoreServiceTypes(owner, request.customServiceTypes(), tally);
         for (AccountRestoreRequest.VehicleData data : request.vehicles()) {
-            restoreVehicle(userId, owner, data, tally);
+            restoreVehicle(userId, owner, data, serviceTypes, tally);
         }
 
         return new AccountRestoreResponse(tally.addedVehicles, tally.addedMaintenance, tally.addedFuel,
-                tally.mergedVehicles, tally.skipped, tally.addedIntervals, tally.addedExpenses, tally.addedRenewals);
+                tally.mergedVehicles, tally.skipped, tally.addedIntervals, tally.addedExpenses, tally.addedRenewals,
+                tally.addedServiceTypes);
+    }
+
+    /**
+     * 만든 정비 종류. 같은 이름(DB 정렬 규칙)이 있으면 그것을 쓰고 주기는 건드리지 않음
+     * 돌려주는 열쇠는 파일의 이름을 정리한 값. 기록의 이름도 같은 정리로 찾음
+     */
+    private Map<String, CustomServiceType> restoreServiceTypes(
+            User owner, List<AccountRestoreRequest.ServiceTypeData> types, Tally tally) {
+        Map<String, CustomServiceType> byName = new HashMap<>();
+        for (AccountRestoreRequest.ServiceTypeData data : types) {
+            String name = InputText.required(data.name(), "customServiceTypes.name");
+            if (byName.containsKey(name)) {
+                continue;
+            }
+            CustomServiceType type = customServiceTypeRepository.findByOwnerIdAndName(owner.getId(), name)
+                    .orElse(null);
+            if (type == null) {
+                // 등록과 같은 규칙. 주기 없는 종류는 다음 정비를 말할 수 없음
+                if (data.intervalKm() == null && data.intervalMonths() == null) {
+                    throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED,
+                            "customServiceTypes.intervalKm: 주기를 km·개월 중 하나 이상 적어야 합니다.",
+                            "customServiceTypes.intervalKm");
+                }
+                type = customServiceTypeRepository.save(
+                        new CustomServiceType(owner, name, data.intervalKm(), data.intervalMonths()));
+                tally.addedServiceTypes++;
+            }
+            byName.put(name, type);
+        }
+        return byName;
+    }
+
+    /** 기록이 가리킨 만든 종류. 파일의 종류 목록에 없으면 이미 있는 같은 이름에서, 그래도 없으면 null */
+    private CustomServiceType serviceTypeOf(User owner, String fileName, Map<String, CustomServiceType> serviceTypes) {
+        String name = InputText.optional(fileName);
+        if (name == null) {
+            return null;
+        }
+        return serviceTypes.computeIfAbsent(name,
+                key -> customServiceTypeRepository.findByOwnerIdAndName(owner.getId(), key).orElse(null));
     }
 
     /** 차량 하나. 같은 번호판이면 찾은 차에, 없으면 새로 만들어 기록·주기 추가 */
-    private void restoreVehicle(Long userId, User owner, AccountRestoreRequest.VehicleData data, Tally tally) {
+    private void restoreVehicle(Long userId, User owner, AccountRestoreRequest.VehicleData data,
+                                Map<String, CustomServiceType> serviceTypes, Tally tally) {
         String plateNumber = InputText.plateNumber(data.plateNumber(), "plateNumber");
         // 같은 차인지는 DB 정렬 규칙으로. 파일 안에서 앞서 만든 차도 찾음(IDENTITY 라 저장 즉시 INSERT)
         Vehicle vehicle = vehicleRepository.findLockedByOwnerIdAndPlateNumber(userId, plateNumber).orElse(null);
@@ -116,7 +165,7 @@ public class AccountRestoreService {
         // 이번에 실제로 넣은 기록 중 가장 큰 주행거리. 있던 차량은 이것만 따라 올림
         int addedBefore = tally.added();
         int addedHighest = Math.max(
-                restoreMaintenance(vehicle, data.maintenanceRecords(), tally),
+                restoreMaintenance(owner, vehicle, data.maintenanceRecords(), serviceTypes, tally),
                 restoreFuel(vehicle, created, data.fuelRecords(), tally));
         restoreIntervals(vehicle, data.serviceIntervals(), tally);
         restoreExpenses(vehicle, data.expenses(), tally);
@@ -133,8 +182,8 @@ public class AccountRestoreService {
     }
 
     /** 정비 기록 추가. 넣은 기록 중 가장 큰 주행거리 반환(없으면 0) */
-    private int restoreMaintenance(Vehicle vehicle, List<AccountRestoreRequest.MaintenanceData> records,
-                                   Tally tally) {
+    private int restoreMaintenance(User owner, Vehicle vehicle, List<AccountRestoreRequest.MaintenanceData> records,
+                                   Map<String, CustomServiceType> serviceTypes, Tally tally) {
         // 가져오기 전에 있던 기록의 열쇠와 개수. 건별 조회 시 기록 수만큼 쿼리
         // 파일 안의 기록끼리는 비교하지 않음. 같은 날·같은 주행거리의 서로 다른 기록이 사라짐
         Map<String, Integer> existing = new HashMap<>();
@@ -146,12 +195,13 @@ public class AccountRestoreService {
         int highest = 0;
         for (AccountRestoreRequest.MaintenanceData record : inInsertOrder(records)) {
             String currency = currencyOf(record.currency());
-            if (consume(existing, RestoreKeys.of(record, currency))) {
+            CustomServiceType customType = serviceTypeOf(owner, record.customType(), serviceTypes);
+            if (consume(existing, RestoreKeys.of(record, customType == null ? null : customType.getName(), currency))) {
                 tally.skipped++;
                 continue;
             }
 
-            maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, record.type(),
+            maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, record.type(), customType,
                     InputText.optional(record.description()), record.cost(), currency,
                     record.serviceOdometer(), record.serviceDate()));
             tally.addedMaintenance++;
@@ -349,7 +399,7 @@ public class AccountRestoreService {
         return ordered;
     }
 
-    /** 결과 집계. 응답의 여덟 수 */
+    /** 결과 집계. 응답의 아홉 수 */
     private static final class Tally {
         private int addedVehicles;
         private int mergedVehicles;
@@ -359,8 +409,9 @@ public class AccountRestoreService {
         private int addedIntervals;
         private int addedExpenses;
         private int addedRenewals;
+        private int addedServiceTypes;
 
-        /** 차량에 실제로 붙인 것의 합. 병합 차량 판정용 */
+        /** 차량에 실제로 붙인 것의 합. 병합 차량 판정용. 만든 종류는 차량에 붙지 않아 제외 */
         private int added() {
             return addedMaintenance + addedFuel + addedIntervals + addedExpenses + addedRenewals;
         }

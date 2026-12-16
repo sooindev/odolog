@@ -23,6 +23,13 @@ struct ProfileView: View {
                     AppearanceSection()
                     ReminderSection(user: user)
 
+                    // 모든 차가 함께 쓰는 종류라 차량 화면이 아니라 계정에
+                    Section {
+                        NavigationLink("내 정비 종류") { CustomServiceTypesView() }
+                    } footer: {
+                        Text("목록에 없는 정비를 이름과 주기로 만들어\u{00A0}둡니다.")
+                    }
+
                     Section("보안") {
                         NavigationLink("비밀번호 변경") { ChangePasswordView() }
                     }

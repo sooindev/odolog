@@ -11,6 +11,8 @@ import com.odolog.app.maintenance.ServiceIntervalRepository;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceInterval;
 import com.odolog.app.maintenance.domain.ServiceType;
+import com.odolog.app.maintenance.CustomServiceTypeRepository;
+import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.renewal.RenewalRepository;
 import com.odolog.app.renewal.domain.Renewal;
 import com.odolog.app.renewal.domain.RenewalKind;
@@ -74,6 +76,9 @@ class AccountWithdrawalServiceTransactionTest {
     private RenewalRepository renewalRepository;
 
     @Autowired
+    private CustomServiceTypeRepository customServiceTypeRepository;
+
+    @Autowired
     private PasswordResetTokenRepository passwordResetTokenRepository;
 
     @Autowired
@@ -92,6 +97,7 @@ class AccountWithdrawalServiceTransactionTest {
         fuelRecordRepository.deleteAll();
         serviceIntervalRepository.deleteAll();
         maintenanceRecordRepository.deleteAll();
+        customServiceTypeRepository.deleteAll();
         vehicleRepository.deleteAll();
         userRepository.deleteAll();
     }
@@ -110,6 +116,11 @@ class AccountWithdrawalServiceTransactionTest {
         expenseRepository.save(new Expense(vehicle, ExpenseCategory.INSURANCE, 900000, "KRW",
                 LocalDate.of(2026, 5, 3), null));
         renewalRepository.save(new Renewal(vehicle, RenewalKind.INSURANCE, null, LocalDate.of(2027, 5, 3), 12));
+        // 만든 종류는 사용자를, 기록은 그 종류를 가리킴. 지우는 순서가 둘 다 맞아야 함
+        CustomServiceType dashcam = customServiceTypeRepository.save(
+                new CustomServiceType(user, "블랙박스 점검", null, 12));
+        maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, ServiceType.OTHER, dashcam,
+                null, null, "KRW", null, LocalDate.of(2026, 5, 4)));
         passwordResetTokenRepository.save(new PasswordResetToken(user, "a".repeat(64),
                 LocalDateTime.now().plusMinutes(30)));
 
@@ -122,6 +133,7 @@ class AccountWithdrawalServiceTransactionTest {
         assertThat(fuelRecordRepository.count()).isZero();
         assertThat(expenseRepository.count()).isZero();
         assertThat(renewalRepository.count()).isZero();
+        assertThat(customServiceTypeRepository.count()).isZero();
         assertThat(passwordResetTokenRepository.count()).isZero();
     }
 
@@ -143,7 +155,7 @@ class AccountWithdrawalServiceTransactionTest {
     }
 
     @Test
-    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 여섯뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
+    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 일곱뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
     void childTablesAreAllCovered() {
         List<String> children = jdbcTemplate.queryForList("""
                 SELECT CONCAT(TABLE_NAME, ' -> ', REFERENCED_TABLE_NAME)
@@ -158,6 +170,7 @@ class AccountWithdrawalServiceTransactionTest {
                 "service_intervals -> vehicles",
                 "fuel_records -> vehicles",
                 "expenses -> vehicles",
-                "renewals -> vehicles");
+                "renewals -> vehicles",
+                "custom_service_types -> users");
     }
 }

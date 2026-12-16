@@ -4,6 +4,7 @@ import com.odolog.app.account.dto.request.WithdrawRequest;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.AuthenticationFailedException;
 import com.odolog.app.garage.VehicleRemovalService;
+import com.odolog.app.maintenance.CustomServiceTypeService;
 import com.odolog.app.user.UserService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,9 @@ class AccountWithdrawalServiceTest {
     @Mock
     private VehicleRemovalService vehicleRemovalService;
 
+    @Mock
+    private CustomServiceTypeService customServiceTypeService;
+
     // TransactionTemplate 이 부르는 대상. 목이라 실제 트랜잭션 없음
     @Mock
     private PlatformTransactionManager transactionManager;
@@ -38,16 +42,17 @@ class AccountWithdrawalServiceTest {
     private AccountWithdrawalService accountWithdrawalService;
 
     @Test
-    @DisplayName("비밀번호 확인 → 해시 그대로인지 보며 잠금 → 차량 삭제 → 사용자 삭제 순서로 진행한다")
+    @DisplayName("비밀번호 확인 → 해시 그대로인지 보며 잠금 → 차량 삭제 → 만든 정비 종류 삭제 → 사용자 삭제 순서로 진행한다")
     void withdrawFollowsOrder() {
         when(userService.verifyPassword(1L, "password1234")).thenReturn("verified-hash");
 
         accountWithdrawalService.withdraw(1L, new WithdrawRequest("password1234"));
 
-        InOrder order = inOrder(userService, vehicleRemovalService);
+        InOrder order = inOrder(userService, vehicleRemovalService, customServiceTypeService);
         order.verify(userService).verifyPassword(1L, "password1234");
         order.verify(userService).lockIfPasswordUnchanged(1L, "verified-hash");
         order.verify(vehicleRemovalService).deleteAllOwnedBy(1L);
+        order.verify(customServiceTypeService).deleteAllOwnedBy(1L);
         order.verify(userService).delete(1L);
     }
 

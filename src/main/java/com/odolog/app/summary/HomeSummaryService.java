@@ -177,11 +177,16 @@ public class HomeSummaryService {
         return monthly;
     }
 
-    /** 기록 있는 종류만 */
+    /** 기록 있는 종류만. 만든 종류는 종류마다 따로(공개 id 로 묶음) */
     private List<TypeCost> byType(List<MaintenanceRecord> records) {
-        Map<ServiceType, long[]> sums = new EnumMap<>(ServiceType.class);
+        record Key(ServiceType type, String customId, String customName) {
+        }
+        Map<Key, long[]> sums = new LinkedHashMap<>();
         for (MaintenanceRecord record : records) {
-            long[] entry = sums.computeIfAbsent(record.getType(), key -> new long[3]);
+            Key key = record.getCustomType() == null
+                    ? new Key(record.getType(), null, null)
+                    : new Key(ServiceType.OTHER, record.getCustomType().getPublicId(), record.getCustomType().getName());
+            long[] entry = sums.computeIfAbsent(key, ignored -> new long[3]);
             entry[0] += record.costOrZero();
             entry[1]++;
             if (record.getCost() != null) {
@@ -190,9 +195,12 @@ public class HomeSummaryService {
         }
 
         return sums.entrySet().stream()
-                .map(entry -> new TypeCost(entry.getKey(), entry.getValue()[0],
-                        (int) entry.getValue()[1], (int) entry.getValue()[2]))
-                .sorted(Comparator.comparingLong(TypeCost::cost).reversed())
+                .map(entry -> new TypeCost(entry.getKey().type(), entry.getValue()[0],
+                        (int) entry.getValue()[1], (int) entry.getValue()[2], entry.getKey().customName()))
+                // 같은 금액이면 종류 선언 순, 만든 종류는 이름 순
+                .sorted(Comparator.comparingLong(TypeCost::cost).reversed()
+                        .thenComparing(TypeCost::type)
+                        .thenComparing(TypeCost::customTypeName, Comparator.nullsFirst(Comparator.naturalOrder())))
                 .toList();
     }
 
@@ -285,7 +293,8 @@ public class HomeSummaryService {
                         next.nextDate() == null ? null : (int) ChronoUnit.DAYS.between(today, next.nextDate()),
                         next.nextOdometer(), next.nextDate(), next.estimatedDate(),
                         next.estimatedDate() == null ? null
-                                : (int) ChronoUnit.DAYS.between(today, next.estimatedDate())),
+                                : (int) ChronoUnit.DAYS.between(today, next.estimatedDate()),
+                        next.customType() == null ? null : next.customType().getName()),
                         next.remainingShare(vehicle.getOdometer(), today)));
             }
         }
@@ -368,7 +377,8 @@ public class HomeSummaryService {
             all.add(new Candidate(new RecentActivity("MAINTENANCE", record.getPublicId(),
                     record.getServiceDate(), publicIds.get(vehicleId), names.get(vehicleId),
                     record.getCost() == null ? null : record.getCost().longValue(),
-                    record.getCurrency(), record.getType(), null, null),
+                    record.getCurrency(), record.getType(), null, null,
+                    record.getCustomType() == null ? null : record.getCustomType().getName()),
                     record.getId()));
         }
         for (FuelRecord record : fuels) {
@@ -376,13 +386,13 @@ public class HomeSummaryService {
             all.add(new Candidate(new RecentActivity("FUEL", record.getPublicId(),
                     record.getFueledAt(), publicIds.get(vehicleId), names.get(vehicleId),
                     record.getTotalCost() == null ? null : record.getTotalCost().longValue(),
-                    record.getCurrency(), null, record.getLiters(), null), record.getId()));
+                    record.getCurrency(), null, record.getLiters(), null, null), record.getId()));
         }
         for (Expense expense : expenses) {
             Long vehicleId = expense.getVehicle().getId();
             all.add(new Candidate(new RecentActivity("EXPENSE", expense.getPublicId(),
                     expense.getExpenseDate(), publicIds.get(vehicleId), names.get(vehicleId),
-                    (long) expense.getAmount(), expense.getCurrency(), null, null, expense.getCategory()),
+                    (long) expense.getAmount(), expense.getCurrency(), null, null, expense.getCategory(), null),
                     expense.getId()));
         }
 
