@@ -94,8 +94,9 @@ enum RenewalsAPI {
     }
 
     /// 했음. 반복이면 다음 마감으로, 한 번뿐이면 사라짐
-    static func complete(_ vehicleId: String, _ renewalId: String) async throws(APIError) {
-        try await APIClient.shared.send("POST", "\(base(vehicleId))/\(renewalId)/complete")
+    /// seenDueDate 는 화면이 본 마감일(yyyy-MM-dd). 그사이 넘어갔으면 409. 연타·재시도가 두 주기를 넘기지 않게
+    static func complete(_ vehicleId: String, _ renewalId: String, seenDueDate: String) async throws(APIError) {
+        try await APIClient.shared.send("POST", "\(base(vehicleId))/\(renewalId)/complete?dueDate=\(seenDueDate)")
     }
 
     static func delete(_ vehicleId: String, _ renewalId: String) async throws(APIError) {

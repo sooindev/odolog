@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 47개 · 화면 13 라우트가 동작하고, 테스트 796개(백엔드 585 · 프론트 211)와 실제 브라우저 E2E 31개가 통과한다.
+백엔드 API 47개 · 화면 13 라우트가 동작하고, 테스트 799개(백엔드 588 · 프론트 211)와 실제 브라우저 E2E 31개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -755,7 +755,7 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 585개
+./gradlew test                  # 백엔드 588개
 cd frontend && npm run test     # 프론트 211개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 31개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
@@ -875,7 +875,7 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
 | 기타 지출 수정/삭제 | `PATCH`, `DELETE …/expenses/{expenseId}` |
 | 일정 등록/목록 | `POST`, `GET /api/vehicles/{vehicleId}/renewals` (마감 이른 순, 페이지 없음) |
 | 일정 수정/삭제 | `PATCH`(전체 교체), `DELETE …/renewals/{renewalId}` |
-| 일정 했음 | `POST …/renewals/{renewalId}/complete` — 반복이면 다음 마감, 한 번뿐이면 삭제 |
+| 일정 했음 | `POST …/renewals/{renewalId}/complete?dueDate=` — 반복이면 다음 마감, 한 번뿐이면 삭제. `dueDate` 는 화면이 본 마감일로, 그사이 넘어갔으면 409(두 번 눌러도 한 주기만) |
 | 영수증 사진 올리기 | `POST …/{maintenance-records·fuel-records·expenses}/{recordId}/photos` — 본문은 `image/jpeg` 바이트, 기록당 3장(넘으면 409 `PHOTO_LIMIT`), 2MB |
 | 영수증 사진 목록/내용/삭제 | `GET /api/vehicles/{vehicleId}/photos`(공개 id 와 기록 id) · `GET`, `DELETE …/photos/{photoId}` — 내용은 JPEG, ETag 로 304 |
 

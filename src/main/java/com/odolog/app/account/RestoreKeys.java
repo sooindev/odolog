@@ -39,11 +39,15 @@ final class RestoreKeys {
         return renewal.kind() + "|" + name + "|" + renewal.dueDate() + "|" + renewal.repeatMonths();
     }
 
-    /** customTypeName 은 이어 붙일 종류의 저장된 이름(없으면 null). DB 의 이름과 같은 철자로 비교 */
-    static String of(AccountRestoreRequest.MaintenanceData record, String customTypeName, String currency) {
+    /**
+     * customTypeName 은 이어 붙일 종류의 저장된 이름(없으면 null). DB 의 이름과 같은 철자로 비교
+     * description 은 저장할 설명(정리했고, 못 찾은 종류 이름을 붙인 값)
+     */
+    static String of(AccountRestoreRequest.MaintenanceData record, String customTypeName, String currency,
+                     String description) {
         ServiceType type = customTypeName == null ? record.type() : ServiceType.OTHER;
         return type + "|" + customTypeName + "|" + record.serviceDate() + "|" + record.serviceOdometer()
-                + "|" + record.cost() + "|" + currency + "|" + InputText.optional(record.description());
+                + "|" + record.cost() + "|" + currency + "|" + description;
     }
 
     static String of(FuelRecord record) {

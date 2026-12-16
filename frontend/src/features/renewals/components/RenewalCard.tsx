@@ -47,6 +47,8 @@ export function RenewalCard({ vehicleId }: { vehicleId: string }) {
       await refresh()
     } catch (caught) {
       setActionError(errorMessage(caught, t, failed))
+      // 다른 곳에서 먼저 처리됐으면(409) 지금 마감일을 보여 줌
+      void refresh()
     } finally {
       setBusy(null)
     }
@@ -57,7 +59,7 @@ export function RenewalCard({ vehicleId }: { vehicleId: string }) {
     if (renewal.repeatMonths === null && !(await dialog.confirm(t.renewals.completeOnceConfirm, { confirmLabel: t.renewals.complete }))) {
       return
     }
-    await run(renewal, () => completeRenewal(vehicleId, renewal.id), t.renewals.completeFailed)
+    await run(renewal, () => completeRenewal(vehicleId, renewal.id, renewal.dueDate), t.renewals.completeFailed)
   }
 
   async function handleDelete(renewal: RenewalResponse) {

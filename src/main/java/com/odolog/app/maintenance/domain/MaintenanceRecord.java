@@ -163,13 +163,19 @@ public class MaintenanceRecord extends BaseTimeEntity {
         if (customType == null) {
             return;
         }
-        String name = customType.getName();
-        if (description == null) {
-            description = name;
-        } else if (name.length() + 3 + description.length() <= DESCRIPTION_LENGTH) {
-            description = name + " · " + description;
-        }
+        description = describedWith(customType.getName(), description);
         customType = null;
+    }
+
+    /** 종류 이름을 설명 앞에. 설명 칸 길이를 넘으면 설명 그대로. 지울 때·가져오기에서 종류를 못 찾았을 때 */
+    public static String describedWith(String name, String description) {
+        if (description == null) {
+            return name;
+        }
+        if (name.length() + 3 + description.length() <= DESCRIPTION_LENGTH) {
+            return name + " · " + description;
+        }
+        return description;
     }
 
     public void changeDescription(String description) {

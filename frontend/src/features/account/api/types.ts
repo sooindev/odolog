@@ -33,6 +33,8 @@ export interface AccountExport {
     expenses: unknown[]
     serviceIntervals: unknown[]
   }[]
+  /** 사용자가 만든 정비 종류. 기록은 이름으로 가리킴. 이 칸이 생기기 전 파일에는 없음 */
+  customServiceTypes?: unknown[]
 }
 
 /** 복원 결과. 건너뛴 수까지 공개 */

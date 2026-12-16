@@ -3,6 +3,8 @@ import SwiftUI
 /// 차량 상세의 날짜로 돌아오는 일. 판정(지남·곧)과 남은 날은 서버
 struct RenewalCard: View {
     let renewals: [RenewalResponse]
+    /// 했음을 보내는 중인 일정 id. 그 행의 했음을 막음
+    var completing: String? = nil
     let add: () -> Void
     let edit: (RenewalResponse) -> Void
     let complete: (RenewalResponse) -> Void
@@ -27,9 +29,11 @@ struct RenewalCard: View {
                         // 했음은 행마다 보이게. 메뉴 안에만 두면 찾지 못함
                         Button("했음") { complete(renewal) }
                             .buttonStyle(.glass(.small))
+                            .disabled(completing != nil)
                     }
                     .contextMenu {
                         Button("했음", systemImage: "checkmark") { complete(renewal) }
+                            .disabled(completing != nil)
                         Button("수정", systemImage: "pencil") { edit(renewal) }
                         Button("삭제", systemImage: "trash", role: .destructive) { delete(renewal) }
                     }

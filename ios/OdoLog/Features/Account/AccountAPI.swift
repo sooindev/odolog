@@ -46,8 +46,8 @@ enum AccountAPI {
         try await APIClient.shared.getData("/api/users/me/export")
     }
 
-    /// 파일의 vehicles 만 보냄. 사용자 정보는 서버가 받지 않음
-    static func restore(vehicles json: Data) async throws(APIError) -> AccountRestoreResult {
+    /// 파일의 vehicles·customServiceTypes 만 보냄. 사용자 정보는 서버가 받지 않음
+    static func restore(_ json: Data) async throws(APIError) -> AccountRestoreResult {
         try await APIClient.shared.post("/api/users/me/restore", rawJSON: json)
     }
 

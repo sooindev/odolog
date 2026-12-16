@@ -77,6 +77,16 @@ class RenewalControllerTest {
         mockMvc.perform(post("/api/vehicles/V10/renewals/R1/complete").session(loginSessionOf(1L)))
                 .andExpect(status().isNoContent());
 
-        verify(renewalService).complete(1L, "V10", "R1");
+        verify(renewalService).complete(1L, "V10", "R1", null);
+    }
+
+    @Test
+    @DisplayName("했음에 화면이 본 마감일을 넘긴다")
+    void completeWithSeenDueDate() throws Exception {
+        mockMvc.perform(post("/api/vehicles/V10/renewals/R1/complete").param("dueDate", "2027-03-01")
+                        .session(loginSessionOf(1L)))
+                .andExpect(status().isNoContent());
+
+        verify(renewalService).complete(1L, "V10", "R1", LocalDate.of(2027, 3, 1));
     }
 }

@@ -19,8 +19,9 @@ export function updateRenewal(vehicleId: string, renewalId: string, request: Ren
 }
 
 /** 했음. 반복이면 다음 마감으로, 한 번뿐이면 사라짐 */
-export function completeRenewal(vehicleId: string, renewalId: string) {
-  return api.post<void>(`${base(vehicleId)}/${renewalId}/complete`)
+/** seenDueDate: 화면이 본 마감일. 그사이 넘어갔으면 409. 연타·재시도가 두 주기를 넘기지 않게 */
+export function completeRenewal(vehicleId: string, renewalId: string, seenDueDate: string) {
+  return api.post<void>(`${base(vehicleId)}/${renewalId}/complete?dueDate=${encodeURIComponent(seenDueDate)}`)
 }
 
 export function deleteRenewal(vehicleId: string, renewalId: string) {

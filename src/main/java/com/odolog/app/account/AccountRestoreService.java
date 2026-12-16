@@ -137,9 +137,8 @@ public class AccountRestoreService {
         return byName;
     }
 
-    /** 기록이 가리킨 만든 종류. 파일의 종류 목록에 없으면 이미 있는 같은 이름에서, 그래도 없으면 null */
-    private CustomServiceType serviceTypeOf(User owner, String fileName, Map<String, CustomServiceType> serviceTypes) {
-        String name = InputText.optional(fileName);
+    /** 기록이 가리킨 만든 종류(정리한 이름). 파일의 종류 목록에 없으면 이미 있는 같은 이름에서, 그래도 없으면 null */
+    private CustomServiceType serviceTypeOf(User owner, String name, Map<String, CustomServiceType> serviceTypes) {
         if (name == null) {
             return null;
         }
@@ -200,14 +199,21 @@ public class AccountRestoreService {
         int highest = 0;
         for (AccountRestoreRequest.MaintenanceData record : inInsertOrder(records)) {
             String currency = currencyOf(record.currency());
-            CustomServiceType customType = serviceTypeOf(owner, record.customType(), serviceTypes);
-            if (consume(existing, RestoreKeys.of(record, customType == null ? null : customType.getName(), currency))) {
+            String typeName = InputText.optional(record.customType());
+            CustomServiceType customType = serviceTypeOf(owner, typeName, serviceTypes);
+            // 종류를 못 찾으면 종류를 지울 때처럼 이름을 설명으로. 말없이 버리면 이름 없는 기타가 됨
+            String description = InputText.optional(record.description());
+            if (typeName != null && customType == null) {
+                description = MaintenanceRecord.describedWith(typeName, description);
+            }
+            if (consume(existing, RestoreKeys.of(record, customType == null ? null : customType.getName(),
+                    currency, description))) {
                 tally.skipped++;
                 continue;
             }
 
             maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, record.type(), customType,
-                    InputText.optional(record.description()), record.cost(), currency,
+                    description, record.cost(), currency,
                     record.serviceOdometer(), record.serviceDate()));
             tally.addedMaintenance++;
             if (record.serviceOdometer() != null) {

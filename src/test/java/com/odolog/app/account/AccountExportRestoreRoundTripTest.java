@@ -195,4 +195,50 @@ class AccountExportRestoreRoundTripTest {
         assertThat(again.mergedVehicles()).isZero();
         assertThat(again.skippedRecords()).isEqualTo(8);
     }
+
+    @Test
+    @DisplayName("새 계정에 넣으면 만든 종류가 주기째 생기고, 종류 목록이 빠진 파일이면 이름을 설명에 남긴다")
+    void restoresCustomTypesIntoFreshAccount() throws Exception {
+        User source = userRepository.save(new User("source@odolog.com", "encoded-pw", "원본"));
+        Vehicle vehicle = new Vehicle(source, "12가3456", "기아", "카니발", 2020);
+        vehicle.updateOdometer(41000);
+        vehicleRepository.save(vehicle);
+        CustomServiceType dashcam = customServiceTypeRepository.save(
+                new CustomServiceType(source, "블랙박스 점검", null, 12));
+        maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, ServiceType.OTHER, dashcam, "메모리 교체",
+                null, "KRW", null, LocalDate.of(2026, 4, 1)));
+
+        String file = objectMapper.writeValueAsString(accountExportService.export(source.getId(), Instant.now()));
+        AccountRestoreRequest full = objectMapper.readValue(file, AccountRestoreRequest.class);
+
+        // 파일 그대로: 종류가 주기째 생기고 기록이 그 종류를 가리킴
+        User fresh = userRepository.save(new User("fresh@odolog.com", "encoded-pw", "새 계정"));
+        assertThat(accountRestoreService.restore(fresh.getId(), full).addedServiceTypes()).isEqualTo(1);
+        Vehicle freshVehicle = vehicleRepository.findAllByOwnerId(fresh.getId()).get(0);
+        assertThat(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(freshVehicle.getId()))
+                .singleElement()
+                .satisfies(record -> {
+                    assertThat(record.getCustomType().getName()).isEqualTo("블랙박스 점검");
+                    assertThat(record.getCustomType().getIntervalMonths()).isEqualTo(12);
+                    assertThat(record.getDescription()).isEqualTo("메모리 교체");
+                });
+
+        // 종류 목록이 빠진 파일(옛 화면이 보낸 모양): 이름 없는 기타가 아니라 설명에 이름
+        User bare = userRepository.save(new User("bare@odolog.com", "encoded-pw", "목록 없음"));
+        AccountRestoreRequest vehiclesOnly = new AccountRestoreRequest(full.vehicles());
+        accountRestoreService.restore(bare.getId(), vehiclesOnly);
+        Vehicle bareVehicle = vehicleRepository.findAllByOwnerId(bare.getId()).get(0);
+        assertThat(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(bareVehicle.getId()))
+                .singleElement()
+                .satisfies(record -> {
+                    assertThat(record.getType()).isEqualTo(ServiceType.OTHER);
+                    assertThat(record.getCustomType()).isNull();
+                    assertThat(record.getDescription()).isEqualTo("블랙박스 점검 · 메모리 교체");
+                });
+
+        // 한 번 더 넣어도 같은 기록으로 보고 건너뜀
+        AccountRestoreResponse again = accountRestoreService.restore(bare.getId(), vehiclesOnly);
+        assertThat(again.addedMaintenanceRecords()).isZero();
+        assertThat(again.skippedRecords()).isEqualTo(1);
+    }
 }

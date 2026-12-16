@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /** 날짜로 돌아오는 일(정기검사·보험 만기·자동차세) */
@@ -51,12 +53,16 @@ public class RenewalController {
         return ResponseEntity.ok(renewalService.update(requesterId, vehicleId, renewalId, request));
     }
 
-    /** 했음. 204 후 화면이 목록 재조회(한 번뿐인 일은 사라짐) */
+    /**
+     * 했음. 204 후 화면이 목록 재조회(한 번뿐인 일은 사라짐)
+     * dueDate 는 화면이 본 마감일. 다르면 409. 연타·재시도가 두 주기를 넘기지 않게(옛 앱은 안 보냄)
+     */
     @PostMapping("/{renewalId}/complete")
     public ResponseEntity<Void> complete(@PathVariable String vehicleId,
                                          @PathVariable String renewalId,
+                                         @RequestParam(required = false) LocalDate dueDate,
                                          @LoginUser Long requesterId) {
-        renewalService.complete(requesterId, vehicleId, renewalId);
+        renewalService.complete(requesterId, vehicleId, renewalId, dueDate);
         return ResponseEntity.noContent().build();
     }
 

@@ -23,7 +23,10 @@ export function exportAccount() {
   return api.get<AccountExport>('/api/users/me/export')
 }
 
-/** 내보낸 파일 복원. 사용자 정보는 서버가 무시 */
-export function restoreAccount(vehicles: AccountExport['vehicles']) {
-  return api.post<AccountRestoreResult>('/api/users/me/restore', { vehicles })
+/** 내보낸 파일 복원. 사용자 정보는 서버가 무시. 만든 정비 종류가 빠지면 그 기록이 이름 없는 기타로 들어감 */
+export function restoreAccount(file: Pick<AccountExport, 'vehicles' | 'customServiceTypes'>) {
+  return api.post<AccountRestoreResult>('/api/users/me/restore', {
+    vehicles: file.vehicles,
+    customServiceTypes: file.customServiceTypes,
+  })
 }

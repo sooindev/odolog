@@ -1,6 +1,7 @@
 package com.odolog.app.renewal;
 
 import com.odolog.app.common.exception.ErrorCode;
+import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.renewal.domain.Renewal;
 import com.odolog.app.renewal.dto.request.RenewalRequest;
@@ -61,11 +62,16 @@ public class RenewalService {
         return RenewalResponse.of(renewal, today);
     }
 
-    /** 했음. 반복이면 다음 마감으로, 한 번뿐이면 지움 */
+    /** 했음. 반복이면 다음 마감으로, 한 번뿐이면 지움. seenDueDate 가 있으면 지금 마감일과 같을 때만 */
     @Transactional
-    public void complete(Long requesterId, String vehicleId, String renewalId) {
+    public void complete(Long requesterId, String vehicleId, String renewalId, LocalDate seenDueDate) {
         Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
         Renewal renewal = findInVehicle(vehicle.getId(), renewalId);
+        // 차량 잠금 뒤에 비교. 앞선 했음이 넘긴 마감일이 보임
+        if (seenDueDate != null && !seenDueDate.equals(renewal.getDueDate())) {
+            throw new ConflictException(ErrorCode.CONCURRENT_UPDATE,
+                    "이미 처리된 일정입니다: " + renewalId + " (마감 " + renewal.getDueDate() + ")");
+        }
 
         if (renewal.repeats()) {
             renewal.complete(userToday.of(requesterId));

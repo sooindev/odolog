@@ -79,6 +79,8 @@ struct VehicleDetailView: View {
     @State private var pendingDelete: PendingDelete?
     /// 했음을 누르면 사라지는 한 번뿐인 일. 먼저 물음
     @State private var pendingOnce: RenewalResponse?
+    /// 했음을 보내는 중인 일정. 두 번 누름 방지
+    @State private var completing: String?
 
     var body: some View {
         LoadStateView(loader: loader, retry: reload) { detail in
@@ -205,6 +207,7 @@ struct VehicleDetailView: View {
                     )
                     RenewalCard(
                         renewals: detail.renewals,
+                        completing: completing,
                         add: { sheet = .newRenewal },
                         edit: { sheet = .editRenewal($0) },
                         complete: { renewal in
@@ -452,12 +455,17 @@ struct VehicleDetailView: View {
     /// 했음. 반복이면 다음 마감으로, 한 번뿐이면 사라짐
     private func completeRenewal(_ renewal: RenewalResponse) {
         pendingOnce = nil
+        guard completing == nil else { return }
+        completing = renewal.id
         Task {
+            defer { completing = nil }
             do throws(APIError) {
-                try await RenewalsAPI.complete(vehicleId, renewal.id)
+                try await RenewalsAPI.complete(vehicleId, renewal.id, seenDueDate: renewal.dueDate)
                 await reload()
             } catch {
                 actionError = error.displayMessage
+                // 다른 곳에서 먼저 처리됐으면(409) 지금 마감일을 보여 줌
+                await reload()
             }
         }
     }

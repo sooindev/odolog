@@ -83,8 +83,14 @@ struct DataTransferSection: View {
             errorMessage = String(localized: "오도로그에서 내보낸 파일이\u{00A0}아닙니다.", bundle: .app)
             return
         }
-        let body = Data("{\"vehicles\":".utf8) + vehicles + Data("}".utf8)
-        guard body.count <= APIClient.maxBodyBytes else {
+        // 만든 정비 종류도 함께. 빠지면 그 종류의 기록이 이름 없는 기타로 들어감. 옛 파일에는 없음
+        var payload = Data("{\"vehicles\":".utf8) + vehicles
+        if object["customServiceTypes"] is [Any],
+           let types = JSONSlice.topLevelValue("customServiceTypes", in: data) {
+            payload += Data(",\"customServiceTypes\":".utf8) + types
+        }
+        payload += Data("}".utf8)
+        guard payload.count <= APIClient.maxBodyBytes else {
             errorMessage = String(localized: "파일이 너무 큽니다.\n10MB까지 가져올 수\u{00A0}있습니다.", bundle: .app)
             return
         }
@@ -93,7 +99,7 @@ struct DataTransferSection: View {
         Task {
             defer { importing = false }
             do throws(APIError) {
-                let r = try await AccountAPI.restore(vehicles: body)
+                let r = try await AccountAPI.restore(payload)
                 message = String(localized: "차량 \(f.count(r.addedVehicles))대, 정비 \(f.count(r.addedMaintenanceRecords))건, 주유 \(f.count(r.addedFuelRecords))건, 지출 \(f.count(r.addedExpenses + (r.addedRenewals ?? 0)))건을\u{00A0}더했습니다.\n이미 있던 기록 \(f.count(r.skippedRecords))건은\u{00A0}건너뛰었습니다.", bundle: .app)
             } catch {
                 errorMessage = error.displayMessage

@@ -1,5 +1,6 @@
 package com.odolog.app.renewal;
 
+import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.renewal.domain.Renewal;
 import com.odolog.app.renewal.domain.RenewalKind;
@@ -95,7 +96,7 @@ class RenewalServiceTest {
         when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(renewalRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(inspection));
 
-        renewalService.complete(1L, "V10", "R1");
+        renewalService.complete(1L, "V10", "R1", TODAY.minusDays(1));
 
         assertThat(inspection.getDueDate()).isEqualTo(TODAY.minusDays(1).plusYears(2));
         verify(renewalRepository, never()).delete(any());
@@ -108,9 +109,25 @@ class RenewalServiceTest {
         when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(renewalRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(once));
 
-        renewalService.complete(1L, "V10", "R1");
+        renewalService.complete(1L, "V10", "R1", null);
 
         verify(renewalRepository).delete(once);
+    }
+
+    @Test
+    @DisplayName("화면이 본 마감일과 지금 마감일이 다르면 409, 마감을 또 넘기지 않는다")
+    void completeTwiceIsRejected() {
+        Renewal tax = renewal(12, TODAY.plusDays(3));
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(renewalRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(tax));
+
+        renewalService.complete(1L, "V10", "R1", TODAY.plusDays(3));
+        LocalDate advanced = tax.getDueDate();
+
+        // 같은 화면에서 한 번 더 누른 요청. 본 마감일은 처음 그대로
+        assertThatThrownBy(() -> renewalService.complete(1L, "V10", "R1", TODAY.plusDays(3)))
+                .isInstanceOf(ConflictException.class);
+        assertThat(tax.getDueDate()).isEqualTo(advanced);
     }
 
     @Test

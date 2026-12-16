@@ -42,14 +42,22 @@ export function RestoreForm() {
     setPending(true)
 
     try {
-      const parsed = JSON.parse(await file.text()) as { vehicles?: AccountExport['vehicles'] } | null
+      const parsed = JSON.parse(await file.text()) as Partial<
+        Pick<AccountExport, 'vehicles' | 'customServiceTypes'>
+      > | null
       // null·숫자 같은 객체 아닌 JSON 도 형식이 다른 파일
       if (typeof parsed !== 'object' || parsed === null || !Array.isArray(parsed.vehicles)) {
         // 형식이 다른 파일은 전송 전 안내
         throw new SyntaxError('vehicles missing')
       }
 
-      setResult(await restoreAccount(parsed.vehicles))
+      setResult(
+        await restoreAccount({
+          vehicles: parsed.vehicles,
+          // 옛 파일에는 없음. 배열이 아니면 안 보냄
+          customServiceTypes: Array.isArray(parsed.customServiceTypes) ? parsed.customServiceTypes : undefined,
+        }),
+      )
       // 기록이 더해진 차량을 옛 캐시로 보이지 않게. 다시 열면 처음부터 읽음
       queryClient.removeQueries({ queryKey: queryKeys.allVehicles() })
     } catch (caught) {
