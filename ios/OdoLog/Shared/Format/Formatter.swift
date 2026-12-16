@@ -80,6 +80,16 @@ struct Formatter {
         "\(efficiencyNumber(kmPerLiter, digits: digits)) \(units.efficiencyUnit)"
     }
 
+    /// 충전량. kWh 는 단위 체계와 무관
+    func kwh(_ kwh: Double) -> String {
+        "\(number(kwh, digits: 2)) kWh"
+    }
+
+    func electricEfficiency(_ kmPerKwh: Double, digits: Int = 1) -> String {
+        let value = Units.fromKmPerKwh(kmPerKwh, units)
+        return "\(value.isFinite ? number(value, digits: digits) : "—") \(units.electricEfficiencyUnit)"
+    }
+
     /// 계산 불가(L/100km 에서 0)는 —
     func efficiencyNumber(_ kmPerLiter: Double, digits: Int = 1) -> String {
         let value = Units.fromKmPerLiter(kmPerLiter, units)

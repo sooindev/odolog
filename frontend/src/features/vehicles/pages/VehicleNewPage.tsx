@@ -15,6 +15,8 @@ import { MAX_MANUFACTURER_LENGTH, MAX_MODEL_NAME_LENGTH, MAX_ODOMETER, MAX_PLATE
 import { fromKm, toKm } from '@/shared/lib/units'
 import { registerVehicle } from '@/features/vehicles/api/endpoints'
 import { PaintPicker } from '@/features/vehicles/components/PaintPicker'
+import { PowertrainSelect } from '@/features/vehicles/components/PowertrainSelect'
+import type { Powertrain } from '@/features/vehicles/api/types'
 import type { PaintColor } from '@/shared/lib/paint'
 
 export function VehicleNewPage() {
@@ -29,6 +31,7 @@ export function VehicleNewPage() {
   // 화면 단위(km·mi) 문자열. 저장 직전 km 로
   const [odometer, setOdometer] = useState('')
   const [color, setColor] = useState<PaintColor | null>(null)
+  const [powertrain, setPowertrain] = useState<Powertrain>('COMBUSTION')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -46,6 +49,7 @@ export function VehicleNewPage() {
         modelYear: Number(modelYear),
         odometer: toKm(unitSystem, Number(odometer)),
         color,
+        powertrain,
       })
       navigate(`/vehicles/${vehicle.id}`, { replace: true })
     } catch (caught) {
@@ -140,6 +144,8 @@ export function VehicleNewPage() {
                   />
                 </Field>
               </div>
+
+              <PowertrainSelect id="powertrain" value={powertrain} onChange={setPowertrain} />
 
               <PaintPicker name="new-vehicle-color" value={color} onChange={setColor} />
 

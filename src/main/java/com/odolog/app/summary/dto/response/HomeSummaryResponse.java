@@ -134,7 +134,11 @@ public record HomeSummaryResponse(
             /** 권장 주기가 지난 정비 종류 수. 차량 상세와 같은 NextService 계산 */
             int overdueServiceCount,
             /** 곧 해야 할 정비 종류 수(지난 것 제외) */
-            int dueSoonServiceCount
+            int dueSoonServiceCount,
+            /** 동력. 화면이 연비·전비 중 무엇을 보일지 */
+            String powertrain,
+            /** 평균 전비(km/kWh). 충전 구간이 없으면 null */
+            BigDecimal averageElectricEfficiency
     ) {
     }
 
@@ -159,7 +163,11 @@ public record HomeSummaryResponse(
             /** 지출만 */
             ExpenseCategory category,
             /** 정비 중 만든 종류만. 이름 */
-            String customTypeName
+            String customTypeName,
+            /** 주유 기록만. "FUEL"·"ELECTRIC" */
+            String energy,
+            /** 충전만. 충전량(kWh) */
+            BigDecimal kwh
     ) {
     }
 }

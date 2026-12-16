@@ -117,8 +117,12 @@ struct VehicleDetailView: View {
             Button("삭제", role: .destructive) { deleteRecord(target) }
             Button("취소", role: .cancel) { pendingDelete = nil }
         } message: { target in
-            if case .fuel = target {
-                Text("지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게\u{00A0}나옵니다.")
+            if case let .fuel(record) = target {
+                if record.isCharge {
+                    Text("지운 기록의 충전량이 함께 사라져 다음 기록의 전비가 실제보다 높게\u{00A0}나옵니다.")
+                } else {
+                    Text("지운 기록의 주유량이 함께 사라져 다음 기록의 연비가 실제보다 높게\u{00A0}나옵니다.")
+                }
             }
         }
         .confirmationDialog("한 번뿐인 일이라 했음을 누르면 목록에서\u{00A0}사라집니다.", isPresented: .constant(pendingOnce != nil), titleVisibility: .visible, presenting: pendingOnce) { renewal in
@@ -133,7 +137,11 @@ struct VehicleDetailView: View {
     }
 
     private var deleteTitle: String {
-        if case .fuel = pendingDelete { return String(localized: "이 주유 기록을\u{00A0}삭제할까요?", bundle: .app) }
+        if case let .fuel(record) = pendingDelete {
+            return record.isCharge
+                ? String(localized: "이 충전 기록을\u{00A0}삭제할까요?", bundle: .app)
+                : String(localized: "이 주유 기록을\u{00A0}삭제할까요?", bundle: .app)
+        }
         if case .expense = pendingDelete { return String(localized: "이 지출 기록을\u{00A0}삭제할까요?", bundle: .app) }
         if case .renewal = pendingDelete { return String(localized: "이 일정을\u{00A0}지울까요?", bundle: .app) }
         return String(localized: "이 정비 이력을\u{00A0}삭제할까요?", bundle: .app)
@@ -151,7 +159,7 @@ struct VehicleDetailView: View {
             VStack(alignment: .leading, spacing: 40) {
                 OdometerHero(odometer: vehicle.odometer) { sheet = .odometer }
 
-                quickRecord
+                quickRecord(vehicle)
 
                 // 타던 차의 첫 단계 안내. 다 끝나거나 닫으면 자리째 사라짐
                 if GettingStartedCard.isVisible(hidden: gettingStartedHidden, serviceCount: detail.maintenance.totalElements, fuel: detail.fuel) {
@@ -160,6 +168,7 @@ struct VehicleDetailView: View {
                         fuel: detail.fuel,
                         openQuickService: { sheet = .quickService },
                         openFuel: { sheet = .newFuel },
+                        electric: vehicle.isElectric,
                         hidden: $gettingStartedHidden
                     )
                 }
@@ -171,7 +180,12 @@ struct VehicleDetailView: View {
                         hint: "아래에 적은 정비·주유 기록으로\u{00A0}계산합니다.\n적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수\u{00A0}있습니다."
                     )
                     NextServiceCard(services: detail.nextServices) { sheet = .interval($0) }
-                    FuelSummaryCard(vehicleId: vehicleId, summary: detail.fuel) { Task { await reload() } }
+                    if vehicle.takesFuel {
+                        FuelSummaryCard(vehicleId: vehicleId, summary: detail.fuel, plugIn: vehicle.isPlugIn) { Task { await reload() } }
+                    }
+                    if vehicle.takesCharge, let electric = detail.fuel.electric {
+                        ElectricSummaryCard(vehicleId: vehicleId, summary: detail.fuel, electric: electric, showTotals: vehicle.isElectric) { Task { await reload() } }
+                    }
                 }
 
                 // 직접 적는 앞날. 계산도 이력도 아니라 따로 묶음
@@ -217,7 +231,7 @@ struct VehicleDetailView: View {
     }
 
     /// 맨 위 버튼 셋. 화면에서 채운 버튼은 정비 하나뿐, 지출은 덜 자주라 아래 줄 작은 버튼
-    private var quickRecord: some View {
+    private func quickRecord(_ vehicle: VehicleResponse) -> some View {
         Card(title: "새 기록 적기", description: "정비를 받았거나 주유했거나 차에 돈을 썼다면 여기서 바로\u{00A0}적습니다.") {
             VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
@@ -226,7 +240,11 @@ struct VehicleDetailView: View {
                 }
                 .buttonStyle(.primary(.regular, fullWidth: true))
                 Button { sheet = .newFuel } label: {
-                    Label("주유 기록하기", systemImage: "fuelpump")
+                    if vehicle.isElectric {
+                        Label("충전 기록하기", systemImage: "bolt.car")
+                    } else {
+                        Label("주유 기록하기", systemImage: "fuelpump")
+                    }
                 }
                 .buttonStyle(.glass(.regular, fullWidth: true))
             }
@@ -272,15 +290,21 @@ struct VehicleDetailView: View {
 
     private func fuelCard(_ detail: Detail, vehicle: VehicleResponse) -> some View {
         Card {
-            CardHeader(title: "주유 기록") {
-                Button("주유 추가", systemImage: "plus") { sheet = .newFuel }
+            CardHeader(title: vehicle.isElectric ? "충전 기록" : vehicle.isPlugIn ? "주유·충전 기록" : "주유 기록") {
+                Button(vehicle.isElectric ? "충전 추가" : vehicle.isPlugIn ? "주유·충전 추가" : "주유 추가", systemImage: "plus") { sheet = .newFuel }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.glass(.small))
             }
             if detail.fuelRecords.items.isEmpty {
-                Text("아직 주유 기록이\u{00A0}없습니다.\n두 번째 기록부터 연비가\u{00A0}계산됩니다.")
-                    .type(.caption)
-                    .foregroundStyle(Odo.muted)
+                Group {
+                    if vehicle.isElectric {
+                        Text("아직 충전 기록이\u{00A0}없습니다.\n두 번째 완충부터 전비가\u{00A0}계산됩니다.")
+                    } else {
+                        Text("아직 주유 기록이\u{00A0}없습니다.\n두 번째 기록부터 연비가\u{00A0}계산됩니다.")
+                    }
+                }
+                .type(.caption)
+                .foregroundStyle(Odo.muted)
             } else {
                 RowList(data: detail.fuelRecords.items) { record in
                     Button { sheet = .editFuel(record) } label: { FuelRow(record: record) }

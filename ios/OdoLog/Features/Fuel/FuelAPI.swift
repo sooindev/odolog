@@ -2,9 +2,13 @@ import Foundation
 
 nonisolated struct FuelRecordResponse: Decodable, Identifiable, Hashable {
     let id: String
+    /// FUEL · ELECTRIC. 옛 서버면 없음(주유)
+    let energy: String?
     let fueledAt: String
     let odometer: Int
     let liters: Double?
+    /// 충전량(kWh). 충전만
+    let kwh: Double?
     /// 통화의 최소 단위. 안 적었으면 null
     let totalCost: Int?
     let currency: String
@@ -22,6 +26,10 @@ nonisolated struct FuelRecordResponse: Decodable, Identifiable, Hashable {
     let efficiencySuspicious: Bool
     let missingRecordSuspected: Bool
     let dateBeforePrevious: Bool
+
+    var isCharge: Bool { energy == "ELECTRIC" }
+    /// 에너지에 맞는 양(주유 L, 충전 kWh)
+    var amount: Double? { isCharge ? kwh : liters }
 }
 
 nonisolated struct FuelTrendPoint: Decodable, Hashable {
@@ -42,12 +50,28 @@ nonisolated struct FuelSummaryResponse: Decodable {
     let longSegmentCount: Int
     let excludedSegmentCount: Int
     let trend: [FuelTrendPoint]
+    /// 충전만의 같은 계산. 위의 건수·비용·주행은 합계, 주유량·연비·기준점은 주유만
+    let electric: ElectricSummary?
+}
+
+nonisolated struct ElectricSummary: Decodable {
+    let recordCount: Int
+    let totalKwh: Double?
+    let averageEfficiency: Double?
+    let latestRecordId: String?
+    let resetPointId: String?
+    let longSegmentCount: Int
+    let excludedSegmentCount: Int
+    let trend: [FuelTrendPoint]
 }
 
 nonisolated struct FuelRecordRegisterRequest: Encodable {
     let fueledAt: String
     let odometer: Int
+    /// FUEL · ELECTRIC
+    let energy: String
     let liters: Double?
+    let kwh: Double?
     let totalCost: Int?
     let memo: String?
     let fullTank: Bool
@@ -58,8 +82,10 @@ nonisolated struct FuelRecordUpdateRequest: Encodable {
     var fueledAt: String?
     var odometer: Int?
     var liters: Double?
+    var kwh: Double?
     var totalCost: Int?
     var clearLiters: Bool?
+    var clearKwh: Bool?
     var clearTotalCost: Bool?
     var memo: String?
     var resetPoint: Bool?

@@ -13,11 +13,6 @@ import java.util.List;
  */
 public final class FuelAnomaly {
 
-    /** 내연기관 연비 상한. 초과는 입력 오류 */
-    private static final BigDecimal MAX_REALISTIC = BigDecimal.valueOf(50);
-    /** 연비 하한 */
-    private static final BigDecimal MIN_REALISTIC = BigDecimal.valueOf(2);
-
     /** 의심 배수. 누락(2배)은 탐지, 계절 편차(1.5배 안팎)는 통과 */
     private static final BigDecimal SUSPICION_RATIO = BigDecimal.valueOf(1.8);
 
@@ -27,12 +22,9 @@ public final class FuelAnomaly {
     private FuelAnomaly() {
     }
 
-    /** 물리적으로 불가능한 연비 여부. 미계산이면 false */
+    /** 주유 연비가 물리적으로 불가능한지. 범위는 에너지마다(Energy) */
     public static boolean isImpossible(BigDecimal kmPerLiter) {
-        if (kmPerLiter == null) {
-            return false;
-        }
-        return kmPerLiter.compareTo(MAX_REALISTIC) > 0 || kmPerLiter.compareTo(MIN_REALISTIC) < 0;
+        return Energy.FUEL.isImpossible(kmPerLiter);
     }
 
     /**
@@ -41,7 +33,12 @@ public final class FuelAnomaly {
      * @param records 주행거리 오름차순 정렬된 한 차량의 주유 기록
      */
     public static Baseline baselineOf(List<FuelRecord> records) {
-        List<FuelSegment> segments = segments(records);
+        return baselineOf(Energy.FUEL, records);
+    }
+
+    /** @param records 한 에너지의 기록만, 주행거리 오름차순 */
+    public static Baseline baselineOf(Energy energy, List<FuelRecord> records) {
+        List<FuelSegment> segments = segments(energy, records);
         if (segments.size() < MIN_SEGMENTS_FOR_MEDIAN) {
             // 구간이 부족하면 판단 보류
             return Baseline.NONE;
@@ -80,9 +77,9 @@ public final class FuelAnomaly {
     }
 
     /** 성립하고 가능한 구간만. 불가능한 값(입력 오류)은 구간이 적을 때 중앙값을 오염시킴 */
-    private static List<FuelSegment> segments(List<FuelRecord> records) {
+    private static List<FuelSegment> segments(Energy energy, List<FuelRecord> records) {
         return FuelSegment.between(records).stream()
-                .filter(segment -> !isImpossible(segment.efficiency()))
+                .filter(segment -> !energy.isImpossible(segment.efficiency()))
                 .toList();
     }
 

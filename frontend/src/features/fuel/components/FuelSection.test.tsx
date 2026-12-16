@@ -19,7 +19,9 @@ function record(id: string, odometer: number, memo: string): FuelRecordResponse 
     id,
     fueledAt: '2026-09-01',
     odometer,
+    energy: 'FUEL',
     liters: 30,
+    kwh: null,
     totalCost: 50000,
     currency: 'KRW',
     memo,
@@ -58,7 +60,7 @@ describe('FuelSection', () => {
   })
 
   it('폼을 연 채 다른 행의 수정을 누르면 그 행의 값으로 바뀐다', async () => {
-    renderWithProviders(<FuelSection vehicleId="vehicle00001" currentOdometer={46000} onChanged={() => {}} />)
+    renderWithProviders(<FuelSection vehicleId="vehicle00001" powertrain="COMBUSTION" currentOdometer={46000} onChanged={() => {}} />)
 
     const rows = await screen.findAllByRole('listitem')
     fireEvent.click(within(rows[0]).getByRole('button', { name: /수정$/ }))
@@ -85,7 +87,7 @@ describe('FuelSection', () => {
       totalPages: 1,
       hasNext: false,
     })
-    renderWithProviders(<FuelSection vehicleId="vehicle00001" currentOdometer={46000} onChanged={() => {}} />)
+    renderWithProviders(<FuelSection vehicleId="vehicle00001" powertrain="COMBUSTION" currentOdometer={46000} onChanged={() => {}} />)
 
     const rows = await screen.findAllByRole('listitem')
     expect(rows[0].textContent).toContain('다음 가득 주유의 연비에 합산')
@@ -112,7 +114,7 @@ describe('FuelSection', () => {
       totalPages: 1,
       hasNext: false,
     })
-    renderWithProviders(<FuelSection vehicleId="vehicle00001" currentOdometer={46000} onChanged={() => {}} />)
+    renderWithProviders(<FuelSection vehicleId="vehicle00001" powertrain="COMBUSTION" currentOdometer={46000} onChanged={() => {}} />)
 
     const rows = await screen.findAllByRole('listitem')
     // 덜 채움 문구만 보이면 어디서 초기화했는지 목록에서 사라짐
@@ -133,7 +135,7 @@ describe('FuelSection', () => {
       totalPages: 1,
       hasNext: true,
     })
-    renderWithProviders(<FuelSection vehicleId="vehicle00001" currentOdometer={46000} onChanged={() => {}} />)
+    renderWithProviders(<FuelSection vehicleId="vehicle00001" powertrain="COMBUSTION" currentOdometer={46000} onChanged={() => {}} />)
 
     const rows = await screen.findAllByRole('listitem')
     expect(rows[0].textContent).toContain('구간에 주유량을 모르는 기록이 있어')
@@ -153,7 +155,7 @@ describe('FuelSection', () => {
       totalPages: 1,
       hasNext: true,
     })
-    renderWithProviders(<FuelSection vehicleId="vehicle00001" currentOdometer={46000} onChanged={() => {}} />)
+    renderWithProviders(<FuelSection vehicleId="vehicle00001" powertrain="COMBUSTION" currentOdometer={46000} onChanged={() => {}} />)
 
     const rows = await screen.findAllByRole('listitem')
     expect(rows[0].textContent).toContain('구간에 주유량을 모르는 기록이 있어')

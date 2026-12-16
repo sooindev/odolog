@@ -25,6 +25,7 @@ const vehicle: VehicleResponse = {
   modelName: '카니발',
   modelYear: 2020,
   color: null,
+  powertrain: 'COMBUSTION',
   odometer: 30000,
   overdueServiceCount: null,
   dueSoonServiceCount: null,
@@ -48,6 +49,7 @@ function fuelSummary(recordCount: number, averageEfficiency: number | null = nul
     longSegmentCount: 0,
     excludedSegmentCount: 0,
     trend: [],
+  electric: { recordCount: 0, totalKwh: null, averageEfficiency: null, latestRecordId: null, resetPointId: null, longSegmentCount: 0, excludedSegmentCount: 0, trend: [] },
   }
 }
 

@@ -254,7 +254,7 @@ export function VehicleDetailPage() {
             hint={t.vehicles.detail.autoGroupHint}
           >
             <NextServiceCard vehicleId={vehicle.id} />
-            <FuelSummaryCard vehicleId={vehicle.id} />
+            <FuelSummaryCard vehicleId={vehicle.id} powertrain={vehicle.powertrain} />
           </Group>
 
           {/* 직접 적는 앞날. 계산도 이력도 아니라 따로 묶음 */}
@@ -291,6 +291,7 @@ export function VehicleDetailPage() {
               <FuelSection
                 ref={fuelRef}
                 vehicleId={vehicle.id}
+                powertrain={vehicle.powertrain}
                 currentOdometer={vehicle.odometer}
                 onChanged={clearOdometerConflict}
               />

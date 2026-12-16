@@ -5,8 +5,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * 차량 한 대의 주유 요약
+ * 차량 한 대의 주유·충전 요약
  * 평균 = 구간 거리 합 ÷ 구간 주유량 합. 첫 주유량 제외
+ * 건수·비용·주행은 주유와 충전을 합친 값, 주유량·연비·기준점은 주유만(옛 앱이 읽는 칸 그대로). 충전은 electric
  */
 public record FuelSummaryResponse(
         int recordCount,
@@ -35,8 +36,22 @@ public record FuelSummaryResponse(
         int excludedSegmentCount,
 
         /** 최근 구간 연비(오래된 것부터). 평균에서 뺀 구간 제외 */
-        List<TrendPoint> trend
+        List<TrendPoint> trend,
+
+        /** 충전 기록의 같은 계산(전비 km/kWh). 주유와 구간을 섞지 않음 */
+        ElectricSummary electric
 ) {
+
+    /**
+     * 충전만의 요약. 칸의 뜻은 바깥의 주유 칸과 같음
+     *
+     * @param totalKwh 충전량 합. 적은 기록이 없으면 null
+     * @param averageEfficiency 평균 전비(km/kWh). 계산 불가면 null
+     */
+    public record ElectricSummary(int recordCount, BigDecimal totalKwh, BigDecimal averageEfficiency,
+                                  String latestRecordId, String resetPointId,
+                                  int longSegmentCount, int excludedSegmentCount, List<TrendPoint> trend) {
+    }
 
     public record TrendPoint(LocalDate fueledAt, BigDecimal efficiency) {
     }

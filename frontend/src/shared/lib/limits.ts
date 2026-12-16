@@ -12,6 +12,9 @@ export const MAX_AMOUNT = 2_000_000_000
 /** 주유량 상한(L). 서버 InputLimits.MAX_LITERS 와 같은 값 */
 export const MAX_LITERS = 9999.99
 
+/** 충전량 상한(kWh). 서버 InputLimits.MAX_KWH */
+export const MAX_KWH = 9999.99
+
 /** 비밀번호 상한(UTF-8 바이트). BCrypt 한계 */
 export const MAX_PASSWORD_BYTES = 72
 

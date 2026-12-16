@@ -3,6 +3,7 @@ package com.odolog.app.fuel;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.auth.SessionConst;
 import com.odolog.app.common.exception.type.InvalidRequestException;
+import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelSegment;
 import com.odolog.app.fuel.dto.request.FuelRecordRegisterRequest;
 import com.odolog.app.fuel.dto.request.FuelRecordUpdateRequest;
@@ -60,8 +61,8 @@ class FuelRecordControllerTest {
     }
 
     private FuelRecordResponse response() {
-        return new FuelRecordResponse("R1", LocalDate.of(2026, 9, 10), 10500,
-                new BigDecimal("25.00"), 50000, "KRW", null, false, true, FuelSegment.LitersUse.CLOSING,
+        return new FuelRecordResponse("R1", Energy.FUEL, LocalDate.of(2026, 9, 10), 10500,
+                new BigDecimal("25.00"), null, 50000, "KRW", null, false, true, FuelSegment.LitersUse.CLOSING,
                 2000L, 500, new BigDecimal("20.00"), null, false, false, false);
     }
 
@@ -212,7 +213,8 @@ class FuelRecordControllerTest {
     void summaryRoutesBeforePathVariable() throws Exception {
         when(fuelRecordService.summary(1L, "10")).thenReturn(new FuelSummaryResponse(
                 3, 160000L, "KRW", 0, new BigDecimal("80.00"), 1000, new BigDecimal("20.00"),
-                "R3", null, 0, 0, List.of()));
+                "R3", null, 0, 0, List.of(),
+                new FuelSummaryResponse.ElectricSummary(0, null, null, null, null, 0, 0, List.of())));
 
         mockMvc.perform(get("/api/vehicles/10/fuel-records/summary").session(loginSessionOf(1L)))
                 .andExpect(status().isOk())

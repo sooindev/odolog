@@ -15,10 +15,12 @@ import { useRecordList } from '@/shared/lib/hooks/useRecordList'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterFuel, queryKeys } from '@/shared/api/queryKeys'
 import { deleteFuelRecord, fetchFuelRecords } from '@/features/fuel/api/endpoints'
-import type { FuelRecordResponse } from '@/features/fuel/api/types'
+import type { FuelRecordResponse, VehiclePowertrain } from '@/features/fuel/api/types'
 
 interface Props {
   vehicleId: string
+  /** 차량 동력. 제목·문구와 폼의 주유·충전 고르기 */
+  powertrain: VehiclePowertrain
   currentOdometer: number
   /** 기록 변경 시 부모에 알림. 차량 주행거리 409 문구 정리 */
   onChanged: () => void
@@ -26,13 +28,20 @@ interface Props {
   ref?: Ref<RecordListHandle>
 }
 
-export function FuelSection({ vehicleId, currentOdometer, onChanged, ref }: Props) {
+export function FuelSection({ vehicleId, powertrain, currentOdometer, onChanged, ref }: Props) {
   const { t, f } = useI18n()
   const queryClient = useQueryClient()
   const [page, setPage] = useState(0)
 
   // 페이지를 옮기는 동안 직전 목록 유지. 깜빡임 방지
-  const { data, isPending, isPlaceholderData, isError, error: queryError, refetch } = useQuery({
+  const {
+    data,
+    isPending,
+    isPlaceholderData,
+    isError,
+    error: queryError,
+    refetch,
+  } = useQuery({
     queryKey: queryKeys.fuelList(vehicleId, page),
     queryFn: () => fetchFuelRecords(vehicleId, page),
     placeholderData: keepPreviousData,
@@ -44,7 +53,7 @@ export function FuelSection({ vehicleId, currentOdometer, onChanged, ref }: Prop
   const list = useRecordList<FuelRecordResponse>({
     setPage,
     remove: (recordId) => deleteFuelRecord(vehicleId, recordId),
-    confirmMessage: t.fuel.deleteConfirm,
+    confirmMessage: powertrain === 'ELECTRIC' ? t.fuel.deleteConfirmCharge : t.fuel.deleteConfirm,
     failedMessage: t.fuel.deleteFailed,
     afterChange: () => {
       onChanged()
@@ -83,10 +92,10 @@ export function FuelSection({ vehicleId, currentOdometer, onChanged, ref }: Prop
     <Card>
       {/* 좁은 화면은 줄바꿈으로 접기 */}
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-y-3">
-        <CardTitle className="min-w-0">{t.fuel.title}</CardTitle>
+        <CardTitle className="min-w-0">{t.fuel.titles[powertrain]}</CardTitle>
         {editing === 'closed' && (
           <Button ref={addButtonRef} size="sm" variant="secondary" onClick={list.openNew}>
-            {t.fuel.add}
+            {t.fuel.adds[powertrain]}
           </Button>
         )}
       </CardHeader>
@@ -100,6 +109,7 @@ export function FuelSection({ vehicleId, currentOdometer, onChanged, ref }: Prop
               <FuelForm
                 key={editing === 'new' ? 'new' : editing.id}
                 vehicleId={vehicleId}
+                powertrain={powertrain}
                 record={editing === 'new' ? null : editing}
                 defaultOdometer={currentOdometer}
                 onSaved={() => void list.saved(editing === 'new')}
@@ -124,136 +134,151 @@ export function FuelSection({ vehicleId, currentOdometer, onChanged, ref }: Prop
         ) : shown === undefined ? null : shown.totalElements === 0 ? (
           // 보일 쪽이 없음은 조회 실패. 위 오류 문구만, "기록 없음"은 거짓
           // 개수는 전체로. 쪽만 비면(범위 밖 쪽을 고치는 중) 기록이 없는 게 아님
-          <p className="text-caption text-muted-foreground">{t.fuel.empty}</p>
+          <p className="text-caption text-muted-foreground">
+            {powertrain === 'ELECTRIC' ? t.fuel.emptyElectric : t.fuel.empty}
+          </p>
         ) : (
           <>
             <ul className="border-t border-border">
-              {rows.map((record, index) => (
-                <li key={record.id} className="border-b border-border">
-                  {/* 좁은 화면은 두 줄 */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
-                    <div className="flex min-w-0 basis-full flex-col gap-1 sm:basis-auto sm:flex-1">
-                      <div className="flex items-baseline gap-2">
-                        {/* 연비를 맨 앞에 */}
-                        {record.efficiency === null ? (
-                          // 연비가 없는 이유별 문구. 덜 채운 기준점 / 덜 채움 / 주유량 없음 / 기준점·첫 기록 / 앞이 덜 채움 / 직전과 같은 주행거리
-                          <span className="text-caption text-muted-foreground">
-                            {record.resetPoint && !record.fullTank ? (
-                              // 덜 채운 기준점. 덜 채움 문구만 보이면 어디서 초기화했는지 목록에서 사라짐
-                              <>
-                                {t.fuel.resetPoint}
-                                <span className="ml-1 text-muted-foreground">
-                                  · {t.fuel.partial} {t.fuel.fromNextFull}
-                                </span>
-                              </>
-                            ) : !record.fullTank ? (
-                              <>
-                                {t.fuel.partial}
-                                {/* 실제로 들어간 구간을 서버가 알림. 출발 전의 양·끊긴 구간은 어디에도 안 들어감 */}
-                                <span className="ml-1 text-muted-foreground">
-                                  {record.litersUse === 'NEXT'
-                                    ? t.fuel.partialMerged
-                                    : record.litersUse === 'PREVIOUS'
-                                      ? t.fuel.mergedIntoPrevious
-                                      : t.fuel.noEfficiency}
-                                </span>
-                              </>
-                            ) : record.distance !== null && record.liters === null ? (
-                              <>
-                                {t.fuel.noLiters}
-                                <span className="ml-1 text-muted-foreground">{t.fuel.noEfficiency}</span>
-                              </>
-                            ) : record.resetPoint || isFirstRecord(index) ? (
-                              <>
-                                {record.resetPoint ? t.fuel.resetPoint : t.fuel.baseline}
-                                {/* 읽어야 하는 문구라 faint 미사용 */}
-                                <span className="ml-1 text-muted-foreground">{t.fuel.fromNext}</span>
-                              </>
-                            ) : record.distance !== null || record.efficiencyGap !== null ? (
-                              // 연비가 빠진 이유를 서버가 알림 — 출발이 덜 채움 / 구간 안의 양을 모름. 직전과 같은 주행거리여도 이유가 우선
-                              <>
-                                {record.efficiencyGap === 'LITERS_UNKNOWN' ? t.fuel.litersUnknown : t.fuel.afterPartial}
-                                <span className="ml-1 text-muted-foreground">{t.fuel.noEfficiency}</span>
-                              </>
-                            ) : (
-                              // 직전 기록과 주행거리가 같아 구간 없음
-                              <>
-                                {t.fuel.sameOdometer}
-                                <span className="ml-1 text-muted-foreground">
-                                  {record.litersUse === 'PREVIOUS' ? t.fuel.mergedIntoPrevious : t.fuel.noEfficiency}
-                                </span>
-                              </>
-                            )}
-                          </span>
-                        ) : (
-                          <span className="flex items-baseline gap-1.5">
-                            <span className="text-figure tabular-nums text-strong">
-                              {f.efficiencyNumber(record.efficiency)}
-                              <span className="ml-1 text-caption text-muted-foreground">{f.efficiencyUnit}</span>
+              {rows.map((record, index) => {
+                // 행의 문구는 에너지마다(주유량·연비 / 충전량·전비)
+                const w = record.energy === 'ELECTRIC' ? t.charge.row : t.fuel
+                const electric = record.energy === 'ELECTRIC'
+                return (
+                  <li key={record.id} className="border-b border-border">
+                    {/* 좁은 화면은 두 줄 */}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+                      <div className="flex min-w-0 basis-full flex-col gap-1 sm:basis-auto sm:flex-1">
+                        <div className="flex items-baseline gap-2">
+                          {/* 연비를 맨 앞에 */}
+                          {record.efficiency === null ? (
+                            // 연비가 없는 이유별 문구. 덜 채운 기준점 / 덜 채움 / 주유량 없음 / 기준점·첫 기록 / 앞이 덜 채움 / 직전과 같은 주행거리
+                            <span className="text-caption text-muted-foreground">
+                              {record.resetPoint && !record.fullTank ? (
+                                // 덜 채운 기준점. 덜 채움 문구만 보이면 어디서 초기화했는지 목록에서 사라짐
+                                <>
+                                  {w.resetPoint}
+                                  <span className="ml-1 text-muted-foreground">
+                                    · {w.partial} {w.fromNextFull}
+                                  </span>
+                                </>
+                              ) : !record.fullTank ? (
+                                <>
+                                  {w.partial}
+                                  {/* 실제로 들어간 구간을 서버가 알림. 출발 전의 양·끊긴 구간은 어디에도 안 들어감 */}
+                                  <span className="ml-1 text-muted-foreground">
+                                    {record.litersUse === 'NEXT'
+                                      ? w.partialMerged
+                                      : record.litersUse === 'PREVIOUS'
+                                        ? w.mergedIntoPrevious
+                                        : w.noEfficiency}
+                                  </span>
+                                </>
+                              ) : record.distance !== null && (electric ? record.kwh : record.liters) === null ? (
+                                <>
+                                  {w.noLiters}
+                                  <span className="ml-1 text-muted-foreground">{w.noEfficiency}</span>
+                                </>
+                              ) : record.resetPoint || isFirstRecord(index) ? (
+                                <>
+                                  {record.resetPoint ? w.resetPoint : w.baseline}
+                                  {/* 읽어야 하는 문구라 faint 미사용 */}
+                                  <span className="ml-1 text-muted-foreground">{w.fromNext}</span>
+                                </>
+                              ) : record.distance !== null || record.efficiencyGap !== null ? (
+                                // 연비가 빠진 이유를 서버가 알림 — 출발이 덜 채움 / 구간 안의 양을 모름. 직전과 같은 주행거리여도 이유가 우선
+                                <>
+                                  {record.efficiencyGap === 'LITERS_UNKNOWN' ? w.litersUnknown : w.afterPartial}
+                                  <span className="ml-1 text-muted-foreground">{w.noEfficiency}</span>
+                                </>
+                              ) : (
+                                // 직전 기록과 주행거리가 같아 구간 없음
+                                <>
+                                  {w.sameOdometer}
+                                  <span className="ml-1 text-muted-foreground">
+                                    {record.litersUse === 'PREVIOUS' ? w.mergedIntoPrevious : w.noEfficiency}
+                                  </span>
+                                </>
+                              )}
                             </span>
-                            {/* 불가능한 값. 숫자 유지 + 확인 필요 */}
-                            {record.efficiencySuspicious && (
-                              <span className="text-unit text-destructive">{t.fuel.suspicious}</span>
-                            )}
-                            {/* 기록 누락 구간. 잘못이 아닌 빈자리라 회색 */}
-                            {record.missingRecordSuspected && (
-                              <span className="text-unit text-muted-foreground">{t.fuel.missing}</span>
-                            )}
+                          ) : (
+                            <span className="flex items-baseline gap-1.5">
+                              <span className="text-figure tabular-nums text-strong">
+                                {electric
+                                  ? f.electricEfficiencyNumber(record.efficiency)
+                                  : f.efficiencyNumber(record.efficiency)}
+                                <span className="ml-1 text-caption text-muted-foreground">
+                                  {electric ? f.electricEfficiencyUnit : f.efficiencyUnit}
+                                </span>
+                              </span>
+                              {/* 불가능한 값. 숫자 유지 + 확인 필요 */}
+                              {record.efficiencySuspicious && (
+                                <span className="text-unit text-destructive">{w.suspicious}</span>
+                              )}
+                              {/* 기록 누락 구간. 잘못이 아닌 빈자리라 회색 */}
+                              {record.missingRecordSuspected && (
+                                <span className="text-unit text-muted-foreground">{w.missing}</span>
+                              )}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-caption text-muted-foreground">
+                          {f.date(record.fueledAt)} · {f.distance(record.odometer)}
+                          {record.distance !== null && ` · +${f.distance(record.distance)}`}
+                        </span>
+                        {/* 주행거리순 목록에서 날짜가 거꾸로. 어느 쪽이 틀렸는지는 사용자만 앎 */}
+                        {record.dateBeforePrevious && (
+                          <span className="text-caption text-destructive">{t.fuel.dateBeforePrevious}</span>
+                        )}
+                        {record.memo !== null && record.memo !== '' && (
+                          <span className="truncate text-caption text-muted-foreground">{record.memo}</span>
+                        )}
+                      </div>
+
+                      {/* 폰에서는 왼쪽 줄로 내려와서 왼쪽 맞춤. 오른쪽 맞춤이면 행마다 시작 위치가 갈림 */}
+                      <div className="flex flex-col items-start gap-1 tabular-nums sm:items-end">
+                        {/* 안 적은 값은 줄째 생략 — 라벨 없는 — 는 무엇이 비었는지 말하지 못함 */}
+                        {record.liters !== null && <span className="text-strong">{f.volume(record.liters)}</span>}
+                        {record.kwh !== null && <span className="text-strong">{f.energy(record.kwh)}</span>}
+                        {record.totalCost !== null && (
+                          <span className="text-caption text-muted-foreground">
+                            {f.money(record.totalCost, record.currency)}
                           </span>
                         )}
                       </div>
-                      <span className="text-caption text-muted-foreground">
-                        {f.date(record.fueledAt)} · {f.distance(record.odometer)}
-                        {record.distance !== null && ` · +${f.distance(record.distance)}`}
-                      </span>
-                      {/* 주행거리순 목록에서 날짜가 거꾸로. 어느 쪽이 틀렸는지는 사용자만 앎 */}
-                      {record.dateBeforePrevious && (
-                        <span className="text-caption text-destructive">{t.fuel.dateBeforePrevious}</span>
-                      )}
-                      {record.memo !== null && record.memo !== '' && (
-                        <span className="truncate text-caption text-muted-foreground">
-                          {record.memo}
-                        </span>
-                      )}
-                    </div>
 
-                    {/* 폰에서는 왼쪽 줄로 내려와서 왼쪽 맞춤. 오른쪽 맞춤이면 행마다 시작 위치가 갈림 */}
-                    <div className="flex flex-col items-start gap-1 tabular-nums sm:items-end">
-                      {/* 안 적은 값은 줄째 생략 — 라벨 없는 — 는 무엇이 비었는지 말하지 못함 */}
-                      {record.liters !== null && (
-                        <span className="text-strong">{f.volume(record.liters)}</span>
-                      )}
-                      {record.totalCost !== null && (
-                        <span className="text-caption text-muted-foreground">
-                          {f.money(record.totalCost, record.currency)}
-                        </span>
-                      )}
+                      <div className="ml-auto flex shrink-0 gap-1">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={(event) => list.edit(record, event.currentTarget)}
+                          disabled={isDeleting(record.id)}
+                          aria-label={t.common.editOf(`${f.date(record.fueledAt)} ${f.distance(record.odometer)}`)}
+                        >
+                          {t.common.edit}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => list.handleDelete(record.id)}
+                          disabled={isDeleting(record.id)}
+                          // 삭제 중에는 보이는 글자 그대로. 이름을 덮어쓰면 삭제 중… 이 안 읽힘
+                          aria-label={
+                            isDeleting(record.id)
+                              ? t.common.deleting
+                              : t.common.deleteOf(`${f.date(record.fueledAt)} ${f.distance(record.odometer)}`)
+                          }
+                        >
+                          <StableLabel
+                            shown={isDeleting(record.id) ? t.common.deleting : t.common.delete}
+                            widest={t.common.deleting}
+                          />
+                        </Button>
+                      </div>
                     </div>
-
-                    <div className="ml-auto flex shrink-0 gap-1">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={(event) => list.edit(record, event.currentTarget)}
-                        disabled={isDeleting(record.id)}
-                        aria-label={t.common.editOf(`${f.date(record.fueledAt)} ${f.distance(record.odometer)}`)}
-                      >
-                        {t.common.edit}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => list.handleDelete(record.id)}
-                        disabled={isDeleting(record.id)}
-                        // 삭제 중에는 보이는 글자 그대로. 이름을 덮어쓰면 삭제 중… 이 안 읽힘
-                        aria-label={isDeleting(record.id) ? t.common.deleting : t.common.deleteOf(`${f.date(record.fueledAt)} ${f.distance(record.odometer)}`)}
-                      >
-                        <StableLabel shown={isDeleting(record.id) ? t.common.deleting : t.common.delete} widest={t.common.deleting} />
-                      </Button>
-                    </div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                )
+              })}
             </ul>
 
             <Pagination

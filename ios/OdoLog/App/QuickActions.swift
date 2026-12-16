@@ -40,11 +40,15 @@ final class QuickActions {
 
     private static func item(_ vehicle: HomeSummary.VehicleLine, _ kind: AppRouter.NewRecord) -> UIApplicationShortcutItem {
         let fuel = kind == .fuel
+        // 전기차는 같은 폼이 충전으로 열림
+        let charge = fuel && vehicle.isElectric
         return UIApplicationShortcutItem(
             type: "app.odolog.ios.new-\(kind.rawValue)",
-            localizedTitle: fuel ? String(localized: "주유 기록하기", bundle: .app) : String(localized: "정비 기록하기", bundle: .app),
+            localizedTitle: charge
+                ? String(localized: "충전 기록하기", bundle: .app)
+                : fuel ? String(localized: "주유 기록하기", bundle: .app) : String(localized: "정비 기록하기", bundle: .app),
             localizedSubtitle: "\(vehicle.modelName) · \(vehicle.plateNumber)",
-            icon: UIApplicationShortcutIcon(systemImageName: fuel ? "fuelpump" : "wrench.and.screwdriver"),
+            icon: UIApplicationShortcutIcon(systemImageName: charge ? "bolt.car" : fuel ? "fuelpump" : "wrench.and.screwdriver"),
             userInfo: [urlKey: "odolog://vehicles/\(vehicle.id)?new=\(kind.rawValue)" as NSString]
         )
     }

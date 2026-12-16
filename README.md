@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 43개 · 화면 13 라우트가 동작하고, 테스트 764개(백엔드 563 · 프론트 201)와 실제 브라우저 E2E 29개가 통과한다.
+백엔드 API 43개 · 화면 13 라우트가 동작하고, 테스트 778개(백엔드 572 · 프론트 206)와 실제 브라우저 E2E 30개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -149,6 +149,7 @@ erDiagram
         varchar model_name
         int model_year "모르면 null"
         int odometer "현재 주행거리 km"
+        varchar powertrain "COMBUSTION·ELECTRIC·PLUG_IN_HYBRID"
         bigint version "동시 수정 감지"
     }
     maintenance_records {
@@ -167,9 +168,11 @@ erDiagram
         bigint id PK
         varchar public_id UK
         bigint vehicle_id FK
+        varchar energy "FUEL·ELECTRIC, 만든 뒤 안 바뀜"
         date fueled_at
         int odometer
-        decimal liters "모르면 null"
+        decimal liters "주유량, 모르면·충전이면 null"
+        decimal kwh "충전량, 모르면·주유면 null"
         int total_cost "모르면 null"
         varchar currency
         bit full_tank "가득 채웠는지"
@@ -329,8 +332,8 @@ flowchart TB
 | 시작하기 | 4단계 안내(주행거리 → 기억나는 정비 → 첫 주유 → 첫 연비). 빠른 정비 폼이 여기 있다 | 여러 조회를 합침 |
 | 다음 정비 시점 | 종류마다 "언제·몇 km 에" 와 `지남`/`곧`. 차량별 주기를 바꾼다 | `maintenance` |
 | 정비 이력 | 목록·추가·수정·삭제, 종류로 거르기 | `maintenance` |
-| 연비 | 평균, 최근 구간 추이, 합계, 연비 초기화 | `fuel` |
-| 주유 기록 | 목록·추가·수정·삭제. 행마다 그 구간의 연비 | `fuel` |
+| 연비·전비 | 평균, 최근 구간 추이, 합계, 초기화. 동력에 따라 연비·전비 카드 하나 또는 둘 | `fuel` |
+| 주유·충전 기록 | 목록·추가·수정·삭제. 행마다 그 구간의 연비(충전은 전비). 플러그인은 폼에서 주유·충전을 고른다 | `fuel` |
 | 일정 | 정기검사·보험 만기·자동차세·기타의 마감일과 반복. `했음` 이 다음 마감으로 넘긴다. 한 달 전부터 `곧` | `renewal` |
 | 기타 지출 | 보험·세금·주차·통행료 등. 목록·추가·수정·삭제 | `expense` |
 | 차량 삭제 | 정비·주유·지출·일정·주기를 먼저 지우고 차를 지운다 | `garage` |
@@ -357,6 +360,8 @@ flowchart TB
 3. 평균 연비(`FuelEfficiency`)는 말이 안 되는 구간(200 km/L 같은 오타)과 기록이 빠진 것으로 보이는 구간을 **빼고** 낸다.
    뺀 구간도 목록에서 지우지 않고 `확인 필요`·`기록 빠짐?` 을 붙인다
 4. `연비 초기화`는 가장 최근 기록을 기준점으로 삼아 그 앞의 구간을 평균에서 뺀다(엔진 교체 뒤 등). 기록은 그대로다
+5. 차량의 동력이 전기·플러그인이면 **충전**도 같은 자리에 적는다(kWh). 전비(km/kWh)는 충전 기록만으로 **같은 구간 규칙**을 따로 돈다 —
+   플러그인은 연비 카드와 전비 카드가 둘 다 나온다
 
 자세한 계산 규칙은 아래 [fuel](#fuel--주유와-연비) 절에 있다.
 
@@ -511,6 +516,16 @@ flowchart TB
   조용히 평균을 끌어올린다. 기준은 그 차의 평소 구간 **중앙값의 1.8배**이고 **거리와 연비가 둘 다** 넘어야 한다 — 거리만 보면 장거리 여행을 잡는다
 - **목록 정렬은 서버가 고정한다**(`odometer DESC, id DESC`). 정렬이 곧 연비 계산의 전제라 `sort` 를 받지 않는다.
   행의 연비는 그 쪽(페이지)만이 아니라 **이력 전체**로 계산한다 — 쪽 경계에 걸린 구간도 평균과 같은 값이 나오게
+
+**충전(전기차·플러그인)** 은 같은 표에 `energy = ELECTRIC` 과 `kwh` 로 적는다. 양을 `liters` 칸에 같이 넣지 않은 이유: 같은 숫자 칸이
+행마다 L 이었다 kWh 였다 하면 내보낸 파일·합계·옛 앱이 단위를 잘못 읽는다.
+
+- **구간·평균·추이·기준점은 에너지마다 따로**다(`Energy`, `FuelSegment.only`). 플러그인이 주유와 충전을 섞어 적어도 L 과 kWh 가 한 구간에 더해지지 않는다
+- 성립 범위는 에너지마다 — 연비 2~50 km/L, 전비 1~15 km/kWh(`Energy.isImpossible`)
+- 동력(`Vehicle.powertrain`)이 받는 에너지만 등록된다 — 연료 차에 충전은 400. 에너지를 안 보내면 동력의 기본(전기차는 충전)이라 옛 앱도 그대로 돈다.
+  에너지는 기록을 만든 뒤 바꿀 수 없다(양의 단위가 뒤바뀐다). 동력을 바꿔도 이미 적은 기록은 그대로다
+- 요약(`GET …/summary`)의 건수·비용·주행은 둘을 합친 값이고, 주유량·연비·기준점은 주유만, 충전은 `electric` 안에 같은 모양으로 담는다
+- 화면 표기는 단위 체계를 따른다 — km/L → km/kWh, L/100km → kWh/100km, mpg → mi/kWh. kWh 자체는 나라마다 같아 바꾸지 않는다
 
 ### `expense` — 기타 지출
 
@@ -711,7 +726,7 @@ npm run dev     # http://localhost:5173
 ```
 ./gradlew test                  # 백엔드 513개
 cd frontend && npm run test     # 프론트 193개 (vitest)
-cd frontend && npm run e2e      # 실제 브라우저 29개 (Playwright). 처음엔 npx playwright install chromium
+cd frontend && npm run e2e      # 실제 브라우저 30개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)
 ```

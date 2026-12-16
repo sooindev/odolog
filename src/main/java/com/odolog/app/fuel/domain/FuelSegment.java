@@ -14,10 +14,12 @@ import java.util.Map;
  *
  * @param to         구간이 끝나는 기록(가득 주유)
  * @param distance   구간 거리(km), 양수
- * @param liters     구간 연료(L), 양수
- * @param efficiency km/L, 소수 2자리
+ * 에너지가 섞이지 않은 기록만 받음(충전 kWh 를 주유 L 에 더하지 않게). 걸러 주는 것은 only
+ *
+ * @param amount     구간에 넣은 양(L 또는 kWh), 양수
+ * @param efficiency km/L 또는 km/kWh, 소수 2자리
  */
-public record FuelSegment(FuelRecord to, int distance, BigDecimal liters, BigDecimal efficiency) {
+public record FuelSegment(FuelRecord to, int distance, BigDecimal amount, BigDecimal efficiency) {
 
     /** 기록의 주유량이 어느 구간에 들어갔는지. 목록 행의 안내가 계산과 같은 말을 하게 */
     public enum LitersUse {
@@ -87,7 +89,7 @@ public record FuelSegment(FuelRecord to, int distance, BigDecimal liters, BigDec
             }
 
             if (!record.isFullTank()) {
-                partial = partial == null || record.getLiters() == null ? null : partial.add(record.getLiters());
+                partial = partial == null || record.getAmount() == null ? null : partial.add(record.getAmount());
                 pending.add(record);
                 continue;
             }
@@ -135,6 +137,11 @@ public record FuelSegment(FuelRecord to, int distance, BigDecimal liters, BigDec
         return new Walk(segments, uses, gaps);
     }
 
+    /** 한 에너지의 기록만. 순서 유지 */
+    public static List<FuelRecord> only(Energy energy, List<FuelRecord> records) {
+        return records.stream().filter(record -> record.getEnergy() == energy).toList();
+    }
+
     /** 기록마다 주유량의 쓰임. 없는 id 는 NONE */
     public static Map<Long, LitersUse> litersUses(List<FuelRecord> records) {
         return walk(records).uses();
@@ -160,7 +167,7 @@ public record FuelSegment(FuelRecord to, int distance, BigDecimal liters, BigDec
      */
     private static BigDecimal litersAt(List<FuelRecord> records, int i) {
         FuelRecord first = records.get(i);
-        BigDecimal sum = first.getLiters();
+        BigDecimal sum = first.getAmount();
 
         for (int j = i + 1; j < records.size() && sum != null; j++) {
             FuelRecord next = records.get(j);
@@ -168,7 +175,7 @@ public record FuelSegment(FuelRecord to, int distance, BigDecimal liters, BigDec
             if (next.getOdometer() != first.getOdometer() || next.isResetPoint()) {
                 break;
             }
-            sum = next.getLiters() == null ? null : sum.add(next.getLiters());
+            sum = next.getAmount() == null ? null : sum.add(next.getAmount());
         }
 
         return sum;

@@ -4,6 +4,7 @@ import com.odolog.app.common.domain.BaseTimeEntity;
 import com.odolog.app.common.domain.PublicId;
 import com.odolog.app.vehicle.domain.Vehicle;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ForeignKey;
@@ -46,6 +47,12 @@ public class FuelRecord extends BaseTimeEntity {
     @Column(name = "fueled_at", nullable = false)
     private LocalDate fueledAt;
 
+    /** 주유·충전. 만든 뒤 바뀌지 않음(바꾸면 양의 단위가 L 과 kWh 사이에서 뒤바뀜) */
+    @Convert(converter = Energy.Converter.class)
+    @ColumnDefault("'FUEL'")
+    @Column(nullable = false, updatable = false, length = 10)
+    private Energy energy = Energy.FUEL;
+
     /** 주유 시점 계기판 값 */
     @Column(nullable = false)
     private int odometer;
@@ -56,6 +63,10 @@ public class FuelRecord extends BaseTimeEntity {
      */
     @Column(precision = 6, scale = 2)
     private BigDecimal liters;
+
+    /** 충전량(kWh). 충전 기록만. 비울 수 있음 */
+    @Column(precision = 6, scale = 2)
+    private BigDecimal kwh;
 
     /**
      * 총 결제액(통화의 최소 단위). 단가 대신 총액 저장, 영수증과 일치
@@ -91,13 +102,25 @@ public class FuelRecord extends BaseTimeEntity {
     protected FuelRecord() {
     }
 
+    /** 주유 */
     public FuelRecord(Vehicle vehicle, LocalDate fueledAt, int odometer, BigDecimal liters,
                       Integer totalCost, String currency, String memo) {
+        this(vehicle, Energy.FUEL, fueledAt, odometer, liters, totalCost, currency, memo);
+    }
+
+    /** amount 는 에너지에 맞는 칸으로(주유 L, 충전 kWh) */
+    public FuelRecord(Vehicle vehicle, Energy energy, LocalDate fueledAt, int odometer, BigDecimal amount,
+                      Integer totalCost, String currency, String memo) {
         this.publicId = PublicId.generate();
+        this.energy = energy;
+        if (energy == Energy.ELECTRIC) {
+            this.kwh = amount;
+        } else {
+            this.liters = amount;
+        }
         this.vehicle = vehicle;
         this.fueledAt = fueledAt;
         this.odometer = odometer;
-        this.liters = liters;
         this.totalCost = totalCost;
         this.currency = currency;
         this.memo = memo;
@@ -113,6 +136,15 @@ public class FuelRecord extends BaseTimeEntity {
 
     public void changeLiters(BigDecimal liters) {
         this.liters = liters;
+    }
+
+    /** 에너지에 맞는 칸. 주유는 L, 충전은 kWh */
+    public void changeAmount(BigDecimal amount) {
+        if (energy == Energy.ELECTRIC) {
+            this.kwh = amount;
+        } else {
+            this.liters = amount;
+        }
     }
 
     /** 비어 있던 금액을 처음 채우면 지금 통화로. 지킬 옛 금액이 없어 옛 통화에 묶일 이유가 없음 */
@@ -161,6 +193,19 @@ public class FuelRecord extends BaseTimeEntity {
 
     public BigDecimal getLiters() {
         return liters;
+    }
+
+    public BigDecimal getKwh() {
+        return kwh;
+    }
+
+    public Energy getEnergy() {
+        return energy;
+    }
+
+    /** 넣은 양. 주유는 L, 충전은 kWh. 구간·효율 계산이 에너지와 무관하게 씀 */
+    public BigDecimal getAmount() {
+        return energy == Energy.ELECTRIC ? kwh : liters;
     }
 
     public Integer getTotalCost() {

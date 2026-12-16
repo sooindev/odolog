@@ -352,6 +352,9 @@ export const en: Messages = {
       color: 'Car color',
       colorHint: 'This color glows softly at the top of the vehicle screen.',
       colorNone: 'None',
+      powertrain: 'Powertrain',
+      powertrainHint: 'Electric cars log charging; plug-in hybrids log both fill-ups and charging. Regular hybrids count as fuel.',
+      powertrains: { COMBUSTION: 'Fuel (gasoline, diesel, LPG, hybrid)', ELECTRIC: 'Electric', PLUG_IN_HYBRID: 'Plug-in hybrid' },
       colors: {
         WHITE: 'White',
         SILVER: 'Silver',
@@ -391,6 +394,15 @@ export const en: Messages = {
         efficiency: {
           title: 'First fuel economy on the second fill-up',
           body: 'Log a second fill-up and the economy for the stretch in between appears. After that it builds with every fill-up.',
+        },
+        chargeFuel: {
+          title: 'Log your next charge',
+          body: 'When you charge, note the odometer and the energy (kWh). The first record is the starting point for efficiency.',
+          action: 'Go to charging',
+        },
+        chargeEfficiency: {
+          title: 'First efficiency at the second full charge',
+          body: 'Log a second full charge and the efficiency for that stretch appears. After that it builds up with every charge.',
         },
       },
     },
@@ -617,6 +629,11 @@ export const en: Messages = {
   fuel: {
     title: 'Fill-ups',
     add: 'Add fill-up',
+    titles: { COMBUSTION: 'Fill-ups', ELECTRIC: 'Charging', PLUG_IN_HYBRID: 'Fill-ups and charging' },
+    adds: { COMBUSTION: 'Add fill-up', ELECTRIC: 'Add charge', PLUG_IN_HYBRID: 'Add fill-up or charge' },
+    emptyElectric: 'No charging sessions yet. Efficiency appears from your second full charge.',
+    deleteConfirmCharge:
+      'Delete this charging session?\n\nIts energy goes with it, so the next session’s efficiency will look higher than it really was.',
     loadFailed: 'Couldn’t load fill-ups.',
     empty: 'No fill-ups yet. Fuel economy starts from your second one.',
     deleteConfirm:
@@ -684,11 +701,68 @@ export const en: Messages = {
       distance: 'Distance',
       volume: 'Fuel',
       cost: 'Spent',
+      costMixed: 'Spent on fuel and charging',
       trend: (c: Count) => `Last ${c.text} ${plural(c.n, 'stretch', 'stretches')}`,
       average: (value: string) => `avg ${value}`,
       axisNote: 'The axis starts near the lowest value, not zero. It shows change, not size.',
       lowerIsBetter: 'In these units, lower is better.',
       totalsNote: 'The average uses only stretches that can be calculated. The totals above include every fill-up, even the first one and any without an amount.',
+    },
+  },
+
+  /** 충전 기록. 주유 화면과 같은 자리에 에너지만 다른 문구 */
+  charge: {
+    row: {
+      noLiters: 'No energy entered',
+      noEfficiency: '· no efficiency',
+      resetPoint: 'Efficiency reset point',
+      sameOdometer: 'Same odometer as the previous charge',
+      partial: 'Not a full charge',
+      partialMerged: '· added to the next full charge',
+      afterPartial: 'Unknown whether the previous charge was full,',
+      litersUnknown: 'A charge in this stretch has no energy entered,',
+      mergedIntoPrevious: '· energy counted with the previous record',
+      baseline: 'Starting record',
+      fromNext: '· calculated from the next charge',
+      fromNextFull: '· calculated from the next full charge',
+      suspicious: 'Check this',
+      missing: 'Missing record?',
+    },
+    form: {
+      energy: 'Record',
+      energies: { FUEL: 'Fill-up', ELECTRIC: 'Charge' },
+      date: 'Charge date',
+      amount: 'Energy (kWh)',
+      amountEmpty: 'Leave it empty and this stretch gets no efficiency.',
+      full: 'Full charge',
+      fullHint: 'Efficiency is measured between full charges. Turn this off if you stopped early.',
+      partialHint: 'This energy is added to the next full charge.',
+      warnNoAmount: '· No energy entered, so this stretch gets no efficiency.',
+      odometerEmpty: 'Without the odometer, efficiency can’t be calculated.',
+      costEmpty: 'Leave it empty and it’s left out of charging costs.',
+      warnSameOdometer: (current: string) =>
+        `· The odometer is still the vehicle’s saved value (${current}).\n  If it isn’t what the dashboard showed when you charged, this stretch’s efficiency will be off.`,
+      warnNoCost: '· No amount paid, so it’s left out of charging costs and price per kWh.',
+      memoPlaceholder: 'Charging station, etc.',
+    },
+    summary: {
+      title: 'Electric efficiency',
+      reset: 'Reset efficiency',
+      resetConfirm: 'Leave out the charges so far and start counting again?',
+      afterReset: 'Efficiency reset. It’s calculated again from the next full charge.',
+      firstRecord: 'Your first charge is the starting point. Efficiency starts from the next one.',
+      noSegment:
+        'Nothing to calculate yet. Efficiency needs two full charges in a row with a higher odometer and the energy entered.',
+      sinceReset: 'Only stretches since the reset are counted.',
+      excluded: (c: Count) =>
+        `Left out ${c.text} impossible ${plural(c.n, 'stretch', 'stretches')}. Check the odometer or energy on records marked “Check this”.`,
+      missing: (c: Count) =>
+        `Left out ${c.text} ${plural(c.n, 'stretch', 'stretches')} that look like a charge is missing. Add the missing records marked “Missing record?” and it’s recalculated.`,
+      volume: 'Energy',
+      cost: 'Spent on charging',
+      trend: (c: Count) => `Last ${c.text} ${plural(c.n, 'stretch', 'stretches')}`,
+      lowerIsBetter: 'In these units, lower is better.',
+      totalsNote: 'Average efficiency uses only stretches it can calculate. The totals above include the first record and records without energy.',
     },
   },
 
@@ -754,6 +828,7 @@ export const en: Messages = {
       title: 'Recent activity',
       empty: 'No records yet.',
       fuel: 'Fill-up',
+      charge: 'Charge',
       noCost: 'No cost entered',
     },
     empty: {

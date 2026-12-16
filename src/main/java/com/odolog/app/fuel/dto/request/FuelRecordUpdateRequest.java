@@ -44,12 +44,30 @@ public record FuelRecordUpdateRequest(
         /** 연비 기준점 표시/해제. null 이면 유지 */
         Boolean resetPoint,
         /** 가득 채웠는지. null 이면 유지 */
-        Boolean fullTank
+        Boolean fullTank,
+
+        /** 충전량(kWh). 충전 기록만. 에너지는 바꿀 수 없음 */
+        @Positive
+        @Digits(integer = 4, fraction = 2)
+        @DecimalMax(InputLimits.MAX_KWH)
+        BigDecimal kwh,
+
+        /** 충전량 비움 */
+        Boolean clearKwh
 ) {
+
+    /** 충전량 칸이 생기기 전의 생성자 */
+    public FuelRecordUpdateRequest(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
+                                   Boolean clearLiters, Boolean clearTotalCost, String memo, Boolean resetPoint,
+                                   Boolean fullTank) {
+        this(fueledAt, odometer, liters, totalCost, clearLiters, clearTotalCost, memo, resetPoint, fullTank,
+                null, null);
+    }
 
     /** 가득 여부는 그대로 */
     public FuelRecordUpdateRequest(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
                                    Boolean clearLiters, Boolean clearTotalCost, String memo, Boolean resetPoint) {
-        this(fueledAt, odometer, liters, totalCost, clearLiters, clearTotalCost, memo, resetPoint, null);
+        this(fueledAt, odometer, liters, totalCost, clearLiters, clearTotalCost, memo, resetPoint, null,
+                null, null);
     }
 }

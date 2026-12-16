@@ -346,6 +346,9 @@ export const ja: Messages = {
       color: 'ボディカラー',
       colorHint: '車両画面の上部にこの色がほのかに広がります。',
       colorNone: '選択しない',
+      powertrain: '動力',
+      powertrainHint: '電気自動車は充電、プラグインハイブリッドは給油と充電の両方を記録します。通常のハイブリッドは燃料です。',
+      powertrains: { COMBUSTION: '燃料（ガソリン・ディーゼル・LPG・ハイブリッド）', ELECTRIC: '電気', PLUG_IN_HYBRID: 'プラグインハイブリッド' },
       colors: {
         WHITE: 'ホワイト',
         SILVER: 'シルバー',
@@ -384,6 +387,15 @@ export const ja: Messages = {
         efficiency: {
           title: '2回目の給油で最初の燃費',
           body: '2回目の給油を入力すると、その間の区間の燃費が出ます。その後は給油のたびに積み上がります。',
+        },
+        chargeFuel: {
+          title: '次の充電で記録する',
+          body: '充電するときにメーターの数字と充電量（kWh）を入れてください。最初の記録が電費の基準点になります。',
+          action: '充電記録へ',
+        },
+        chargeEfficiency: {
+          title: '2回目の満充電で最初の電費',
+          body: '2回目の満充電を記録すると、その間の区間の電費が出ます。その後は充電のたびに積み重なります。',
         },
       },
     },
@@ -610,6 +622,11 @@ export const ja: Messages = {
   fuel: {
     title: '給油記録',
     add: '給油を追加',
+    titles: { COMBUSTION: '給油記録', ELECTRIC: '充電記録', PLUG_IN_HYBRID: '給油・充電記録' },
+    adds: { COMBUSTION: '給油を追加', ELECTRIC: '充電を追加', PLUG_IN_HYBRID: '給油・充電を追加' },
+    emptyElectric: 'まだ充電記録がありません。2回目の満充電から電費を計算します。',
+    deleteConfirmCharge:
+      'この充電記録を削除しますか？\n\n削除した記録の充電量も消えるため、次の記録の電費が実際より高く出ます。',
     loadFailed: '給油記録を読み込めませんでした。',
     empty: 'まだ給油記録がありません。2件目の記録から燃費を計算します。',
     deleteConfirm:
@@ -677,11 +694,68 @@ export const ja: Messages = {
       distance: '走行',
       volume: '給油量',
       cost: '燃料費の合計',
+      costMixed: '給油・充電費の合計',
       trend: (c: Count) => `直近${c.text}回の区間燃費`,
       average: (value: string) => `平均 ${value}`,
       axisNote: '縦軸は0からではなく、最小値の近くから始まります。絶対量ではなく変化を見るグラフです。',
       lowerIsBetter: 'この単位は数字が小さいほど燃費が良いです。',
       totalsNote: '平均燃費は計算できる区間だけで出します。上の合計は、最初の記録や給油量が空欄の記録まですべて足した値です。',
+    },
+  },
+
+  /** 충전 기록. 주유 화면과 같은 자리에 에너지만 다른 문구 */
+  charge: {
+    row: {
+      noLiters: '充電量なし',
+      noEfficiency: '· 電費は計算されません',
+      resetPoint: '電費の基準点',
+      sameOdometer: '直前の充電と同じ走行距離',
+      partial: '満充電ではない',
+      partialMerged: '· 次の満充電の電費に合算',
+      afterPartial: '前の充電が満充電かわからないため',
+      litersUnknown: '区間に充電量のわからない記録があるため',
+      mergedIntoPrevious: '· 充電量は直前の記録の電費に合算',
+      baseline: '基準の記録',
+      fromNext: '· 次の充電から計算',
+      fromNextFull: '· 次の満充電から計算',
+      suspicious: '要確認',
+      missing: '記録漏れ？',
+    },
+    form: {
+      energy: '記録',
+      energies: { FUEL: '給油', ELECTRIC: '充電' },
+      date: '充電日',
+      amount: '充電量 (kWh)',
+      amountEmpty: '空欄にするとこの区間の電費を計算できません。',
+      full: '満充電',
+      fullHint: '満充電の間で電費を出します。途中でやめたらオフにしてください。',
+      partialHint: '今回の量は次の満充電の電費に合わせて計算します。',
+      warnNoAmount: '· 充電量が空欄のため、この区間の電費を計算できません。',
+      odometerEmpty: '走行距離を入れないと電費を計算できません。',
+      costEmpty: '空欄にすると充電費の合計から外れます。',
+      warnSameOdometer: (current: string) =>
+        `· 走行距離が車両に記録された値（${current}）のままです。\n  充電時のメーターの数字に直さないと、この区間の電費が実際と変わります。`,
+      warnNoCost: '· 支払金額が空欄のため、充電費の合計と単価から外れます。',
+      memoPlaceholder: '充電スポット名など',
+    },
+    summary: {
+      title: '電費',
+      reset: '電費をリセット',
+      resetConfirm: 'これまでの充電記録を電費の計算から外し、数え直します。続けますか？',
+      afterReset: '電費をリセットしました。この後の満充電から計算し直します。',
+      firstRecord: '最初の充電記録は基準点になります。次の充電記録から電費を計算します。',
+      noSegment:
+        'まだ電費を計算できる区間がありません。走行距離が増え、充電量のある満充電の記録が2件続くと計算されます。',
+      sinceReset: '電費リセット以降の区間だけで計算した値です。',
+      excluded: (c: Count) =>
+        `計算できない区間${c.text}か所を平均から除きました。一覧で「要確認」が付いた記録の走行距離や充電量を確認してください。`,
+      missing: (c: Count) =>
+        `充電記録が抜けているとみられる区間${c.text}か所を平均から除きました。「記録漏れ？」の区間の記録を補うと再計算されます。`,
+      volume: '充電量',
+      cost: '充電費の合計',
+      trend: (c: Count) => `直近${c.text}回の区間電費`,
+      lowerIsBetter: 'この単位は数字が小さいほど電費が良いです。',
+      totalsNote: '平均電費は計算できる区間だけで出します。上の合計は最初の記録と充電量が空欄の記録も含めた値です。',
     },
   },
 
@@ -745,6 +819,7 @@ export const ja: Messages = {
       title: '最近のアクティビティ',
       empty: 'まだ登録された記録がありません。',
       fuel: '給油',
+      charge: '充電',
       noCost: '金額未入力',
     },
     empty: {

@@ -266,3 +266,35 @@ test('내가 만든 정비 종류로 기록하면 다음 정비에 그 주기로
   await expect(history.getByText('블랙박스 점검 · 메모리 카드 교체')).toBeVisible()
   await expect(next.getByText('블랙박스 점검')).toHaveCount(0)
 })
+
+test('전기차는 충전을 kWh 로 적고, 완충 두 번 사이의 전비를 연비와 따로 낸다', async ({ page }) => {
+  await signUp(page, uniqueEmail('electric'))
+  await page.goto('/vehicles/new')
+  await page.locator('#plateNumber').fill('66가6666')
+  await page.locator('#manufacturer').fill('기아')
+  await page.locator('#modelName').fill('EV6')
+  await page.locator('#modelYear').fill('2023')
+  await page.locator('#odometer').fill('10000')
+  await page.locator('#powertrain').selectOption('ELECTRIC')
+  await page.getByRole('button', { name: '등록', exact: true }).click()
+  await expect(page).toHaveURL(/\/vehicles\/[A-Za-z0-9]{12}$/)
+
+  const charges = card(page, '충전 기록')
+  for (const odometer of ['10100', '10300']) {
+    await charges.getByRole('button', { name: '충전 추가' }).click()
+    await page.locator('#fuel-odometer').fill(odometer)
+    await page.locator('#fuel-liters').fill('40')
+    await page.locator('#fuel-cost').fill('12000')
+    await charges.locator('button[type=submit]').click()
+    await expect(page.locator('#fuel-odometer')).toHaveCount(0)
+  }
+
+  // 200km ÷ 40kWh. 연비 카드는 없음
+  await expect(charges.getByText('40.00 kWh')).toHaveCount(2)
+  await expect(card(page, '전비').getByText('5.00', { exact: true })).toBeVisible()
+  await expect(card(page, '연비')).toHaveCount(0)
+
+  await page.goto('/')
+  await expect(page.getByText('5.0 km/kWh')).toBeVisible()
+  await expect(card(page, '최근 활동').getByText('충전').first()).toBeVisible()
+})

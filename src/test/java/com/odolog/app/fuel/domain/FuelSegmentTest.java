@@ -61,7 +61,7 @@ class FuelSegmentTest {
 
         assertThat(useOf(records, topUp)).isEqualTo(LitersUse.NONE);
         assertThat(FuelSegment.between(records)).singleElement()
-                .satisfies(segment -> assertThat(segment.liters()).isEqualByComparingTo("30.00"));
+                .satisfies(segment -> assertThat(segment.amount()).isEqualByComparingTo("30.00"));
     }
 
     @Test

@@ -300,4 +300,38 @@ class FuelEfficiencyTest {
         assertThat(result.distance()).isEqualTo(400);
         assertThat(result.average()).isEqualByComparingTo("20.00");
     }
+
+    /** 충전. 양은 kWh */
+    private FuelRecord charge(int odometer, String kwh) {
+        return new FuelRecord(vehicle, Energy.ELECTRIC, LocalDate.of(2026, 9, 1), odometer,
+                new BigDecimal(kwh), 10000, "KRW", null);
+    }
+
+    @Test
+    @DisplayName("주유와 충전은 구간을 따로 잇는다 — 사이에 낀 충전이 주유 구간을 끊거나 양에 더해지지 않는다")
+    void energiesWalkSeparately() {
+        List<FuelRecord> mixed = ascending(
+                record(10000, "30.00"),
+                charge(10200, "10.00"),
+                charge(10400, "20.00"),
+                record(10500, "25.00"));
+
+        // 주유: 10000 → 10500, 500km ÷ 25L
+        assertThat(FuelEfficiency.of(Energy.FUEL, mixed).average()).isEqualByComparingTo("20.00");
+        // 충전: 10200 → 10400, 200km ÷ 20kWh
+        assertThat(FuelEfficiency.of(Energy.ELECTRIC, mixed).average()).isEqualByComparingTo("10.00");
+    }
+
+    @Test
+    @DisplayName("전비는 전기 범위로 거른다 — 20km/kWh 구간은 평균에서 빠진다")
+    void electricRangeExcludes() {
+        FuelEfficiency result = FuelEfficiency.of(Energy.ELECTRIC, ascending(
+                charge(10000, "40.00"),
+                charge(10400, "20.00"),
+                charge(10700, "50.00")));
+
+        // 400km ÷ 20kWh = 20 은 빠지고 300km ÷ 50kWh = 6
+        assertThat(result.excludedSegments()).isEqualTo(1);
+        assertThat(result.average()).isEqualByComparingTo("6.00");
+    }
 }

@@ -66,6 +66,12 @@ public class Vehicle extends BaseTimeEntity {
     @Column(nullable = false)
     private int odometer;
 
+    /** 동력. 받는 기록(주유·충전)을 정함. 기존 차량은 연료 */
+    @Convert(converter = Powertrain.Converter.class)
+    @ColumnDefault("'COMBUSTION'")
+    @Column(nullable = false, length = 20)
+    private Powertrain powertrain = Powertrain.COMBUSTION;
+
     /** 차체 색. 모르면 null */
     @Convert(converter = VehicleColor.Converter.class)
     @Column(length = 10)
@@ -137,6 +143,15 @@ public class Vehicle extends BaseTimeEntity {
     }
 
     /** null 이면 색 없음(모노톤) */
+    /** 바꿔도 이미 적은 기록은 그대로. 새 기록의 종류만 달라짐 */
+    public void changePowertrain(Powertrain powertrain) {
+        this.powertrain = powertrain;
+    }
+
+    public Powertrain getPowertrain() {
+        return powertrain;
+    }
+
     public void changeColor(VehicleColor color) {
         this.color = color;
     }

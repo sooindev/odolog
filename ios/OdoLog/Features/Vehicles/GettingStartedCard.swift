@@ -11,6 +11,8 @@ struct GettingStartedCard: View {
     let fuel: FuelSummaryResponse
     let openQuickService: () -> Void
     let openFuel: () -> Void
+    /// 전기차면 주유·연비 단계를 충전·전비 문구로
+    var electric = false
     /// 닫은 안내. 기기별 편의라 서버에 두지 않음
     @Binding var hidden: Bool
 
@@ -28,9 +30,11 @@ struct GettingStartedCard: View {
             .services: serviceCount > 0,
             .fuel: fuel.recordCount >= 1,
             // 서버가 구간을 하나라도 셌는지. 뺀 구간도 계산은 된 것, 기준점은 일부러 새로 시작한 것
+            // 연비·전비 어느 쪽이든. 플러그인은 먼저 나온 쪽으로 완료
             .efficiency: fuel.averageEfficiency != nil
                 || fuel.excludedSegmentCount + fuel.longSegmentCount > 0
-                || fuel.resetPointId != nil,
+                || fuel.resetPointId != nil
+                || fuel.electric.map { $0.averageEfficiency != nil || $0.excludedSegmentCount + $0.longSegmentCount > 0 || $0.resetPointId != nil } == true,
         ]
     }
 
@@ -110,7 +114,7 @@ struct GettingStartedCard: View {
             Button("적기", action: openQuickService)
                 .buttonStyle(.glass(.small))
         case .fuel:
-            Button("주유 기록하기", action: openFuel)
+            Button(electric ? "충전 기록하기" : "주유 기록하기", action: openFuel)
                 .buttonStyle(.glass(.small))
         case .odometer, .efficiency:
             // 주행거리는 늘 끝난 단계, 연비는 기다리는 단계라 누를 것이 없음
@@ -122,8 +126,14 @@ struct GettingStartedCard: View {
         switch step {
         case .odometer: return String(localized: "지금 주행거리 적기", bundle: .app)
         case .services: return String(localized: "기억나는 최근 정비 적기", bundle: .app)
-        case .fuel: return String(localized: "다음 주유 때 기록하기", bundle: .app)
-        case .efficiency: return String(localized: "두 번째 주유에서 첫 연비", bundle: .app)
+        case .fuel:
+            return electric
+                ? String(localized: "다음 충전 때 기록하기", bundle: .app)
+                : String(localized: "다음 주유 때 기록하기", bundle: .app)
+        case .efficiency:
+            return electric
+                ? String(localized: "두 번째 완충에서 첫 전비", bundle: .app)
+                : String(localized: "두 번째 주유에서 첫 연비", bundle: .app)
         }
     }
 
@@ -134,9 +144,13 @@ struct GettingStartedCard: View {
         case .services:
             return String(localized: "언제 했는지만 기억나도\u{00A0}충분합니다.\n비용과 그때 주행거리는 몰라도\u{00A0}됩니다.", bundle: .app)
         case .fuel:
-            return String(localized: "주유할 때 계기판 숫자와 주유량을\u{00A0}적으세요.\n첫 기록은 연비의 기준점이\u{00A0}됩니다.", bundle: .app)
+            return electric
+                ? String(localized: "충전할 때 계기판 숫자와 충전량(kWh)을\u{00A0}적으세요.\n첫 기록은 전비의 기준점이\u{00A0}됩니다.", bundle: .app)
+                : String(localized: "주유할 때 계기판 숫자와 주유량을\u{00A0}적으세요.\n첫 기록은 연비의 기준점이\u{00A0}됩니다.", bundle: .app)
         case .efficiency:
-            return String(localized: "두 번째 주유를 적는 순간 그 사이 구간의 연비가\u{00A0}나옵니다.\n그다음부터는 주유할 때마다\u{00A0}쌓입니다.", bundle: .app)
+            return electric
+                ? String(localized: "두 번째 완충을 적는 순간 그 사이 구간의 전비가\u{00A0}나옵니다.\n그다음부터는 충전할 때마다\u{00A0}쌓입니다.", bundle: .app)
+                : String(localized: "두 번째 주유를 적는 순간 그 사이 구간의 연비가\u{00A0}나옵니다.\n그다음부터는 주유할 때마다\u{00A0}쌓입니다.", bundle: .app)
         }
     }
 }

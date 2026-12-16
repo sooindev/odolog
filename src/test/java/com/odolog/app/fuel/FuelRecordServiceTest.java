@@ -2,6 +2,7 @@ package com.odolog.app.fuel;
 
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.InvalidRequestException;
+import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.fuel.dto.request.FuelRecordRegisterRequest;
 import com.odolog.app.fuel.dto.request.FuelRecordUpdateRequest;
@@ -10,6 +11,7 @@ import com.odolog.app.fuel.dto.response.FuelSummaryResponse;
 import com.odolog.app.user.UserToday;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.VehicleService;
+import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.Vehicle;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -122,8 +124,7 @@ class FuelRecordServiceTest {
         Vehicle vehicle = vehicle(0);
         when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(i -> i.getArgument(0));
-        when(fuelRecordRepository.findPrevious(
-                eq(10L), anyInt(), any())).thenReturn(Optional.empty());
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.empty());
 
         FuelRecordResponse response = fuelRecordService.register(1L, "V10",
                 new FuelRecordRegisterRequest(LocalDate.of(2026, 9, 1), 10000,
@@ -147,7 +148,7 @@ class FuelRecordServiceTest {
             ReflectionTestUtils.setField(saved[0], "id", 2L);
             return saved[0];
         });
-        when(fuelRecordRepository.findPrevious(eq(10L), anyInt(), any())).thenReturn(Optional.of(previous));
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.of(previous));
         // 행 연비는 이력 전체로 낸 구간(평균과 같은 계산)
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
                 .thenAnswer(i -> List.of(previous, saved[0]));
@@ -166,8 +167,7 @@ class FuelRecordServiceTest {
         Vehicle vehicle = vehicle(9000);
         when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(i -> i.getArgument(0));
-        when(fuelRecordRepository.findPrevious(
-                eq(10L), anyInt(), any())).thenReturn(Optional.empty());
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.empty());
 
         fuelRecordService.register(1L, "V10", new FuelRecordRegisterRequest(
                 LocalDate.of(2026, 9, 1), 10000, new BigDecimal("30.00"), 60000, null));
@@ -181,8 +181,7 @@ class FuelRecordServiceTest {
         Vehicle vehicle = vehicle(50000);
         when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(i -> i.getArgument(0));
-        when(fuelRecordRepository.findPrevious(
-                eq(10L), anyInt(), any())).thenReturn(Optional.empty());
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.empty());
 
         fuelRecordService.register(1L, "V10", new FuelRecordRegisterRequest(
                 LocalDate.of(2026, 1, 1), 10000, new BigDecimal("30.00"), 60000, null));
@@ -204,7 +203,7 @@ class FuelRecordServiceTest {
         Pageable pageable = PageRequest.of(0, 2);
         when(fuelRecordRepository.findByVehicleId(eq(10L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(items, pageable, 3));
-        when(fuelRecordRepository.findPrevious(eq(10L), eq(10500), any())).thenReturn(Optional.of(first));
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), eq(10500), any())).thenReturn(Optional.of(first));
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
                 .thenReturn(List.of(first, items.get(1), items.get(0)));
 
@@ -217,7 +216,7 @@ class FuelRecordServiceTest {
 
         // 직전 조회 1번. 행마다면 N+1
         verify(fuelRecordRepository)
-                .findPrevious(anyLong(), anyInt(), any());
+                .findPrevious(anyLong(), any(), anyInt(), any());
     }
 
     @Test
@@ -356,7 +355,7 @@ class FuelRecordServiceTest {
         Pageable pageable = PageRequest.of(1, 2);
         when(fuelRecordRepository.findByVehicleId(eq(10L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(ascending.get(1), ascending.get(0)), pageable, 4));
-        when(fuelRecordRepository.findPrevious(eq(10L), eq(40000), any())).thenReturn(Optional.empty());
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), eq(40000), any())).thenReturn(Optional.empty());
 
         FuelRecordResponse first = fuelRecordService.findByVehicle(1L, "V10", pageable).getContent().get(0);
 
@@ -509,8 +508,7 @@ class FuelRecordServiceTest {
         FuelRecord existing = record(1L, vehicle, 10000, "30.00", 60000);
         when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(existing));
-        when(fuelRecordRepository.findPrevious(
-                eq(10L), anyInt(), any())).thenReturn(Optional.empty());
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.empty());
 
         // 자릿수 오타 정정
         fuelRecordService.update(1L, "V10", "R1",
@@ -527,8 +525,7 @@ class FuelRecordServiceTest {
         FuelRecord existing = record(1L, vehicle, 20000, "30.00", 60000);
         when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(existing));
-        when(fuelRecordRepository.findPrevious(
-                eq(10L), anyInt(), any())).thenReturn(Optional.empty());
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.empty());
 
         fuelRecordService.update(1L, "V10", "R1",
                 new FuelRecordUpdateRequest(null, 15000, null, null, null, null, null, null));
@@ -597,7 +594,7 @@ class FuelRecordServiceTest {
         FuelRecord previous = record(1L, vehicle, 19500, "30.00", 60000);
         when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R2", 10L)).thenReturn(Optional.of(existing));
-        when(fuelRecordRepository.findPrevious(eq(10L), anyInt(), any())).thenReturn(Optional.of(previous));
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.of(previous));
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(previous, existing));
 
         // 해제 전 500km ÷ 25L = 20.00
@@ -673,7 +670,7 @@ class FuelRecordServiceTest {
         Pageable pageable = PageRequest.of(0, 1);
         when(fuelRecordRepository.findByVehicleId(eq(10L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(jump), pageable, 6));
-        when(fuelRecordRepository.findPrevious(eq(10L), eq(11600), any()))
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), eq(11600), any()))
                 .thenReturn(Optional.of(ascending.get(2)));
 
         FuelRecordResponse row = fuelRecordService.findByVehicle(1L, "V10", pageable).getContent().get(0);
@@ -734,7 +731,7 @@ class FuelRecordServiceTest {
         Pageable pageable = PageRequest.of(0, 3);
         when(fuelRecordRepository.findByVehicleId(eq(10L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(full, partial, first), pageable, 3));
-        when(fuelRecordRepository.findPrevious(eq(10L), eq(10000), any())).thenReturn(Optional.empty());
+        when(fuelRecordRepository.findPrevious(eq(10L), any(), eq(10000), any())).thenReturn(Optional.empty());
 
         List<FuelRecordResponse> rows = fuelRecordService.findByVehicle(1L, "V10", pageable).getContent();
 
@@ -777,5 +774,94 @@ class FuelRecordServiceTest {
         verify(fuelRecordRepository).findByVehicleId(eq(10L), captor.capture());
         assertThat(captor.getValue().getPageNumber()).isEqualTo(1);
         assertThat(captor.getValue().getSort()).isEqualTo(Sort.by(Sort.Direction.DESC, "odometer", "id"));
+    }
+
+    private Vehicle electricVehicle(Powertrain powertrain) {
+        Vehicle vehicle = vehicle(10000);
+        vehicle.changePowertrain(powertrain);
+        return vehicle;
+    }
+
+    private FuelRecordRegisterRequest chargeRequest(Energy energy, String liters, String kwh) {
+        return new FuelRecordRegisterRequest(LocalDate.of(2026, 9, 1), 10200,
+                liters == null ? null : new BigDecimal(liters), 9000, null, null, energy,
+                kwh == null ? null : new BigDecimal(kwh));
+    }
+
+    @Test
+    @DisplayName("전기차는 에너지를 안 보내면 충전으로 적고 kWh 를 충전량 칸에 둔다")
+    void electricVehicleDefaultsToCharge() {
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(electricVehicle(Powertrain.ELECTRIC));
+        when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(i -> i.getArgument(0));
+
+        FuelRecordResponse response = fuelRecordService.register(1L, "V10", chargeRequest(null, null, "30.00"));
+
+        assertThat(response.energy()).isEqualTo(Energy.ELECTRIC);
+        assertThat(response.kwh()).isEqualByComparingTo("30.00");
+        assertThat(response.liters()).isNull();
+        // 단가는 kWh 당. 9000 ÷ 30 = 300
+        assertThat(response.pricePerLiter()).isEqualTo(300L);
+    }
+
+    @Test
+    @DisplayName("동력이 받지 않는 기록은 400 이다 — 전기차에 주유, 연료차에 충전")
+    void rejectsEnergyNotAllowed() {
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(electricVehicle(Powertrain.ELECTRIC));
+
+        assertThatThrownBy(() -> fuelRecordService.register(1L, "V10", chargeRequest(Energy.FUEL, "30.00", null)))
+                .isInstanceOf(InvalidRequestException.class)
+                .extracting("field").isEqualTo("energy");
+
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V11")).thenReturn(vehicle(10000));
+        assertThatThrownBy(() -> fuelRecordService.register(1L, "V11", chargeRequest(Energy.ELECTRIC, null, "30.00")))
+                .isInstanceOf(InvalidRequestException.class)
+                .extracting("field").isEqualTo("energy");
+        verify(fuelRecordRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("에너지와 맞지 않는 양 칸은 400 이다 — 충전에 리터, 주유에 kWh")
+    void rejectsAmountInWrongUnit() {
+        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(electricVehicle(Powertrain.PLUG_IN_HYBRID));
+
+        assertThatThrownBy(() -> fuelRecordService.register(1L, "V10", chargeRequest(Energy.ELECTRIC, "30.00", null)))
+                .isInstanceOf(InvalidRequestException.class)
+                .extracting("field").isEqualTo("liters");
+        assertThatThrownBy(() -> fuelRecordService.register(1L, "V10", chargeRequest(Energy.FUEL, null, "30.00")))
+                .isInstanceOf(InvalidRequestException.class)
+                .extracting("field").isEqualTo("kwh");
+    }
+
+    @Test
+    @DisplayName("요약은 연비와 전비를 따로 내고, 건수·비용은 함께 센다")
+    void summarySplitsEnergies() {
+        Vehicle vehicle = electricVehicle(Powertrain.PLUG_IN_HYBRID);
+        FuelRecord fuel1 = record(1L, vehicle, 10000, "30.00", 60000);
+        FuelRecord charge1 = new FuelRecord(vehicle, Energy.ELECTRIC, LocalDate.of(2026, 9, 2), 10100,
+                new BigDecimal("10.00"), 3000, "KRW", null);
+        ReflectionTestUtils.setField(charge1, "id", 2L);
+        ReflectionTestUtils.setField(charge1, "publicId", "R2");
+        FuelRecord charge2 = new FuelRecord(vehicle, Energy.ELECTRIC, LocalDate.of(2026, 9, 3), 10300,
+                new BigDecimal("40.00"), 12000, "KRW", null);
+        ReflectionTestUtils.setField(charge2, "id", 3L);
+        ReflectionTestUtils.setField(charge2, "publicId", "R3");
+        FuelRecord fuel2 = record(4L, vehicle, 10600, "25.00", 50000);
+        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
+                .thenReturn(List.of(fuel1, charge1, charge2, fuel2));
+
+        FuelSummaryResponse summary = fuelRecordService.summary(1L, "V10");
+
+        assertThat(summary.recordCount()).isEqualTo(4);
+        assertThat(summary.totalCost()).isEqualTo(125000L);
+        assertThat(summary.totalLiters()).isEqualByComparingTo("55.00");
+        // 600km ÷ 25L
+        assertThat(summary.averageEfficiency()).isEqualByComparingTo("24.00");
+        assertThat(summary.latestRecordId()).isEqualTo("R4");
+        // 200km ÷ 40kWh
+        assertThat(summary.electric().recordCount()).isEqualTo(2);
+        assertThat(summary.electric().totalKwh()).isEqualByComparingTo("50.00");
+        assertThat(summary.electric().averageEfficiency()).isEqualByComparingTo("5.00");
+        assertThat(summary.electric().latestRecordId()).isEqualTo("R3");
     }
 }

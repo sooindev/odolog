@@ -2,8 +2,10 @@ package com.odolog.app.fuel;
 
 import com.odolog.app.common.dto.PageGuard;
 import com.odolog.app.common.exception.ErrorCode;
+import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.common.validation.InputText;
+import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelAnomaly;
 import com.odolog.app.fuel.domain.FuelEfficiency;
 import com.odolog.app.fuel.domain.FuelRecord;
@@ -25,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -58,11 +62,18 @@ public class FuelRecordService {
         Long id = vehicle.getId();
         userToday.rejectOutOfRange(requesterId, request.fueledAt(), "fueledAt");
 
+        // 안 보내면 동력의 기본. 동력이 받지 않는 기록은 400(전기차에 주유)
+        Energy energy = request.energy() == null ? Energy.defaultFor(vehicle.getPowertrain()) : request.energy();
+        if (!energy.allowedFor(vehicle.getPowertrain())) {
+            throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED,
+                    "이 차량의 동력으로는 적을 수 없는 기록입니다: " + energy, "energy");
+        }
+
         // 통화는 기록 시점의 사용자 설정
         FuelRecord record = new FuelRecord(
-                vehicle, request.fueledAt(), request.odometer(),
-                request.liters(), request.totalCost(), vehicle.getOwner().getCurrency(),
-                InputText.optional(request.memo()));
+                vehicle, energy, request.fueledAt(), request.odometer(),
+                amountOf(energy, request.liters(), request.kwh()), request.totalCost(),
+                vehicle.getOwner().getCurrency(), InputText.optional(request.memo()));
         // 덜 채웠다고 밝힌 경우만. 안 보내면 가득. 저장 전에 정해 INSERT 한 번
         record.changeFullTank(!Boolean.FALSE.equals(request.fullTank()));
         record = fuelRecordRepository.save(record);
@@ -74,7 +85,7 @@ public class FuelRecordService {
     }
 
     /**
-     * 페이지당 쿼리 5번(차량·페이지·개수·직전 1건·이력 전체). 마지막 행의 짝만 추가 조회
+     * 페이지당 쿼리 5~6번(차량·페이지·개수·에너지마다 직전 1건·이력 전체). 쪽 안에 짝이 없는 행만 추가 조회
      * 평소 구간·나눠 넣은 묶음은 이력 전체 기준. 페이지마다 판정이 달라지는 문제 방지
      */
     public Page<FuelRecordResponse> findByVehicle(Long requesterId, String vehicleId, Pageable pageable) {
@@ -89,15 +100,21 @@ public class FuelRecordService {
             return new PageImpl<>(List.of(), page.getPageable(), page.getTotalElements());
         }
 
-        // 내림차순의 마지막 = 가장 오래된 기록. 그 직전 한 건
-        FuelRecord beforePage = findPrevious(id, items.get(items.size() - 1));
-
         Rows rows = rowsOf(id);
 
+        // 직전은 같은 에너지의 앞 기록. 쪽 안에서 찾고, 없으면(그 에너지의 쪽 안 마지막 행) 한 건 조회
         List<FuelRecordResponse> responses = new ArrayList<>(items.size());
         for (int i = 0; i < items.size(); i++) {
-            FuelRecord previous = (i == items.size() - 1) ? beforePage : items.get(i + 1);
-            responses.add(rows.of(items.get(i), previous));
+            FuelRecord record = items.get(i);
+            FuelRecord previous = null;
+            boolean found = false;
+            for (int j = i + 1; j < items.size() && !found; j++) {
+                if (items.get(j).getEnergy() == record.getEnergy()) {
+                    previous = items.get(j);
+                    found = true;
+                }
+            }
+            responses.add(rows.of(record, found ? previous : findPrevious(id, record)));
         }
 
         return new PageImpl<>(responses, page.getPageable(), page.getTotalElements());
@@ -115,11 +132,14 @@ public class FuelRecordService {
             // 등록과 같은 규칙. 올리기만 하므로 낮춘 정정은 차량 값에 안 닿음(주행거리 카드의 force 경로)
             record.getVehicle().liftOdometerTo(request.odometer());
         }
-        // 비움이 값보다 우선
-        if (Boolean.TRUE.equals(request.clearLiters())) {
-            record.changeLiters(null);
-        } else if (request.liters() != null) {
-            record.changeLiters(request.liters());
+        // 에너지에 맞는 칸만. 비움이 값보다 우선
+        BigDecimal amount = amountOf(record.getEnergy(), request.liters(), request.kwh());
+        boolean clearAmount = Boolean.TRUE.equals(
+                record.getEnergy() == Energy.ELECTRIC ? request.clearKwh() : request.clearLiters());
+        if (clearAmount) {
+            record.changeAmount(null);
+        } else if (amount != null) {
+            record.changeAmount(amount);
         }
         if (Boolean.TRUE.equals(request.clearTotalCost())) {
             record.changeTotalCost(null, record.getCurrency());
@@ -145,8 +165,9 @@ public class FuelRecordService {
         if (!resetPoint && !target.isResetPoint()) {
             return;
         }
+        // 에너지마다 하나. 주유 기준점이 충전 구간을 끊지 않음
         for (FuelRecord other : fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(vehicleId)) {
-            if (other != target && other.isResetPoint()) {
+            if (other != target && other.getEnergy() == target.getEnergy() && other.isResetPoint()) {
                 other.changeResetPoint(false);
             }
         }
@@ -170,8 +191,9 @@ public class FuelRecordService {
         String currency = vehicle.getOwner().getCurrency();
 
         List<FuelRecord> records = fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(id);
+        List<FuelRecord> fuels = FuelSegment.only(Energy.FUEL, records);
 
-        // 건수·주유량은 전체 기준. 초기화 대상은 연비만
+        // 건수·비용은 주유·충전 합계, 주유량은 주유만. 초기화 대상은 연비만
         // 비용은 사용자 통화만. 다른 통화는 더할 수 없어 건수만 공개
         // 하나도 안 적었으면 null. 0 은 "0원·0L 을 넣었다"는 다른 사실
         Long totalCost = null;
@@ -191,66 +213,121 @@ public class FuelRecordService {
             }
         }
 
-        FuelEfficiency efficiency = FuelEfficiency.of(records);
+        FuelEfficiency efficiency = FuelEfficiency.of(Energy.FUEL, records);
 
         // 주행은 기록·주유량·비용과 같은 전체 기준. 초기화·제외 구간과 무관(B-77)
         Integer totalDistance = records.size() < 2 ? null
                 : records.get(records.size() - 1).getOdometer() - records.get(0).getOdometer();
 
-        // 오름차순의 마지막 = 최근
-        String latestId = records.isEmpty() ? null : records.get(records.size() - 1).getPublicId();
-
-        // 기준점이 여럿이면 최근 것 우선
-        String resetPointId = null;
-        for (int i = records.size() - 1; i >= 0; i--) {
-            if (records.get(i).isResetPoint()) {
-                resetPointId = records.get(i).getPublicId();
-                break;
-            }
-        }
-
         // 빠진 구간 수는 평균에서 뺀 개수 그대로 사용
         return new FuelSummaryResponse(records.size(), totalCost, currency, otherCurrency, totalLiters,
-                totalDistance, efficiency.average(), latestId, resetPointId,
+                totalDistance, efficiency.average(), latestId(fuels), resetPointId(fuels),
                 efficiency.missingSegments(), efficiency.excludedSegments(),
-                // 이미 읽은 records 재사용. 추가 쿼리 없음
-                FuelEfficiency.trend(records, TREND_POINTS).stream()
-                        .map(point -> new FuelSummaryResponse.TrendPoint(
-                                point.fueledAt(), point.efficiency()))
-                        .toList());
+                trend(Energy.FUEL, records), electricSummary(records));
     }
 
-    /** 이력 전체를 한 번 읽어 행 계산 기준을 만듦. 목록·등록·수정 공통 */
+    /** 충전만의 요약. 이미 읽은 records 재사용 */
+    private FuelSummaryResponse.ElectricSummary electricSummary(List<FuelRecord> records) {
+        List<FuelRecord> charges = FuelSegment.only(Energy.ELECTRIC, records);
+        BigDecimal totalKwh = null;
+        for (FuelRecord charge : charges) {
+            if (charge.getKwh() != null) {
+                totalKwh = totalKwh == null ? charge.getKwh() : totalKwh.add(charge.getKwh());
+            }
+        }
+        FuelEfficiency efficiency = FuelEfficiency.of(Energy.ELECTRIC, records);
+        return new FuelSummaryResponse.ElectricSummary(charges.size(), totalKwh, efficiency.average(),
+                latestId(charges), resetPointId(charges),
+                efficiency.missingSegments(), efficiency.excludedSegments(), trend(Energy.ELECTRIC, records));
+    }
+
+    private static List<FuelSummaryResponse.TrendPoint> trend(Energy energy, List<FuelRecord> records) {
+        return FuelEfficiency.trend(energy, records, TREND_POINTS).stream()
+                .map(point -> new FuelSummaryResponse.TrendPoint(point.fueledAt(), point.efficiency()))
+                .toList();
+    }
+
+    /** 오름차순의 마지막 = 최근. 없으면 null */
+    private static String latestId(List<FuelRecord> records) {
+        return records.isEmpty() ? null : records.get(records.size() - 1).getPublicId();
+    }
+
+    /** 기준점이 여럿이면 최근 것 우선 */
+    private static String resetPointId(List<FuelRecord> records) {
+        for (int i = records.size() - 1; i >= 0; i--) {
+            if (records.get(i).isResetPoint()) {
+                return records.get(i).getPublicId();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 에너지에 맞는 양. 주유는 liters, 충전은 kwh. 반대 칸을 보내면 400
+     * 말없이 버리면 화면이 보낸 값이 사라진 줄 모름
+     */
+    private static BigDecimal amountOf(Energy energy, BigDecimal liters, BigDecimal kwh) {
+        if (energy == Energy.ELECTRIC) {
+            if (liters != null) {
+                throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED,
+                        "충전 기록에는 주유량을 적지 않습니다.", "liters");
+            }
+            return kwh;
+        }
+        if (kwh != null) {
+            throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED,
+                    "주유 기록에는 충전량을 적지 않습니다.", "kwh");
+        }
+        return liters;
+    }
+
+    /** 이력 전체를 한 번 읽어 행 계산 기준을 만듦. 목록·등록·수정 공통. 에너지마다 따로 순회해 합침 */
     private Rows rowsOf(Long vehicleId) {
         List<FuelRecord> all = fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(vehicleId);
 
-        // 최근 기준점보다 앞선 기록. 평균 밖이라 "기록 빠짐?(평균에서 뺐다)" 을 붙이지 않음
+        Map<Energy, FuelAnomaly.Baseline> baselines = new EnumMap<>(Energy.class);
+        Map<Long, FuelSegment> segments = new HashMap<>();
+        Map<Long, FuelSegment.LitersUse> uses = new HashMap<>();
+        Map<Long, FuelSegment.Gap> gaps = new HashMap<>();
         Set<Long> beforeResetPoint = new HashSet<>();
-        for (int i = all.size() - 1; i >= 0; i--) {
-            if (all.get(i).isResetPoint()) {
-                for (int j = 0; j < i; j++) {
-                    beforeResetPoint.add(all.get(j).getId());
+
+        for (Energy energy : Energy.values()) {
+            List<FuelRecord> mine = FuelSegment.only(energy, all);
+            if (mine.isEmpty()) {
+                continue;
+            }
+            baselines.put(energy, FuelAnomaly.baselineOf(energy, mine));
+            segments.putAll(FuelSegment.byClosingRecord(mine));
+            uses.putAll(FuelSegment.litersUses(mine));
+            gaps.putAll(FuelSegment.gaps(mine));
+
+            // 최근 기준점보다 앞선 기록. 평균 밖이라 "기록 빠짐?(평균에서 뺐다)" 을 붙이지 않음
+            for (int i = mine.size() - 1; i >= 0; i--) {
+                if (mine.get(i).isResetPoint()) {
+                    for (int j = 0; j < i; j++) {
+                        beforeResetPoint.add(mine.get(j).getId());
+                    }
+                    break;
                 }
-                break;
             }
         }
 
-        return new Rows(FuelAnomaly.baselineOf(all), FuelSegment.byClosingRecord(all),
-                FuelSegment.litersUses(all), FuelSegment.gaps(all), beforeResetPoint);
+        return new Rows(baselines, segments, uses, gaps, beforeResetPoint);
     }
 
     /**
      * 행 계산의 이력 전체 기준. 평소 구간·기록마다 닫는 연비 구간·연비가 빠진 이유·기준점 앞 기록
      * 페이지만 보고 정하면 덜 채운 주유·나눠 넣은 주유가 쪽 경계에 걸릴 때 행마다 판정이 달라짐
      */
-    private record Rows(FuelAnomaly.Baseline baseline, Map<Long, FuelSegment> segments,
+    private record Rows(Map<Energy, FuelAnomaly.Baseline> baselines, Map<Long, FuelSegment> segments,
                         Map<Long, FuelSegment.LitersUse> litersUses, Map<Long, FuelSegment.Gap> gaps,
                         Set<Long> beforeResetPoint) {
 
         FuelRecordResponse of(FuelRecord record, FuelRecord previous) {
             // 기준점 앞은 누락 판정 안 함. "확인 필요"(불가능한 값)는 입력 오류라 그대로
             FuelAnomaly.Baseline rowBaseline = beforeResetPoint.contains(record.getId())
-                    ? FuelAnomaly.Baseline.NONE : baseline;
+                    ? FuelAnomaly.Baseline.NONE
+                    : baselines.getOrDefault(record.getEnergy(), FuelAnomaly.Baseline.NONE);
             return FuelRecordResponse.of(record, previous, segments.get(record.getId()),
                     litersUses.getOrDefault(record.getId(), FuelSegment.LitersUse.NONE), gaps.get(record.getId()), rowBaseline);
         }
@@ -258,7 +335,7 @@ public class FuelRecordService {
 
     private FuelRecord findPrevious(Long vehicleId, FuelRecord record) {
         return fuelRecordRepository
-                .findPrevious(vehicleId, record.getOdometer(), record.getId())
+                .findPrevious(vehicleId, record.getEnergy(), record.getOdometer(), record.getId())
                 .orElse(null);
     }
 

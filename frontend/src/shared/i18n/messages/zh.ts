@@ -337,6 +337,9 @@ export const zh: Messages = {
       color: '车身颜色',
       colorHint: '车辆页面顶部会泛起这种颜色的柔光。',
       colorNone: '不选择',
+      powertrain: '动力',
+      powertrainHint: '纯电车记录充电，插电混动同时记录加油和充电。普通混动按燃油。',
+      powertrains: { COMBUSTION: '燃油（汽油、柴油、LPG、混动）', ELECTRIC: '纯电', PLUG_IN_HYBRID: '插电混动' },
       colors: {
         WHITE: '白色',
         SILVER: '银色',
@@ -375,6 +378,15 @@ export const zh: Messages = {
         efficiency: {
           title: '第二次加油得到第一个油耗',
           body: '填写第二次加油后，就会算出这段路程的油耗。之后每次加油都会累积。',
+        },
+        chargeFuel: {
+          title: '下次充电时记录',
+          body: '充电时填写仪表里程和充电量（kWh）。第一条记录是电耗的基准点。',
+          action: '前往充电记录',
+        },
+        chargeEfficiency: {
+          title: '第二次充满时得出首个电耗',
+          body: '记录第二次充满后，就会得出这段区间的电耗。之后每次充电都会累积。',
         },
       },
     },
@@ -598,6 +610,11 @@ export const zh: Messages = {
   fuel: {
     title: '加油记录',
     add: '添加加油',
+    titles: { COMBUSTION: '加油记录', ELECTRIC: '充电记录', PLUG_IN_HYBRID: '加油和充电记录' },
+    adds: { COMBUSTION: '添加加油', ELECTRIC: '添加充电', PLUG_IN_HYBRID: '添加加油或充电' },
+    emptyElectric: '还没有充电记录。从第二次充满开始计算电耗。',
+    deleteConfirmCharge:
+      '要删除这条充电记录吗？\n\n删除记录的充电量也会消失，下一条记录的电耗会显得比实际更好。',
     loadFailed: '无法加载加油记录。',
     empty: '还没有加油记录。从第二条记录开始计算油耗。',
     deleteConfirm: '要删除这条加油记录吗？\n\n删除记录的加油量也会一起消失，下一条记录的油耗会显示得比实际更好。',
@@ -662,11 +679,67 @@ export const zh: Messages = {
       distance: '行驶',
       volume: '加油量',
       cost: '燃油费合计',
+      costMixed: '加油和充电总花费',
       trend: (c: Count) => `最近 ${c.text} 次区间油耗`,
       average: (value: string) => `平均 ${value}`,
       axisNote: '纵轴不是从 0 开始，而是从最小值附近开始。这张图看的是变化，不是绝对量。',
       lowerIsBetter: '这个单位数字越小，油耗越好。',
       totalsNote: '平均油耗只用可计算的区间得出。上面的合计包括第一条记录和加油量为空的记录在内的全部数值。',
+    },
+  },
+
+  /** 충전 기록. 주유 화면과 같은 자리에 에너지만 다른 문구 */
+  charge: {
+    row: {
+      noLiters: '无充电量',
+      noEfficiency: '· 无法计算电耗',
+      resetPoint: '电耗基准点',
+      sameOdometer: '与上次充电里程相同',
+      partial: '未充满',
+      partialMerged: '· 计入下次充满的电耗',
+      afterPartial: '不知道上次是否充满，',
+      litersUnknown: '区间内有未知充电量的记录，',
+      mergedIntoPrevious: '· 充电量计入上一条记录的电耗',
+      baseline: '基准记录',
+      fromNext: '· 从下次充电开始计算',
+      fromNextFull: '· 从下次充满开始计算',
+      suspicious: '需确认',
+      missing: '漏记？',
+    },
+    form: {
+      energy: '记录',
+      energies: { FUEL: '加油', ELECTRIC: '充电' },
+      date: '充电日期',
+      amount: '充电量 (kWh)',
+      amountEmpty: '留空则无法计算本区间的电耗。',
+      full: '充满',
+      fullHint: '在两次充满之间计算电耗。没有充满请关闭。',
+      partialHint: '本次充电量会并入下次充满的电耗计算。',
+      warnNoAmount: '· 充电量为空，无法计算本区间的电耗。',
+      odometerEmpty: '不填写里程就无法计算电耗。',
+      costEmpty: '留空则不计入充电总花费。',
+      warnSameOdometer: (current: string) =>
+        `· 里程仍是车辆记录的值（${current}）。\n  如果不改成充电时仪表上的数字，本区间的电耗会与实际不符。`,
+      warnNoCost: '· 支付金额为空，不计入充电总花费和单价。',
+      memoPlaceholder: '充电站名称等',
+    },
+    summary: {
+      title: '电耗',
+      reset: '重置电耗',
+      resetConfirm: '将之前的充电记录排除在电耗计算之外并重新计算。继续吗？',
+      afterReset: '已重置电耗。将从之后的充满记录重新计算。',
+      firstRecord: '第一条充电记录作为基准点。从下一条充电记录开始计算电耗。',
+      noSegment: '还没有可以计算电耗的区间。需要连续两条里程增加且填写了充电量的充满记录。',
+      sinceReset: '仅按重置电耗之后的区间计算。',
+      excluded: (c: Count) =>
+        `已将 ${c.text} 个无法计算的区间排除在平均值之外。请检查列表中标有“需确认”的记录的里程或充电量。`,
+      missing: (c: Count) =>
+        `已将 ${c.text} 个疑似漏记充电的区间排除在平均值之外。补上标有“漏记？”的区间的记录后会重新计算。`,
+      volume: '充电量',
+      cost: '充电总花费',
+      trend: (c: Count) => `最近 ${c.text} 个区间的电耗`,
+      lowerIsBetter: '此单位数值越小电耗越好。',
+      totalsNote: '平均电耗只用可计算的区间。上面的合计包括第一条记录和未填写充电量的记录。',
     },
   },
 
@@ -729,6 +802,7 @@ export const zh: Messages = {
       title: '最近动态',
       empty: '还没有记录。',
       fuel: '加油',
+      charge: '充电',
       noCost: '未填金额',
     },
     empty: {

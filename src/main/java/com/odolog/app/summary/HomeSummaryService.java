@@ -4,6 +4,7 @@ import com.odolog.app.expense.ExpenseRepository;
 import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.fuel.FuelRecordRepository;
+import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelEfficiency;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
@@ -349,8 +350,10 @@ public class HomeSummaryService {
                     mine.size(),
                     // serviceDate 내림차순이라 첫 줄이 최근
                     mine.isEmpty() ? null : mine.get(0).getServiceDate(),
-                    FuelEfficiency.of(myFuels).average(),
-                    overdue, dueSoon));
+                    FuelEfficiency.of(Energy.FUEL, myFuels).average(),
+                    overdue, dueSoon,
+                    vehicle.getPowertrain().name(),
+                    FuelEfficiency.of(Energy.ELECTRIC, myFuels).average()));
         }
 
         return lines;
@@ -378,7 +381,7 @@ public class HomeSummaryService {
                     record.getServiceDate(), publicIds.get(vehicleId), names.get(vehicleId),
                     record.getCost() == null ? null : record.getCost().longValue(),
                     record.getCurrency(), record.getType(), null, null,
-                    record.getCustomType() == null ? null : record.getCustomType().getName()),
+                    record.getCustomType() == null ? null : record.getCustomType().getName(), null, null),
                     record.getId()));
         }
         for (FuelRecord record : fuels) {
@@ -386,13 +389,15 @@ public class HomeSummaryService {
             all.add(new Candidate(new RecentActivity("FUEL", record.getPublicId(),
                     record.getFueledAt(), publicIds.get(vehicleId), names.get(vehicleId),
                     record.getTotalCost() == null ? null : record.getTotalCost().longValue(),
-                    record.getCurrency(), null, record.getLiters(), null, null), record.getId()));
+                    record.getCurrency(), null, record.getLiters(), null, null,
+                    record.getEnergy().name(), record.getKwh()), record.getId()));
         }
         for (Expense expense : expenses) {
             Long vehicleId = expense.getVehicle().getId();
             all.add(new Candidate(new RecentActivity("EXPENSE", expense.getPublicId(),
                     expense.getExpenseDate(), publicIds.get(vehicleId), names.get(vehicleId),
-                    (long) expense.getAmount(), expense.getCurrency(), null, null, expense.getCategory(), null),
+                    (long) expense.getAmount(), expense.getCurrency(), null, null, expense.getCategory(), null,
+                    null, null),
                     expense.getId()));
         }
 

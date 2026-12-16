@@ -79,6 +79,12 @@ nonisolated struct HomeSummary: Decodable {
         let averageEfficiency: Double?
         let overdueServiceCount: Int
         let dueSoonServiceCount: Int
+        /// 충전 구간 평균 전비(km/kWh)
+        let averageElectricEfficiency: Double?
+        /// COMBUSTION · ELECTRIC · PLUG_IN_HYBRID. 옛 서버면 없음
+        let powertrain: String?
+
+        var isElectric: Bool { powertrain == "ELECTRIC" }
     }
 
     nonisolated struct RecentActivity: Decodable, Identifiable {
@@ -92,6 +98,10 @@ nonisolated struct HomeSummary: Decodable {
         let currency: String
         let type: String?
         let liters: Double?
+        /// 주유 기록만. FUEL · ELECTRIC
+        let energy: String?
+        /// 충전량(kWh)
+        let kwh: Double?
         /// 지출만
         let category: String?
         /// 정비 중 만든 종류만

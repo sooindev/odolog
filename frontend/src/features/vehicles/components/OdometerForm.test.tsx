@@ -18,6 +18,7 @@ const vehicle: VehicleResponse = {
   modelName: '카니발',
   modelYear: 2020,
   color: null,
+  powertrain: 'COMBUSTION',
   odometer: 45000,
   overdueServiceCount: null,
   dueSoonServiceCount: null,

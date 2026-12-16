@@ -18,6 +18,9 @@ public final class InputLimits {
     /** 주유량 상한(L). 칸이 DECIMAL(6,2). @DecimalMax 가 문자열을 받아 문자열 */
     public static final String MAX_LITERS = "9999.99";
 
+    /** 충전량 상한(kWh). 칸이 주유량과 같은 DECIMAL(6,2) */
+    public static final String MAX_KWH = "9999.99";
+
     /** 기록 날짜 하한. 연식 하한과 같은 해. 연도 오타(0026)·음수 연도(DB 가 깨뜨려 저장) 차단 */
     public static final java.time.LocalDate MIN_RECORD_DATE = java.time.LocalDate.of(1900, 1, 1);
 

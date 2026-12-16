@@ -22,8 +22,18 @@ public record FuelEfficiency(Integer distance, BigDecimal average,
 
     private static final FuelEfficiency NONE = new FuelEfficiency(null, null, 0, 0);
 
-    /** @param all 주행거리 오름차순 정렬된 한 차량의 주유 기록 */
+    /** 주유만. 에너지가 하나뿐인 기록 목록용 */
     public static FuelEfficiency of(List<FuelRecord> all) {
+        return of(Energy.FUEL, all);
+    }
+
+    /**
+     * 한 에너지의 평균. 다른 에너지의 기록은 건너뜀
+     *
+     * @param mixed 주행거리 오름차순 정렬된 한 차량의 주유·충전 기록
+     */
+    public static FuelEfficiency of(Energy energy, List<FuelRecord> mixed) {
+        List<FuelRecord> all = FuelSegment.only(energy, mixed);
         List<FuelSegment> segments = sinceResetPoint(all);
 
         // 셀 구간이 없음
@@ -32,7 +42,7 @@ public record FuelEfficiency(Integer distance, BigDecimal average,
         }
 
         // 기준은 전체 이력에서 산출. 초기화와 무관한 그 차의 평소
-        FuelAnomaly.Baseline baseline = FuelAnomaly.baselineOf(all);
+        FuelAnomaly.Baseline baseline = FuelAnomaly.baselineOf(energy, all);
 
         int distance = 0;
         BigDecimal liters = BigDecimal.ZERO;
@@ -42,7 +52,7 @@ public record FuelEfficiency(Integer distance, BigDecimal average,
         // 주유량 없는 기록은 자기 구간만 제외
         for (FuelSegment segment : segments) {
             // 불가능한 구간은 평균에서 제외. 목록에서는 값 유지 + 확인 필요 표시
-            if (FuelAnomaly.isImpossible(segment.efficiency())) {
+            if (energy.isImpossible(segment.efficiency())) {
                 excluded++;
                 continue;
             }
@@ -54,7 +64,7 @@ public record FuelEfficiency(Integer distance, BigDecimal average,
             }
 
             distance += segment.distance();
-            liters = liters.add(segment.liters());
+            liters = liters.add(segment.amount());
         }
 
         if (distance <= 0 || liters.compareTo(BigDecimal.ZERO) <= 0) {
@@ -72,11 +82,17 @@ public record FuelEfficiency(Integer distance, BigDecimal average,
      * @param limit 최근 몇 개까지
      */
     public static List<Point> trend(List<FuelRecord> all, int limit) {
-        FuelAnomaly.Baseline baseline = FuelAnomaly.baselineOf(all);
+        return trend(Energy.FUEL, all, limit);
+    }
+
+    /** 한 에너지의 추이. 다른 에너지의 기록은 건너뜀 */
+    public static List<Point> trend(Energy energy, List<FuelRecord> mixed, int limit) {
+        List<FuelRecord> all = FuelSegment.only(energy, mixed);
+        FuelAnomaly.Baseline baseline = FuelAnomaly.baselineOf(energy, all);
 
         List<Point> points = new ArrayList<>();
         for (FuelSegment segment : sinceResetPoint(all)) {
-            if (FuelAnomaly.isImpossible(segment.efficiency())
+            if (energy.isImpossible(segment.efficiency())
                     || baseline.suspectsMissingRecord(segment.distance(), segment.efficiency())) {
                 continue;
             }

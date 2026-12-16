@@ -1,6 +1,8 @@
 package com.odolog.app.account.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
+import com.odolog.app.fuel.domain.Energy;
+import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.VehicleColor;
 import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.maintenance.domain.ServiceType;
@@ -86,8 +88,20 @@ public record AccountRestoreRequest(
             VehicleColor color,
 
             /** 날짜로 돌아오는 일. 옛 파일에는 없어 null 허용 */
-            List<@NotNull @Valid RenewalData> renewals
+            List<@NotNull @Valid RenewalData> renewals,
+
+            /** 동력. 옛 파일에는 없어 null 이면 연료 */
+            Powertrain powertrain
     ) {
+
+        /** 동력 칸이 생기기 전의 생성자 */
+        public VehicleData(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                           Integer odometer, List<MaintenanceData> maintenanceRecords,
+                           List<FuelData> fuelRecords, List<ExpenseData> expenses,
+                           List<IntervalData> serviceIntervals, VehicleColor color, List<RenewalData> renewals) {
+            this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
+                    expenses, serviceIntervals, color, renewals, null);
+        }
 
         /** 일정 칸이 생기기 전의 생성자 */
         public VehicleData(String plateNumber, String manufacturer, String modelName, Integer modelYear,
@@ -95,7 +109,7 @@ public record AccountRestoreRequest(
                            List<FuelData> fuelRecords, List<ExpenseData> expenses,
                            List<IntervalData> serviceIntervals, VehicleColor color) {
             this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    expenses, serviceIntervals, color, null);
+                    expenses, serviceIntervals, color, null, null);
         }
 
         /** 지출 칸이 생기기 전의 생성자. 옛 테스트·호출 유지 */
@@ -103,7 +117,7 @@ public record AccountRestoreRequest(
                            Integer odometer, List<MaintenanceData> maintenanceRecords,
                            List<FuelData> fuelRecords, List<IntervalData> serviceIntervals) {
             this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    null, serviceIntervals, null, null);
+                    null, serviceIntervals, null, null, null);
         }
 
         /** 색 칸이 생기기 전의 생성자 */
@@ -188,12 +202,32 @@ public record AccountRestoreRequest(
             @Size(max = 255) String memo,
             boolean resetPoint,
             /** 옛 파일에는 없음. 없으면 가득 */
-            Boolean fullTank
+            Boolean fullTank,
+            /** 옛 파일에는 없음. 없으면 주유 */
+            Energy energy,
+            /** 충전량. 충전 기록만 */
+            @Positive @Digits(integer = 4, fraction = 2) @DecimalMax(InputLimits.MAX_KWH) BigDecimal kwh
     ) {
 
         public FuelData(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
                         String currency, String memo, boolean resetPoint) {
-            this(fueledAt, odometer, liters, totalCost, currency, memo, resetPoint, null);
+            this(fueledAt, odometer, liters, totalCost, currency, memo, resetPoint, null, null, null);
+        }
+
+        /** 에너지 칸이 생기기 전의 생성자 */
+        public FuelData(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
+                        String currency, String memo, boolean resetPoint, Boolean fullTank) {
+            this(fueledAt, odometer, liters, totalCost, currency, memo, resetPoint, fullTank, null, null);
+        }
+
+        /** 없으면 주유 */
+        public Energy energyOrFuel() {
+            return energy == null ? Energy.FUEL : energy;
+        }
+
+        /** 에너지에 맞는 칸의 양 */
+        public BigDecimal amount() {
+            return energyOrFuel() == Energy.ELECTRIC ? kwh : liters;
         }
     }
 }

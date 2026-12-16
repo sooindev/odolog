@@ -1,5 +1,6 @@
 package com.odolog.app.fuel;
 
+import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelRecord;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
@@ -19,18 +20,19 @@ public interface FuelRecordRepository extends JpaRepository<FuelRecord, Long> {
     /** 타 차량 소속 기록 차단(404) */
     Optional<FuelRecord> findByPublicIdAndVehicleId(String publicId, Long vehicleId);
 
-    /** (주행거리, id) 순서의 바로 앞 = 직전 주유. 목록·연비 계산과 같은 정렬 */
+    /** (주행거리, id) 순서의 바로 앞 = 같은 에너지의 직전 기록. 목록·연비 계산과 같은 정렬 */
     @Query("""
             select f from FuelRecord f
             where f.vehicle.id = :vehicleId
+              and f.energy = :energy
               and (f.odometer < :odometer or (f.odometer = :odometer and f.id < :id))
             order by f.odometer desc, f.id desc
             """)
-    List<FuelRecord> findPreceding(@Param("vehicleId") Long vehicleId, @Param("odometer") int odometer,
-                                   @Param("id") Long id, Limit limit);
+    List<FuelRecord> findPreceding(@Param("vehicleId") Long vehicleId, @Param("energy") Energy energy,
+                                   @Param("odometer") int odometer, @Param("id") Long id, Limit limit);
 
-    default Optional<FuelRecord> findPrevious(Long vehicleId, int odometer, Long id) {
-        return findPreceding(vehicleId, odometer, id, Limit.of(1)).stream().findFirst();
+    default Optional<FuelRecord> findPrevious(Long vehicleId, Energy energy, int odometer, Long id) {
+        return findPreceding(vehicleId, energy, odometer, id, Limit.of(1)).stream().findFirst();
     }
 
     /** 요약용 전체 조회 */

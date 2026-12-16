@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import {
   distanceUnit,
   efficiencyUnit,
+  electricEfficiencyUnit,
   fromKm,
+  fromKmPerKwh,
   fromKmPerLiter,
   fromLiters,
   toKm,
@@ -59,5 +61,22 @@ describe('연비 표기', () => {
 
   it('0 km/L 은 L/100km 로 뒤집을 수 없다', () => {
     expect(fromKmPerLiter('L_PER_100KM', 0)).toBeNaN()
+  })
+})
+
+describe('전비 표기', () => {
+  it('단위 체계를 따라 km/kWh·kWh/100km·mi/kWh', () => {
+    expect(electricEfficiencyUnit('KM_PER_L')).toBe('km/kWh')
+    expect(electricEfficiencyUnit('L_PER_100KM')).toBe('kWh/100km')
+    expect(electricEfficiencyUnit('MPG_US')).toBe('mi/kWh')
+    expect(electricEfficiencyUnit('MPG_UK')).toBe('mi/kWh')
+  })
+
+  it('5 km/kWh 는 20 kWh/100km, 약 3.11 mi/kWh(미국·영국 같음)', () => {
+    expect(fromKmPerKwh('KM_PER_L', 5)).toBe(5)
+    expect(fromKmPerKwh('L_PER_100KM', 5)).toBeCloseTo(20)
+    expect(fromKmPerKwh('MPG_US', 5)).toBeCloseTo(3.107, 2)
+    expect(fromKmPerKwh('MPG_UK', 5)).toBeCloseTo(3.107, 2)
+    expect(fromKmPerKwh('L_PER_100KM', 0)).toBeNaN()
   })
 })

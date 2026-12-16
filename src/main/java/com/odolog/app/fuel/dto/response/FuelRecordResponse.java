@@ -1,5 +1,6 @@
 package com.odolog.app.fuel.dto.response;
 
+import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelAnomaly;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.fuel.domain.FuelSegment;
@@ -16,9 +17,14 @@ import java.time.LocalDate;
 public record FuelRecordResponse(
         /** 공개 id(12자) */
         String id,
+        /** 주유·충전. 옛 앱은 모르는 칸이라 무시 */
+        Energy energy,
         LocalDate fueledAt,
         int odometer,
+        /** 주유량(L). 충전 기록은 null */
         BigDecimal liters,
+        /** 충전량(kWh). 주유 기록은 null */
+        BigDecimal kwh,
         Integer totalCost,
         String currency,
         String memo,
@@ -29,15 +35,15 @@ public record FuelRecordResponse(
         /** 이 주유량이 들어간 구간. 덜 채움·같은 주행거리 행의 안내가 계산과 같게 */
         FuelSegment.LitersUse litersUse,
 
-        /** 리터당 단가(통화의 최소 단위). 총액 ÷ 리터 반올림. 둘 중 하나라도 없으면 null */
+        /** 단위당 단가(통화의 최소 단위). 총액 ÷ 양(주유 L, 충전 kWh) 반올림. 둘 중 하나라도 없으면 null */
         Long pricePerLiter,
         /** 연비 구간의 거리(km). 구간이 없으면 직전 주유 이후 거리, 직전 없으면 null */
         Integer distance,
-        /** 연비(km/L), 소수 2자리. 구간 미성립이면 null */
+        /** 효율(주유 km/L, 충전 km/kWh), 소수 2자리. 구간 미성립이면 null */
         BigDecimal efficiency,
         /** 가득 주유인데 연비가 없는 이유. 연비가 있거나 구간을 닫지 않는 기록이면 null */
         FuelSegment.Gap efficiencyGap,
-        /** 물리적으로 불가능한 연비(50 초과·2 미만) = 입력 오류 */
+        /** 물리적으로 불가능한 효율(범위는 에너지마다, Energy) = 입력 오류 */
         boolean efficiencySuspicious,
 
         /** 주유 기록 누락 의심 구간. 평균에서도 제외된 구간 */
@@ -70,9 +76,11 @@ public record FuelRecordResponse(
 
         return new FuelRecordResponse(
                 record.getPublicId(),
+                record.getEnergy(),
                 record.getFueledAt(),
                 record.getOdometer(),
                 record.getLiters(),
+                record.getKwh(),
                 record.getTotalCost(),
                 record.getCurrency(),
                 record.getMemo(),
@@ -83,9 +91,9 @@ public record FuelRecordResponse(
                 distance,
                 efficiency,
                 gap,
-                FuelAnomaly.isImpossible(efficiency),
+                record.getEnergy().isImpossible(efficiency),
                 // 불가능한 값 표시 우선. 한 행에 표시 하나
-                !FuelAnomaly.isImpossible(efficiency)
+                !record.getEnergy().isImpossible(efficiency)
                         && distance != null
                         && baseline.suspectsMissingRecord(distance, efficiency),
                 // 주행거리가 같으면 순서는 넣은 순서일 뿐이라 모순이 아님
@@ -96,13 +104,13 @@ public record FuelRecordResponse(
 
     /** 총액과 주유량이 모두 있을 때만. long 인 이유: 금액 상한 ÷ 0.01L 이 int 를 넘음 */
     private static Long pricePerLiter(FuelRecord record) {
-        if (record.getTotalCost() == null || record.getLiters() == null
-                || record.getLiters().compareTo(BigDecimal.ZERO) <= 0) {
+        BigDecimal amount = record.getAmount();
+        if (record.getTotalCost() == null || amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             return null;
         }
 
         return BigDecimal.valueOf(record.getTotalCost())
-                .divide(record.getLiters(), 0, RoundingMode.HALF_UP)
+                .divide(amount, 0, RoundingMode.HALF_UP)
                 .longValue();
     }
 }

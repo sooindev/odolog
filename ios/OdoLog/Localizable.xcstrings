@@ -1600,6 +1600,34 @@
         }
       }
     },
+    "계산할 수 없는 구간 %@곳을 평균에서 뺐습니다.\n목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 충전량을 확인해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left out %@ impossible stretches from the average.\nCheck the odometer or energy on records marked “Check this”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計算できない区間%@か所を平均から除きました。\n一覧で「要確認」が付いた記録の走行距離や充電量を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계산할 수 없는 구간 %@곳을 평균에서 뺐습니다.\n목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 충전량을 확인해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %@ 个无法计算的区间排除在平均值之外。\n请检查列表中标有“需确认”的记录的里程或充电量。"
+          }
+        }
+      }
+    },
     "계정" : {
       "localizations" : {
         "en" : {
@@ -1792,6 +1820,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "区间内有加油量未知的记录 · 无法计算油耗"
+          }
+        }
+      }
+    },
+    "구간에 충전량을 모르는 기록이 있어 · 전비 계산 안 됨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A charge in this stretch has no energy entered · no efficiency"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "区間に充電量のわからない記録があるため · 電費は計算されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구간에 충전량을 모르는 기록이 있어 · 전비 계산 안 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "区间内有未知充电量的记录 · 无法计算电耗"
           }
         }
       }
@@ -2324,6 +2380,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "记录类型"
+          }
+        }
+      }
+    },
+    "기록을 불러오지 못했습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load records."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を読み込めませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록을 불러오지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载记录。"
           }
         }
       }
@@ -3252,6 +3336,34 @@
         }
       }
     },
+    "다음 충전 때 기록하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log your next charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の充電で記録する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 충전 때 기록하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次充电时记录"
+          }
+        }
+      }
+    },
     "다크 모드" : {
       "localizations" : {
         "en" : {
@@ -3448,6 +3560,34 @@
         }
       }
     },
+    "동력" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powertrain"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동력"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "动力"
+          }
+        }
+      }
+    },
     "두 번째 기록부터 연비가 계산됩니다." : {
       "localizations" : {
         "en" : {
@@ -3472,6 +3612,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从第二条记录开始计算油耗。"
+          }
+        }
+      }
+    },
+    "두 번째 완충부터 전비가 계산됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efficiency appears from your second full charge."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2回目の満充電から電費を計算します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번째 완충부터 전비가 계산됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从第二次充满开始计算电耗。"
+          }
+        }
+      }
+    },
+    "두 번째 완충에서 첫 전비" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First efficiency at the second full charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2回目の満充電で最初の電費"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번째 완충에서 첫 전비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二次充满时得出首个电耗"
+          }
+        }
+      }
+    },
+    "두 번째 완충을 적는 순간 그 사이 구간의 전비가 나옵니다.\n그다음부터는 충전할 때마다 쌓입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log a second full charge and that stretch’s efficiency appears.\nAfter that it builds up with every charge."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2回目の満充電を記録すると、その間の区間の電費が出ます。\nその後は充電のたびに積み重なります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번째 완충을 적는 순간 그 사이 구간의 전비가 나옵니다.\n그다음부터는 충전할 때마다 쌓입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录第二次充满后，就会得出这段区间的电耗。\n之后每次充电都会累积。"
           }
         }
       }
@@ -5744,6 +5968,34 @@
         }
       }
     },
+    "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다.\n이 단위는 숫자가 작을수록 전비가 좋습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The vertical axis starts near the lowest value, not at 0 — it shows change, not absolute size.\nWith this unit, lower is better."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縦軸は0からではなく最小値の近くから始まります。\n絶対量ではなく変化を見るグラフです。\nこの単位は数字が小さいほど電費が良いです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다.\n절대량이 아니라 변화를 보는 그림입니다.\n이 단위는 숫자가 작을수록 전비가 좋습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纵轴从最小值附近开始而不是从 0 开始，用于观察变化而不是绝对值。\n此单位数值越小电耗越好。"
+          }
+        }
+      }
+    },
     "세차" : {
       "localizations" : {
         "en" : {
@@ -6136,6 +6388,34 @@
         }
       }
     },
+    "아직 전비를 계산할 수 있는 구간이 없습니다.\n주행거리가 늘고 충전량이 적힌 완충 기록이 두 건 이어져야 계산됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to calculate yet.\nEfficiency needs two full charges in a row with a higher odometer and the energy entered."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ電費を計算できる区間がありません。\n走行距離が増え、充電量のある満充電の記録が2件続くと計算されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 전비를 계산할 수 있는 구간이 없습니다.\n주행거리가 늘고 충전량이 적힌 완충 기록이 두 건 이어져야 계산됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有可以计算电耗的区间。\n需要连续两条里程增加且填写了充电量的充满记录。"
+          }
+        }
+      }
+    },
     "아직 주유 기록이 없습니다" : {
       "localizations" : {
         "en" : {
@@ -6188,6 +6468,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "还没有加油记录。\n从第二条记录开始计算油耗。"
+          }
+        }
+      }
+    },
+    "아직 충전 기록이 없습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No charging sessions yet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ充電記録がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 충전 기록이 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有充电记录"
+          }
+        }
+      }
+    },
+    "아직 충전 기록이 없습니다.\n두 번째 완충부터 전비가 계산됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No charging sessions yet.\nEfficiency appears from your second full charge."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ充電記録がありません。\n2回目の満充電から電費を計算します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 충전 기록이 없습니다.\n두 번째 완충부터 전비가 계산됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有充电记录。\n从第二次充满开始计算电耗。"
           }
         }
       }
@@ -6300,6 +6636,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不确定上次是否加满 · 无法计算油耗"
+          }
+        }
+      }
+    },
+    "앞 충전을 완충했는지 몰라 · 전비 계산 안 됨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown whether the previous charge was full · no efficiency"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前の充電が満充電かわからないため · 電費は計算されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞 충전을 완충했는지 몰라 · 전비 계산 안 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不知道上次是否充满 · 无法计算电耗"
           }
         }
       }
@@ -6496,6 +6860,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "机油"
+          }
+        }
+      }
+    },
+    "연료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "燃料"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "燃油"
           }
         }
       }
@@ -6804,6 +7196,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请填写 1900 至 2100 之间的年份。"
+          }
+        }
+      }
+    },
+    "예: 급속 충전소" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Fast charger"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: 急速充電スポット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 급속 충전소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例：快充站"
           }
         }
       }
@@ -7284,6 +7704,62 @@
         }
       }
     },
+    "완충" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "満充電"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완충"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充满"
+          }
+        }
+      }
+    },
+    "완충하지 않음 · 다음 완충의 전비에 합산" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a full charge · added to the next full charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "満充電ではない · 次の満充電の電費に合算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완충하지 않음 · 다음 완충의 전비에 합산"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未充满 · 计入下次充满的电耗"
+          }
+        }
+      }
+    },
     "요청에 실패했습니다 (HTTP %lld)" : {
       "localizations" : {
         "en" : {
@@ -7728,6 +8204,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要删除这辆车吗？"
+          }
+        }
+      }
+    },
+    "이 충전 기록을 삭제할까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this charging session?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この充電記録を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 충전 기록을 삭제할까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除这条充电记录吗？"
           }
         }
       }
@@ -8456,6 +8960,286 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "填写"
+          }
+        }
+      }
+    },
+    "전기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電気"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纯电"
+          }
+        }
+      }
+    },
+    "전기차는 충전, 플러그인 하이브리드는 주유와 충전을 함께 적습니다.\n일반 하이브리드는 연료입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric cars log charging; plug-in hybrids log both fill-ups and charging.\nRegular hybrids count as fuel."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電気自動車は充電、プラグインハイブリッドは給油と充電の両方を記録します。\n通常のハイブリッドは燃料です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전기차는 충전, 플러그인 하이브리드는 주유와 충전을 함께 적습니다.\n일반 하이브리드는 연료입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纯电车记录充电，插电混动同时记录加油和充电。\n普通混动按燃油。"
+          }
+        }
+      }
+    },
+    "전비" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric efficiency"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電費"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电耗"
+          }
+        }
+      }
+    },
+    "전비 기준점" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efficiency reset point"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電費の基準点"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전비 기준점"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电耗基准点"
+          }
+        }
+      }
+    },
+    "전비 초기화" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset efficiency"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電費をリセット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전비 초기화"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置电耗"
+          }
+        }
+      }
+    },
+    "전비 초기화 이후 구간만 계산한 값입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only stretches since the reset are counted."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電費リセット以降の区間だけで計算した値です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전비 초기화 이후 구간만 계산한 값입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅按重置电耗之后的区间计算。"
+          }
+        }
+      }
+    },
+    "전비 초기화에 실패했습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t reset efficiency."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電費のリセットに失敗しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전비 초기화에 실패했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置电耗失败。"
+          }
+        }
+      }
+    },
+    "전비는 완충에서 다음 완충까지로 계산합니다.\n덜 채운 양은 다음 완충 구간에 합칩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efficiency runs from one full charge to the next.\nPartial charges are added to the next full charge."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電費は満充電から次の満充電までで計算します。\n途中までの充電は次の満充電の区間に合わせます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전비는 완충에서 다음 완충까지로 계산합니다.\n덜 채운 양은 다음 완충 구간에 합칩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电耗按一次充满到下一次充满计算。\n未充满的电量并入下次充满的区间。"
+          }
+        }
+      }
+    },
+    "전비를 초기화할까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset efficiency?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電費をリセットしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전비를 초기화할까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要重置电耗吗？"
+          }
+        }
+      }
+    },
+    "전비를 초기화했습니다.\n이후 완충한 충전부터 다시 계산합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efficiency reset.\nIt’s calculated again from the next full charge."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電費をリセットしました。\nこの後の満充電から計算し直します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전비를 초기화했습니다.\n이후 완충한 충전부터 다시 계산합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已重置电耗。\n将从之后的充满记录重新计算。"
           }
         }
       }
@@ -10196,6 +10980,62 @@
         }
       }
     },
+    "주유·충전 기록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill-ups and charging"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給油・充電記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주유·충전 기록"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加油和充电记录"
+          }
+        }
+      }
+    },
+    "주유·충전 추가" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add fill-up or charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給油・充電を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주유·충전 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加加油或充电"
+          }
+        }
+      }
+    },
     "주유량" : {
       "localizations" : {
         "en" : {
@@ -10840,6 +11680,34 @@
         }
       }
     },
+    "지금까지의 충전 기록을 전비 계산에서 빼고 다시 셉니다.\n계속할까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave out the charges so far and start counting again.\nContinue?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これまでの充電記録を電費の計算から外し、数え直します。\n続けますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금까지의 충전 기록을 전비 계산에서 빼고 다시 셉니다.\n계속할까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将之前的充电记录排除在电耗计算之外并重新计算。\n继续吗？"
+          }
+        }
+      }
+    },
     "지난 12개월 유지비" : {
       "localizations" : {
         "en" : {
@@ -10920,6 +11788,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该记录的加油量也会一并删除，下一条记录的油耗会显得比实际更好。"
+          }
+        }
+      }
+    },
+    "지운 기록의 충전량이 함께 사라져 다음 기록의 전비가 실제보다 높게 나옵니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its energy goes with it, so the next session’s efficiency will look higher than it really was."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除した記録の充電量も消えるため、次の記録の電費が実際より高く出ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지운 기록의 충전량이 함께 사라져 다음 기록의 전비가 실제보다 높게 나옵니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除记录的充电量也会消失，下一条记录的电耗会显得比实际更好。"
           }
         }
       }
@@ -11876,6 +12772,34 @@
         }
       }
     },
+    "첫 충전 기록은 기준점이 됩니다.\n다음 충전 기록부터 전비를 계산합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first charge is the starting point.\nEfficiency starts from the next one."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の充電記録は基準点になります。\n次の充電記録から電費を計算します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 충전 기록은 기준점이 됩니다.\n다음 충전 기록부터 전비를 계산합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一条充电记录作为基准点。\n从下一条充电记录开始计算电耗。"
+          }
+        }
+      }
+    },
     "초기화 해제" : {
       "localizations" : {
         "en" : {
@@ -11960,6 +12884,62 @@
         }
       }
     },
+    "총 주유·충전비" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent on fuel and charging"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給油・充電費の合計"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "총 주유·충전비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加油和充电总花费"
+          }
+        }
+      }
+    },
+    "총 충전비" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent on charging"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電費の合計"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "총 충전비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充电总花费"
+          }
+        }
+      }
+    },
     "최근 %@회 구간 연비" : {
       "localizations" : {
         "en" : {
@@ -11988,6 +12968,34 @@
         }
       }
     },
+    "최근 %@회 구간 전비" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last %@ stretches"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近%@回の区間電費"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 %@회 구간 전비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 %@ 个区间的电耗"
+          }
+        }
+      }
+    },
     "최근 활동" : {
       "localizations" : {
         "en" : {
@@ -12012,6 +13020,342 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最近动态"
+          }
+        }
+      }
+    },
+    "충전" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充电"
+          }
+        }
+      }
+    },
+    "충전 기록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charging"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전 기록"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充电记录"
+          }
+        }
+      }
+    },
+    "충전 기록 수정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電記録を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전 기록 수정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑充电记录"
+          }
+        }
+      }
+    },
+    "충전 기록이 빠진 것으로 보이는 구간 %@곳을 평균에서 뺐습니다.\n목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시 계산됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left out %@ stretches that look like a charge is missing.\nAdd the records marked “Missing record?” and it’s recalculated."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電記録が抜けているとみられる区間%@か所を平均から除きました。\n「記録漏れ？」の区間の記録を補うと再計算されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전 기록이 빠진 것으로 보이는 구간 %@곳을 평균에서 뺐습니다.\n목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시 계산됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %@ 个疑似漏记充电的区间排除在平均值之外。\n补上标有“漏记？”的区间的记录后会重新计算。"
+          }
+        }
+      }
+    },
+    "충전 기록하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電を記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전 기록하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录充电"
+          }
+        }
+      }
+    },
+    "충전 추가" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加充电"
+          }
+        }
+      }
+    },
+    "충전량" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전량"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充电量"
+          }
+        }
+      }
+    },
+    "충전량 없음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No energy entered"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電量なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전량 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无充电量"
+          }
+        }
+      }
+    },
+    "충전량은 0보다 큰 숫자로 적어 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energy must be a number above 0."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電量は0より大きい数字で入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전량은 0보다 큰 숫자로 적어 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充电量请填写大于0的数字。"
+          }
+        }
+      }
+    },
+    "충전량이 너무 큽니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The energy is too large."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電量が大きすぎます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전량이 너무 큽니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充电量太大。"
+          }
+        }
+      }
+    },
+    "충전한 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charged on"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電した日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전한 날"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充电日期"
+          }
+        }
+      }
+    },
+    "충전할 때 계기판 숫자와 충전량(kWh)을 적으세요.\n첫 기록은 전비의 기준점이 됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you charge, note the odometer and the energy (kWh).\nThe first record is the starting point for efficiency."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電するときにメーターの数字と充電量（kWh）を入れてください。\n最初の記録が電費の基準点になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전할 때 계기판 숫자와 충전량(kWh)을 적으세요.\n첫 기록은 전비의 기준점이 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充电时填写仪表里程和充电量（kWh）。\n第一条记录是电耗的基准点。"
           }
         }
       }
@@ -12380,6 +13724,34 @@
         }
       }
     },
+    "통화가 %@ 가 아닌 기록 %@건은 총 충전비에서 뺐습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ records not in %@ are left out of charging costs."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通貨が%@でない記録%@件は充電費の合計から除きました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통화가 %@ 가 아닌 기록 %@건은 총 충전비에서 뺐습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "币种不是 %@ 的 %@ 条记录未计入充电总花费。"
+          }
+        }
+      }
+    },
     "통화가 %@ 인 정비 비용이 없습니다.\n다른 통화로 적은 정비는 더하지 않습니다." : {
       "localizations" : {
         "en" : {
@@ -12660,6 +14032,34 @@
         }
       }
     },
+    "평균 전비는 계산할 수 있는 구간만으로 냅니다.\n위 합계는 첫 기록과 충전량을 비운 기록까지 모두 더한 값입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average efficiency uses only stretches it can calculate.\nThe totals above include the first record and records without energy."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均電費は計算できる区間だけで出します。\n上の合計は最初の記録と充電量が空欄の記録も含めた値です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평균 전비는 계산할 수 있는 구간만으로 냅니다.\n위 합계는 첫 기록과 충전량을 비운 기록까지 모두 더한 값입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均电耗只用可计算的区间。\n上面的合计包括第一条记录和未填写充电量的记录。"
+          }
+        }
+      }
+    },
     "표로 보기" : {
       "localizations" : {
         "en" : {
@@ -12684,6 +14084,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "以表格查看"
+          }
+        }
+      }
+    },
+    "플러그인 하이브리드" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plug-in hybrid"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プラグインハイブリッド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플러그인 하이브리드"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插电混动"
           }
         }
       }

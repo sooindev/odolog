@@ -19,6 +19,7 @@ struct VehicleFormView: View {
     @State private var year = ""
     @State private var odometer = ""
     @State private var color: String?
+    @State private var powertrain = "COMBUSTION"
     @State private var saving = false
     @State private var errorMessage: String?
 
@@ -37,6 +38,16 @@ struct VehicleFormView: View {
                     TextField("제조사 (예: 현대)", text: $manufacturer)
                     TextField("모델명 (예: 아반떼)", text: $modelName)
                     NumberField(title: "연식", text: $year, prompt: "2020")
+                }
+
+                Section {
+                    Picker("동력", selection: $powertrain) {
+                        ForEach(Powertrain.all, id: \.self) { name in
+                            Text(verbatim: Powertrain.label(name)).tag(name)
+                        }
+                    }
+                } footer: {
+                    Text("전기차는 충전, 플러그인 하이브리드는 주유와 충전을 함께\u{00A0}적습니다.\n일반 하이브리드는 연료입니다.")
                 }
 
                 Section {
@@ -82,6 +93,7 @@ struct VehicleFormView: View {
         modelName = vehicle.modelName
         year = vehicle.modelYear.map(String.init) ?? ""
         color = vehicle.color
+        powertrain = vehicle.powertrain ?? "COMBUSTION"
     }
 
     private func validate() -> (year: Int?, km: Int)? {
@@ -132,6 +144,7 @@ struct VehicleFormView: View {
                     if color != vehicle.color {
                         if let color { request.color = color } else { request.clearColor = true }
                     }
+                    if powertrain != (vehicle.powertrain ?? "COMBUSTION") { request.powertrain = powertrain }
                     saved = try await VehiclesAPI.update(vehicle.id, request)
                 } else {
                     saved = try await VehiclesAPI.register(.init(
@@ -140,7 +153,8 @@ struct VehicleFormView: View {
                         modelName: modelName.trimmed,
                         modelYear: valid.year ?? 0,
                         odometer: valid.km,
-                        color: color
+                        color: color,
+                        powertrain: powertrain
                     ))
                 }
                 dismiss()

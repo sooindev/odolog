@@ -19,6 +19,8 @@ import { MAX_MANUFACTURER_LENGTH, MAX_MODEL_NAME_LENGTH, MAX_PLATE_LENGTH } from
 import { isPaintColor } from '@/shared/lib/paint'
 import type { PaintColor } from '@/shared/lib/paint'
 import { PaintPicker } from '@/features/vehicles/components/PaintPicker'
+import { PowertrainSelect } from '@/features/vehicles/components/PowertrainSelect'
+import type { Powertrain } from '@/features/vehicles/api/types'
 
 /**
  * 차량 정보(번호판·제조사·모델·연식) 수정. 주행거리 제외
@@ -72,6 +74,7 @@ export function VehicleInfoForm({
               label={t.vehicles.form.modelYear}
               value={vehicle.modelYear === null ? t.vehicles.info.unknown : t.vehicles.info.year(vehicle.modelYear)}
             />
+            <InfoRow label={t.vehicles.form.powertrain} value={t.vehicles.form.powertrains[vehicle.powertrain]} />
             <InfoRow
               label={t.vehicles.form.color}
               value={isPaintColor(vehicle.color) ? t.vehicles.form.colors[vehicle.color] : t.vehicles.form.colorNone}
@@ -114,6 +117,7 @@ function EditForm({
   // 이 화면이 모르는 색(새 서버의 새 값)은 고른 것 없음으로 보이되, 손대지 않으면 보내지 않음
   const originalColor: PaintColor | null = isPaintColor(vehicle.color) ? vehicle.color : null
   const [color, setColor] = useState<PaintColor | null>(originalColor)
+  const [powertrain, setPowertrain] = useState<Powertrain>(vehicle.powertrain)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -133,6 +137,7 @@ function EditForm({
       if (color === null) request.clearColor = true
       else request.color = color
     }
+    if (powertrain !== vehicle.powertrain) request.powertrain = powertrain
 
     // 변경 없으면 요청 생략
     if (Object.keys(request).length === 0) {
@@ -200,6 +205,8 @@ function EditForm({
           onChange={(event) => setModelYear(event.target.value)}
         />
       </Field>
+
+      <PowertrainSelect id="edit-powertrain" value={powertrain} onChange={setPowertrain} />
 
       <PaintPicker name="edit-vehicle-color" value={color} onChange={setColor} />
 

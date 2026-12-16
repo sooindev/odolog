@@ -351,6 +351,9 @@ export const ko = {
       color: '차 색',
       colorHint: '차량 화면 위쪽에 이 색이 은은하게 번집니다.',
       colorNone: '선택 안 함',
+      powertrain: '동력',
+      powertrainHint: '전기차는 충전, 플러그인 하이브리드는 주유와 충전을 함께 적습니다. 일반 하이브리드는 연료입니다.',
+      powertrains: { COMBUSTION: '연료(가솔린·디젤·LPG·하이브리드)', ELECTRIC: '전기', PLUG_IN_HYBRID: '플러그인 하이브리드' },
       colors: {
         WHITE: '흰색',
         SILVER: '은색',
@@ -389,6 +392,15 @@ export const ko = {
         efficiency: {
           title: '두 번째 주유에서 첫 연비',
           body: '두 번째 주유를 적는 순간 그 사이 구간의 연비가 나옵니다. 그다음부터는 주유할 때마다 쌓입니다.',
+        },
+        chargeFuel: {
+          title: '다음 충전 때 기록하기',
+          body: '충전할 때 계기판 숫자와 충전량(kWh)을 적으세요. 첫 기록은 전비의 기준점이 됩니다.',
+          action: '충전 기록으로',
+        },
+        chargeEfficiency: {
+          title: '두 번째 완충에서 첫 전비',
+          body: '두 번째 완충을 적는 순간 그 사이 구간의 전비가 나옵니다. 그다음부터는 충전할 때마다 쌓입니다.',
         },
       },
     },
@@ -617,6 +629,11 @@ export const ko = {
   fuel: {
     title: '주유 기록',
     add: '주유 추가',
+    titles: { COMBUSTION: '주유 기록', ELECTRIC: '충전 기록', PLUG_IN_HYBRID: '주유·충전 기록' },
+    adds: { COMBUSTION: '주유 추가', ELECTRIC: '충전 추가', PLUG_IN_HYBRID: '주유·충전 추가' },
+    emptyElectric: '아직 충전 기록이 없습니다. 두 번째 완충부터 전비가 계산됩니다.',
+    deleteConfirmCharge:
+      '이 충전 기록을 삭제할까요?\n\n지운 기록의 충전량이 함께 사라져 다음 기록의 전비가 실제보다 높게 나옵니다.',
     loadFailed: '주유 기록을 불러오지 못했습니다.',
     empty: '아직 주유 기록이 없습니다. 두 번째 기록부터 연비가 계산됩니다.',
     deleteConfirm:
@@ -684,11 +701,68 @@ export const ko = {
       distance: '주행',
       volume: '주유량',
       cost: '총 유류비',
+      costMixed: '총 주유·충전비',
       trend: (c: Count) => `최근 ${c.text}회 구간 연비`,
       average: (value: string) => `평균 ${value}`,
       axisNote: '세로축은 0 부터가 아니라 최솟값 근처에서 시작합니다. 절대량이 아니라 변화를 보는 그림입니다.',
       lowerIsBetter: '이 단위는 숫자가 작을수록 연비가 좋습니다.',
       totalsNote: '평균 연비는 계산할 수 있는 구간만으로 냅니다. 위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한 값입니다.',
+    },
+  },
+
+  /** 충전 기록. 주유 화면과 같은 자리에 에너지만 다른 문구 */
+  charge: {
+    row: {
+      noLiters: '충전량 없음',
+      noEfficiency: '· 전비 계산 안 됨',
+      resetPoint: '전비 기준점',
+      sameOdometer: '직전 충전과 같은 주행거리',
+      partial: '완충하지 않음',
+      partialMerged: '· 다음 완충의 전비에 합산',
+      afterPartial: '앞 충전을 완충했는지 몰라',
+      litersUnknown: '구간에 충전량을 모르는 기록이 있어',
+      mergedIntoPrevious: '· 충전량은 직전 기록 전비에 합산',
+      baseline: '기준 기록',
+      fromNext: '· 다음 충전부터 계산',
+      fromNextFull: '· 다음 완충부터 계산',
+      suspicious: '확인 필요',
+      missing: '기록 빠짐?',
+    },
+    form: {
+      energy: '기록',
+      energies: { FUEL: '주유', ELECTRIC: '충전' },
+      date: '충전 날짜',
+      amount: '충전량 (kWh)',
+      amountEmpty: '비우면 이번 구간의 전비를 계산할 수 없습니다.',
+      full: '완충',
+      fullHint: '완충한 충전 사이로 전비를 냅니다. 덜 채웠으면 끄세요.',
+      partialHint: '이번 양은 다음 완충의 전비에 합쳐 계산합니다.',
+      warnNoAmount: '· 충전량이 비어 있어 이번 구간의 전비를 계산할 수 없습니다.',
+      odometerEmpty: '주행거리를 적지 않으면 전비를 계산할 수 없습니다.',
+      costEmpty: '비우면 충전비 합계에서 빠집니다.',
+      warnSameOdometer: (current: string) =>
+        `· 주행거리가 차량에 기록된 값(${current}) 그대로입니다.\n  충전할 때 계기판 숫자로 고치지 않으면 이번 구간 전비가 실제와 달라집니다.`,
+      warnNoCost: '· 결제 금액이 비어 있어 충전비 합계와 단가에서 빠집니다.',
+      memoPlaceholder: '충전소 이름 등',
+    },
+    summary: {
+      title: '전비',
+      reset: '전비 초기화',
+      resetConfirm: '지금까지의 충전 기록을 전비 계산에서 빼고 다시 셉니다. 계속할까요?',
+      afterReset: '전비를 초기화했습니다. 이후 완충한 충전부터 다시 계산합니다.',
+      firstRecord: '첫 충전 기록은 기준점이 됩니다. 다음 충전 기록부터 전비를 계산합니다.',
+      noSegment:
+        '아직 전비를 계산할 수 있는 구간이 없습니다. 주행거리가 늘고 충전량이 적힌 완충 기록이 두 건 이어져야 계산됩니다.',
+      sinceReset: '전비 초기화 이후 구간만 계산한 값입니다.',
+      excluded: (c: Count) =>
+        `계산할 수 없는 구간 ${c.text}곳을 평균에서 뺐습니다. 목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 충전량을 확인해 주세요.`,
+      missing: (c: Count) =>
+        `충전 기록이 빠진 것으로 보이는 구간 ${c.text}곳을 평균에서 뺐습니다. 목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시 계산됩니다.`,
+      volume: '충전량',
+      cost: '총 충전비',
+      trend: (c: Count) => `최근 ${c.text}회 구간 전비`,
+      lowerIsBetter: '이 단위는 숫자가 작을수록 전비가 좋습니다.',
+      totalsNote: '평균 전비는 계산할 수 있는 구간만으로 냅니다. 위 합계는 첫 기록과 충전량을 비운 기록까지 모두 더한 값입니다.',
     },
   },
 
@@ -754,6 +828,7 @@ export const ko = {
       title: '최근 활동',
       empty: '아직 등록된 기록이 없습니다.',
       fuel: '주유',
+      charge: '충전',
       noCost: '금액 미입력',
     },
     empty: {

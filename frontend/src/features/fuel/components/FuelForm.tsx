@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 
 import { Button } from '@/shared/ui/base/button'
 import { Field } from '@/shared/ui/form/field'
+import { NativeSelect } from '@/shared/ui/form/native-select'
 import { Input } from '@/shared/ui/base/input'
 import { DateInput } from '@/shared/ui/form/date-input'
 import { Textarea } from '@/shared/ui/base/textarea'
@@ -12,25 +13,26 @@ import { useI18n } from '@/shared/i18n/I18nContext'
 import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { todayString } from '@/shared/lib/format'
-import { MAX_LITERS, MAX_MEMO_LENGTH, MAX_ODOMETER } from '@/shared/lib/limits'
+import { MAX_KWH, MAX_LITERS, MAX_MEMO_LENGTH, MAX_ODOMETER } from '@/shared/lib/limits'
 import { fromMinor, inputStep, maxMajor, toMinor } from '@/shared/lib/money'
 import { looksBigJump, looksPast } from '@/shared/lib/odometer'
 import { fromKm, fromLiters, toKm, toLiters } from '@/shared/lib/units'
-import {
-  registerFuelRecord,
-  updateFuelRecord,
-} from '@/features/fuel/api/endpoints'
-import type { FuelRecordResponse } from '@/features/fuel/api/types'
+import { registerFuelRecord, updateFuelRecord } from '@/features/fuel/api/endpoints'
+import { ENERGIES } from '@/features/fuel/api/types'
+import type { Energy, FuelRecordResponse, VehiclePowertrain } from '@/features/fuel/api/types'
 
-/** 등록·수정 겸용. record 가 null 이면 등록 */
+/** 등록·수정 겸용. record 가 null 이면 등록. 주유·충전 공용(양의 칸과 문구만 다름) */
 export function FuelForm({
   vehicleId,
+  powertrain,
   record,
   defaultOdometer,
   onSaved,
   onCancel,
 }: {
   vehicleId: string
+  /** 차량 동력. 플러그인만 새 기록에서 주유·충전을 고름 */
+  powertrain: VehiclePowertrain
   record: FuelRecordResponse | null
   /** 차량의 현재 주행거리(km) */
   defaultOdometer: number
@@ -42,9 +44,13 @@ export function FuelForm({
 
   // 판정 기준(km). 열어 둔 사이 차량 값이 바뀌면 아래에서 칸과 함께 따라감
   const [baseOdometer, setBaseOdometer] = useState(defaultOdometer)
-  // 갤런은 소수 셋째 자리까지(미국 주유기·영수증 표기). 리터는 저장 정밀도와 같은 둘째 자리
+  // 에너지는 만든 뒤 바뀌지 않음. 새 기록은 동력의 기본(전기차는 충전)
+  const [energy, setEnergy] = useState<Energy>(record?.energy ?? (powertrain === 'ELECTRIC' ? 'ELECTRIC' : 'FUEL'))
+  const electric = energy === 'ELECTRIC'
+  // 갤런은 소수 셋째 자리까지(미국 주유기·영수증 표기). 리터·kWh 는 저장 정밀도와 같은 둘째 자리
   // 저장은 0.01L 라 셋째 자리 갤런은 다시 열면 0.001 어긋날 수 있음. 손대지 않은 칸은 저장값 그대로라 값은 안 바뀜
-  const volumeDecimals = f.volumeUnit === 'gal' ? 3 : 2
+  const volumeDecimals = !electric && f.volumeUnit === 'gal' ? 3 : 2
+  const amountUnit = electric ? 'kWh' : f.volumeUnit
   const volumeScale = 10 ** volumeDecimals
 
   // 금액이 있는 기록은 그 통화, 금액이 비어 있던 기록·등록은 지금 사용자 통화. 서버도 같은 규칙
@@ -54,7 +60,16 @@ export function FuelForm({
   const [initialOdometerKm, setInitialOdometerKm] = useState(record?.odometer ?? defaultOdometer)
   const [initial, setInitial] = useState(() => ({
     odometer: String(Math.round(fromKm(unitSystem, initialOdometerKm))),
-    volume: record?.liters == null ? '' : String(Math.round(fromLiters(unitSystem, record.liters) * volumeScale) / volumeScale),
+    volume:
+      record === null
+        ? ''
+        : record.energy === 'ELECTRIC'
+          ? record.kwh === null
+            ? ''
+            : String(record.kwh)
+          : record.liters === null
+            ? ''
+            : String(Math.round(fromLiters(unitSystem, record.liters) * volumeScale) / volumeScale),
     cost: record?.totalCost == null ? '' : String(fromMinor(record.totalCost, currency)),
   }))
 
@@ -81,10 +96,22 @@ export function FuelForm({
 
   // 저장 단위(km·L·최소 단위)로 바꾼 값. 빈 칸은 null(Number('') 는 0)
   const odometerKm = odometer === initial.odometer ? initialOdometerKm : toKm(unitSystem, Number(odometer))
-  const liters =
-    volume === '' ? null : volume === initial.volume ? (record?.liters ?? null) : toLiters(unitSystem, Number(volume))
+  // 양(주유 L, 충전 kWh). kWh 는 단위 체계와 무관해 소수 둘째 자리로만
+  const storedAmount = record === null ? null : electric ? record.kwh : record.liters
+  const amount =
+    volume === ''
+      ? null
+      : volume === initial.volume
+        ? storedAmount
+        : electric
+          ? Math.round(Number(volume) * 100) / 100
+          : toLiters(unitSystem, Number(volume))
   const costMinor =
-    totalCost === '' ? null : totalCost === initial.cost ? (record?.totalCost ?? null) : toMinor(Number(totalCost), currency)
+    totalCost === ''
+      ? null
+      : totalCost === initial.cost
+        ? (record?.totalCost ?? null)
+        : toMinor(Number(totalCost), currency)
 
   // 입력 중 단가(화면 부피 단위당). 영수증 대조용
   const volumeValue = volume === '' ? null : Number(volume)
@@ -105,14 +132,14 @@ export function FuelForm({
     const warnings: string[] = []
 
     if (record === null && odometerKm === baseOdometer) {
-      warnings.push(t.fuel.form.warnSameOdometer(f.distance(baseOdometer)))
+      warnings.push((electric ? t.charge.form : t.fuel.form).warnSameOdometer(f.distance(baseOdometer)))
     }
     // 수정 시에는 이번에 새로 비운 경우만
-    if (liters === null && (record === null || record.liters !== null)) {
-      warnings.push(t.fuel.form.warnNoVolume)
+    if (amount === null && (record === null || storedAmount !== null)) {
+      warnings.push(electric ? t.charge.form.warnNoAmount : t.fuel.form.warnNoVolume)
     }
     if (costMinor === null && (record === null || record.totalCost !== null)) {
-      warnings.push(t.fuel.form.warnNoCost)
+      warnings.push(electric ? t.charge.form.warnNoCost : t.fuel.form.warnNoCost)
     }
     if (bigJump) {
       // 급증은 되돌리기 어려움. force 정정으로만 복구
@@ -135,7 +162,9 @@ export function FuelForm({
         await registerFuelRecord(vehicleId, {
           fueledAt,
           odometer: odometerKm,
-          liters,
+          energy,
+          liters: electric ? null : amount,
+          kwh: electric ? amount : null,
           totalCost: costMinor,
           memo: memo === '' ? undefined : memo,
           fullTank,
@@ -145,8 +174,10 @@ export function FuelForm({
         const request = {
           fueledAt: fueledAt === record.fueledAt ? undefined : fueledAt,
           odometer: odometerKm === record.odometer ? undefined : odometerKm,
-          liters: liters !== null && liters !== record.liters ? liters : undefined,
-          clearLiters: liters === null && record.liters !== null ? true : undefined,
+          liters: !electric && amount !== null && amount !== record.liters ? amount : undefined,
+          clearLiters: !electric && amount === null && record.liters !== null ? true : undefined,
+          kwh: electric && amount !== null && amount !== record.kwh ? amount : undefined,
+          clearKwh: electric && amount === null && record.kwh !== null ? true : undefined,
           totalCost: costMinor !== null && costMinor !== record.totalCost ? costMinor : undefined,
           clearTotalCost: costMinor === null && record.totalCost !== null ? true : undefined,
           memo: memo === (record.memo ?? '') ? undefined : memo,
@@ -171,8 +202,21 @@ export function FuelForm({
 
   return (
     <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+      {/* 플러그인의 새 기록만 고름. 고친 기록은 에너지가 바뀌지 않음(양의 단위가 뒤바뀜) */}
+      {record === null && powertrain === 'PLUG_IN_HYBRID' && (
+        <Field label={t.charge.form.energy} htmlFor="fuel-energy">
+          <NativeSelect id="fuel-energy" value={energy} onChange={(next) => setEnergy(next as Energy)}>
+            {ENERGIES.map((option) => (
+              <option key={option} value={option}>
+                {t.charge.form.energies[option]}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+      )}
+
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label={t.fuel.form.date} htmlFor="fuel-date">
+        <Field label={electric ? t.charge.form.date : t.fuel.form.date} htmlFor="fuel-date">
           <DateInput id="fuel-date" required value={fueledAt} onChange={setFueledAt} />
         </Field>
 
@@ -182,7 +226,7 @@ export function FuelForm({
           // 상태별 도움말. 비었을 때 우선
           hint={
             odometer === ''
-              ? t.fuel.form.odometerEmpty
+              ? (electric ? t.charge.form : t.fuel.form).odometerEmpty
               : past
                 ? t.odometerHints.past(f.distance(baseOdometer))
                 : bigJump
@@ -208,20 +252,20 @@ export function FuelForm({
       <div className="grid gap-5 sm:grid-cols-2">
         {/* step 0.01: 소수 2자리. 상한은 서버 BigDecimal(6,2) 를 화면 단위로 */}
         <Field
-          label={t.fuel.form.volume(f.volumeUnit)}
+          label={electric ? t.charge.form.amount : t.fuel.form.volume(f.volumeUnit)}
           htmlFor="fuel-liters"
           // 선택 입력. 비우면 못 하게 되는 일만 안내
-          hint={volume === '' ? t.fuel.form.volumeEmpty : undefined}
+          hint={volume === '' ? (electric ? t.charge.form.amountEmpty : t.fuel.form.volumeEmpty) : undefined}
         >
           <Input
             id="fuel-liters"
             type="number"
             // 0.002gal(0.0076L) 이 0.01L 로 반올림되는 가장 작은 갤런
             min={volumeDecimals === 3 ? 0.002 : 0.01}
-            max={Math.floor(fromLiters(unitSystem, MAX_LITERS) * volumeScale) / volumeScale}
+            max={electric ? MAX_KWH : Math.floor(fromLiters(unitSystem, MAX_LITERS) * volumeScale) / volumeScale}
             step={1 / volumeScale}
             className="tabular-nums"
-            placeholder={f.volumeUnit === 'gal' ? '9.87' : '32.45'}
+            placeholder={electric ? '42.80' : f.volumeUnit === 'gal' ? '9.87' : '32.45'}
             value={volume}
             onChange={(event) => setVolume(event.target.value)}
           />
@@ -232,9 +276,9 @@ export function FuelForm({
           htmlFor="fuel-cost"
           hint={
             pricePerUnit !== null
-              ? t.fuel.form.pricePer(f.money(pricePerUnit, currency), f.volumeUnit)
+              ? t.fuel.form.pricePer(f.money(pricePerUnit, currency), amountUnit)
               : totalCost === ''
-                ? t.fuel.form.costEmpty
+                ? (electric ? t.charge.form : t.fuel.form).costEmpty
                 : undefined
           }
         >
@@ -253,7 +297,10 @@ export function FuelForm({
 
       {/* 덜 채운 주유는 다음 가득 주유의 구간에 합쳐 계산. 끄면 이 구간을 따로 나누지 않음 */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="fuel-full-tank" className="flex w-fit cursor-pointer items-center gap-2 text-body text-foreground">
+        <label
+          htmlFor="fuel-full-tank"
+          className="flex w-fit cursor-pointer items-center gap-2 text-body text-foreground"
+        >
           <input
             id="fuel-full-tank"
             type="checkbox"
@@ -262,10 +309,16 @@ export function FuelForm({
             aria-describedby="fuel-full-tank-hint"
             onChange={(event) => setFullTank(event.target.checked)}
           />
-          {t.fuel.form.fullTank}
+          {electric ? t.charge.form.full : t.fuel.form.fullTank}
         </label>
         <p id="fuel-full-tank-hint" className="text-caption text-muted-foreground">
-          {fullTank ? t.fuel.form.fullTankHint : t.fuel.form.partialHint}
+          {electric
+            ? fullTank
+              ? t.charge.form.fullHint
+              : t.charge.form.partialHint
+            : fullTank
+              ? t.fuel.form.fullTankHint
+              : t.fuel.form.partialHint}
         </p>
       </div>
 
@@ -274,7 +327,7 @@ export function FuelForm({
           id="fuel-memo"
           rows={2}
           maxLength={MAX_MEMO_LENGTH}
-          placeholder={t.fuel.form.memoPlaceholder}
+          placeholder={electric ? t.charge.form.memoPlaceholder : t.fuel.form.memoPlaceholder}
           value={memo}
           onChange={(event) => setMemo(event.target.value)}
         />

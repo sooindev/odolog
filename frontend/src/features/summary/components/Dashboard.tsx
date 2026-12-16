@@ -166,11 +166,19 @@ function VehicleBreakdown({ vehicles }: { vehicles: HomeData['vehicles'] }) {
                     <span className="whitespace-nowrap">
                       {t.home.vehicles.maintenanceCount(f.count(line.maintenanceCount))}
                     </span>
-                    {/* 평균 연비. 없으면 자리 자체를 비움 */}
+                    {/* 평균 연비·전비. 없으면 자리 자체를 비움. 전기차는 연비 자리가 늘 비어 전비만 */}
                     {line.averageEfficiency !== null && (
                       <>
                         {' · '}
                         <span className="whitespace-nowrap">{f.efficiency(line.averageEfficiency, 1)}</span>
+                      </>
+                    )}
+                    {line.averageElectricEfficiency !== null && (
+                      <>
+                        {' · '}
+                        <span className="whitespace-nowrap">
+                          {f.electricEfficiency(line.averageElectricEfficiency, 1)}
+                        </span>
                       </>
                     )}
                   </p>
@@ -222,10 +230,15 @@ function RecentActivities({ recent }: { recent: HomeData['recent'] }) {
                       ? serviceTypeName(t, item.type, item.customTypeName)
                       : item.category !== null
                         ? t.expenseCategories[item.category]
-                        : t.home.recent.fuel}
+                        : item.energy === 'ELECTRIC'
+                          ? t.home.recent.charge
+                          : t.home.recent.fuel}
                     {/* 주유는 넣은 양. 차량 이름 줄에 두면 긴 이름의 말줄임에 같이 잘림 */}
                     {item.liters !== null && (
                       <span className="text-caption tabular-nums text-muted-foreground"> · {f.volume(item.liters)}</span>
+                    )}
+                    {item.kwh !== null && (
+                      <span className="text-caption tabular-nums text-muted-foreground"> · {f.energy(item.kwh)}</span>
                     )}
                   </p>
                   <p className="truncate text-caption text-muted-foreground">{item.vehicleName}</p>

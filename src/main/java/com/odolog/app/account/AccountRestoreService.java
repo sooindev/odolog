@@ -9,6 +9,7 @@ import com.odolog.app.common.validation.InputText;
 import com.odolog.app.expense.ExpenseRepository;
 import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.fuel.FuelRecordRepository;
+import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.maintenance.CustomServiceTypeRepository;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
@@ -31,6 +32,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -159,6 +161,9 @@ public class AccountRestoreService {
                     InputText.required(data.modelName(), "modelName"),
                     data.modelYear()));
             vehicle.changeColor(data.color());
+            if (data.powertrain() != null) {
+                vehicle.changePowertrain(data.powertrain());
+            }
             tally.addedVehicles++;
         }
 
@@ -220,12 +225,12 @@ public class AccountRestoreService {
             existing.merge(RestoreKeys.of(record), 1, Integer::sum);
         }
 
-        // 기준점은 차량당 하나. 옛 파일에 여럿이면 주행거리가 가장 큰(최근) 것만. 요약도 최근 것을 씀
-        AccountRestoreRequest.FuelData latestResetPoint = null;
+        // 기준점은 차량·에너지마다 하나. 옛 파일에 여럿이면 주행거리가 가장 큰(최근) 것만. 요약도 최근 것을 씀
+        Map<Energy, AccountRestoreRequest.FuelData> latestResetPoints = new EnumMap<>(Energy.class);
         for (AccountRestoreRequest.FuelData record : records) {
-            if (record.resetPoint()
-                    && (latestResetPoint == null || record.odometer() >= latestResetPoint.odometer())) {
-                latestResetPoint = record;
+            AccountRestoreRequest.FuelData latest = latestResetPoints.get(record.energyOrFuel());
+            if (record.resetPoint() && (latest == null || record.odometer() >= latest.odometer())) {
+                latestResetPoints.put(record.energyOrFuel(), record);
             }
         }
 
@@ -238,9 +243,10 @@ public class AccountRestoreService {
             }
 
             // 기준점은 생성자에 없어 별도 지정. 새 차량만, 있던 차량은 지금의 연비 기준 유지
-            FuelRecord fuel = new FuelRecord(vehicle, record.fueledAt(), record.odometer(),
-                    record.liters(), record.totalCost(), currency, InputText.optional(record.memo()));
-            fuel.changeResetPoint(created && record == latestResetPoint);
+            // 동력과 맞는지는 보지 않음. 동력을 바꾸기 전에 적은 기록도 그대로 돌아와야 함
+            FuelRecord fuel = new FuelRecord(vehicle, record.energyOrFuel(), record.fueledAt(), record.odometer(),
+                    record.amount(), record.totalCost(), currency, InputText.optional(record.memo()));
+            fuel.changeResetPoint(created && record == latestResetPoints.get(record.energyOrFuel()));
             fuel.changeFullTank(!Boolean.FALSE.equals(record.fullTank()));
 
             fuelRecordRepository.save(fuel);

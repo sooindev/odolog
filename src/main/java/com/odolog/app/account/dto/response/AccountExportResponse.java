@@ -60,6 +60,8 @@ public record AccountExportResponse(
             int odometer,
             /** 차체 색. 모르면 null */
             String color,
+            /** 동력 */
+            String powertrain,
             OffsetDateTime createdAt,
             List<MaintenanceData> maintenanceRecords,
             List<FuelData> fuelRecords,
@@ -129,6 +131,10 @@ public record AccountExportResponse(
             String memo,
             boolean resetPoint,
             boolean fullTank,
+            /** 주유·충전 */
+            String energy,
+            /** 충전량(kWh). 주유 기록은 null */
+            BigDecimal kwh,
             OffsetDateTime createdAt
     ) {
         static FuelData from(FuelRecord record, ZoneId zone) {
@@ -141,6 +147,8 @@ public record AccountExportResponse(
                     record.getMemo(),
                     record.isResetPoint(),
                     record.isFullTank(),
+                    record.getEnergy().name(),
+                    record.getKwh(),
                     at(record.getCreatedAt(), zone));
         }
     }
@@ -191,6 +199,7 @@ public record AccountExportResponse(
                         vehicle.getModelYear(),
                         vehicle.getOdometer(),
                         vehicle.getColor() == null ? null : vehicle.getColor().name(),
+                        vehicle.getPowertrain().name(),
                         at(vehicle.getCreatedAt(), zone),
                         maintenanceByVehicle.getOrDefault(vehicle.getId(), List.of()).stream()
                                 .map(record -> MaintenanceData.from(record, zone))

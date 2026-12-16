@@ -52,6 +52,10 @@ export interface VehicleLine {
   overdueServiceCount: number
   /** 곧 해야 할 정비 종류 수(지난 것 제외) */
   dueSoonServiceCount: number
+  /** 동력(COMBUSTION·ELECTRIC·PLUG_IN_HYBRID). 모르는 값은 연료처럼 */
+  powertrain: string
+  /** 충전 구간 평균 전비(km/kWh). 없으면 null */
+  averageElectricEfficiency: number | null
 }
 
 /**
@@ -72,6 +76,10 @@ export interface RecentActivity {
   currency: string
   type: ServiceType | null
   liters: number | null
+  /** 주유 기록만. FUEL·ELECTRIC */
+  energy: string | null
+  /** 충전량(kWh). 충전만 */
+  kwh: number | null
   /** 지출만 */
   category: ExpenseCategory | null
   /** 정비 중 만든 종류만 */

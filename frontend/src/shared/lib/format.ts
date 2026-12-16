@@ -6,6 +6,8 @@ import { fractionDigits, fromMinor } from '@/shared/lib/money'
 import {
   distanceUnit,
   efficiencyUnit,
+  electricEfficiencyUnit,
+  fromKmPerKwh,
   fromKm,
   fromKmPerLiter,
   fromLiters,
@@ -74,6 +76,7 @@ export function createFormatter(settings: FormatSettings) {
     distanceUnit: distanceUnit(unitSystem),
     volumeUnit: volumeUnit(unitSystem),
     efficiencyUnit: efficiencyUnit(unitSystem),
+    electricEfficiencyUnit: electricEfficiencyUnit(unitSystem),
 
     /** km → 화면 단위 정수 표기(단위 없음). 히어로 숫자용 */
     distanceNumber: (km: number) => number(Math.round(fromKm(unitSystem, km))),
@@ -90,6 +93,18 @@ export function createFormatter(settings: FormatSettings) {
     efficiency: (kmPerLiter: number, digits = 2) => {
       const value = fromKmPerLiter(unitSystem, kmPerLiter)
       return `${Number.isFinite(value) ? number(value, digits) : '—'} ${efficiencyUnit(unitSystem)}`
+    },
+
+    /** 충전량. kWh 는 단위 체계와 무관 */
+    energy: (kwh: number) => `${number(kwh, 2)} kWh`,
+    /** km/kWh → 화면 표기 숫자 */
+    electricEfficiencyNumber: (kmPerKwh: number, digits = 2) => {
+      const value = fromKmPerKwh(unitSystem, kmPerKwh)
+      return Number.isFinite(value) ? number(value, digits) : '—'
+    },
+    electricEfficiency: (kmPerKwh: number, digits = 2) => {
+      const value = fromKmPerKwh(unitSystem, kmPerKwh)
+      return `${Number.isFinite(value) ? number(value, digits) : '—'} ${electricEfficiencyUnit(unitSystem)}`
     },
 
     /** 최소 단위 금액. 통화 생략 시 사용자 통화 */

@@ -1,6 +1,7 @@
 package com.odolog.app.vehicle.dto.request;
 
 import com.odolog.app.common.validation.InputLimits;
+import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.VehicleColor;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -37,12 +38,21 @@ public record VehicleUpdateRequest(
         VehicleColor color,
 
         /** 색 지우기. JSON 은 키 없음과 null 이 같아 따로 둠(규칙 8) */
-        Boolean clearColor
+        Boolean clearColor,
+
+        /** 동력. null 이면 유지. 바꿔도 이미 적은 기록은 그대로 */
+        Powertrain powertrain
 ) {
+
+    /** 동력 칸이 생기기 전의 생성자 */
+    public VehicleUpdateRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear,
+                                VehicleColor color, Boolean clearColor) {
+        this(plateNumber, manufacturer, modelName, modelYear, color, clearColor, null);
+    }
 
     /** 색 칸이 생기기 전의 생성자 */
     public VehicleUpdateRequest(String plateNumber, String manufacturer, String modelName, Integer modelYear) {
-        this(plateNumber, manufacturer, modelName, modelYear, null, null);
+        this(plateNumber, manufacturer, modelName, modelYear, null, null, null);
     }
 
     public boolean clearsColor() {

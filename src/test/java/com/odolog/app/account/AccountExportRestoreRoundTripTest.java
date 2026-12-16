@@ -12,6 +12,7 @@ import com.odolog.app.renewal.domain.RenewalKind;
 import com.odolog.app.expense.domain.Expense;
 import com.odolog.app.expense.domain.ExpenseCategory;
 import com.odolog.app.fuel.FuelRecordRepository;
+import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
 import com.odolog.app.maintenance.ServiceIntervalRepository;
@@ -21,6 +22,7 @@ import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.user.UserRepository;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.VehicleRepository;
+import com.odolog.app.vehicle.domain.Powertrain;
 import com.odolog.app.vehicle.domain.Vehicle;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -95,6 +97,8 @@ class AccountExportRestoreRoundTripTest {
         // 연식 없는 옛 차량. 가져오기가 연식을 필수로 받던 때는 이 파일이 통째로 400
         Vehicle vehicle = new Vehicle(source, "12가3456", "기아", "카니발", null);
         vehicle.updateOdometer(41000);
+        // 플러그인. 동력과 충전 기록이 같이 돌아오는지
+        vehicle.changePowertrain(Powertrain.PLUG_IN_HYBRID);
         vehicleRepository.save(vehicle);
         maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, "합성유", 90000,
                 "KRW", 40000, LocalDate.of(2026, 5, 1)));
@@ -104,6 +108,8 @@ class AccountExportRestoreRoundTripTest {
                 new BigDecimal("10.00"), 18000, "KRW", null);
         partial.changeFullTank(false);
         fuelRecordRepository.save(partial);
+        fuelRecordRepository.save(new FuelRecord(vehicle, Energy.ELECTRIC, LocalDate.of(2026, 8, 20), 40800,
+                new BigDecimal("12.50"), 4000, "KRW", null));
         FuelRecord reset = new FuelRecord(vehicle, LocalDate.of(2026, 9, 1), 41000,
                 new BigDecimal("35.50"), 62000, "KRW", null);
         reset.changeResetPoint(true);
@@ -129,7 +135,7 @@ class AccountExportRestoreRoundTripTest {
         assertThat(result.addedVehicles()).isEqualTo(1);
         assertThat(result.addedMaintenanceRecords()).isEqualTo(2);
         assertThat(result.addedServiceTypes()).isZero();
-        assertThat(result.addedFuelRecords()).isEqualTo(3);
+        assertThat(result.addedFuelRecords()).isEqualTo(4);
         assertThat(result.addedServiceIntervals()).isEqualTo(1);
         assertThat(result.addedExpenses()).isEqualTo(1);
         assertThat(result.addedRenewals()).isEqualTo(1);
@@ -137,6 +143,7 @@ class AccountExportRestoreRoundTripTest {
         Vehicle restored = vehicleRepository.findAllByOwnerId(target.getId()).get(0);
         assertThat(restored.getModelYear()).isNull();
         assertThat(restored.getOdometer()).isEqualTo(41000);
+        assertThat(restored.getPowertrain()).isEqualTo(Powertrain.PLUG_IN_HYBRID);
 
         // 기록은 대상 계정의 같은 이름 종류를 가리키고, 그 종류의 주기는 그대로(6개월)
         assertThat(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(restored.getId()))
@@ -150,9 +157,12 @@ class AccountExportRestoreRoundTripTest {
         assertThat(customServiceTypeRepository.findByOwnerIdOrderByNameAscIdAsc(target.getId())).hasSize(1);
 
         List<FuelRecord> fuels = fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(restored.getId());
-        assertThat(fuels).extracting(FuelRecord::getOdometer).containsExactly(40500, 40700, 41000);
-        assertThat(fuels).extracting(FuelRecord::isResetPoint).containsExactly(false, false, true);
-        assertThat(fuels).extracting(FuelRecord::isFullTank).containsExactly(true, false, true);
+        assertThat(fuels).extracting(FuelRecord::getOdometer).containsExactly(40500, 40700, 40800, 41000);
+        assertThat(fuels).extracting(FuelRecord::isResetPoint).containsExactly(false, false, false, true);
+        assertThat(fuels).extracting(FuelRecord::isFullTank).containsExactly(true, false, true, true);
+        assertThat(fuels.get(2).getEnergy()).isEqualTo(Energy.ELECTRIC);
+        assertThat(fuels.get(2).getKwh()).isEqualByComparingTo("12.50");
+        assertThat(fuels.get(2).getLiters()).isNull();
         assertThat(fuels.get(0).getMemo()).isEqualTo("첫 주유");
 
         assertThat(serviceIntervalRepository.findByVehicleId(restored.getId()))
@@ -183,6 +193,6 @@ class AccountExportRestoreRoundTripTest {
         assertThat(again.addedFuelRecords() + again.addedMaintenanceRecords() + again.addedServiceIntervals()
                 + again.addedExpenses() + again.addedRenewals()).isZero();
         assertThat(again.mergedVehicles()).isZero();
-        assertThat(again.skippedRecords()).isEqualTo(7);
+        assertThat(again.skippedRecords()).isEqualTo(8);
     }
 }

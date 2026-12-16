@@ -61,7 +61,11 @@ struct RecordAccessory: View {
 
     @ViewBuilder
     private func actions(_ vehicle: HomeSummary.VehicleLine) -> some View {
-        Button("주유 기록하기", systemImage: "fuelpump") { router.openVehicle(vehicle.id, newRecord: .fuel) }
+        if vehicle.isElectric {
+            Button("충전 기록하기", systemImage: "bolt.car") { router.openVehicle(vehicle.id, newRecord: .fuel) }
+        } else {
+            Button("주유 기록하기", systemImage: "fuelpump") { router.openVehicle(vehicle.id, newRecord: .fuel) }
+        }
         Button("정비 기록하기", systemImage: "wrench.and.screwdriver") { router.openVehicle(vehicle.id, newRecord: .maintenance) }
         Button("지출 기록하기", systemImage: "receipt") { router.openVehicle(vehicle.id, newRecord: .expense) }
     }

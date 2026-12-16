@@ -54,9 +54,14 @@ export function GettingStartedCard({
         fuels: fuel.recordCount,
         // 서버가 구간을 하나라도 셌는지. 2건이어도 덜 채움·주유량 모름이면 아직 연비가 없음
         // 뺀 구간도 계산은 된 것, 기준점은 사용자가 일부러 새로 시작한 것
-        efficiency: fuel.averageEfficiency !== null ||
+        // 연비·전비 어느 쪽이든. 플러그인은 먼저 나온 쪽으로 완료
+        efficiency:
+          fuel.averageEfficiency !== null ||
           fuel.excludedSegmentCount + fuel.longSegmentCount > 0 ||
-          fuel.resetPointId !== null,
+          fuel.resetPointId !== null ||
+          fuel.electric.averageEfficiency !== null ||
+          fuel.electric.excludedSegmentCount + fuel.electric.longSegmentCount > 0 ||
+          fuel.electric.resetPointId !== null,
       })),
   })
 
@@ -119,7 +124,7 @@ export function GettingStartedCard({
       case 'fuel':
         return (
           <Button size="sm" variant="secondary" onClick={() => goTo('fuel-section')}>
-            {steps.fuel.action}
+            {(vehicle.powertrain === 'ELECTRIC' ? steps.chargeFuel : steps.fuel).action}
           </Button>
         )
       default:
@@ -147,7 +152,16 @@ export function GettingStartedCard({
 
         <ol className="divide-y divide-border">
           {order.map((key, index) => {
-            const step = t.vehicles.gettingStarted.steps[key]
+            // 전기차는 주유·연비 단계를 충전·전비 문구로
+            const steps = t.vehicles.gettingStarted.steps
+            const step =
+              vehicle.powertrain !== 'ELECTRIC'
+                ? steps[key]
+                : key === 'fuel'
+                  ? steps.chargeFuel
+                  : key === 'efficiency'
+                    ? steps.chargeEfficiency
+                    : steps[key]
             const isCurrent = key === current
             // 빠른 정비를 연 채 일부가 저장돼 다시 읽히면 이 단계가 끝난 것으로 바뀜. 폼·실패 문구가 사라지지 않게 열린 동안은 펼침
             const expanded = isCurrent || (key === 'services' && quickOpen)

@@ -1,5 +1,12 @@
 /** 백엔드 fuel DTO 대응. 백엔드 변경 시 함께 수정 */
 
+/** 주유(L)·충전(kWh). 효율 구간은 에너지마다 따로 */
+export const ENERGIES = ['FUEL', 'ELECTRIC'] as const
+export type Energy = (typeof ENERGIES)[number]
+
+/** 차량 동력. vehicles 의 Powertrain 과 같은 값(기능끼리 import 하지 않으려고 여기 둠) */
+export type VehiclePowertrain = 'COMBUSTION' | 'ELECTRIC' | 'PLUG_IN_HYBRID'
+
 export interface FuelRecordRegisterRequest {
   fueledAt: string
   odometer: number
@@ -7,8 +14,12 @@ export interface FuelRecordRegisterRequest {
   liters: number | null
   totalCost: number | null
   memo?: string
-  /** 가득 채웠는지. 안 보내면 가득 */
+  /** 가득 채웠는지(충전은 완충). 안 보내면 가득 */
   fullTank?: boolean
+  /** 안 보내면 차량 동력의 기본(전기차는 충전) */
+  energy?: Energy
+  /** 충전량(kWh). 충전 기록만, 주유는 liters */
+  kwh?: number | null
 }
 
 /**
@@ -29,6 +40,9 @@ export interface FuelRecordUpdateRequest {
   resetPoint?: boolean
   /** 가득 채웠는지. 안 보내면 유지 */
   fullTank?: boolean
+  /** 충전량. 에너지는 바꿀 수 없음 */
+  kwh?: number
+  clearKwh?: boolean
 }
 
 /** 이 기록이 닫는 구간 / 같은 주행거리에서 앞서 닫힌 구간 / 뒤의 가득 주유 구간 / 어디에도 안 들어감 */
@@ -40,10 +54,13 @@ export type FuelEfficiencyGap = 'START_NOT_FULL' | 'LITERS_UNKNOWN'
 export interface FuelRecordResponse {
   /** 공개 id(12자) */
   id: string
+  energy: Energy
   fueledAt: string
   odometer: number
-  /** 안 적었으면 null */
+  /** 주유량(L). 안 적었으면·충전이면 null */
   liters: number | null
+  /** 충전량(kWh). 안 적었으면·주유면 null */
+  kwh: number | null
   /** 통화의 최소 단위. 안 적었으면 null, 합계에서만 0 */
   totalCost: number | null
   /** ISO 4217. 기록할 때의 사용자 통화 */
@@ -56,14 +73,14 @@ export interface FuelRecordResponse {
   /** 이 주유량이 들어간 구간(서버 계산). 덜 채움·같은 주행거리 행의 안내 근거 */
   litersUse: FuelLitersUse
 
-  /** 리터당 단가(통화의 최소 단위). 주유량·금액 중 하나라도 없으면 null */
+  /** 단위당 단가(주유 L, 충전 kWh, 통화의 최소 단위). 양·금액 중 하나라도 없으면 null */
   pricePerLiter: number | null
   /**
    * 직전 주유 이후 거리(km). 이하 서버 계산값
    * 첫 기록·기준점·직전과 같은 주행거리면 null. 연비 구간이 안 닫혀도 거리는 채움
    */
   distance: number | null
-  /** 연비(km/L) */
+  /** 효율(주유 km/L, 충전 km/kWh) */
   efficiency: number | null
   /** 가득 주유인데 연비가 없는 이유(서버 계산). 아니면 null */
   efficiencyGap: FuelEfficiencyGap | null
@@ -96,5 +113,18 @@ export interface FuelSummaryResponse {
   /** 불가능한 값이라 평균에서 뺀 구간 수 */
   excludedSegmentCount: number
   /** 최근 구간 연비(오래된 것부터, 최대 12개) */
+  trend: { fueledAt: string; efficiency: number }[]
+  /** 충전만의 같은 계산(km/kWh). 위의 건수·비용·주행은 주유와 충전을 합친 값, 주유량·연비·기준점은 주유만 */
+  electric: ElectricSummary
+}
+
+export interface ElectricSummary {
+  recordCount: number
+  totalKwh: number | null
+  averageEfficiency: number | null
+  latestRecordId: string | null
+  resetPointId: string | null
+  longSegmentCount: number
+  excludedSegmentCount: number
   trend: { fueledAt: string; efficiency: number }[]
 }

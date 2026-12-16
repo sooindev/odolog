@@ -47,13 +47,13 @@ final class RestoreKeys {
     }
 
     static String of(FuelRecord record) {
-        return record.getFueledAt() + "|" + record.getOdometer() + "|" + litersKey(record.getLiters())
-                + "|" + record.getTotalCost() + "|" + record.getCurrency();
+        return record.getEnergy() + "|" + record.getFueledAt() + "|" + record.getOdometer()
+                + "|" + litersKey(record.getAmount()) + "|" + record.getTotalCost() + "|" + record.getCurrency();
     }
 
     static String of(AccountRestoreRequest.FuelData record, String currency) {
-        return record.fueledAt() + "|" + record.odometer() + "|" + litersKey(record.liters())
-                + "|" + record.totalCost() + "|" + currency;
+        return record.energyOrFuel() + "|" + record.fueledAt() + "|" + record.odometer()
+                + "|" + litersKey(record.amount()) + "|" + record.totalCost() + "|" + currency;
     }
 
     static String of(Expense expense) {

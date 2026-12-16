@@ -10,6 +10,7 @@ export const LITERS_PER_UK_GALLON = 4.54609
 export type DistanceUnit = 'km' | 'mi'
 export type VolumeUnit = 'L' | 'gal'
 export type EfficiencyUnit = 'km/L' | 'L/100km' | 'mpg'
+export type ElectricEfficiencyUnit = 'km/kWh' | 'kWh/100km' | 'mi/kWh'
 
 export function distanceUnit(system: UnitSystem): DistanceUnit {
   return system === 'MPG_US' || system === 'MPG_UK' ? 'mi' : 'km'
@@ -26,7 +27,27 @@ export function efficiencyUnit(system: UnitSystem): EfficiencyUnit {
   return 'km/L'
 }
 
-/** 작을수록 좋은 표기. 추이 그래프의 방향 설명용 */
+/** 전비 표기. 연비와 같은 단위 체계를 따름(kWh 는 나라마다 같아 부피 변환이 없음) */
+export function electricEfficiencyUnit(system: UnitSystem): ElectricEfficiencyUnit {
+  if (system === 'L_PER_100KM') return 'kWh/100km'
+  if (system === 'MPG_US' || system === 'MPG_UK') return 'mi/kWh'
+  return 'km/kWh'
+}
+
+/** km/kWh → 화면 표기. kWh/100km 는 뒤집힘(0 이면 계산 불가) */
+export function fromKmPerKwh(system: UnitSystem, kmPerKwh: number) {
+  switch (system) {
+    case 'L_PER_100KM':
+      return kmPerKwh > 0 ? 100 / kmPerKwh : Number.NaN
+    case 'MPG_US':
+    case 'MPG_UK':
+      return kmPerKwh / KM_PER_MILE
+    default:
+      return kmPerKwh
+  }
+}
+
+/** 작을수록 좋은 표기. 추이 그래프의 방향 설명용. 전비도 같음 */
 export function lowerIsBetter(system: UnitSystem) {
   return system === 'L_PER_100KM'
 }

@@ -9,6 +9,8 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
+import com.odolog.app.fuel.domain.Energy;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -38,13 +40,28 @@ public record FuelRecordRegisterRequest(
 
         @Size(max = 255)
         String memo,
-        /** 가득 채웠는지. 안 보내면 가득(지금까지의 기록과 같은 뜻) */
-        Boolean fullTank
+        /** 가득 채웠는지(충전은 완충). 안 보내면 가득(지금까지의 기록과 같은 뜻) */
+        Boolean fullTank,
+
+        /** 주유·충전. 안 보내면 차량 동력의 기본(전기차는 충전) */
+        Energy energy,
+
+        /** 충전량(kWh). 충전 기록만, 주유 기록이면 liters */
+        @Positive
+        @Digits(integer = 4, fraction = 2)
+        @DecimalMax(InputLimits.MAX_KWH)
+        BigDecimal kwh
 ) {
+
+    /** 에너지 칸이 생기기 전의 생성자 */
+    public FuelRecordRegisterRequest(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
+                                     String memo, Boolean fullTank) {
+        this(fueledAt, odometer, liters, totalCost, memo, fullTank, null, null);
+    }
 
     /** 가득 채움으로 */
     public FuelRecordRegisterRequest(LocalDate fueledAt, Integer odometer, BigDecimal liters, Integer totalCost,
                                      String memo) {
-        this(fueledAt, odometer, liters, totalCost, memo, null);
+        this(fueledAt, odometer, liters, totalCost, memo, null, null, null);
     }
 }

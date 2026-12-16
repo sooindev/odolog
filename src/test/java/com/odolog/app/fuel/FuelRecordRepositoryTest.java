@@ -1,6 +1,7 @@
 package com.odolog.app.fuel;
 
 import com.odolog.app.common.config.JpaAuditingConfig;
+import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelRecord;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.domain.Vehicle;
@@ -60,7 +61,7 @@ class FuelRecordRepositoryTest {
         FuelRecord latest = save(vehicle, 11000, "32.00");
 
         Optional<FuelRecord> previous = fuelRecordRepository
-                .findPrevious(vehicle.getId(), 11000, latest.getId());
+                .findPrevious(vehicle.getId(), Energy.FUEL, 11000, latest.getId());
 
         assertThat(previous).isPresent();
         assertThat(previous.get().getId()).isEqualTo(middle.getId());
@@ -71,7 +72,7 @@ class FuelRecordRepositoryTest {
     void findPreviousOfOldest() {
         FuelRecord oldest = save(vehicle, 10000, "30.00");
 
-        assertThat(fuelRecordRepository.findPrevious(vehicle.getId(), 10000, oldest.getId()))
+        assertThat(fuelRecordRepository.findPrevious(vehicle.getId(), Energy.FUEL, 10000, oldest.getId()))
                 .isEmpty();
     }
 
@@ -83,7 +84,7 @@ class FuelRecordRepositoryTest {
         FuelRecord second = save(vehicle, 10000, "25.00");
 
         // 페이지 경계로 갈려도 second 의 짝은 first
-        assertThat(fuelRecordRepository.findPrevious(vehicle.getId(), 10000, second.getId()))
+        assertThat(fuelRecordRepository.findPrevious(vehicle.getId(), Energy.FUEL, 10000, second.getId()))
                 .get().extracting(FuelRecord::getId).isEqualTo(first.getId());
     }
 
@@ -94,7 +95,7 @@ class FuelRecordRepositoryTest {
         FuelRecord mine = save(vehicle, 10000, "30.00");
 
         Optional<FuelRecord> previous = fuelRecordRepository
-                .findPrevious(vehicle.getId(), 11000, Long.MAX_VALUE);
+                .findPrevious(vehicle.getId(), Energy.FUEL, 11000, Long.MAX_VALUE);
 
         assertThat(previous).isPresent();
         assertThat(previous.get().getId()).isEqualTo(mine.getId());

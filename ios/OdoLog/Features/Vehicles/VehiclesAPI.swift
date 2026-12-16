@@ -12,11 +12,36 @@ nonisolated struct VehicleResponse: Decodable, Identifiable, Hashable {
     let odometer: Int
     /// 차체 색 이름(WHITE…). 모르면 null. 모르는 값도 문자열 그대로
     let color: String?
+    /// COMBUSTION · ELECTRIC · PLUG_IN_HYBRID. 옛 서버면 없음(연료)
+    let powertrain: String?
     /// 목록 조회에서만 채움
     let overdueServiceCount: Int?
     let dueSoonServiceCount: Int?
 
     var displayName: String { "\(manufacturer) \(modelName)" }
+}
+
+/// 동력에 따라 달라지는 것. 모르는 값은 연료처럼
+extension VehicleResponse {
+    var isElectric: Bool { powertrain == "ELECTRIC" }
+    var isPlugIn: Bool { powertrain == "PLUG_IN_HYBRID" }
+    /// 주유 기록을 받는지(전기차가 아니면)
+    var takesFuel: Bool { !isElectric }
+    /// 충전 기록을 받는지
+    var takesCharge: Bool { isElectric || isPlugIn }
+}
+
+/// 동력 고르기 목록. 일반 하이브리드는 연료
+enum Powertrain {
+    static let all = ["COMBUSTION", "ELECTRIC", "PLUG_IN_HYBRID"]
+
+    static func label(_ name: String) -> String {
+        switch name {
+        case "ELECTRIC": return String(localized: "전기", bundle: .app)
+        case "PLUG_IN_HYBRID": return String(localized: "플러그인 하이브리드", bundle: .app)
+        default: return String(localized: "연료", bundle: .app)
+        }
+    }
 }
 
 nonisolated struct VehicleRegisterRequest: Encodable {
@@ -27,6 +52,7 @@ nonisolated struct VehicleRegisterRequest: Encodable {
     /// 지금 계기판 값(km)
     let odometer: Int
     let color: String?
+    let powertrain: String
 }
 
 /// 부분 수정. 보낸 칸만
@@ -38,6 +64,8 @@ nonisolated struct VehicleUpdateRequest: Encodable {
     var color: String?
     /// 색 지우기. nil 과 "안 보냄" 을 가르려고 따로
     var clearColor: Bool?
+    /// 바꿔도 이미 적은 기록은 그대로
+    var powertrain: String?
 }
 
 nonisolated struct UpdateOdometerRequest: Encodable {

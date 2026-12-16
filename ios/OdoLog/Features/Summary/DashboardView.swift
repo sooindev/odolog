@@ -548,13 +548,13 @@ private struct RecentCard: View {
     private func symbol(_ item: HomeSummary.RecentActivity) -> String {
         if let type = item.type { return ServiceType(rawValue: type)?.symbol ?? "wrench.and.screwdriver" }
         if let category = item.category { return ExpenseCategory(rawValue: category)?.symbol ?? "receipt" }
-        return "fuelpump"
+        return item.energy == "ELECTRIC" ? "bolt.car" : "fuelpump"
     }
 
     private func title(_ item: HomeSummary.RecentActivity) -> String {
         if let type = item.type { return ServiceType.name(of: type, custom: item.customTypeName) }
         if let category = item.category { return ExpenseCategory.name(of: category) }
-        return String(localized: "주유", bundle: .app)
+        return item.energy == "ELECTRIC" ? String(localized: "충전", bundle: .app) : String(localized: "주유", bundle: .app)
     }
 
     private func row(_ item: HomeSummary.RecentActivity) -> some View {
@@ -569,6 +569,12 @@ private struct RecentCard: View {
                     // 주유는 넣은 양
                     if let liters = item.liters {
                         Text(" · \(f.liters(liters))")
+                            .type(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(Odo.muted)
+                    }
+                    if let kwh = item.kwh {
+                        Text(" · \(f.kwh(kwh))")
                             .type(.caption)
                             .monospacedDigit()
                             .foregroundStyle(Odo.muted)
@@ -657,6 +663,11 @@ private struct VehicleBreakdownCard: View {
                     .foregroundStyle(Odo.strong)
                 if let efficiency = line.averageEfficiency {
                     Text(f.efficiency(efficiency))
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                }
+                if let efficiency = line.averageElectricEfficiency {
+                    Text(f.electricEfficiency(efficiency))
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
                 }

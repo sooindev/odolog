@@ -12,6 +12,8 @@ public record VehicleResponse(
         int odometer,
         /** 차체 색 이름. 모르면 null */
         String color,
+        /** 동력. COMBUSTION·ELECTRIC·PLUG_IN_HYBRID */
+        String powertrain,
         /**
          * 권장 주기가 지난 정비 종류 수
          * 목록 조회에서만 채움. 그 밖에서는 null(0 은 지난 것 없음이라는 뜻)
@@ -36,6 +38,7 @@ public record VehicleResponse(
                 vehicle.getModelYear(),
                 vehicle.getOdometer(),
                 vehicle.getColor() == null ? null : vehicle.getColor().name(),
+                vehicle.getPowertrain().name(),
                 overdueServiceCount,
                 dueSoonServiceCount
         );

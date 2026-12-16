@@ -38,6 +38,15 @@ enum UnitSystem: String, CaseIterable, Identifiable {
         }
     }
 
+    /// 전비 표기. 연비와 같은 체계(kWh 는 나라마다 같아 부피 변환 없음)
+    var electricEfficiencyUnit: String {
+        switch self {
+        case .kmPerL: return "km/kWh"
+        case .lPer100km: return "kWh/100km"
+        case .mpgUS, .mpgUK: return "mi/kWh"
+        }
+    }
+
     var lowerIsBetter: Bool { self == .lPer100km }
 }
 
@@ -83,6 +92,15 @@ enum Units {
         case .kmPerL: return kmPerLiter
         }
     }
+
+    /// km/kWh → 화면 표기. kWh/100km 는 뒤집힘
+    static func fromKmPerKwh(_ kmPerKwh: Double, _ system: UnitSystem) -> Double {
+        switch system {
+        case .lPer100km: return kmPerKwh > 0 ? 100 / kmPerKwh : .nan
+        case .mpgUS, .mpgUK: return kmPerKwh / kmPerMile
+        case .kmPerL: return kmPerKwh
+        }
+    }
 }
 
 /// 금액은 통화의 최소 단위 정수(웹 shared/lib/money.ts). 기기 ICU 에 묻지 않음
@@ -124,6 +142,7 @@ enum Limits {
     static let maxOdometer = 2_000_000
     static let maxAmount = 2_000_000_000
     static let maxLiters = 9999.99
+    static let maxKwh = 9999.99
     static let maxPasswordBytes = 72
     static let maxEmailLength = 100
     static let maxNicknameLength = 30

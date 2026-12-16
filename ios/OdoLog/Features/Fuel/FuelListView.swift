@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 주유 기록 전체. 정렬은 서버 고정(주행거리 내림차순)
+/// 주유·충전 기록 전체. 정렬은 서버 고정(주행거리 내림차순)
 struct FuelListView: View {
     let vehicle: VehicleResponse
 
@@ -21,14 +21,18 @@ struct FuelListView: View {
     var body: some View {
         Group {
             if !loaded, let error {
-                EmptyState(symbol: "exclamationmark.circle", title: String(localized: "주유 기록을 불러오지\u{00A0}못했습니다.", bundle: .app), message: error.displayMessage) {
+                EmptyState(symbol: "exclamationmark.circle", title: String(localized: "기록을 불러오지\u{00A0}못했습니다.", bundle: .app), message: error.displayMessage) {
                     Button("다시 시도") { Task { await reload() } }
                         .buttonStyle(.glass(.small))
                 }
             } else if !loaded {
                 ProgressView()
             } else if records.isEmpty {
-                EmptyState(symbol: "fuelpump", title: String(localized: "아직 주유 기록이 없습니다", bundle: .app), message: String(localized: "두 번째 기록부터 연비가\u{00A0}계산됩니다.", bundle: .app))
+                if vehicle.isElectric {
+                    EmptyState(symbol: "bolt.car", title: String(localized: "아직 충전 기록이 없습니다", bundle: .app), message: String(localized: "두 번째 완충부터 전비가\u{00A0}계산됩니다.", bundle: .app))
+                } else {
+                    EmptyState(symbol: "fuelpump", title: String(localized: "아직 주유 기록이 없습니다", bundle: .app), message: String(localized: "두 번째 기록부터 연비가\u{00A0}계산됩니다.", bundle: .app))
+                }
             } else {
                 OdoList {
                     ForEach(records) { record in
@@ -47,10 +51,10 @@ struct FuelListView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Odo.background)
-        .navigationTitle("주유 기록")
+        .navigationTitle(vehicle.isElectric ? "충전 기록" : vehicle.isPlugIn ? "주유·충전 기록" : "주유 기록")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("주유 기록", systemImage: "plus") { creating = true }
+                Button(vehicle.isElectric ? "충전 추가" : vehicle.isPlugIn ? "주유·충전 추가" : "주유 추가", systemImage: "plus") { creating = true }
             }
         }
         .task { await reload() }
@@ -61,7 +65,7 @@ struct FuelListView: View {
         .sheet(isPresented: $creating) {
             FuelFormView(vehicle: current, record: nil) { Task { await reload() } }
         }
-        .confirmationDialog("이 주유 기록을\u{00A0}삭제할까요?", isPresented: .constant(deleting != nil), titleVisibility: .visible, presenting: deleting) { record in
+        .confirmationDialog(deleting?.isCharge == true ? "이 충전 기록을\u{00A0}삭제할까요?" : "이 주유 기록을\u{00A0}삭제할까요?", isPresented: .constant(deleting != nil), titleVisibility: .visible, presenting: deleting) { record in
             Button("삭제", role: .destructive) { delete(record) }
             Button("취소", role: .cancel) { deleting = nil }
         }
@@ -116,7 +120,12 @@ struct FuelListView: View {
 struct FuelSummaryCard: View {
     let vehicleId: String
     let summary: FuelSummaryResponse
+    /// 플러그인이면 합계 칸에 충전량을 함께
+    var plugIn = false
     let onChanged: () -> Void
+
+    /// 바깥 건수는 충전까지 합친 값이라 주유만 다시 셈
+    private var fuelCount: Int { summary.recordCount - (summary.electric?.recordCount ?? 0) }
 
     @Environment(\.formatter) private var f
     @State private var confirmReset = false
@@ -164,7 +173,10 @@ struct FuelSummaryCard: View {
                         SmallStat(label: String(localized: "기록", bundle: .app), value: String(localized: "\(f.count(summary.recordCount))건", bundle: .app))
                         SmallStat(label: String(localized: "주행", bundle: .app), value: summary.totalDistance.map(f.distance) ?? "—")
                         SmallStat(label: String(localized: "주유량", bundle: .app), value: summary.totalLiters.map(f.liters) ?? "—")
-                        SmallStat(label: String(localized: "총 유류비", bundle: .app), value: summary.totalCost.map { f.money($0, currency: summary.currency) } ?? "—")
+                        if plugIn {
+                            SmallStat(label: String(localized: "충전량", bundle: .app), value: summary.electric?.totalKwh.map(f.kwh) ?? "—")
+                        }
+                        SmallStat(label: plugIn ? String(localized: "총 주유·충전비", bundle: .app) : String(localized: "총 유류비", bundle: .app), value: summary.totalCost.map { f.money($0, currency: summary.currency) } ?? "—")
                     }
                     note("평균 연비는 계산할 수 있는 구간만으로\u{00A0}냅니다.\n위 합계는 첫 기록과 주유량을 비운 기록까지 모두 더한\u{00A0}값입니다.")
                 }
@@ -187,13 +199,13 @@ struct FuelSummaryCard: View {
     }
 
     private var emptyMessage: String {
-        if summary.recordCount == 0 {
+        if fuelCount == 0 {
             return String(localized: "아직 주유 기록이\u{00A0}없습니다.\n두 번째 기록부터 연비가\u{00A0}계산됩니다.", bundle: .app)
         }
         if summary.resetPointId != nil {
             return String(localized: "연비를 초기화했습니다.\n이후 가득 채운 주유부터 다시\u{00A0}계산합니다.", bundle: .app)
         }
-        if summary.recordCount == 1 {
+        if fuelCount == 1 {
             return String(localized: "첫 주유 기록은 기준점이\u{00A0}됩니다.\n다음 주유 기록부터 연비를\u{00A0}계산합니다.", bundle: .app)
         }
         return String(localized: "아직 연비를 계산할 수 있는 구간이\u{00A0}없습니다.\n주행거리가 늘고 주유량이 적힌 기록이 두 건 이어져야\u{00A0}계산됩니다.", bundle: .app)
@@ -231,16 +243,141 @@ struct FuelSummaryCard: View {
     }
 }
 
+/// 전비 카드. 충전만의 평균·추이·기준점. 전기차면 합계 격자까지(연비 카드가 없어서)
+struct ElectricSummaryCard: View {
+    let vehicleId: String
+    let summary: FuelSummaryResponse
+    let electric: ElectricSummary
+    /// 전기차면 true. 플러그인은 합계를 연비 카드가 보임
+    var showTotals = false
+    let onChanged: () -> Void
+
+    @Environment(\.formatter) private var f
+    @State private var confirmReset = false
+    @State private var pending = false
+    @State private var actionError: String?
+
+    var body: some View {
+        Card {
+            CardHeader(title: "전비") {
+                if electric.resetPointId != nil {
+                    Button(pending ? "처리 중" : "초기화 해제") { setResetPoint(electric.resetPointId, on: false) }
+                        .buttonStyle(.glass(.small))
+                        .disabled(pending)
+                } else if electric.latestRecordId != nil {
+                    Button(pending ? "처리 중" : "전비 초기화") { confirmReset = true }
+                        .buttonStyle(.glass(.small))
+                        .disabled(pending)
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 20) {
+                if let average = electric.averageEfficiency {
+                    let value = Units.fromKmPerKwh(average, f.units)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HeroNumber(value: average, text: value.isFinite ? f.number(value, digits: 2) : "—", unit: f.units.electricEfficiencyUnit, size: 52)
+                        if electric.resetPointId != nil {
+                            note("전비 초기화 이후 구간만 계산한\u{00A0}값입니다.")
+                        }
+                    }
+                } else {
+                    note(verbatim: emptyMessage)
+                }
+
+                if electric.excludedSegmentCount > 0 {
+                    note("계산할 수 없는 구간 \(f.count(electric.excludedSegmentCount))곳을 평균에서\u{00A0}뺐습니다.\n목록에서 ‘확인 필요’가 붙은 기록의 주행거리나 충전량을 확인해\u{00A0}주세요.")
+                }
+                if electric.longSegmentCount > 0 {
+                    note("충전 기록이 빠진 것으로 보이는 구간 \(f.count(electric.longSegmentCount))곳을 평균에서\u{00A0}뺐습니다.\n목록에서 ‘기록 빠짐?’이 붙은 구간의 기록을 채워 넣으면 다시\u{00A0}계산됩니다.")
+                }
+                if showTotals, summary.otherCurrencyRecordCount > 0 {
+                    note("통화가 \(summary.currency) 가 아닌 기록 \(f.count(summary.otherCurrencyRecordCount))건은 총 충전비에서\u{00A0}뺐습니다.")
+                }
+
+                if showTotals, summary.recordCount > 0 {
+                    StatGrid {
+                        SmallStat(label: String(localized: "기록", bundle: .app), value: String(localized: "\(f.count(summary.recordCount))건", bundle: .app))
+                        SmallStat(label: String(localized: "주행", bundle: .app), value: summary.totalDistance.map(f.distance) ?? "—")
+                        SmallStat(label: String(localized: "충전량", bundle: .app), value: electric.totalKwh.map(f.kwh) ?? "—")
+                        SmallStat(label: String(localized: "총 충전비", bundle: .app), value: summary.totalCost.map { f.money($0, currency: summary.currency) } ?? "—")
+                    }
+                    note("평균 전비는 계산할 수 있는 구간만으로\u{00A0}냅니다.\n위 합계는 첫 기록과 충전량을 비운 기록까지 모두 더한\u{00A0}값입니다.")
+                }
+
+                if electric.trend.count >= 2 {
+                    EfficiencyTrend(trend: electric.trend, electric: true, averageEfficiency: electric.averageEfficiency)
+                }
+            }
+        }
+        .confirmationDialog("전비를 초기화할까요?", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("전비 초기화") { setResetPoint(electric.latestRecordId, on: true) }
+        } message: {
+            Text("지금까지의 충전 기록을 전비 계산에서 빼고 다시\u{00A0}셉니다.\n계속할까요?")
+        }
+        .alert("전비 초기화에 실패했습니다.", isPresented: .constant(actionError != nil)) {
+            Button("확인") { actionError = nil }
+        } message: {
+            Text(actionError ?? "")
+        }
+    }
+
+    private var emptyMessage: String {
+        if electric.recordCount == 0 {
+            return String(localized: "아직 충전 기록이\u{00A0}없습니다.\n두 번째 완충부터 전비가\u{00A0}계산됩니다.", bundle: .app)
+        }
+        if electric.resetPointId != nil {
+            return String(localized: "전비를 초기화했습니다.\n이후 완충한 충전부터 다시\u{00A0}계산합니다.", bundle: .app)
+        }
+        if electric.recordCount == 1 {
+            return String(localized: "첫 충전 기록은 기준점이\u{00A0}됩니다.\n다음 충전 기록부터 전비를\u{00A0}계산합니다.", bundle: .app)
+        }
+        return String(localized: "아직 전비를 계산할 수 있는 구간이\u{00A0}없습니다.\n주행거리가 늘고 충전량이 적힌 완충 기록이 두 건 이어져야\u{00A0}계산됩니다.", bundle: .app)
+    }
+
+    private func note(_ key: LocalizedStringKey) -> some View {
+        styledNote(Text(key))
+    }
+
+    private func note(verbatim text: String) -> some View {
+        styledNote(Text(verbatim: text))
+    }
+
+    private func styledNote(_ text: Text) -> some View {
+        text
+            .type(.caption)
+            .foregroundStyle(Odo.muted)
+            .lineSpacing(3)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func setResetPoint(_ recordId: String?, on: Bool) {
+        guard let recordId else { return }
+        pending = true
+        Task {
+            defer { pending = false }
+            do throws(APIError) {
+                _ = try await FuelAPI.update(vehicleId, recordId, .init(resetPoint: on))
+                onChanged()
+            } catch {
+                actionError = error.displayMessage
+            }
+        }
+    }
+}
+
 /// 구간 연비 추이. 마지막 막대만 진하게, 나머지 30%. 축은 최솟값 근처부터(변화를 보는 그림)
 private struct EfficiencyTrend: View {
     let trend: [FuelTrendPoint]
+    /// 전비(km/kWh)면 true
+    var electric = false
     /// 히어로 숫자와 같은 평균(km/L). 점들의 단순 평균은 거리 가중이 아니라 값이 다름
     let averageEfficiency: Double?
     @Environment(\.formatter) private var f
 
     var body: some View {
-        let values = trend.map { Units.fromKmPerLiter($0.efficiency, f.units) }
-        let average = averageEfficiency.map { Units.fromKmPerLiter($0, f.units) }
+        let convert: (Double) -> Double = { electric ? Units.fromKmPerKwh($0, f.units) : Units.fromKmPerLiter($0, f.units) }
+        let values = trend.map { convert($0.efficiency) }
+        let average = averageEfficiency.map(convert)
             ?? values.reduce(0, +) / Double(values.count)
         // 평균선이 그림 밖으로 나가지 않게 범위에 포함
         let top = (values + [average]).max() ?? 1
@@ -248,7 +385,7 @@ private struct EfficiencyTrend: View {
 
         let plotHeight: CGFloat = 80
         VStack(alignment: .leading, spacing: 10) {
-            Text("최근 \(f.count(trend.count))회 구간 연비")
+            Text(electric ? "최근 \(f.count(trend.count))회 구간 전비" : "최근 \(f.count(trend.count))회 구간 연비")
                 .type(.caption)
                 .foregroundStyle(Odo.muted)
 
@@ -259,7 +396,7 @@ private struct EfficiencyTrend: View {
                             id: "\(index)-\(point.fueledAt)",
                             value: values[index],
                             tick: trend.count > 6 && (trend.count - 1 - index) % 2 == 1 ? nil : f.shortDate(point.fueledAt),
-                            detail: "\(f.date(point.fueledAt)) · \(f.efficiency(point.efficiency, digits: 2))",
+                            detail: "\(f.date(point.fueledAt)) · \(electric ? f.electricEfficiency(point.efficiency, digits: 2) : f.efficiency(point.efficiency, digits: 2))",
                             emphasized: index == trend.count - 1
                         )
                     },
@@ -285,7 +422,9 @@ private struct EfficiencyTrend: View {
             .padding(.top, 20)
 
             Text(f.units == .lPer100km
-                 ? String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n절대량이 아니라 변화를 보는\u{00A0}그림입니다.\n이 단위는 숫자가 작을수록 연비가\u{00A0}좋습니다.", bundle: .app)
+                 ? (electric
+                    ? String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n절대량이 아니라 변화를 보는\u{00A0}그림입니다.\n이 단위는 숫자가 작을수록 전비가\u{00A0}좋습니다.", bundle: .app)
+                    : String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n절대량이 아니라 변화를 보는\u{00A0}그림입니다.\n이 단위는 숫자가 작을수록 연비가\u{00A0}좋습니다.", bundle: .app))
                  : String(localized: "세로축은 0 부터가 아니라 최솟값 근처에서\u{00A0}시작합니다.\n절대량이 아니라 변화를 보는\u{00A0}그림입니다.", bundle: .app))
                 .type(.unit)
                 .foregroundStyle(Odo.muted)
