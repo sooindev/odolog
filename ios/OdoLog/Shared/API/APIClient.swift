@@ -80,15 +80,28 @@ final class APIClient {
         try decode(await send("POST", path, body: rawJSON))
     }
 
+    // MARK: - 사진(JPEG 바이트)
+
+    /// 본문이 JPEG 그대로인 POST
+    func post<T: Decodable>(_ path: String, jpeg: Data) async throws(APIError) -> T {
+        try decode(await send("POST", path, body: jpeg, contentType: "image/jpeg"))
+    }
+
+    /// 사진 내용. Accept 가 JSON 이면 서버가 406 으로 거절
+    func getImage(_ path: String) async throws(APIError) -> Data {
+        try await send("GET", path, body: nil, accept: "image/jpeg")
+    }
+
     // MARK: - 내부
 
-    private func send(_ method: String, _ path: String, body: Data?) async throws(APIError) -> Data {
+    private func send(_ method: String, _ path: String, body: Data?,
+                      contentType: String = "application/json", accept: String = "application/json") async throws(APIError) -> Data {
         do {
-            return try await sendOnce(method, path, body: body)
+            return try await sendOnce(method, path, body: body, contentType: contentType, accept: accept)
         } catch .server(403, let error) where error?.code == "CSRF_REJECTED" && method != "GET" {
             // 첫 쓰기 요청엔 토큰 쿠키가 없음. 거절 응답이 쿠키를 발급하므로 한 번만 재시도
             do {
-                return try await sendOnce(method, path, body: body)
+                return try await sendOnce(method, path, body: body, contentType: contentType, accept: accept)
             } catch .server(403, let retried) where retried?.code == "CSRF_REJECTED" {
                 #if DEBUG
                 // http 개발 서버가 Secure 쿠키를 주면 URLSession 이 쿠키를 안 실어 보냄
@@ -99,7 +112,8 @@ final class APIClient {
         }
     }
 
-    private func sendOnce(_ method: String, _ path: String, body: Data?) async throws(APIError) -> Data {
+    private func sendOnce(_ method: String, _ path: String, body: Data?,
+                          contentType: String, accept: String) async throws(APIError) -> Data {
         // appending(path:) 는 ? 를 %3F 로 바꿔 쿼리가 깨짐. 문자열로 이어 붙임
         guard let url = URL(string: APIConfig.baseURL.absoluteString + path) else {
             throw .server(status: 400, body: nil)
@@ -107,10 +121,11 @@ final class APIClient {
 
         var request = URLRequest(url: url)
         request.httpMethod = method
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        // 오류 응답은 Accept 와 무관하게 JSON
+        request.setValue(accept == "application/json" ? accept : "\(accept), application/json", forHTTPHeaderField: "Accept")
 
         if let body {
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(contentType, forHTTPHeaderField: "Content-Type")
             request.httpBody = body
         }
 

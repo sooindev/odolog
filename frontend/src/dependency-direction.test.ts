@@ -10,9 +10,10 @@ const FEATURE_DEPENDENCIES: Record<string, string[]> = {
   auth: [],
   // 차량 상세가 정비·주유·지출·일정을 얹음
   vehicles: ['maintenance', 'fuel', 'expenses', 'renewals'],
-  maintenance: [],
-  fuel: [],
-  expenses: [],
+  maintenance: ['photos'],
+  fuel: ['photos'],
+  expenses: ['photos'],
+  photos: [],
   renewals: [],
   // 홈 요약. 정비 종류(ServiceType)·지출 종류(ExpenseCategory) 타입, 일정의 이름·남은 날 문구
   summary: ['maintenance', 'expenses', 'renewals'],

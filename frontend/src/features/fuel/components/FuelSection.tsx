@@ -16,6 +16,8 @@ import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterFuel, queryKeys } from '@/shared/api/queryKeys'
 import { deleteFuelRecord, fetchFuelRecords } from '@/features/fuel/api/endpoints'
 import type { FuelRecordResponse, VehiclePowertrain } from '@/features/fuel/api/types'
+import { PhotoBadge } from '@/features/photos/components/PhotoBadge'
+import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
 interface Props {
   vehicleId: string
@@ -30,6 +32,7 @@ interface Props {
 
 export function FuelSection({ vehicleId, powertrain, currentOdometer, onChanged, ref }: Props) {
   const { t, f } = useI18n()
+  const photoCounts = usePhotoCounts(vehicleId)
   const queryClient = useQueryClient()
   const [page, setPage] = useState(0)
 
@@ -225,6 +228,7 @@ export function FuelSection({ vehicleId, powertrain, currentOdometer, onChanged,
                         <span className="text-caption text-muted-foreground">
                           {f.date(record.fueledAt)} · {f.distance(record.odometer)}
                           {record.distance !== null && ` · +${f.distance(record.distance)}`}
+                          <PhotoBadge count={photoCounts.get(record.id)} className="ml-2 align-[-0.15em]" />
                         </span>
                         {/* 주행거리순 목록에서 날짜가 거꾸로. 어느 쪽이 틀렸는지는 사용자만 앎 */}
                         {record.dateBeforePrevious && (

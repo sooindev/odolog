@@ -55,6 +55,17 @@ struct MaintenanceFormView: View {
                     TextField("예: 합성유 5W-30", text: $memo, axis: .vertical)
                 }
 
+                // 사진은 기록 id 가 있어야 붙음. 등록 폼에서는 안내만
+                if let record {
+                    RecordPhotosSection(vehicleId: vehicle.id, target: .maintenance, recordId: record.id)
+                } else {
+                    Section {
+                        Text("사진은 저장한 뒤 기록을 열어 붙일 수\u{00A0}있습니다.")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
+                    }
+                }
+
                 if let errorMessage {
                     Section { FormError(message: errorMessage) }
                 }
@@ -182,6 +193,7 @@ struct MaintenanceFormView: View {
 /// 정비 한 줄. 종류 + 금액, 아래에 날짜 · 그때 주행거리
 struct MaintenanceRow: View {
     let record: MaintenanceRecordResponse
+    var photoCount = 0
     @Environment(\.formatter) private var f
 
     var body: some View {
@@ -202,9 +214,12 @@ struct MaintenanceRow: View {
                         .foregroundStyle(Odo.muted)
                 }
             }
-            Text(([f.date(record.serviceDate)] + (record.serviceOdometer.map { [f.distance($0)] } ?? [])).joined(separator: " · "))
-                .type(.caption)
-                .foregroundStyle(Odo.muted)
+            HStack(spacing: 8) {
+                Text(([f.date(record.serviceDate)] + (record.serviceOdometer.map { [f.distance($0)] } ?? [])).joined(separator: " · "))
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                PhotoBadge(count: photoCount)
+            }
             if let description = record.description {
                 Text(description)
                     .type(.caption)

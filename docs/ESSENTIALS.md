@@ -32,7 +32,7 @@
 [서버]      Spring Boot (src/)
      │  JPA
      ▼
-[DB]        MariaDB — 기록 표 열 개 + 로그인 세션 표
+[DB]        MariaDB — 기록 표 열하나 + 로그인 세션 표
 ```
 
 - 화면과 서버는 **완전히 다른 프로그램**이다. 각자 따로 실행한다.
@@ -65,7 +65,7 @@ DB     fuel_records 표에 한 줄 추가
 
 ---
 
-## 4. 데이터 — 표 열 개
+## 4. 데이터 — 표 열하나
 
 ```
 users ─┬─ vehicles ─┬─ maintenance_records   정비 이력
@@ -73,6 +73,7 @@ users ─┬─ vehicles ─┬─ maintenance_records   정비 이력
        │            ├─ expenses              기타 지출(보험·세금·주차 등)
        │            ├─ renewals              날짜로 돌아오는 일(정기검사·보험 만기 등)
        │            └─ service_intervals     차량별 정비 주기(직접 바꾼 것만)
+       │               record_photos         영수증 사진(정비·주유·지출 중 한 기록에 붙고, 기록과 함께 지워짐)
        ├─ custom_service_types               내가 만든 정비 종류(모든 차 공통, 정비 이력이 가리킴)
        └─ password_reset_tokens              비밀번호 재설정 링크
 signup_tokens                                가입 링크(계정이 생기기 전이라 users 와 안 이어짐)

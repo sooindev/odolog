@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 43개 · 화면 13 라우트가 동작하고, 테스트 778개(백엔드 572 · 프론트 206)와 실제 브라우저 E2E 30개가 통과한다.
+백엔드 API 47개 · 화면 13 라우트가 동작하고, 테스트 796개(백엔드 585 · 프론트 211)와 실제 브라우저 E2E 31개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -116,7 +116,7 @@ sequenceDiagram
 3. **실패는 예외로 던지고 `GlobalExceptionHandler` 가 HTTP 응답으로 바꾼다.** 응답 본문은 늘 `{code, message, field?, retryAfterMinutes?}` 이고,
    화면은 `code` 로 자기 언어의 문구를 고른다
 
-### 3. 데이터 모델 — 표 열 개
+### 3. 데이터 모델 — 표 열하나
 
 ```mermaid
 erDiagram
@@ -129,6 +129,9 @@ erDiagram
     vehicles ||--o{ service_intervals : "차량별 권장 주기"
     vehicles ||--o{ expenses : "기타 지출"
     vehicles ||--o{ renewals : "날짜로 돌아오는 일"
+    maintenance_records ||--o{ record_photos : "영수증 사진"
+    fuel_records ||--o{ record_photos : "영수증 사진"
+    expenses ||--o{ record_photos : "영수증 사진"
 
     users {
         bigint id PK
@@ -198,6 +201,15 @@ erDiagram
         date due_date "마감일"
         int repeat_months "비면 한 번뿐"
     }
+    record_photos {
+        bigint id PK
+        varchar public_id UK
+        bigint vehicle_id FK "소유 확인용"
+        bigint maintenance_record_id FK "셋 중 하나만, 기록과 함께 지워짐"
+        bigint fuel_record_id FK
+        bigint expense_id FK
+        mediumblob content "JPEG, 2MB 까지"
+    }
     custom_service_types {
         bigint id PK
         varchar public_id UK
@@ -241,6 +253,7 @@ flowchart TB
         direction TB
         ACC["account<br/>탈퇴·내보내기·가져오기"] --> GAR["garage<br/>차량 목록·삭제·다음 정비"]
         SUM["summary<br/>홈 요약"]
+        PHO["photo<br/>영수증 사진"] --> FUEL & MNT & EXP
         GAR --> FUEL["fuel"] & MNT["maintenance"] & EXP["expense"] & REN["renewal"] & VEH
         ACC --> FUEL & MNT & EXP & REN & VEH
         SUM --> FUEL & MNT & EXP & REN & VEH
@@ -255,7 +268,7 @@ flowchart TB
 
     subgraph Frontend["프론트엔드 frontend/src"]
         direction TB
-        APP["app<br/>라우트·레이아웃·홈 갈림"] --> FEAT["features<br/>auth · account · vehicles · maintenance · fuel · expenses · renewals · summary"]
+        APP["app<br/>라우트·레이아웃·홈 갈림"] --> FEAT["features<br/>auth · account · vehicles · maintenance · fuel · expenses · renewals · photos · summary"]
         FEAT --> SHR["shared<br/>api · i18n · lib · theme · ui"]
     end
 ```
@@ -269,10 +282,11 @@ flowchart TB
 | `user` | `common` |
 | `vehicle` | `common` · `user` |
 | `maintenance` · `fuel` · `expense` · `renewal` | `common` · `user` · `vehicle` |
+| `photo` | `common` · `user` · `vehicle` · `maintenance` · `fuel` · `expense` |
 | `garage` · `summary` | `common` · `user` · `vehicle` · `maintenance` · `fuel` · `expense` · `renewal` |
 | `account` | 위 전부 + `garage` |
 
-프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals`(상세 화면이 네 카드를 얹음), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
+프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals`(상세 화면이 네 카드를 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
 "회원 탈퇴"처럼 차·정비·주유를 모두 지워야 하는 일을 `UserService` 에 넣으면 거꾸로 가는 화살표가 생긴다 — 그래서 그런 일은
 **조율 층**(`account`·`garage`·`summary`)이 맡는다. 이 방향은 **테스트가 지킨다**: 백엔드 `DependencyDirectionTest`, 프론트
 `src/dependency-direction.test.ts` 가 import 를 훑어 허용 목록 밖이면 실패한다.
@@ -554,6 +568,22 @@ flowchart TB
 - 정비와 달리 주행거리와 무관하고, 차량 목록의 "지남 N건" 에도 넣지 않는다 — 홈에서는 `다가오는 일정` 카드로 따로 보인다
 - 마감일은 앞날이라 기록 날짜 규칙(오늘까지)과 다르다 — 1900-01-01 ~ 오늘 + 30년. 수정은 칸 넷을 통째로 바꾼다
 
+### `photo` — 영수증 사진
+
+| | |
+|---|---|
+| 하는 일 | 정비·주유·지출 기록에 사진을 붙이고(기록당 3장, 한 장 2MB) 보여 주고 지운다 |
+| 엔티티·값 | `RecordPhoto`, `PhotoTarget`(세 기록 종류 — 경로 조각과 같음) |
+| 주요 파일 | `RecordPhotoService` |
+| API | `POST …/{maintenance-records·fuel-records·expenses}/{recordId}/photos`(본문은 JPEG 바이트), `GET …/photos`(차량의 목록), `GET·DELETE …/photos/{photoId}` |
+
+- **기록 쪽은 사진을 모른다** — 화살표는 `photo → maintenance·fuel·expense` 한 방향이다. 기록이 지워질 때는 서비스가 사진을 부르지 않고
+  **DB 의 `ON DELETE CASCADE`** 가 지운다. 차량 삭제·탈퇴가 기록을 한 문장으로 지워도 사진이 남지 않는다
+- **화면이 다시 그려 보낸다** — 웹은 캔버스, iOS 는 `UIGraphicsImageRenderer` 로 긴 변 2000px JPEG 를 만든다. 서버는 JPEG 머리만 확인한다.
+  원본의 위치 정보(EXIF)는 다시 그리면서 빠지고, 아이폰의 HEIC 도 여기서 JPEG 가 된다
+- DB 에 둔 이유: 파일 저장소를 따로 두면 배포할 것이 늘고 백업이 둘로 갈린다. 대신 목록 조회는 내용 칸을 읽지 않는 프로젝션만 쓴다
+- **내보내기·가져오기에는 넣지 않는다** — 파일이 커지므로. 내 정보의 백업 안내에 밝혀 두었다
+
 ### `garage` — 조율 층 ⓪: 차량 목록·삭제·다음 정비
 
 URL 은 `/api/vehicles` 인데 패키지는 `garage` 다. 차량 목록은 차마다 "정비 N건 지남/곧"을 붙여야 해서 정비를 알아야 하고,
@@ -610,6 +640,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `features/fuel/` | 주유 목록·폼, 연비 카드(자기 라우트 없음) |
 | `features/expenses/` | 기타 지출 목록·폼(자기 라우트 없음) |
 | `features/renewals/` | 날짜로 돌아오는 일 카드·폼(자기 라우트 없음). 마감일 칸만 앞날을 받는다 |
+| `features/photos/` | 영수증 사진(자기 라우트 없음). 기록 수정 폼의 사진 구역과 목록 행의 카메라 표시 |
 | `features/summary/` | 홈 대시보드와 차트(라이브러리 없이 HTML/CSS) |
 | `shared/api/` | `client.ts`(fetch 래퍼 — 쿠키 포함, CSRF 헤더, 오류를 `ApiError` 로, 401 전역 처리), `queryKeys.ts`(캐시 키와 "저장 뒤 다시 읽을 것") |
 | `shared/i18n/` | 사전 네 벌(`messages/ko.ts`·`en.ts`·`ja.ts`·`zh.ts` — 일본어·중국어는 고를 때 받음), 언어 표(`languages.ts`), `useI18n`(`t` 문구, `f` 숫자·날짜·거리·연비·금액 표기), `errorMessage`(오류 코드 → 문구) |
@@ -724,9 +755,9 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 513개
-cd frontend && npm run test     # 프론트 193개 (vitest)
-cd frontend && npm run e2e      # 실제 브라우저 30개 (Playwright). 처음엔 npx playwright install chromium
+./gradlew test                  # 백엔드 585개
+cd frontend && npm run test     # 프론트 211개 (vitest)
+cd frontend && npm run e2e      # 실제 브라우저 31개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)
 ```
@@ -845,6 +876,8 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
 | 일정 등록/목록 | `POST`, `GET /api/vehicles/{vehicleId}/renewals` (마감 이른 순, 페이지 없음) |
 | 일정 수정/삭제 | `PATCH`(전체 교체), `DELETE …/renewals/{renewalId}` |
 | 일정 했음 | `POST …/renewals/{renewalId}/complete` — 반복이면 다음 마감, 한 번뿐이면 삭제 |
+| 영수증 사진 올리기 | `POST …/{maintenance-records·fuel-records·expenses}/{recordId}/photos` — 본문은 `image/jpeg` 바이트, 기록당 3장(넘으면 409 `PHOTO_LIMIT`), 2MB |
+| 영수증 사진 목록/내용/삭제 | `GET /api/vehicles/{vehicleId}/photos`(공개 id 와 기록 id) · `GET`, `DELETE …/photos/{photoId}` — 내용은 JPEG, ETag 로 304 |
 
 ### 공통 규약
 

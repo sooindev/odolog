@@ -16,6 +16,8 @@ import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterExpense, queryKeys } from '@/shared/api/queryKeys'
 import { deleteExpense, fetchExpenses } from '@/features/expenses/api/endpoints'
 import type { ExpenseResponse } from '@/features/expenses/api/types'
+import { PhotoBadge } from '@/features/photos/components/PhotoBadge'
+import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
 interface Props {
   vehicleId: string
@@ -26,6 +28,7 @@ interface Props {
 /** 정비·주유 밖의 지출(보험·세금·주차 등). 주행거리와 무관해 차량 값을 건드리지 않음 */
 export function ExpenseSection({ vehicleId, ref }: Props) {
   const { t, f } = useI18n()
+  const photoCounts = usePhotoCounts(vehicleId)
   const queryClient = useQueryClient()
   const [page, setPage] = useState(0)
 
@@ -123,6 +126,7 @@ export function ExpenseSection({ vehicleId, ref }: Props) {
                       <span className="text-caption tabular-nums text-muted-foreground">
                         {f.date(expense.expenseDate)}
                       </span>
+                      <PhotoBadge count={photoCounts.get(expense.id)} />
                     </div>
                     {expense.memo !== null && expense.memo !== '' && (
                       <p className="text-caption leading-relaxed text-muted-foreground">{expense.memo}</p>

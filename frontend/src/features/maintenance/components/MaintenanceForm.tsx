@@ -27,6 +27,7 @@ import type {
   TypeChoice,
 } from '@/features/maintenance/api/types'
 import { choiceOf, splitChoice } from '@/features/maintenance/components/serviceTypeName'
+import { RecordPhotos } from '@/features/photos/components/RecordPhotos'
 
 interface Props {
   vehicleId: string
@@ -277,6 +278,13 @@ export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, o
           onChange={(event) => setDescription(event.target.value)}
         />
       </Field>
+
+      {/* 사진은 기록 id 가 있어야 붙음. 등록 폼에서는 안내만 */}
+      {record === null ? (
+        <p className="text-caption text-muted-foreground">{t.photos.afterSave}</p>
+      ) : (
+        <RecordPhotos vehicleId={vehicleId} target="maintenance-records" recordId={record.id} />
+      )}
 
       {error !== null && <ErrorText message={error} />}
 

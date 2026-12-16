@@ -33,6 +33,12 @@ public final class InputLimits {
      */
     public static final String SINGLE_LINE_TEXT = "[\\P{Cc}&&\\P{Zl}&&\\P{Zp}&&\\P{Cs}&&[\\P{Cf}\\u200D\\x{E0020}-\\x{E007F}]]*";
 
+    /** 영수증 사진 한 장 상한(바이트). 화면이 줄여서 보내므로 원본 사진은 닿지 않음. 화면 limits.ts 와 같은 값 */
+    public static final int MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+
+    /** 기록 하나에 붙는 사진 수 */
+    public static final int MAX_PHOTOS_PER_RECORD = 3;
+
     /** 차량별 정비 주기 상한. 주기 변경·가져오기 공용, 화면 limits.ts 와 같은 값 */
     public static final int MAX_INTERVAL_KM = 500_000;
     public static final int MAX_INTERVAL_MONTHS = 120;

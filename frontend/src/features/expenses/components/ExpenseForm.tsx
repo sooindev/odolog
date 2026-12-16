@@ -17,6 +17,7 @@ import { fromMinor, inputStep, maxMajor, toMinor } from '@/shared/lib/money'
 import { registerExpense, updateExpense } from '@/features/expenses/api/endpoints'
 import { EXPENSE_CATEGORIES } from '@/features/expenses/api/types'
 import type { ExpenseCategory, ExpenseResponse } from '@/features/expenses/api/types'
+import { RecordPhotos } from '@/features/photos/components/RecordPhotos'
 
 /** 등록·수정 겸용. record 가 null 이면 등록 */
 export function ExpenseForm({
@@ -130,6 +131,13 @@ export function ExpenseForm({
           onChange={(event) => setMemo(event.target.value)}
         />
       </Field>
+
+      {/* 사진은 기록 id 가 있어야 붙음. 등록 폼에서는 안내만 */}
+      {record === null ? (
+        <p className="text-caption text-muted-foreground">{t.photos.afterSave}</p>
+      ) : (
+        <RecordPhotos vehicleId={vehicleId} target="expenses" recordId={record.id} />
+      )}
 
       {error !== null && <ErrorText message={error} />}
 

@@ -2384,6 +2384,62 @@
         }
       }
     },
+    "기록 하나에 3장까지.\n내보내기 파일에는 들어가지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to 3 per record.\nPhotos aren’t included in exports."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1件につき3枚まで。\n書き出したファイルには含まれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 하나에 3장까지.\n내보내기 파일에는 들어가지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每条记录最多 3 张。\n导出文件中不包含照片。"
+          }
+        }
+      }
+    },
+    "기록 하나에 사진은 3장까지입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each record can have up to 3 photos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1件の記録に写真は3枚までです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 하나에 사진은 3장까지입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每条记录最多 3 张照片。"
+          }
+        }
+      }
+    },
     "기록을 불러오지 못했습니다." : {
       "localizations" : {
         "en" : {
@@ -4428,30 +4484,30 @@
         }
       }
     },
-    "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다." : {
+    "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다.\n영수증 사진은 파일에 들어가지 않습니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download every vehicle and record as a JSON file.\nImporting only adds records to your account and skips ones you already have."
+            "value" : "Download every vehicle and record as a JSON file.\nImporting only adds records to your account and skips ones you already have.\nReceipt photos aren’t included in the file."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべての車両と記録をJSONファイルで受け取ります。\nインポートは記録を追加するだけで、既にある記録はスキップします。"
+            "value" : "すべての車両と記録をJSONファイルで受け取ります。\nインポートは記録を追加するだけで、既にある記録はスキップします。\nレシート写真はファイルに含まれません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다."
+            "value" : "모든 차량과 기록을 JSON 파일로 받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은 건너뜁니다.\n영수증 사진은 파일에 들어가지 않습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将所有车辆和记录下载为 JSON 文件。\n导入只会向账户添加记录，已有的记录会被跳过。"
+            "value" : "将所有车辆和记录下载为 JSON 文件。\n导入只会向账户添加记录，已有的记录会被跳过。\n收据照片不包含在文件中。"
           }
         }
       }
@@ -5516,6 +5572,230 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "红色"
+          }
+        }
+      }
+    },
+    "사진 %lld 크게 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open photo %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真%lldを拡大"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 %lld 크게 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看照片 %lld"
+          }
+        }
+      }
+    },
+    "사진 %lld장" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos: %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真%lld枚"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 %lld장"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张照片"
+          }
+        }
+      }
+    },
+    "사진 붙이기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add photo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 붙이기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加照片"
+          }
+        }
+      }
+    },
+    "사진 지우기 %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove photo %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真%lldを削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 지우기 %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除照片 %lld"
+          }
+        }
+      }
+    },
+    "사진 형식이 올바르지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That photo format isn’t supported."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真の形式が正しくありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 형식이 올바르지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片格式不正确。"
+          }
+        }
+      }
+    },
+    "사진은 저장한 뒤 기록을 열어 붙일 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can add photos after saving, by opening the record."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真は保存した後、記録を開いて追加できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진은 저장한 뒤 기록을 열어 붙일 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存后打开记录即可添加照片。"
+          }
+        }
+      }
+    },
+    "사진을 불러오지 못했습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load the photos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を読み込めませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진을 불러오지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片加载失败。"
+          }
+        }
+      }
+    },
+    "사진이 너무 큽니다.\n한 장에 2MB까지입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That photo is too large.\nEach photo can be up to 2 MB."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真が大きすぎます。\n1枚2MBまでです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진이 너무 큽니다.\n한 장에 2MB까지입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片太大。\n每张最多 2 MB。"
           }
         }
       }
@@ -7200,6 +7480,34 @@
         }
       }
     },
+    "영수증 사진" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receipt photos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシート写真"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영수증 사진"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收据照片"
+          }
+        }
+      }
+    },
     "예: 급속 충전소" : {
       "localizations" : {
         "en" : {
@@ -7648,6 +7956,34 @@
         }
       }
     },
+    "올리는 중…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploading…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップロード中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "올리는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在上传…"
+          }
+        }
+      }
+    },
     "와이퍼" : {
       "localizations" : {
         "en" : {
@@ -7952,6 +8288,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "银色"
+          }
+        }
+      }
+    },
+    "이 사진을 읽지 못했습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read this photo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この写真を読み込めませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 사진을 읽지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取此照片。"
+          }
+        }
+      }
+    },
+    "이 사진을 지울까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this photo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この写真を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 사진을 지울까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除这张照片吗？"
           }
         }
       }
@@ -10360,6 +10752,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "品牌 (例: 丰田)"
+          }
+        }
+      }
+    },
+    "존재하지 않는 사진입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo not found."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存在しない写真です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "존재하지 않는 사진입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片不存在。"
           }
         }
       }

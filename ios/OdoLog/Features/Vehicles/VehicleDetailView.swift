@@ -20,6 +20,8 @@ struct VehicleDetailView: View {
         var fuelRecords: Page<FuelRecordResponse>
         var expenses: Page<ExpenseResponse>
         var renewals: [RenewalResponse]
+        /// 기록 id → 사진 수. 못 받으면 비어 표시만 빠짐
+        var photoCounts: [String: Int]
     }
 
     enum Sheet: Identifiable {
@@ -103,7 +105,13 @@ struct VehicleDetailView: View {
         .refreshable { await reload() }
         // 이 화면이 떠 있는 채로 같은 차의 빠른 동작을 누른 경우
         .onChange(of: router.pendingForm) { openPendingForm() }
-        .sheet(item: $sheet) { sheet in
+        // 사진은 기록 저장과 따로 올라가므로 취소로 닫아도 수를 다시 셈
+        .sheet(item: $sheet, onDismiss: {
+            Task {
+                let counts = await PhotosAPI.counts(vehicleId)
+                loader.value?.photoCounts = counts
+            }
+        }) { sheet in
             if let vehicle = loader.value?.vehicle {
                 sheetView(sheet, vehicle: vehicle)
             }
@@ -271,7 +279,7 @@ struct VehicleDetailView: View {
                     .foregroundStyle(Odo.muted)
             } else {
                 RowList(data: detail.maintenance.items) { record in
-                    Button { sheet = .editMaintenance(record) } label: { MaintenanceRow(record: record) }
+                    Button { sheet = .editMaintenance(record) } label: { MaintenanceRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0) }
                         .buttonStyle(.row)
                         .contextMenu {
                             Button("수정", systemImage: "pencil") { sheet = .editMaintenance(record) }
@@ -307,7 +315,7 @@ struct VehicleDetailView: View {
                 .foregroundStyle(Odo.muted)
             } else {
                 RowList(data: detail.fuelRecords.items) { record in
-                    Button { sheet = .editFuel(record) } label: { FuelRow(record: record) }
+                    Button { sheet = .editFuel(record) } label: { FuelRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0) }
                         .buttonStyle(.row)
                         .contextMenu {
                             Button("수정", systemImage: "pencil") { sheet = .editFuel(record) }
@@ -337,7 +345,7 @@ struct VehicleDetailView: View {
                     .foregroundStyle(Odo.muted)
             } else {
                 RowList(data: detail.expenses.items) { record in
-                    Button { sheet = .editExpense(record) } label: { ExpenseRow(record: record) }
+                    Button { sheet = .editExpense(record) } label: { ExpenseRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0) }
                         .buttonStyle(.row)
                         .contextMenu {
                             Button("수정", systemImage: "pencil") { sheet = .editExpense(record) }
@@ -409,6 +417,7 @@ struct VehicleDetailView: View {
             async let fuelRecords = FuelAPI.list(vehicleId, page: 0, size: 5)
             async let expenses = ExpensesAPI.list(vehicleId, page: 0, size: 5)
             async let renewals = RenewalsAPI.list(vehicleId)
+            async let photoCounts = PhotosAPI.counts(vehicleId)
             return try await Detail(
                 vehicle: vehicle,
                 nextServices: next,
@@ -416,7 +425,8 @@ struct VehicleDetailView: View {
                 maintenance: maintenance,
                 fuelRecords: fuelRecords,
                 expenses: expenses,
-                renewals: renewals
+                renewals: renewals,
+                photoCounts: photoCounts
             )
         }
     }

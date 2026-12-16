@@ -81,12 +81,17 @@ function isSessionExpired(method: Method, path: string, body: Partial<ErrorRespo
   return key !== ALWAYS_SKIP_UNAUTHORIZED_HANDLER && body.code === 'LOGIN_REQUIRED'
 }
 
-async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+/** 응답 본문 해석. 사진 내용만 blob */
+type ResponseKind = 'json' | 'blob'
+
+async function request<T>(method: Method, path: string, body?: unknown, responseKind: ResponseKind = 'json'): Promise<T> {
   const hasBody = body !== undefined
+  // Blob 은 바이트 그대로(사진). 형식은 Blob 의 type
+  const rawBody = body instanceof Blob
 
   const headers: Record<string, string> = {}
   if (hasBody) {
-    headers['Content-Type'] = 'application/json'
+    headers['Content-Type'] = rawBody ? body.type : 'application/json'
   }
 
   // GET 에도 붙임. 무해
@@ -103,7 +108,7 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
       // 세션 쿠키 필수
       credentials: 'include',
       headers,
-      body: hasBody ? JSON.stringify(body) : undefined,
+      body: rawBody ? body : hasBody ? JSON.stringify(body) : undefined,
     })
   } catch {
     // 서버 다운·네트워크 끊김. 입력 오류와 구분
@@ -121,6 +126,10 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
   // 204 는 본문 없음
   if (response.status === 204) {
     return undefined as T
+  }
+
+  if (responseKind === 'blob') {
+    return (await response.blob()) as T
   }
 
   return (await response.json()) as T
@@ -141,4 +150,8 @@ export const api = {
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
   // 본문 있는 DELETE. 탈퇴 비밀번호용
   del: <T = void>(path: string, body?: unknown) => request<T>('DELETE', path, body),
+  /** 본문이 바이트 그대로인 POST. 사진 올리기 */
+  upload: <T>(path: string, blob: Blob) => request<T>('POST', path, blob),
+  /** 응답이 JSON 이 아닌 GET. 사진 내용 */
+  getBlob: (path: string) => request<Blob>('GET', path, undefined, 'blob'),
 }

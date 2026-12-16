@@ -7,6 +7,8 @@ struct MaintenanceListView: View {
     @State private var filter: TypeChoice?
     @State private var customTypes: [CustomServiceType] = []
     @State private var records: [MaintenanceRecordResponse] = []
+    /// 기록 id → 사진 수. 행의 카메라 표시
+    @State private var photoCounts: [String: Int] = [:]
     @State private var page = 0
     @State private var hasNext = false
     @State private var loaded = false
@@ -37,7 +39,7 @@ struct MaintenanceListView: View {
             } else {
                 OdoList {
                     ForEach(records) { record in
-                        Button { editing = record } label: { MaintenanceRow(record: record) }
+                        Button { editing = record } label: { MaintenanceRow(record: record, photoCount: photoCounts[record.id] ?? 0) }
                             .buttonStyle(.row)
                             .swipeActions {
                                 Button("삭제", role: .destructive) { deleting = record }
@@ -79,7 +81,8 @@ struct MaintenanceListView: View {
         }
         .task { customTypes = (try? await ServiceTypesAPI.list()) ?? [] }
         .refreshable { await reload() }
-        .sheet(item: $editing) { record in
+        // 사진은 저장과 따로 올라가므로 취소로 닫아도 수를 다시 셈
+        .sheet(item: $editing, onDismiss: { Task { photoCounts = await PhotosAPI.counts(vehicle.id) } }) { record in
             MaintenanceFormView(vehicle: current, record: record) { Task { await reload() } }
         }
         .sheet(isPresented: $creating) {
@@ -111,6 +114,7 @@ struct MaintenanceListView: View {
             let first = try await list
             latest = try await fetched
             records = first.items
+            photoCounts = await PhotosAPI.counts(vehicle.id)
             page = 0
             hasNext = first.hasNext
             loaded = true

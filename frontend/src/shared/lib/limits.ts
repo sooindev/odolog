@@ -26,6 +26,10 @@ export const MAX_MANUFACTURER_LENGTH = 50
 export const MAX_MODEL_NAME_LENGTH = 100
 export const MAX_MEMO_LENGTH = 255
 
+/** 영수증 사진. 백엔드 InputLimits.MAX_PHOTO_BYTES·MAX_PHOTOS_PER_RECORD */
+export const MAX_PHOTO_BYTES = 2 * 1024 * 1024
+export const MAX_PHOTOS_PER_RECORD = 3
+
 /** 차량별 정비 주기 상한. 백엔드 InputLimits.MAX_INTERVAL_KM·MAX_INTERVAL_MONTHS */
 export const MAX_INTERVAL_KM = 500_000
 export const MAX_INTERVAL_MONTHS = 120

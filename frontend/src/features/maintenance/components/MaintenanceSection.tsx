@@ -22,6 +22,8 @@ import { cn } from '@/shared/ui/cn'
 import type { MaintenanceRecordResponse, TypeChoice } from '@/features/maintenance/api/types'
 import { ALL_MAINTENANCE } from '@/features/maintenance/components/maintenanceView'
 import type { MaintenanceView } from '@/features/maintenance/components/maintenanceView'
+import { PhotoBadge } from '@/features/photos/components/PhotoBadge'
+import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
 interface Props {
   vehicleId: string
@@ -37,6 +39,7 @@ interface Props {
 
 export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewChange, onChanged, ref }: Props) {
   const { t, f } = useI18n()
+  const photoCounts = usePhotoCounts(vehicleId)
   const queryClient = useQueryClient()
   const { page, filter } = view
 
@@ -214,6 +217,7 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
                     <span className="text-caption tabular-nums text-muted-foreground">
                       {f.date(record.serviceDate)}
                     </span>
+                    <PhotoBadge count={photoCounts.get(record.id)} />
                   </div>
 
                   {record.description !== null && record.description !== '' && (

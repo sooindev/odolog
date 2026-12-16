@@ -19,6 +19,9 @@ export const queryKeys = {
   expenses: (vehicleId: string) => ['vehicles', vehicleId, 'expenses'] as const,
   expenseList: (vehicleId: string, page: number) => ['vehicles', vehicleId, 'expenses', 'list', page] as const,
   renewals: (vehicleId: string) => ['vehicles', vehicleId, 'renewals'] as const,
+  /** 한 차량의 사진 목록(공개 id 와 기록 id). 내용은 장마다 따로 */
+  photos: (vehicleId: string) => ['vehicles', vehicleId, 'photos'] as const,
+  photo: (vehicleId: string, photoId: string) => ['vehicles', vehicleId, 'photos', photoId] as const,
   gettingStarted: (vehicleId: string) => ['vehicles', vehicleId, 'getting-started'] as const,
   /** 만든 정비 종류. 사용자 단위라 차량 밖. 바뀌면 모든 차량의 캐시도 버림(이름·주기가 기록과 다음 정비에 실림) */
   serviceTypes: () => ['service-types'] as const,
@@ -37,6 +40,7 @@ export const queryKeys = {
 export function invalidateAfterMaintenance(queryClient: QueryClient, vehicleId: string) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.maintenance(vehicleId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.photos(vehicleId), exact: true }),
     queryClient.invalidateQueries({ queryKey: queryKeys.vehicleDetail(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.gettingStarted(vehicleId) }),
   ])
@@ -46,13 +50,17 @@ export function invalidateAfterMaintenance(queryClient: QueryClient, vehicleId: 
 export function invalidateAfterFuel(queryClient: QueryClient, vehicleId: string) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.fuel(vehicleId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.photos(vehicleId), exact: true }),
     queryClient.invalidateQueries({ queryKey: queryKeys.vehicleDetail(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.nextServices(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.gettingStarted(vehicleId) }),
   ])
 }
 
-/** 지출 변경 뒤 다시 읽을 것. 주행거리와 무관해 목록만 */
+/** 지출 변경 뒤 다시 읽을 것. 주행거리와 무관해 목록만(지운 기록의 사진은 서버가 함께 지워 사진 목록도) */
 export function invalidateAfterExpense(queryClient: QueryClient, vehicleId: string) {
-  return queryClient.invalidateQueries({ queryKey: queryKeys.expenses(vehicleId) })
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.expenses(vehicleId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.photos(vehicleId), exact: true }),
+  ])
 }

@@ -372,6 +372,8 @@
     expense/       기타 지출(보험·세금·주차 등 열 종류, ExpenseCategory). 금액 필수, 통화는 기록마다. 주행거리와 무관
     renewal/       날짜로 돌아오는 일(정기검사·보험 만기·자동차세·기타, RenewalKind). 마감일 + 반복 개월, 했음(complete)이 원래 날에서
                    개월 배수로 오늘 뒤까지 넘기고 한 번뿐이면 지운다. 마감일 당일은 지남이 아니다. 정비 판정·차량 목록 수와는 따로
+    photo/         영수증 사진(RecordPhoto, 기록당 3장·한 장 2MB·JPEG 만). 정비·주유·지출 기록 셋을 리포지토리로 찾아 소유를 확인해서
+                   조율 층과 같은 자리(기록 쪽 기능은 사진을 모른다). 기록이 지워지면 DB 의 ON DELETE CASCADE 가 사진을 지운다
     garage/        조율 ⓪ — 차량 목록(지남·곧 수, 리포지토리 주입) · 차량 삭제(정비·주유·지출·일정 → 차량 순서, 서비스 주입) ·
                    다음 정비(예상 날짜에 주유 기록이 필요해 maintenance 밖, 주소는 …/maintenance-records/next-services).
                    URL 은 /api/vehicles 인데 패키지는 garage
@@ -420,6 +422,11 @@
 - **정비 기록을 읽는 조회는 `customType` 을 같이 읽는다**(`@EntityGraph`) — `open-in-view: false` 라 응답을 만들 때 LAZY 이름을 못 읽고,
   같이 안 읽으면 목록 한 쪽에 종류 수만큼 쿼리가 더 돈다. 만든 종류를 지울 때는 그 행을 잠그고(쓰기), 기록에 붙일 때는 공유 잠금으로 읽는다 —
   지우는 중에 붙은 기록이 FK 로 500 이 되지 않게
+- **영수증 사진**(`photo/`): 기록 삭제·차량 삭제·탈퇴는 사진을 부르지 않는다 — 세 기록 FK 가 `ON DELETE CASCADE`(엔티티는 `@OnDelete`)라
+  기록을 지우면 DB 가 따라 지운다. 그래서 기록을 JPQL 한 문장으로 지워도 사진이 남지 않는다. 세 칸 중 정확히 하나만 차는 것은 CHECK(`ck_record_photos_one_record`).
+  목록 조회는 **내용(`content`, mediumblob)을 읽지 않는 프로젝션**만 쓴다 — 엔티티로 읽으면 장마다 2MB. 올리기는 multipart 가 아니라 본문이 JPEG 바이트 그대로(`image/jpeg`)이고,
+  서버는 JPEG 머리(FF D8 FF)만 받는다(화면이 캔버스로 다시 그려 보내서 EXIF 위치 정보도 빠진다). 내용 GET 은 `no-cache` + 공개 id 를 ETag 로 — 볼 때마다 소유를 다시 묻고 같으면 304.
+  응답 형식이 JPEG 라 **Accept 가 JSON 만이면 406**(iOS `getImage` 가 `image/jpeg` 를 같이 보낸다). 내보내기·가져오기에는 넣지 않는다
 - `PasswordResetTokenRepository` 의 두 삭제는 **`@Modifying` DELETE 한 문장** — 메서드 이름 파생 삭제는 읽은 뒤 한 줄씩 지워
   동시 요청이 같은 행을 지울 때 충돌한다
 - 이미 읽은 `User` 가 있으면 `UserToday.of(User)` — 같은 요청에서 사용자를 두 번 읽지 않게.
@@ -437,7 +444,7 @@
                                              DB_USERNAME·DB_PASSWORD·APP_BASE_URL·CORS_ALLOWED_ORIGINS 는 기본값이 없어 빠지면 기동 실패
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh). 다음은 V13
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos). 다음은 V14
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -445,10 +452,10 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 572개):
+테스트 종류 (`./gradlew test`, 585개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
-- **`@SpringBootTest` 열하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
+- **`@SpringBootTest` 열둘** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
   진짜 서비스가 돌지 않는다. 트랜잭션·잠금·FK·데드락·마이그레이션은 이것들만 본다. 잠금 테스트들은 **잠금을 빼고 돌려
   실패하는 것까지 확인**하고 넣었다. **세션 쿠키를 보는 `LoginSessionFlowTest` 는 실제 포트로 띄운다**(`RANDOM_PORT`) —
   웹 서버 없이 뜨면 `server.servlet.session.cookie.*` 가 세션 쿠키에 안 붙어 이름이 `SESSION` 이 된다(운영은 붙는다)
@@ -475,6 +482,8 @@
       fuel/         주유·충전 목록·폼·연비/전비 카드(자기 라우트 없음). sort 를 보내지 않는다. 동력은 vehicles 를 import 하지 않으려고 `VehiclePowertrain` 을 따로 둔다
       expenses/     기타 지출 목록·폼(자기 라우트 없음). 차량 상세의 내 기록 맨 아래
       renewals/     날짜로 돌아오는 일 카드·폼(자기 라우트 없음). 차량 상세의 `일정` 묶음. 마감일 칸만 앞날을 받는다(`DateInput yearsAhead`)
+      photos/       영수증 사진(자기 라우트 없음). 기록 수정 폼에 얹는 `RecordPhotos`(고르면 바로 캔버스로 JPEG 로 다시 그려 올림)·행의 `PhotoBadge`.
+                    차량의 사진 목록 하나(`queryKeys.photos`)를 세 카드가 나눠 쓰고, 기록을 지우면 `invalidateAfter*` 가 그 목록도 다시 읽는다. 크게 보기는 Blob URL 새 탭(data: 는 크롬이 막는다)
       summary/      홈 대시보드(Dashboard)·차트(HomeCharts·niceMax). GET /api/summary 한 번 — 계산은 서버가 한다
     shared/
       api/          client(fetch 래퍼·ApiError·401 전역 처리) · types(PageResponse·ErrorResponse·ERROR_CODES) ·
@@ -540,10 +549,10 @@
 - `index.html` 의 테마 스크립트와 `ThemeContext.ts` 가 `'odolog-theme'` 를, `index.css`·`index.html`·`ThemeProvider.tsx` 가
   다크 배경색을 중복으로 가진다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 206개(파일 31개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 211개(파일 32개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`.
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 30개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 31개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)
@@ -587,6 +596,8 @@
   고를 차는 서버에 묻지 않고 App Group 의 `Garage`(앱이 홈 요약을 받을 때마다 `QuickActions.update` 가 씀, 로그아웃이면 비움)에서 읽는다. 차를 안 골랐으면 한 대일 때만 그 차, 여러 대면 Siri 가 묻고, 0대면 `odolog://vehicles`(차량 탭).
   Siri 문장은 `OdoLog/AppShortcuts.xcstrings`(`${applicationName}` 이 들어가야 한다). 인텐트 문구(제목·매개변수·종류 이름)는 **앱과 위젯 두 사전 모두**에 있어야 한다 — 실행되는 쪽 사전에서 찾는다.
   `@Parameter` 가 있는 인텐트에는 `nonisolated` 를 붙이지 못한다(저장 속성이 가변)
+- **영수증 사진**(`Features/Photos`): 기록 수정 폼의 구역(`RecordPhotosSection`)이 고르는 즉시 올리고 지운다(기록 저장과 따로). `PhotosPicker` 로 고르고 `PhotoEncoder` 가 긴 변 2000px JPEG(2MB 이하)로 다시 그린다 — HEIC 도 여기서 JPEG 가 된다.
+  등록 폼에서는 안내만(붙일 기록 id 가 아직 없다). 목록 행의 카메라 표시는 차량의 사진 목록 한 번으로 센다(`PhotosAPI.counts`)
 - **정비 예정일 알림은 로컬 알림**(`ServiceReminders`). 다음 정비 날짜(주행거리 기준은 서버의 예상 날짜가 있을 때만 — 문구에 "예상")와 일정 마감일을 일주일 전·당일 오전 9시(사용자 시간대)에 예약.
   다시 예약은 로그인·설정 변경·앱 열기·백그라운드 진입, 조회가 하나라도 실패하면 이전 예약 유지. 로그아웃은 `AuthStore.endLocally` 가 지운다. 켜기는 기기 설정(`odolog-service-reminders`)
 - 테마(시스템·라이트·다크)는 기기에 `odolog-theme` 로 저장(계정 설정 아님 — 웹도 브라우저에 둔다). 내 정보 "화면" 구역·로그인 화면의 해·달 버튼
@@ -605,12 +616,13 @@
 
     백엔드:  account → garage
              {account, garage, summary} → {fuel, maintenance, expense, renewal, vehicle, user},  전부 common 을 쓴다
+             photo → {fuel, maintenance, expense, vehicle, user}
              fuel → vehicle → user
              expense → vehicle → user
              renewal → vehicle → user
              maintenance → vehicle → user
     프론트:  app → features → shared
-             기능 사이: vehicles → {maintenance, fuel, expenses, renewals}, account → {auth, maintenance}, summary → {maintenance, expenses, renewals}(종류 타입·일정 문구만)
+             기능 사이: vehicles → {maintenance, fuel, expenses, renewals}, {maintenance, fuel, expenses} → photos, account → {auth, maintenance}, summary → {maintenance, expenses, renewals}(종류 타입·일정 문구만)
 
 **이 방향은 테스트가 지킨다** — 백엔드 `DependencyDirectionTest`, 프론트 `src/dependency-direction.test.ts` 가 import 를 훑어
 허용 목록 밖이면 실패한다. **새 패키지·기능을 만들면 허용 목록에 먼저 더한다** — 등록 안 된 패키지가 있으면 그 자체로 실패한다.
@@ -650,7 +662,7 @@ H-9 와 6-G 는 2026-10-16 에 끝냈다.
 배포 준비(PWA·프록시·CI 정렬 규칙·시도 잠금 저장소)는 프로젝트를 완성한 뒤에 따로 한다(사용자 결정). **운영 메일(SMTP) 설정은 배포의 필수 항목이다** — 없으면 가입을 끝낼 수 없다(2026-12-13 가입 메일 확인).
 **배포 전에 "이해하기" 단계를 둔다**(2026-10-24). 사용자가 구성·코드를 아직 이해하지 못한 상태라, 새 기능 없이 README 의 지도와
 흐름을 따라 기존 코드를 함께 읽는다 — 진행 방식(파일 1~2개, 한 줄씩 설명, 대안 비교)을 이 단계에서 다시 지킨다.
-운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). **V8(기타 지출)·V9(차체 색)·V10(일정)·V11(만든 정비 종류)·V12(전기차 충전)는 아직 운영에 적용하지 않았다** — 다음 운영 기동 때 Flyway 가 돈다.
+운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). **V8(기타 지출)·V9(차체 색)·V10(일정)·V11(만든 정비 종류)·V12(전기차 충전)·V13(영수증 사진)은 아직 운영에 적용하지 않았다** — 다음 운영 기동 때 Flyway 가 돈다.
 완료한 작업과 그 근거는 `HISTORY.md` 에 있다. 새 작업을 마치면 `HISTORY.md` 맨 위에 항목을 더하고,
 `docs/QA.md` 의 체크리스트에서 그 줄을 지운다. 화면에 무언가를 더하면 6-B 에 확인 줄을 같이 넣는다.
 

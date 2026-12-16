@@ -20,6 +20,7 @@ import { fromKm, fromLiters, toKm, toLiters } from '@/shared/lib/units'
 import { registerFuelRecord, updateFuelRecord } from '@/features/fuel/api/endpoints'
 import { ENERGIES } from '@/features/fuel/api/types'
 import type { Energy, FuelRecordResponse, VehiclePowertrain } from '@/features/fuel/api/types'
+import { RecordPhotos } from '@/features/photos/components/RecordPhotos'
 
 /** 등록·수정 겸용. record 가 null 이면 등록. 주유·충전 공용(양의 칸과 문구만 다름) */
 export function FuelForm({
@@ -332,6 +333,13 @@ export function FuelForm({
           onChange={(event) => setMemo(event.target.value)}
         />
       </Field>
+
+      {/* 사진은 기록 id 가 있어야 붙음. 등록 폼에서는 안내만 */}
+      {record === null ? (
+        <p className="text-caption text-muted-foreground">{t.photos.afterSave}</p>
+      ) : (
+        <RecordPhotos vehicleId={vehicleId} target="fuel-records" recordId={record.id} />
+      )}
 
       {error !== null && <ErrorText message={error} />}
 

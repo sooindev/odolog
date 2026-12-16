@@ -298,3 +298,61 @@ test('전기차는 충전을 kWh 로 적고, 완충 두 번 사이의 전비를 
   await expect(page.getByText('5.0 km/kWh')).toBeVisible()
   await expect(card(page, '최근 활동').getByText('충전').first()).toBeVisible()
 })
+
+test('지출에 영수증 사진을 붙이면 JPEG 로 올라가 행에 표시되고, 지우면 사라지며, 기록을 지우면 함께 지워진다', async ({ page }) => {
+  await signUp(page, uniqueEmail('photo'))
+  await registerVehicle(page, '66가6666', 30000)
+  const expenses = card(page, '기타 지출')
+
+  await expenses.getByRole('button', { name: '지출 추가' }).click()
+  // 등록 폼에서는 붙일 기록이 아직 없음
+  await expect(expenses.getByText('사진은 저장한 뒤 기록을 열어 붙일 수 있습니다.')).toBeVisible()
+  await page.locator('#expense-amount').fill('12000')
+  await page.locator('#expense-memo').fill('세차 영수증')
+  await expenses.locator('button[type=submit]').click()
+  const row = expenses.getByRole('listitem').filter({ hasText: '세차 영수증' })
+  await expect(row).toBeVisible()
+
+  await row.getByRole('button', { name: '수정' }).click()
+  // 1×1 PNG. 화면이 캔버스로 JPEG 로 다시 그려 보냄(서버는 JPEG 만 받음)
+  const uploaded = page.waitForResponse((response) => response.url().endsWith('/photos') && response.request().method() === 'POST')
+  await expenses.locator('input[type=file]').setInputFiles({
+    name: 'receipt.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  })
+  expect((await uploaded).status()).toBe(201)
+  await expect(expenses.getByRole('button', { name: '사진 1 크게 보기' }).locator('img')).toBeVisible()
+  await expect(row.getByLabel('사진 1장')).toBeVisible()
+
+  // 다시 열어도 남아 있음
+  await page.reload()
+  await expect(row.getByLabel('사진 1장')).toBeVisible()
+
+  // 사진만 지우기
+  await row.getByRole('button', { name: '수정' }).click()
+  await expenses.getByRole('button', { name: '사진 지우기 1' }).click()
+  await expect(expenses.getByRole('button', { name: '사진 1 크게 보기' })).toHaveCount(0)
+  await expect(row.getByLabel('사진 1장')).toHaveCount(0)
+
+  // 다시 붙이고 기록째 지우기 — 사진 목록에서도 빠짐
+  await expenses.locator('input[type=file]').setInputFiles({
+    name: 'receipt.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  })
+  await expect(row.getByLabel('사진 1장')).toBeVisible()
+  await expenses.getByRole('button', { name: '취소' }).click()
+  const photosAfterDelete = page.waitForResponse(
+    (response) => response.url().endsWith('/photos') && response.request().method() === 'GET',
+  )
+  await row.getByRole('button', { name: '삭제' }).click()
+  await expect(expenses.getByText('세차 영수증')).toHaveCount(0)
+  expect(await (await photosAfterDelete).json()).toEqual([])
+})

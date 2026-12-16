@@ -13,6 +13,8 @@ import com.odolog.app.maintenance.domain.ServiceInterval;
 import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.maintenance.CustomServiceTypeRepository;
 import com.odolog.app.maintenance.domain.CustomServiceType;
+import com.odolog.app.photo.RecordPhotoRepository;
+import com.odolog.app.photo.domain.RecordPhoto;
 import com.odolog.app.renewal.RenewalRepository;
 import com.odolog.app.renewal.domain.Renewal;
 import com.odolog.app.renewal.domain.RenewalKind;
@@ -82,6 +84,9 @@ class AccountWithdrawalServiceTransactionTest {
     private PasswordResetTokenRepository passwordResetTokenRepository;
 
     @Autowired
+    private RecordPhotoRepository recordPhotoRepository;
+
+    @Autowired
     private JdbcTemplate jdbcTemplate;
 
     // UserServiceTransactionTest 와 같은 덮어쓰기라 스프링 컨텍스트를 같이 씀
@@ -90,6 +95,7 @@ class AccountWithdrawalServiceTransactionTest {
 
     @AfterEach
     void tearDown() {
+        recordPhotoRepository.deleteAllInBatch();
         // 실패했을 때의 잔여분. 자식 먼저
         passwordResetTokenRepository.deleteAll();
         renewalRepository.deleteAll();
@@ -108,13 +114,17 @@ class AccountWithdrawalServiceTransactionTest {
         User user = userRepository.save(new User("withdraw@odolog.com",
                 new BCryptPasswordEncoder().encode("password1234"), "탈퇴자"));
         Vehicle vehicle = vehicleRepository.save(new Vehicle(user, "12가3456", "기아", "카니발", 2020));
-        maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL,
+        MaintenanceRecord oil = maintenanceRecordRepository.save(new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL,
                 null, 80000, "KRW", 30000, LocalDate.of(2026, 5, 1)));
         serviceIntervalRepository.save(new ServiceInterval(vehicle, ServiceType.ENGINE_OIL, 10000, 12));
-        fuelRecordRepository.save(new FuelRecord(vehicle, LocalDate.of(2026, 5, 2), 30100,
+        FuelRecord fuel = fuelRecordRepository.save(new FuelRecord(vehicle, LocalDate.of(2026, 5, 2), 30100,
                 new BigDecimal("50.00"), 90000, "KRW", null));
-        expenseRepository.save(new Expense(vehicle, ExpenseCategory.INSURANCE, 900000, "KRW",
+        Expense insurance = expenseRepository.save(new Expense(vehicle, ExpenseCategory.INSURANCE, 900000, "KRW",
                 LocalDate.of(2026, 5, 3), null));
+        // 사진은 기록과 차량을 함께 가리킴. 기록을 지울 때 DB 가 따라 지워야 차량 DELETE 가 FK 에 막히지 않음
+        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
+        recordPhotoRepository.saveAll(List.of(RecordPhoto.of(oil, jpeg), RecordPhoto.of(fuel, jpeg),
+                RecordPhoto.of(insurance, jpeg)));
         renewalRepository.save(new Renewal(vehicle, RenewalKind.INSURANCE, null, LocalDate.of(2027, 5, 3), 12));
         // 만든 종류는 사용자를, 기록은 그 종류를 가리킴. 지우는 순서가 둘 다 맞아야 함
         CustomServiceType dashcam = customServiceTypeRepository.save(
@@ -135,6 +145,7 @@ class AccountWithdrawalServiceTransactionTest {
         assertThat(renewalRepository.count()).isZero();
         assertThat(customServiceTypeRepository.count()).isZero();
         assertThat(passwordResetTokenRepository.count()).isZero();
+        assertThat(recordPhotoRepository.count()).isZero();
     }
 
     @Test
@@ -155,7 +166,7 @@ class AccountWithdrawalServiceTransactionTest {
     }
 
     @Test
-    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 일곱뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
+    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 여덟뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
     void childTablesAreAllCovered() {
         List<String> children = jdbcTemplate.queryForList("""
                 SELECT CONCAT(TABLE_NAME, ' -> ', REFERENCED_TABLE_NAME)
@@ -171,6 +182,7 @@ class AccountWithdrawalServiceTransactionTest {
                 "fuel_records -> vehicles",
                 "expenses -> vehicles",
                 "renewals -> vehicles",
-                "custom_service_types -> users");
+                "custom_service_types -> users",
+                "record_photos -> vehicles");
     }
 }

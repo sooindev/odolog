@@ -150,6 +150,9 @@ enum Limits {
     static let maxManufacturerLength = 50
     static let maxModelNameLength = 100
     static let maxMemoLength = 255
+    /// 영수증 사진. 백엔드 InputLimits.MAX_PHOTO_BYTES·MAX_PHOTOS_PER_RECORD
+    static let maxPhotoBytes = 2 * 1024 * 1024
+    static let maxPhotosPerRecord = 3
     static let maxIntervalKm = 500_000
     static let maxIntervalMonths = 120
     static let minRecordDate = "1900-01-01"

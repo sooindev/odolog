@@ -38,6 +38,17 @@ struct ExpenseFormView: View {
                     TextField("예: 보험사, 주차장 이름", text: $memo, axis: .vertical)
                 }
 
+                // 사진은 기록 id 가 있어야 붙음. 등록 폼에서는 안내만
+                if let record {
+                    RecordPhotosSection(vehicleId: vehicle.id, target: .expense, recordId: record.id)
+                } else {
+                    Section {
+                        Text("사진은 저장한 뒤 기록을 열어 붙일 수\u{00A0}있습니다.")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
+                    }
+                }
+
                 if let errorMessage {
                     Section { FormError(message: errorMessage) }
                 }
@@ -116,6 +127,7 @@ struct ExpenseFormView: View {
 /// 지출 한 줄
 struct ExpenseRow: View {
     let record: ExpenseResponse
+    var photoCount = 0
     @Environment(\.formatter) private var f
 
     var body: some View {
@@ -129,9 +141,12 @@ struct ExpenseRow: View {
                     .type(.body)
                     .foregroundStyle(Odo.strong)
             }
-            Text(f.date(record.expenseDate))
-                .type(.caption)
-                .foregroundStyle(Odo.muted)
+            HStack(spacing: 8) {
+                Text(f.date(record.expenseDate))
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                PhotoBadge(count: photoCount)
+            }
             if let memo = record.memo {
                 Text(memo)
                     .type(.caption)

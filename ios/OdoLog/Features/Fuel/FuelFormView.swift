@@ -65,6 +65,17 @@ struct FuelFormView: View {
                     TextField(isCharge ? "예: 급속 충전소" : "예: 셀프 주유소", text: $memo, axis: .vertical)
                 }
 
+                // 사진은 기록 id 가 있어야 붙음. 등록 폼에서는 안내만
+                if let record {
+                    RecordPhotosSection(vehicleId: vehicle.id, target: .fuel, recordId: record.id)
+                } else {
+                    Section {
+                        Text("사진은 저장한 뒤 기록을 열어 붙일 수\u{00A0}있습니다.")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
+                    }
+                }
+
                 if let errorMessage {
                     Section { FormError(message: errorMessage) }
                 }
@@ -205,6 +216,7 @@ struct FuelFormView: View {
 /// 주유 한 줄. 안내는 서버가 판정한 것만(화면이 짐작하지 않음)
 struct FuelRow: View {
     let record: FuelRecordResponse
+    var photoCount = 0
     @Environment(\.formatter) private var f
 
     var body: some View {
@@ -230,9 +242,12 @@ struct FuelRow: View {
                         .foregroundStyle(Odo.strong)
                 }
             }
-            Text(facts)
-                .type(.caption)
-                .foregroundStyle(Odo.muted)
+            HStack(spacing: 8) {
+                Text(facts)
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                PhotoBadge(count: photoCount)
+            }
             ForEach(notes, id: \.self) { line in
                 Text(line)
                     .type(.caption)

@@ -25,18 +25,19 @@ class DependencyDirectionTest {
     private static final Path SOURCE_ROOT = Path.of("src/main/java/com/odolog/app");
 
     /** 패키지 → import 해도 되는 패키지. 위가 아래를 알고, 아래는 위를 모름 */
-    private static final Map<String, Set<String>> ALLOWED = Map.of(
-            "common", Set.of(),
-            "user", Set.of("common"),
-            "vehicle", Set.of("common", "user"),
-            "maintenance", Set.of("common", "user", "vehicle"),
-            "fuel", Set.of("common", "user", "vehicle"),
-            "expense", Set.of("common", "user", "vehicle"),
-            "renewal", Set.of("common", "user", "vehicle"),
+    private static final Map<String, Set<String>> ALLOWED = Map.ofEntries(
+            Map.entry("common", Set.of()),
+            Map.entry("user", Set.of("common")),
+            Map.entry("vehicle", Set.of("common", "user")),
+            Map.entry("maintenance", Set.of("common", "user", "vehicle")),
+            Map.entry("fuel", Set.of("common", "user", "vehicle")),
+            Map.entry("expense", Set.of("common", "user", "vehicle")),
+            Map.entry("renewal", Set.of("common", "user", "vehicle")),
             // 조율 층. 여러 기능을 동시에 알아도 되는 자리
-            "garage", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal"),
-            "summary", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal"),
-            "account", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal", "garage"));
+            Map.entry("photo", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense")),
+            Map.entry("garage", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal")),
+            Map.entry("summary", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal")),
+            Map.entry("account", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal", "garage")));
 
     private static final Pattern IMPORT = Pattern.compile(
             "^import\\s+(?:static\\s+)?com\\.odolog\\.app\\.([a-z]+)\\.", Pattern.MULTILINE);
