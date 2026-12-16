@@ -28,6 +28,8 @@ public interface CustomServiceTypeRepository extends JpaRepository<CustomService
     /** 같은 이름인지는 DB 정렬 규칙으로. 가져오기 전용 */
     Optional<CustomServiceType> findByOwnerIdAndName(Long ownerId, String name);
 
+    long countByOwnerId(Long ownerId);
+
     /** 이름 중복. 자기 자신 제외(수정) */
     boolean existsByOwnerIdAndName(Long ownerId, String name);
 

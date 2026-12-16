@@ -5,6 +5,7 @@ import com.odolog.app.common.exception.type.ApiException;
 import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
+import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceType;
@@ -53,6 +54,20 @@ class CustomServiceTypeServiceTest {
                 new CustomServiceTypeRequest("블랙박스 점검", null, null)))
                 .isInstanceOf(InvalidRequestException.class)
                 .satisfies(e -> assertThat(((ApiException) e).getField()).isEqualTo("intervalKm"));
+        verify(customServiceTypeRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("200개를 만들었으면 409 SERVICE_TYPE_LIMIT — 가져오기가 받는 수를 넘지 않게")
+    void createRejectsOverLimit() {
+        when(customServiceTypeRepository.countByOwnerId(1L)).thenReturn((long) InputLimits.MAX_CUSTOM_SERVICE_TYPES);
+
+        assertThatThrownBy(() -> customServiceTypeService.create(1L,
+                new CustomServiceTypeRequest("블랙박스 점검", null, 12)))
+                .isInstanceOf(ConflictException.class)
+                .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo(ErrorCode.SERVICE_TYPE_LIMIT));
+        // 상한을 셀 때 사용자 행을 먼저 잠금
+        verify(userService).findByIdForUpdate(1L);
         verify(customServiceTypeRepository, never()).save(any());
     }
 

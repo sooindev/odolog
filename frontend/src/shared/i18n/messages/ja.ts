@@ -113,6 +113,8 @@ export const ja: Messages = {
       PLATE_DUPLICATE: 'すでに登録済みのナンバーです。',
       SERVICE_TYPE_DUPLICATE: '同じ名前の整備の種類がすでにあります。',
       PHOTO_LIMIT: '1件の記録に写真は3枚までです。',
+      PHOTO_TOTAL_LIMIT: '写真は1つのアカウントで500枚までです。古い写真を削除してからもう一度追加してください。',
+      SERVICE_TYPE_LIMIT: '整備の種類は200個まで作成できます。',
       ODOMETER_DECREASE: '走行距離を減らすことはできません。',
       DUPLICATE_VALUE: 'すでに登録されている値です。再読み込みしてから、もう一度お試しください。',
       CONCURRENT_UPDATE: '別の場所で先に変更されました。再読み込みしてから、もう一度お試しください。',

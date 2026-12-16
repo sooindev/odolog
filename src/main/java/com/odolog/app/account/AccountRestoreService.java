@@ -5,6 +5,7 @@ import com.odolog.app.account.dto.response.AccountRestoreResponse;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.validation.CurrencyCode;
+import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.common.validation.InputText;
 import com.odolog.app.expense.ExpenseRepository;
 import com.odolog.app.expense.domain.Expense;
@@ -114,6 +115,11 @@ public class AccountRestoreService {
     private Map<String, CustomServiceType> restoreServiceTypes(
             User owner, List<AccountRestoreRequest.ServiceTypeData> types, Tally tally) {
         Map<String, CustomServiceType> byName = new HashMap<>();
+        if (types.isEmpty()) {
+            return byName;
+        }
+        // 만들기와 같은 상한. 사용자 행을 잠근 뒤라 한 번 센 값에 더해 감
+        long owned = customServiceTypeRepository.countByOwnerId(owner.getId());
         for (AccountRestoreRequest.ServiceTypeData data : types) {
             String name = InputText.required(data.name(), "customServiceTypes.name");
             if (byName.containsKey(name)) {
@@ -128,8 +134,12 @@ public class AccountRestoreService {
                             "customServiceTypes.intervalKm: 주기를 km·개월 중 하나 이상 적어야 합니다.",
                             "customServiceTypes.intervalKm");
                 }
+                if (owned >= InputLimits.MAX_CUSTOM_SERVICE_TYPES) {
+                    throw tooLarge("정비 종류는 " + InputLimits.MAX_CUSTOM_SERVICE_TYPES + "개까지 만들 수 있습니다");
+                }
                 type = customServiceTypeRepository.save(
                         new CustomServiceType(owner, name, data.intervalKm(), data.intervalMonths()));
+                owned++;
                 tally.addedServiceTypes++;
             }
             byName.put(name, type);

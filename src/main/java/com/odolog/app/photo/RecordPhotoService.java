@@ -11,6 +11,7 @@ import com.odolog.app.maintenance.MaintenanceRecordRepository;
 import com.odolog.app.photo.domain.PhotoTarget;
 import com.odolog.app.photo.domain.RecordPhoto;
 import com.odolog.app.photo.dto.response.RecordPhotoResponse;
+import com.odolog.app.user.UserService;
 import com.odolog.app.vehicle.VehicleService;
 import com.odolog.app.vehicle.domain.Vehicle;
 import org.springframework.stereotype.Service;
@@ -28,15 +29,18 @@ public class RecordPhotoService {
 
     private final RecordPhotoRepository recordPhotoRepository;
     private final VehicleService vehicleService;
+    private final UserService userService;
     private final MaintenanceRecordRepository maintenanceRecordRepository;
     private final FuelRecordRepository fuelRecordRepository;
     private final ExpenseRepository expenseRepository;
 
     public RecordPhotoService(RecordPhotoRepository recordPhotoRepository, VehicleService vehicleService,
+                              UserService userService,
                               MaintenanceRecordRepository maintenanceRecordRepository,
                               FuelRecordRepository fuelRecordRepository, ExpenseRepository expenseRepository) {
         this.recordPhotoRepository = recordPhotoRepository;
         this.vehicleService = vehicleService;
+        this.userService = userService;
         this.maintenanceRecordRepository = maintenanceRecordRepository;
         this.fuelRecordRepository = fuelRecordRepository;
         this.expenseRepository = expenseRepository;
@@ -46,7 +50,8 @@ public class RecordPhotoService {
     public RecordPhotoResponse attach(Long requesterId, String vehicleId, PhotoTarget target, String recordId,
                                       byte[] content) {
         rejectInvalid(content);
-        // 차량 행 잠금. 기록 삭제·같은 기록의 동시 업로드와 순서를 맞춰 장수 상한이 지켜지게
+        // 사용자 행 → 차량 행 순서로 잠금(규칙 13). 사용자는 계정 총량, 차량은 기록 삭제·기록당 장수와 순서를 맞춤
+        userService.findByIdForUpdate(requesterId);
         Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
 
         RecordPhoto photo = switch (target) {
@@ -70,6 +75,11 @@ public class RecordPhotoService {
             }
         };
 
+        // 남의 차량이면 위에서 404. 총량은 소유가 확인된 뒤에만 말함
+        if (recordPhotoRepository.countByVehicle_Owner_Id(requesterId) >= InputLimits.MAX_PHOTOS_PER_USER) {
+            throw new ConflictException(ErrorCode.PHOTO_TOTAL_LIMIT,
+                    "사진은 계정 하나에 %d장까지입니다.".formatted(InputLimits.MAX_PHOTOS_PER_USER));
+        }
         recordPhotoRepository.save(photo);
         return new RecordPhotoResponse(photo.getPublicId(), recordId);
     }

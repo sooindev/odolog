@@ -4,11 +4,13 @@ import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ConflictException;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
+import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.common.validation.InputText;
 import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.dto.request.CustomServiceTypeRequest;
 import com.odolog.app.user.UserService;
+import com.odolog.app.user.domain.User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,12 +40,18 @@ public class CustomServiceTypeService {
 
     @Transactional
     public CustomServiceType create(Long requesterId, CustomServiceTypeRequest request) {
+        // 사용자 행 잠금. 동시에 만든 둘이 함께 상한을 넘지 않게
+        User owner = userService.findByIdForUpdate(requesterId);
         String name = InputText.required(request.name(), "name");
         requireInterval(request);
         if (customServiceTypeRepository.existsByOwnerIdAndName(requesterId, name)) {
             throw duplicate(name);
         }
-        return customServiceTypeRepository.save(new CustomServiceType(userService.findById(requesterId),
+        if (customServiceTypeRepository.countByOwnerId(requesterId) >= InputLimits.MAX_CUSTOM_SERVICE_TYPES) {
+            throw new ConflictException(ErrorCode.SERVICE_TYPE_LIMIT,
+                    "정비 종류는 %d개까지 만들 수 있습니다.".formatted(InputLimits.MAX_CUSTOM_SERVICE_TYPES));
+        }
+        return customServiceTypeRepository.save(new CustomServiceType(owner,
                 name, request.intervalKm(), request.intervalMonths()));
     }
 

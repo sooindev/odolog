@@ -36,7 +36,7 @@ public record AccountRestoreRequest(
         List<@NotNull @Valid VehicleData> vehicles,
 
         /** 만든 정비 종류. 옛 파일에는 없어 null 허용 */
-        @Size(max = 200) List<@NotNull @Valid ServiceTypeData> customServiceTypes
+        @Size(max = InputLimits.MAX_CUSTOM_SERVICE_TYPES) List<@NotNull @Valid ServiceTypeData> customServiceTypes
 ) {
 
     /** 만든 정비 종류 칸이 생기기 전의 생성자 */

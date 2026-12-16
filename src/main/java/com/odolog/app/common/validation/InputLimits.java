@@ -39,6 +39,12 @@ public final class InputLimits {
     /** 기록 하나에 붙는 사진 수 */
     public static final int MAX_PHOTOS_PER_RECORD = 3;
 
+    /** 계정 하나의 사진 수. 한 장 상한과 곱해 1GB. DB 에 두므로 총량을 막아 둠 */
+    public static final int MAX_PHOTOS_PER_USER = 500;
+
+    /** 계정 하나가 만드는 정비 종류 수. 가져오기가 받는 수와 같아야 자기 백업을 넣을 수 있음 */
+    public static final int MAX_CUSTOM_SERVICE_TYPES = 200;
+
     /** 차량별 정비 주기 상한. 주기 변경·가져오기 공용, 화면 limits.ts 와 같은 값 */
     public static final int MAX_INTERVAL_KM = 500_000;
     public static final int MAX_INTERVAL_MONTHS = 120;

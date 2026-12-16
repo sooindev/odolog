@@ -113,6 +113,8 @@ export const zh: Messages = {
       PLATE_DUPLICATE: '你已添加过这个车牌号。',
       SERVICE_TYPE_DUPLICATE: '已有同名的保养类型。',
       PHOTO_LIMIT: '每条记录最多 3 张照片。',
+      PHOTO_TOTAL_LIMIT: '每个账户最多 500 张照片。请删除一些旧照片后再试。',
+      SERVICE_TYPE_LIMIT: '最多可以创建 200 个保养类型。',
       ODOMETER_DECREASE: '里程不能减少。',
       DUPLICATE_VALUE: '该值已存在。请刷新后重试。',
       CONCURRENT_UPDATE: '已在其他地方先被修改。请刷新后重试。',

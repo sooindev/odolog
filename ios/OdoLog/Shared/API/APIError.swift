@@ -80,6 +80,8 @@ enum APIError: Error {
         case "PLATE_DUPLICATE": return String(localized: "이미 등록하신 차량\u{00A0}번호입니다.", bundle: .app)
         case "SERVICE_TYPE_DUPLICATE": return String(localized: "이미 같은 이름의 정비 종류가\u{00A0}있습니다.", bundle: .app)
         case "PHOTO_LIMIT": return String(localized: "기록 하나에 사진은 3장까지입니다.", bundle: .app)
+        case "PHOTO_TOTAL_LIMIT": return String(localized: "사진은 계정 하나에 500장까지입니다.\n오래된 사진을 지운 뒤 다시 붙여\u{00A0}주세요.", bundle: .app)
+        case "SERVICE_TYPE_LIMIT": return String(localized: "정비 종류는 200개까지 만들 수\u{00A0}있습니다.", bundle: .app)
         case "ODOMETER_DECREASE": return String(localized: "주행거리는 줄어들 수\u{00A0}없습니다.", bundle: .app)
         case "DUPLICATE_VALUE": return String(localized: "이미 등록된 값입니다.\n새로고침 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         case "CONCURRENT_UPDATE": return String(localized: "다른 곳에서 먼저\u{00A0}바뀌었습니다.\n새로고침 후 다시 시도해\u{00A0}주세요.", bundle: .app)

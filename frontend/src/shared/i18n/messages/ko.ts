@@ -115,6 +115,8 @@ export const ko = {
       PLATE_DUPLICATE: '이미 등록하신 차량 번호입니다.',
       SERVICE_TYPE_DUPLICATE: '이미 같은 이름의 정비 종류가 있습니다.',
       PHOTO_LIMIT: '기록 하나에 사진은 3장까지입니다.',
+      PHOTO_TOTAL_LIMIT: '사진은 계정 하나에 500장까지입니다. 오래된 사진을 지운 뒤 다시 붙여 주세요.',
+      SERVICE_TYPE_LIMIT: '정비 종류는 200개까지 만들 수 있습니다.',
       ODOMETER_DECREASE: '주행거리는 줄어들 수 없습니다.',
       DUPLICATE_VALUE: '이미 등록된 값입니다. 새로고침 후 다시 시도해 주세요.',
       CONCURRENT_UPDATE: '다른 곳에서 먼저 바뀌었습니다. 새로고침 후 다시 시도해 주세요.',

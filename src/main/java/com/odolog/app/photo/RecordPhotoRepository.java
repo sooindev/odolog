@@ -18,6 +18,9 @@ public interface RecordPhotoRepository extends JpaRepository<RecordPhoto, Long> 
 
     long countByExpenseId(Long recordId);
 
+    /** 계정 전체 장수. 총량 상한 */
+    long countByVehicle_Owner_Id(Long ownerId);
+
     /** 한 차량의 사진 목록. 내용(content)은 읽지 않음 */
     @Query("""
             select new com.odolog.app.photo.dto.response.RecordPhotoResponse(

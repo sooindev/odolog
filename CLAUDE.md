@@ -365,14 +365,14 @@
                    메일 링크 토큰(256비트·SHA-256)은 재설정·가입이 LinkToken 하나를 쓴다
     vehicle/       차량 등록·조회·수정·주행거리·동력(Powertrain — 연료·전기·플러그인). user 밖의 기능을 모른다. Vehicle 에 @Version(동시 수정 409)
     maintenance/   정비 이력 · 정비 종류 15종(ServiceType) · 차량별 권장 주기(ServiceInterval) · 다음 정비/지남/곧(NextService) ·
-                   사용자가 만든 종류(CustomServiceType, /api/service-types — 이름 + 주기, 모든 차 공통이라 차량별 덮어쓰기 없음).
+                   사용자가 만든 종류(CustomServiceType, /api/service-types — 이름 + 주기, 모든 차 공통이라 차량별 덮어쓰기 없음. 계정당 200개 = 가져오기가 받는 수).
                    기록은 OTHER + 그 종류를 가리키고, 종류를 지우면 기록은 기타로 남고 이름은 메모로(detachCustomType). 이름이 같은지는 DB 가(409 SERVICE_TYPE_DUPLICATE)
     fuel/          주유·충전 기록(Energy — FUEL 은 liters, ELECTRIC 은 kwh. 만든 뒤 안 바뀜) · 연비·전비(FuelSegment → FuelEfficiency, FuelAnomaly) · 초기화 기준점.
                    구간·평균·기준점·성립 범위는 에너지마다 따로, 동력이 받는 에너지만 등록(안 보내면 동력의 기본). 요약의 건수·비용·주행은 합계, 충전은 electric 안에
     expense/       기타 지출(보험·세금·주차 등 열 종류, ExpenseCategory). 금액 필수, 통화는 기록마다. 주행거리와 무관
     renewal/       날짜로 돌아오는 일(정기검사·보험 만기·자동차세·기타, RenewalKind). 마감일 + 반복 개월, 했음(complete — 화면이 본 마감일을 받아 다르면 409, 연타가 두 주기를 넘기지 않게)이 원래 날에서
                    개월 배수로 오늘 뒤까지 넘기고 한 번뿐이면 지운다. 마감일 당일은 지남이 아니다. 정비 판정·차량 목록 수와는 따로
-    photo/         영수증 사진(RecordPhoto, 기록당 3장·한 장 2MB·JPEG 만). 정비·주유·지출 기록 셋을 리포지토리로 찾아 소유를 확인해서
+    photo/         영수증 사진(RecordPhoto, 기록당 3장·계정당 500장·한 장 2MB·JPEG 만. 올릴 때 사용자 행 → 차량 행 순으로 잠금). 정비·주유·지출 기록 셋을 리포지토리로 찾아 소유를 확인해서
                    조율 층과 같은 자리(기록 쪽 기능은 사진을 모른다). 기록이 지워지면 DB 의 ON DELETE CASCADE 가 사진을 지운다
     garage/        조율 ⓪ — 차량 목록(지남·곧 수, 리포지토리 주입) · 차량 삭제(정비·주유·지출·일정 → 차량 순서, 서비스 주입) ·
                    다음 정비(예상 날짜에 주유 기록이 필요해 maintenance 밖, 주소는 …/maintenance-records/next-services).
@@ -452,7 +452,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 588개):
+테스트 종류 (`./gradlew test`, 591개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열둘** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는

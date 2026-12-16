@@ -118,6 +118,8 @@ export const en: Messages = {
       PLATE_DUPLICATE: 'You’ve already added a vehicle with this plate.',
       SERVICE_TYPE_DUPLICATE: 'You already have a service type with this name.',
       PHOTO_LIMIT: 'Each record can have up to 3 photos.',
+      PHOTO_TOTAL_LIMIT: 'Your account can hold up to 500 photos. Remove some older ones and try again.',
+      SERVICE_TYPE_LIMIT: 'You can create up to 200 service types.',
       ODOMETER_DECREASE: 'The odometer can’t go down.',
       DUPLICATE_VALUE: 'That value already exists. Refresh and try again.',
       CONCURRENT_UPDATE: 'This was changed somewhere else first. Refresh and try again.',

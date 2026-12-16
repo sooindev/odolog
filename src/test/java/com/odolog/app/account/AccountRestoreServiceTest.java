@@ -6,8 +6,10 @@ import com.odolog.app.account.dto.request.AccountRestoreRequest;
 import com.odolog.app.account.dto.response.AccountRestoreResponse;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.InvalidRequestException;
+import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.fuel.FuelRecordRepository;
 import com.odolog.app.fuel.domain.FuelRecord;
+import com.odolog.app.maintenance.CustomServiceTypeRepository;
 import com.odolog.app.maintenance.MaintenanceRecordRepository;
 import com.odolog.app.maintenance.ServiceIntervalRepository;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
@@ -73,6 +75,9 @@ class AccountRestoreServiceTest {
     @Mock
     private RenewalRepository renewalRepository;
 
+    @Mock
+    private CustomServiceTypeRepository customServiceTypeRepository;
+
     @InjectMocks
     private AccountRestoreService accountRestoreService;
 
@@ -126,6 +131,20 @@ class AccountRestoreServiceTest {
         ArgumentCaptor<MaintenanceRecord> saved = ArgumentCaptor.forClass(MaintenanceRecord.class);
         verify(maintenanceRecordRepository).save(saved.capture());
         return saved.getValue();
+    }
+
+    @Test
+    @DisplayName("만든 정비 종류가 상한을 넘게 되면 파일 전체를 400 IMPORT_TOO_LARGE")
+    void rejectsServiceTypesOverLimit() {
+        when(userService.findByIdForUpdate(1L)).thenReturn(owner);
+        when(customServiceTypeRepository.countByOwnerId(any()))
+                .thenReturn((long) InputLimits.MAX_CUSTOM_SERVICE_TYPES);
+
+        assertThatThrownBy(() -> accountRestoreService.restore(1L, new AccountRestoreRequest(List.of(),
+                List.of(new AccountRestoreRequest.ServiceTypeData("블랙박스 점검", null, 12)))))
+                .isInstanceOf(InvalidRequestException.class)
+                .satisfies(e -> assertThat(((InvalidRequestException) e).getCode()).isEqualTo(ErrorCode.IMPORT_TOO_LARGE));
+        verify(customServiceTypeRepository, never()).save(any());
     }
 
     @Test

@@ -15,6 +15,8 @@ import com.odolog.app.maintenance.ServiceIntervalRepository;
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.photo.domain.PhotoTarget;
+import com.odolog.app.photo.domain.RecordPhoto;
+import com.odolog.app.common.validation.InputLimits;
 import com.odolog.app.photo.dto.response.RecordPhotoResponse;
 import com.odolog.app.user.UserRepository;
 import com.odolog.app.user.domain.User;
@@ -29,6 +31,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -133,6 +136,22 @@ class RecordPhotoServiceTransactionTest {
                 .extracting(e -> ((ApiException) e).getCode()).isEqualTo(ErrorCode.PHOTO_LIMIT);
         // 다른 기록은 따로 셈
         attach(PhotoTarget.FUEL, fuel.getPublicId());
+    }
+
+    @Test
+    @DisplayName("계정 전체가 500장이면 다음 장은 409 PHOTO_TOTAL_LIMIT")
+    void limitPerUser() {
+        // 기록당 상한은 서비스만 보므로 한 기록에 직접 채움
+        List<RecordPhoto> photos = new ArrayList<>();
+        for (int i = 0; i < InputLimits.MAX_PHOTOS_PER_USER; i++) {
+            photos.add(RecordPhoto.of(expense, JPEG));
+        }
+        recordPhotoRepository.saveAll(photos);
+
+        assertThatThrownBy(() -> attach(PhotoTarget.FUEL, fuel.getPublicId()))
+                .isInstanceOf(ApiException.class)
+                .extracting(e -> ((ApiException) e).getCode()).isEqualTo(ErrorCode.PHOTO_TOTAL_LIMIT);
+        assertThat(recordPhotoRepository.count()).isEqualTo(InputLimits.MAX_PHOTOS_PER_USER);
     }
 
     @Test
