@@ -109,12 +109,19 @@ struct RootView: View {
             open(url)
         }
         .sheet(item: $linkSheet) { sheet in
-            switch sheet {
-            case let .signUp(token): SignUpCompleteView(token: token)
-            case let .resetPassword(token): ResetPasswordView(token: token)
-            case let .emailChange(token): EmailChangeConfirmView(token: token)
-            case let .shareInvitation(token): AcceptInvitationView(token: token)
+            Group {
+                switch sheet {
+                case let .signUp(token): SignUpCompleteView(token: token)
+                case let .resetPassword(token): ResetPasswordView(token: token)
+                case let .emailChange(token): EmailChangeConfirmView(token: token)
+                case let .shareInvitation(token): AcceptInvitationView(token: token)
+                }
             }
+            // 시트는 탭 화면 밖이라 탭에 준 라우터가 닿지 않음. 수락 뒤 그 차를 여는 데 필요
+            .environment(router)
+            // 시트는 위의 tint·locale 밖이라 다시 줌. 없으면 버튼이 시스템 파랑, 날짜가 기기 언어
+            .environment(\.locale, Locale(identifier: language.localeIdentifier))
+            .tint(Odo.primary)
         }
     }
 

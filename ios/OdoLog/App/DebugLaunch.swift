@@ -5,7 +5,9 @@ enum DebugLaunch {
     static func apply(_ auth: AuthStore, _ router: AppRouter) async {
         #if DEBUG
         let env = ProcessInfo.processInfo.environment
-        if auth.user == nil, let email = env["ODOLOG_DEBUG_EMAIL"], let password = env["ODOLOG_DEBUG_PASSWORD"] {
+        // 다른 계정으로 남아 있으면 로그아웃 뒤 로그인. 공유처럼 두 계정을 오가는 확인용
+        if let email = env["ODOLOG_DEBUG_EMAIL"], let password = env["ODOLOG_DEBUG_PASSWORD"], auth.user?.email != email {
+            if auth.user != nil { await auth.logout() }
             try? await auth.login(email: email, password: password)
         }
         // 처음 열 화면: 차량 공개 id 또는 profile
