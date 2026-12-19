@@ -66,7 +66,7 @@ nonisolated struct HomeSummary: Decodable {
         var id: String { category }
     }
 
-    nonisolated struct VehicleLine: Decodable, Identifiable {
+    nonisolated struct VehicleLine: Codable, Identifiable {
         let id: String
         let plateNumber: String
         let manufacturer: String

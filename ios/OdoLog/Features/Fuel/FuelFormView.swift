@@ -8,6 +8,7 @@ struct FuelFormView: View {
 
     @Environment(\.formatter) private var f
     @Environment(\.dismiss) private var dismiss
+    @Environment(AuthStore.self) private var auth
 
     @State private var date = Date()
     @State private var odometer = ""
@@ -198,11 +199,17 @@ struct FuelFormView: View {
                     if fullTank != record.fullTank { request.fullTank = fullTank }
                     _ = try await FuelAPI.update(vehicle.id, record.id, request)
                 } else {
-                    _ = try await FuelAPI.register(vehicle.id, .init(
+                    let request = FuelRecordRegisterRequest(
                         fueledAt: day, odometer: km, energy: energy,
                         liters: isCharge ? nil : litersValue, kwh: isCharge ? litersValue : nil,
                         totalCost: costValue, memo: note, fullTank: fullTank
-                    ))
+                    )
+                    do throws(APIError) {
+                        _ = try await FuelAPI.register(vehicle.id, request)
+                    } catch .offline where auth.user != nil {
+                        // 기기를 떠나지 못한 요청만. 연결되면 보냄
+                        Outbox.shared.add(.fuel(request), vehicle: vehicle, user: auth.user!)
+                    }
                 }
                 dismiss()
                 onSaved()

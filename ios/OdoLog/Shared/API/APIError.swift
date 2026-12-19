@@ -10,7 +10,10 @@ nonisolated struct ErrorResponse: Decodable {
 
 /// 요청 실패. 서버에 닿지 못한 경우와 서버가 거절한 경우 구분
 enum APIError: Error {
+    /// 보냈지만 답을 못 받음(시간 초과·연결 끊김). 서버에 닿았는지 모름
     case network
+    /// 기기를 떠나지 못함(연결 없음·서버에 접속 불가). 서버에 닿지 않은 것이 확실
+    case offline
     /// 화면을 떠나 취소된 요청. 사용자에게 보이지 않음
     case cancelled
     case server(status: Int, body: ErrorResponse?)
@@ -25,10 +28,18 @@ enum APIError: Error {
         return nil
     }
 
+    /// 서버에 닿지 못한 실패. 마지막으로 받은 값으로 화면을 그릴 때
+    var isConnectionProblem: Bool {
+        switch self {
+        case .network, .offline: return true
+        default: return false
+        }
+    }
+
     /// 화면 문구. 서버 message 는 한국어 원문이라 쓰지 않고 code 로 고름(규칙 16)
     var displayMessage: String {
         switch self {
-        case .network, .cancelled:
+        case .network, .offline, .cancelled:
             return String(localized: "서버에 연결하지 못했습니다.\n인터넷 연결을 확인하고 다시 시도해\u{00A0}주세요.", bundle: .app)
         case let .server(status, body):
             if let code = body?.code, let message = Self.message(code: code, body: body) {

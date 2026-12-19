@@ -80,6 +80,8 @@ struct VehicleListView: View {
         do {
             let first = try await VehiclesAPI.list(page: 0)
             vehicles = first.items
+            // 연결 없이 차량 상세를 열 때 쓸 값
+            first.items.forEach(OfflineCache.save)
             page = 0
             hasNext = first.hasNext
             loaded = true

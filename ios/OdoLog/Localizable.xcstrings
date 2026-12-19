@@ -2720,6 +2720,34 @@
         }
       }
     },
+    "길게 눌러 지울 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold to delete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押しで削除できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길게 눌러 지울 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按可删除。"
+          }
+        }
+      }
+    },
     "날짜" : {
       "localizations" : {
         "en" : {
@@ -4904,6 +4932,90 @@
         }
       }
     },
+    "보내던 중 연결이 끊겨 서버에 들어갔는지 모릅니다.\n기록 목록에 없으면 길게 눌러 다시 보내세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection dropped while sending, so it may or may not have been saved.\nIf it isn’t in your records, touch and hold to send it again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信中に接続が切れたため、サーバーに保存されたか分かりません。\n記録一覧になければ、長押ししてもう一度送ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내던 중 연결이 끊겨 서버에 들어갔는지 모릅니다.\n기록 목록에 없으면 길게 눌러 다시 보내세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送时连接中断,无法确定是否已保存到服务器。\n如果记录列表中没有,请长按重新发送。"
+          }
+        }
+      }
+    },
+    "보내지 못한 기록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsent records"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未送信の記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내지 못한 기록"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未发送的记录"
+          }
+        }
+      }
+    },
+    "보내지 못함" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信できず"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내지 못함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能发送"
+          }
+        }
+      }
+    },
     "보낸 내용이 너무 큽니다.\n파일 크기를 확인해 주세요." : {
       "localizations" : {
         "en" : {
@@ -4928,6 +5040,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "发送的内容太大。\n请检查文件大小。"
+          }
+        }
+      }
+    },
+    "보낼 차례" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信待ち"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보낼 차례"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待发送"
           }
         }
       }
@@ -5968,6 +6108,34 @@
         }
       }
     },
+    "새 기록은 지금 적어 두면 연결될 때 보냅니다.\n고치기와 지우기는 연결된 뒤에 할 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New records you save now are sent when you’re online.\nEditing and deleting are available once you’re connected."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい記録は今保存しておくと、接続されたときに送ります。\n編集と削除は接続後にできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 기록은 지금 적어 두면 연결될 때 보냅니다.\n고치기와 지우기는 연결된 뒤에 할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在保存的新记录会在联网时发送。\n编辑和删除需在联网后进行。"
+          }
+        }
+      }
+    },
     "새 비밀번호" : {
       "localizations" : {
         "en" : {
@@ -6132,6 +6300,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不必是新车。\n只要填写现在开的车和当前里程就能开始，每次记录加油和保养都会累积到这个页面。"
+          }
+        }
+      }
+    },
+    "서버에 보내지 않은 기록이라 지우면 되돌릴 수 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This record hasn’t been sent, so deleting it can’t be undone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーに送っていない記録のため、削除すると元に戻せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에 보내지 않은 기록이라 지우면 되돌릴 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这条记录尚未发送到服务器,删除后无法恢复。"
           }
         }
       }
@@ -7252,6 +7448,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "机油"
+          }
+        }
+      }
+    },
+    "연결되면 계산과 기록 목록이 보입니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculations and records appear once you’re online"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続されると計算と記録一覧が表示されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결되면 계산과 기록 목록이 보입니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "联网后将显示计算结果和记录列表"
+          }
+        }
+      }
+    },
+    "연결되면 적은 순서대로 서버에 보냅니다.\n보내기 전에는 계산과 기록 목록에 들어가지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They’ll be sent in the order you saved them once you’re online.\nUntil then they aren’t in the calculations or record lists."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続されると、記録した順にサーバーへ送ります。\n送るまでは計算や記録一覧に入りません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결되면 적은 순서대로 서버에 보냅니다.\n보내기 전에는 계산과 기록 목록에 들어가지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "联网后将按记录顺序发送到服务器。\n发送前不会计入计算和记录列表。"
+          }
+        }
+      }
+    },
+    "연결이 없어 마지막으로 받은 정보를 보여 줍니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re offline, so this shows the last information we received."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続がないため、最後に受け取った情報を表示しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결이 없어 마지막으로 받은 정보를 보여 줍니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前未联网,显示的是最后收到的信息。"
           }
         }
       }
@@ -8404,6 +8684,34 @@
         }
       }
     },
+    "이 기록을 지울까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this record?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この記録を削除しますか?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기록을 지울까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除这条记录吗?"
+          }
+        }
+      }
+    },
     "이 사진을 읽지 못했습니다." : {
       "localizations" : {
         "en" : {
@@ -9548,6 +9856,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "填写"
+          }
+        }
+      }
+    },
+    "적은 뒤 통화 설정이 바뀌어 보내지 않았습니다.\n지우고 다시 적어 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your currency setting changed after you saved it, so it wasn’t sent.\nDelete it and enter it again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録した後に通貨設定が変わったため、送信しませんでした。\n削除してもう一度記録してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적은 뒤 통화 설정이 바뀌어 보내지 않았습니다.\n지우고 다시 적어 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录后货币设置已更改,因此未发送。\n请删除后重新记录。"
           }
         }
       }
@@ -12268,6 +12604,34 @@
         }
       }
     },
+    "지금 보내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send now"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ送る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即发送"
+          }
+        }
+      }
+    },
     "지금 쓰는 이메일 주소와 같습니다." : {
       "localizations" : {
         "en" : {
@@ -12488,6 +12852,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已过期"
+          }
+        }
+      }
+    },
+    "지우기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지우기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
           }
         }
       }

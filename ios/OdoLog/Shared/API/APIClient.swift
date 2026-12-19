@@ -35,6 +35,12 @@ final class APIClient {
         "POST /api/users/email-change/confirm",
     ]
 
+    /// 요청이 기기를 떠나지 못한 실패. 시간 초과·도중 끊김은 서버에 닿았을 수 있어 빠짐
+    private static let neverSent: Set<URLError.Code> = [
+        .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff,
+        .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed,
+    ]
+
     /// 세션 만료 콜백. AuthStore 가 등록
     var onUnauthorized: (() -> Void)?
 
@@ -142,6 +148,9 @@ final class APIClient {
         } catch {
             if Task.isCancelled || (error as? URLError)?.code == .cancelled {
                 throw .cancelled
+            }
+            if let code = (error as? URLError)?.code, Self.neverSent.contains(code) {
+                throw .offline
             }
             throw .network
         }

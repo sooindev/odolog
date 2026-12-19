@@ -8,6 +8,7 @@ struct ExpenseFormView: View {
 
     @Environment(\.formatter) private var f
     @Environment(\.dismiss) private var dismiss
+    @Environment(AuthStore.self) private var auth
 
     @State private var category: ExpenseCategory = .insurance
     @State private var date = Date()
@@ -111,9 +112,13 @@ struct ExpenseFormView: View {
                     if note != record.memo { request.memo = note ?? "" }
                     _ = try await ExpensesAPI.update(vehicle.id, record.id, request)
                 } else {
-                    _ = try await ExpensesAPI.register(vehicle.id, .init(
-                        category: category.rawValue, amount: minor, expenseDate: day, memo: note
-                    ))
+                    let request = ExpenseRegisterRequest(category: category.rawValue, amount: minor, expenseDate: day, memo: note)
+                    do throws(APIError) {
+                        _ = try await ExpensesAPI.register(vehicle.id, request)
+                    } catch .offline where auth.user != nil {
+                        // 기기를 떠나지 못한 요청만. 연결되면 보냄
+                        Outbox.shared.add(.expense(request), vehicle: vehicle, user: auth.user!)
+                    }
                 }
                 dismiss()
                 onSaved()

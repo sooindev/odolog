@@ -62,7 +62,7 @@ nonisolated struct ExpenseResponse: Decodable, Identifiable, Hashable {
     let memo: String?
 }
 
-nonisolated struct ExpenseRegisterRequest: Encodable {
+nonisolated struct ExpenseRegisterRequest: Codable {
     let category: String
     let amount: Int
     let expenseDate: String

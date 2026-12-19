@@ -10,6 +10,7 @@ struct DashboardView: View {
     @State private var path = NavigationPath()
     @State private var loader = Loader<HomeSummary>()
     @State private var registering = false
+    @State private var outbox = Outbox.shared
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -32,6 +33,8 @@ struct DashboardView: View {
             }
             .task { await reload() }
             .refreshable { await reload() }
+            // 기기에 남았던 새 기록이 들어가면 합계가 바뀜
+            .onChange(of: outbox.deliveredRevision) { Task { await reload() } }
         }
     }
 
@@ -75,6 +78,8 @@ struct DashboardView: View {
             }
             .buttonStyle(.glass(.small))
         } content: {
+            // 연결이 없을 때 적어 둔 새 기록. 모든 차의 것
+            OutboxCard()
             UpcomingCard(summary: s)
             // 일정을 적은 적이 없으면 카드째 숨김
             if !s.renewals.isEmpty {

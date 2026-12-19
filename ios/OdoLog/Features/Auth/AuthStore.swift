@@ -18,8 +18,14 @@ final class AuthStore {
         case withdrawn
     }
 
-    private(set) var state: State = .checking
+    private(set) var state: State = .checking {
+        didSet {
+            if let user { OfflineCache.save(user) }
+        }
+    }
     var notice: Notice?
+    /// 연결 없이 마지막 계정으로 들어온 상태. 세션이 살아 있는지 아직 모름
+    private(set) var provisional = false
 
     var user: UserResponse? {
         if case let .loggedIn(user) = state { return user }
@@ -35,20 +41,42 @@ final class AuthStore {
     }
 
     /// 앱 기동 시 세션 복구. 쿠키가 남아 있으면 로그인 상태로
+    /// 서버에 닿지 못하면 마지막 계정으로 들어감(새 기록을 기기에 적을 수 있게)
     func restore() async {
         state = .checking
         do {
             state = .loggedIn(try await AuthAPI.fetchMe())
-        } catch .network {
-            state = .unreachable
+            provisional = false
+        } catch .network, .offline {
+            if let cached = OfflineCache.user {
+                provisional = true
+                state = .loggedIn(cached)
+            } else {
+                state = .unreachable
+            }
         } catch {
             state = .loggedOut
+        }
+    }
+
+    /// 연결이 돌아오면 세션을 확인. 화면은 그대로 두고 끊겼을 때만 로그인 화면으로
+    func confirmIfProvisional() async {
+        guard provisional, user != nil else { return }
+        do {
+            let fresh = try await AuthAPI.fetchMe()
+            provisional = false
+            state = .loggedIn(fresh)
+        } catch .network, .offline, .cancelled {
+            return
+        } catch {
+            if error.status == 401 { endLocally(notice: .sessionEnded) }
         }
     }
 
     func login(email: String, password: String) async throws(APIError) {
         let user = try await AuthAPI.login(LoginRequest(email: email, password: password))
         notice = nil
+        provisional = false
         state = .loggedIn(user)
     }
 
@@ -56,6 +84,7 @@ final class AuthStore {
     func signUp(_ request: SignUpRequest) async throws(APIError) {
         let user = try await AuthAPI.signUp(request)
         notice = nil
+        provisional = false
         state = .loggedIn(user)
     }
 
@@ -76,6 +105,8 @@ final class AuthStore {
         ServiceReminders.clear()
         WidgetSync.clear()
         QuickActions.clear()
+        OfflineCache.clear()
+        provisional = false
         self.notice = notice
         state = .loggedOut
     }

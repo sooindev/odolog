@@ -1,7 +1,7 @@
 import Foundation
 
 /// 백엔드 user DTO 대응. 백엔드 변경 시 함께 수정
-nonisolated struct UserResponse: Decodable, Equatable {
+nonisolated struct UserResponse: Codable, Equatable {
     let email: String
     let nickname: String
     // 문자열 그대로. 서버에 새 값이 생겨도 옛 앱이 해독에 실패하지 않게

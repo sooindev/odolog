@@ -22,6 +22,7 @@ struct RootView: View {
     @State private var linkSheet: LinkSheet?
     @State private var router = AppRouter()
     @State private var quickActions = QuickActions.shared
+    @State private var connectivity = Connectivity.shared
     @AppStorage(ThemeChoice.storageKey) private var theme = ThemeChoice.system.rawValue
     @AppStorage(AppLocalization.storageKey) private var savedLanguage = ""
     @Environment(\.scenePhase) private var scenePhase
@@ -79,6 +80,8 @@ struct RootView: View {
         // 로그인·설정(언어·시간대·단위) 변경 때 알림·위젯 다시 만듦. 로그아웃은 AuthStore 가 지움
         .task(id: auth.user) {
             if let user = auth.user {
+                // 기기에 남은 새 기록부터. 알림·위젯이 보낸 뒤의 값을 읽게
+                await Outbox.shared.flush(for: user)
                 await ServiceReminders.refresh(for: user)
                 await WidgetSync.refresh(for: user)
             }
@@ -87,6 +90,14 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             guard let user = auth.user, phase != .inactive else { return }
             refreshReminders(for: user, inBackground: phase == .background)
+        }
+        // 다시 연결되면 세션 확인 → 남은 새 기록 보내기
+        .onChange(of: connectivity.isOnline) { _, online in
+            guard online else { return }
+            Task {
+                await auth.confirmIfProvisional()
+                if let user = auth.user { await Outbox.shared.flush(for: user) }
+            }
         }
         .onOpenURL(perform: open)
         // 아이콘 빠른 동작. 꺼져 있다 켜진 경우는 첫 화면 전에 이미 값이 있음
@@ -108,6 +119,8 @@ struct RootView: View {
     private func refreshReminders(for user: UserResponse, inBackground: Bool) {
         let taskId = inBackground ? UIApplication.shared.beginBackgroundTask() : .invalid
         Task {
+            await auth.confirmIfProvisional()
+            await Outbox.shared.flush(for: user)
             await ServiceReminders.refresh(for: user)
             await WidgetSync.refresh(for: user)
             if taskId != .invalid { UIApplication.shared.endBackgroundTask(taskId) }

@@ -128,7 +128,7 @@ nonisolated struct MaintenanceRecordResponse: Decodable, Identifiable, Hashable 
     let serviceDate: String
 }
 
-nonisolated struct MaintenanceRecordRegisterRequest: Encodable {
+nonisolated struct MaintenanceRecordRegisterRequest: Codable {
     let type: String
     /// 만든 종류. 있으면 type 은 OTHER
     var customTypeId: String? = nil

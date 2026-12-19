@@ -8,6 +8,7 @@ struct MaintenanceFormView: View {
 
     @Environment(\.formatter) private var f
     @Environment(\.dismiss) private var dismiss
+    @Environment(AuthStore.self) private var auth
 
     @State private var type: TypeChoice = .builtin(.engineOil)
     @State private var customTypes: [CustomServiceType] = []
@@ -177,9 +178,16 @@ struct MaintenanceFormView: View {
                     }
                     _ = try await MaintenanceAPI.update(vehicle.id, record.id, request)
                 } else {
-                    _ = try await MaintenanceAPI.register(vehicle.id, .init(
+                    let request = MaintenanceRecordRegisterRequest(
                         type: type.type, customTypeId: type.customTypeId, description: note, cost: minor, serviceOdometer: km, serviceDate: day
-                    ))
+                    )
+                    do throws(APIError) {
+                        _ = try await MaintenanceAPI.register(vehicle.id, request)
+                    } catch .offline where auth.user != nil {
+                        // 기기를 떠나지 못한 요청만. 연결되면 보냄
+                        let customName = customOptions.first { $0.id == type.customTypeId }?.name
+                        Outbox.shared.add(.maintenance(request, customName: customName), vehicle: vehicle, user: auth.user!)
+                    }
                 }
                 dismiss()
                 onSaved()

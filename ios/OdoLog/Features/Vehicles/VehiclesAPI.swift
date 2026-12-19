@@ -1,7 +1,7 @@
 import Foundation
 
 /// 백엔드 vehicle DTO 대응
-nonisolated struct VehicleResponse: Decodable, Identifiable, Hashable {
+nonisolated struct VehicleResponse: Codable, Identifiable, Hashable {
     /// 공개 id(12자)
     let id: String
     let plateNumber: String

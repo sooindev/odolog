@@ -53,8 +53,12 @@ struct VehicleDetailView: View {
     @Environment(\.formatter) private var f
     @Environment(\.dismiss) private var dismiss
     @Environment(AppRouter.self) private var router
+    @Environment(AuthStore.self) private var auth
 
     @State private var loader = Loader<Detail>()
+    @State private var outbox = Outbox.shared
+    /// 연결 없이 처음 연 화면의 마지막 차량 값. 새 기록만 적을 수 있음
+    @State private var offlineVehicle: VehicleResponse?
     @State private var sheet: Sheet?
     @State private var confirmDelete = false
     @State private var actionError: String?
@@ -83,8 +87,14 @@ struct VehicleDetailView: View {
     @State private var completing: String?
 
     var body: some View {
-        LoadStateView(loader: loader, retry: reload) { detail in
-            content(detail)
+        Group {
+            if loader.value == nil, let offlineVehicle {
+                offlineContent(offlineVehicle)
+            } else {
+                LoadStateView(loader: loader, retry: reload) { detail in
+                    content(detail)
+                }
+            }
         }
         .toolbar {
             if loader.value != nil {
@@ -107,14 +117,18 @@ struct VehicleDetailView: View {
         .refreshable { await reload() }
         // 이 화면이 떠 있는 채로 같은 차의 빠른 동작을 누른 경우
         .onChange(of: router.pendingForm) { openPendingForm() }
+        // 기기에 남았던 새 기록이 서버에 들어감. 주행거리·계산이 바뀜
+        .onChange(of: outbox.deliveredRevision) { Task { await reload() } }
         // 사진은 기록 저장과 따로 올라가므로 취소로 닫아도 수를 다시 셈
         .sheet(item: $sheet, onDismiss: {
+            // 연결이 없으면 빈 수로 덮지 않음
+            guard Connectivity.shared.isOnline else { return }
             Task {
                 let counts = await PhotosAPI.counts(vehicleId)
                 loader.value?.photoCounts = counts
             }
         }) { sheet in
-            if let vehicle = loader.value?.vehicle {
+            if let vehicle = loader.value?.vehicle ?? offlineVehicle {
                 sheetView(sheet, vehicle: vehicle)
             }
         }
@@ -170,6 +184,8 @@ struct VehicleDetailView: View {
                 OdometerHero(odometer: vehicle.odometer) { sheet = .odometer }
 
                 quickRecord(vehicle)
+
+                OutboxCard(vehicleId: vehicleId)
 
                 // 타던 차의 첫 단계 안내. 다 끝나거나 닫으면 자리째 사라짐
                 if GettingStartedCard.isVisible(hidden: gettingStartedHidden, serviceCount: detail.maintenance.totalElements, fuel: detail.fuel) {
@@ -235,6 +251,32 @@ struct VehicleDetailView: View {
                     Text("삭제하면 정비 이력과 주유·지출 기록도 함께\u{00A0}사라집니다.")
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
+                }
+            }
+        }
+        .environment(\.screenGlow, CarPaint.glow(vehicle.color).map { [$0] } ?? [])
+    }
+
+    /// 연결 없이 처음 연 화면. 마지막으로 받은 차량 값과 새 기록 버튼, 보내지 못한 기록만
+    private func offlineContent(_ vehicle: VehicleResponse) -> some View {
+        Screen(
+            eyebrow: vehicle.plateNumber,
+            title: vehicle.displayName,
+            description: String(localized: "연결이 없어 마지막으로 받은 정보를\u{00A0}보여 줍니다.", bundle: .app)
+        ) {
+            VStack(alignment: .leading, spacing: 40) {
+                OdometerHero(odometer: vehicle.odometer, update: nil)
+                quickRecord(vehicle)
+                OutboxCard(vehicleId: vehicleId)
+                Card {
+                    EmptyState(
+                        symbol: "wifi.slash",
+                        title: String(localized: "연결되면 계산과 기록 목록이\u{00A0}보입니다", bundle: .app),
+                        message: String(localized: "새 기록은 지금 적어 두면 연결될 때\u{00A0}보냅니다.\n고치기와 지우기는 연결된 뒤에 할 수\u{00A0}있습니다.", bundle: .app)
+                    ) {
+                        Button("다시 시도") { Task { await reload() } }
+                            .buttonStyle(.glass(.small))
+                    }
                 }
             }
         }
@@ -368,26 +410,28 @@ struct VehicleDetailView: View {
     @ViewBuilder
     private func sheetView(_ sheet: Sheet, vehicle: VehicleResponse) -> some View {
         let refresh = { Task { await reload() } }
+        // 새 기록 폼은 아직 안 보낸 기록의 주행거리까지 기준으로
+        let base = auth.user.map { outbox.lifted(vehicle, owner: $0.email) } ?? vehicle
         switch sheet {
         case .odometer:
             OdometerSheet(vehicle: vehicle) { _ in _ = refresh() }
         case .editVehicle:
             VehicleFormView(mode: .edit(vehicle)) { _ in _ = refresh() }
         case .newMaintenance:
-            MaintenanceFormView(vehicle: vehicle, record: nil) { _ = refresh() }
+            MaintenanceFormView(vehicle: base, record: nil) { _ = refresh() }
         case let .editMaintenance(record):
             MaintenanceFormView(vehicle: vehicle, record: record) { _ = refresh() }
         case .newFuel:
-            FuelFormView(vehicle: vehicle, record: nil) { _ = refresh() }
+            FuelFormView(vehicle: base, record: nil) { _ = refresh() }
         case let .editFuel(record):
             FuelFormView(vehicle: vehicle, record: record) { _ = refresh() }
         case .newExpense:
-            ExpenseFormView(vehicle: vehicle, record: nil) { _ = refresh() }
+            ExpenseFormView(vehicle: base, record: nil) { _ = refresh() }
         case let .editExpense(record):
             ExpenseFormView(vehicle: vehicle, record: record) { _ = refresh() }
         case .quickService:
             // 저장된 종류가 정비 목록·다음 정비·주행거리를 같이 바꿈
-            QuickServiceView(vehicle: vehicle) { _ = refresh() }
+            QuickServiceView(vehicle: base) { _ = refresh() }
         case let .interval(service):
             IntervalSheet(vehicleId: vehicleId, service: service) { _ = refresh() }
         case .newRenewal:
@@ -400,7 +444,7 @@ struct VehicleDetailView: View {
     /// 일곱 조회를 함께. 기록 하나가 주행거리·다음 정비·연비를 같이 바꿈
     /// 빠른 동작·링크로 온 새 기록 폼. 다른 폼이 열려 있으면 그 폼을 지키고 열지 않음
     private func openPendingForm() {
-        guard let pending = router.pendingForm, pending.vehicleId == vehicleId, loader.value != nil else { return }
+        guard let pending = router.pendingForm, pending.vehicleId == vehicleId, loader.value != nil || offlineVehicle != nil else { return }
         router.pendingForm = nil
         guard sheet == nil else { return }
         switch pending.kind {
@@ -431,6 +475,12 @@ struct VehicleDetailView: View {
                 renewals: renewals,
                 photoCounts: photoCounts
             )
+        }
+        if let vehicle = loader.value?.vehicle {
+            OfflineCache.save(vehicle)
+            offlineVehicle = nil
+        } else if loader.value == nil, loader.error?.isConnectionProblem == true {
+            offlineVehicle = OfflineCache.vehicle(vehicleId)
         }
     }
 
@@ -485,15 +535,18 @@ struct VehicleDetailView: View {
 /// 주행거리 히어로. 굵기 300 큰 숫자, 값이 바뀔 때만 굴러감
 private struct OdometerHero: View {
     let odometer: Int
-    let update: () -> Void
+    /// nil 이면 버튼 없음(연결 없이 연 화면)
+    let update: (() -> Void)?
     @Environment(\.formatter) private var f
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Eyebrow(String(localized: "주행거리", bundle: .app))
             HeroNumber(value: Double(odometer), text: f.distanceNumber(odometer), unit: f.units.distanceUnit, size: 64)
-            Button("주행거리 갱신", action: update)
-                .buttonStyle(.glass(.small))
+            if let update {
+                Button("주행거리 갱신", action: update)
+                    .buttonStyle(.glass(.small))
+            }
         }
         .padding(.bottom, 28)
         .frame(maxWidth: .infinity, alignment: .leading)

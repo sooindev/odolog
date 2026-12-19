@@ -10,9 +10,11 @@ final class QuickActions {
     var pendingURL: URL?
     /// 마지막 홈 요약의 차량. 탭 바 위 기록 적기 메뉴가 씀
     /// nil 은 아직 모름(요약을 받기 전)
-    private(set) var vehicles: [HomeSummary.VehicleLine]?
+    /// 기기에 남긴 마지막 값에서 시작. 연결 없이 켠 앱에서도 메뉴가 열리게
+    private(set) var vehicles: [HomeSummary.VehicleLine]? = QuickActions.stored()
 
     private static let urlKey = "url"
+    private static let storageKey = "odolog-quick-vehicles"
     /// 아이콘 메뉴에 보이는 상한(iOS 가 넷까지만 보임)
     private static let limit = 4
 
@@ -24,6 +26,7 @@ final class QuickActions {
     /// 홈 요약의 차량 목록으로 다시 만듦. 한 대면 주유·정비 둘, 여러 대면 차마다 주유
     static func update(_ vehicles: [HomeSummary.VehicleLine]) {
         shared.vehicles = vehicles
+        UserDefaults.standard.set(try? JSONEncoder().encode(vehicles), forKey: storageKey)
         // 단축어·제어 센터가 고를 차. 위젯 확장은 서버에 묻지 않음
         Garage.save(vehicles.map { GarageVehicle(id: $0.id, name: "\($0.manufacturer) \($0.modelName)", plate: $0.plateNumber) })
         let fuel = vehicles.prefix(limit).map { item($0, .fuel) }
@@ -34,8 +37,14 @@ final class QuickActions {
     /// 로그아웃·세션 끊김. 다른 계정의 차가 아이콘 메뉴에 남지 않게
     static func clear() {
         shared.vehicles = nil
+        UserDefaults.standard.removeObject(forKey: storageKey)
         Garage.save([])
         UIApplication.shared.shortcutItems = []
+    }
+
+    private static func stored() -> [HomeSummary.VehicleLine]? {
+        guard let data = UserDefaults.standard.data(forKey: storageKey) else { return nil }
+        return try? JSONDecoder().decode([HomeSummary.VehicleLine].self, from: data)
     }
 
     private static func item(_ vehicle: HomeSummary.VehicleLine, _ kind: AppRouter.NewRecord) -> UIApplicationShortcutItem {

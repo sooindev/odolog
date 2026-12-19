@@ -65,7 +65,7 @@ nonisolated struct ElectricSummary: Decodable {
     let trend: [FuelTrendPoint]
 }
 
-nonisolated struct FuelRecordRegisterRequest: Encodable {
+nonisolated struct FuelRecordRegisterRequest: Codable {
     let fueledAt: String
     let odometer: Int
     /// FUEL · ELECTRIC
