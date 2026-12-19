@@ -117,6 +117,12 @@ struct VehicleRow: View {
                     .type(.section)
                     .foregroundStyle(Odo.strong)
                     .lineLimit(1)
+                // 공유받은 차는 주인을 같이. 지울 수 없는 차라는 것을 목록에서 먼저 말함
+                if let owner = vehicle.ownerNickname {
+                    Text("\(owner) 님이 공유함")
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                }
                 // 지난 정비 표시. 빨강 대신 테두리
                 let overdue = vehicle.overdueServiceCount ?? 0
                 let soon = vehicle.dueSoonServiceCount ?? 0

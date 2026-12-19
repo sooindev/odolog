@@ -683,8 +683,12 @@ private struct VehicleBreakdownCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// 번호판 · 정비 n건
+    /// 번호판 · (공유한 사람) · 정비 n건
     private func caption(_ line: HomeSummary.VehicleLine) -> String {
-        [line.plateNumber, String(localized: "정비 \(f.count(line.maintenanceCount))건", bundle: .app)].joinedUnbroken()
+        [
+            line.plateNumber,
+            line.ownerNickname.map { String(localized: "\($0) 님이 공유함", bundle: .app) },
+            String(localized: "정비 \(f.count(line.maintenanceCount))건", bundle: .app),
+        ].compactMap { $0 }.joinedUnbroken()
     }
 }

@@ -65,6 +65,11 @@ export function changeServiceInterval(
   return api.patch(`${basePath(vehicleId)}/intervals/${type}`, request)
 }
 
+/** 이 차의 폼이 고를 만든 종류. 공유받은 차면 주인의 종류 */
+export function fetchVehicleServiceTypes(vehicleId: string) {
+  return api.get<CustomServiceType[]>(`${basePath(vehicleId)}/service-types`)
+}
+
 /** 만든 정비 종류. 사용자 단위라 차량 경로 밖 */
 export function fetchCustomServiceTypes() {
   return api.get<CustomServiceType[]>('/api/service-types')

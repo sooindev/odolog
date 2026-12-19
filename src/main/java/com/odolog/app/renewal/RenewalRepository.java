@@ -16,6 +16,10 @@ public interface RenewalRepository extends JpaRepository<Renewal, Long> {
 
     Optional<Renewal> findByPublicIdAndVehicleId(String publicId, Long vehicleId);
 
+    /** 내 차와 공유받은 차의 전부. 홈 요약·차량 목록용(내보내기는 내 차만) */
+    @Query("select r from Renewal r where (r.vehicle.owner.id = :userId or exists (select 1 from VehicleMember m where m.vehicle = r.vehicle and m.user.id = :userId)) order by r.dueDate asc, r.id asc")
+    List<Renewal> findAllAccessibleBy(@Param("userId") Long userId);
+
     /** 한 사용자의 전체. 홈 요약·내보내기가 한 번에 읽음 */
     List<Renewal> findByVehicle_Owner_IdOrderByDueDateAscIdAsc(Long ownerId);
 

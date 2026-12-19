@@ -239,6 +239,11 @@ enum ServiceTypesAPI {
         try await APIClient.shared.get("/api/service-types")
     }
 
+    /// 이 차의 폼이 고를 종류. 공유받은 차면 주인의 것
+    static func list(vehicleId: String) async throws(APIError) -> [CustomServiceType] {
+        try await APIClient.shared.get("/api/vehicles/\(vehicleId)/maintenance-records/service-types")
+    }
+
     static func create(_ request: CustomServiceTypeRequest) async throws(APIError) -> CustomServiceType {
         try await APIClient.shared.post("/api/service-types", body: request)
     }

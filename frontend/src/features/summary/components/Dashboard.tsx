@@ -168,6 +168,12 @@ function VehicleBreakdown({ vehicles }: { vehicles: HomeData['vehicles'] }) {
                   {/* 덩어리마다 줄바꿈 금지. 좁으면 덩어리째 다음 줄로(16.2 와 km/L 이 갈리지 않게) */}
                   <p className="text-caption text-muted-foreground">
                     <span className="whitespace-nowrap">{line.plateNumber}</span>
+                    {line.ownerNickname !== null && (
+                      <>
+                        {' · '}
+                        <span className="whitespace-nowrap">{t.shares.sharedBy(line.ownerNickname)}</span>
+                      </>
+                    )}
                     {' · '}
                     <span className="whitespace-nowrap">
                       {t.home.vehicles.maintenanceCount(f.count(line.maintenanceCount))}

@@ -21,12 +21,14 @@ import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
 interface Props {
   vehicleId: string
+  /** 새 기록 금액의 통화(차 주인의 설정). 없으면 내 통화 */
+  currency?: string
   /** 차량 화면의 기록하기 버튼이 새 기록 폼을 열 때 */
   ref?: Ref<RecordListHandle>
 }
 
 /** 정비·주유 밖의 지출(보험·세금·주차 등). 주행거리와 무관해 차량 값을 건드리지 않음 */
-export function ExpenseSection({ vehicleId, ref }: Props) {
+export function ExpenseSection({ vehicleId, currency, ref }: Props) {
   const { t, f } = useI18n()
   const photoCounts = usePhotoCounts(vehicleId)
   const queryClient = useQueryClient()
@@ -89,6 +91,7 @@ export function ExpenseSection({ vehicleId, ref }: Props) {
               <ExpenseForm
                 key={editing === 'new' ? 'new' : editing.id}
                 vehicleId={vehicleId}
+                currency={currency}
                 record={editing === 'new' ? null : editing}
                 onSaved={() => void list.saved(editing === 'new')}
                 onCancel={() => setEditing('closed')}

@@ -66,7 +66,7 @@ class RenewalServiceTest {
     @Test
     @DisplayName("등록은 차량을 잠그고, 이름을 정리하고, 판정을 실어 돌려준다")
     void register() {
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(renewalRepository.save(any(Renewal.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         RenewalResponse response = renewalService.register(1L, "V10",
@@ -80,7 +80,7 @@ class RenewalServiceTest {
     @Test
     @DisplayName("목록은 마감 이른 순 그대로, 사용자의 오늘로 판정한다")
     void findByVehicle() {
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(renewalRepository.findByVehicleIdOrderByDueDateAscIdAsc(10L))
                 .thenReturn(List.of(renewal(24, TODAY.minusDays(1)), renewal(12, TODAY.plusYears(1))));
 
@@ -93,7 +93,7 @@ class RenewalServiceTest {
     @DisplayName("반복하는 일의 했음은 마감을 넘기고 지우지 않는다")
     void completeRepeating() {
         Renewal inspection = renewal(24, TODAY.minusDays(1));
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(renewalRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(inspection));
 
         renewalService.complete(1L, "V10", "R1", TODAY.minusDays(1));
@@ -106,7 +106,7 @@ class RenewalServiceTest {
     @DisplayName("한 번뿐인 일의 했음은 지운다")
     void completeOnce() {
         Renewal once = renewal(null, TODAY);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(renewalRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(once));
 
         renewalService.complete(1L, "V10", "R1", null);
@@ -118,7 +118,7 @@ class RenewalServiceTest {
     @DisplayName("화면이 본 마감일과 지금 마감일이 다르면 409, 마감을 또 넘기지 않는다")
     void completeTwiceIsRejected() {
         Renewal tax = renewal(12, TODAY.plusDays(3));
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(renewalRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(tax));
 
         renewalService.complete(1L, "V10", "R1", TODAY.plusDays(3));
@@ -133,7 +133,7 @@ class RenewalServiceTest {
     @Test
     @DisplayName("다른 차량의 일정 id 면 404")
     void notInVehicle() {
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(renewalRepository.findByPublicIdAndVehicleId("R9", 10L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> renewalService.delete(1L, "V10", "R9"))
@@ -144,7 +144,7 @@ class RenewalServiceTest {
     @DisplayName("수정은 칸 넷을 통째로 바꾼다 — 반복을 비우면 한 번뿐이 된다")
     void updateReplaces() {
         Renewal tax = renewal(12, TODAY.plusMonths(3));
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(renewalRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(tax));
 
         renewalService.update(1L, "V10", "R1",

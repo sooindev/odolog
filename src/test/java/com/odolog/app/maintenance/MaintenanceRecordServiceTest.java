@@ -60,6 +60,8 @@ class MaintenanceRecordServiceTest {
     private Vehicle createVehicle(Long id) {
         // 등록 시 소유자의 통화를 읽으므로 소유자 필요
         User owner = new User("me@odolog.com", "encoded", "나");
+        // 만든 종류는 차 주인의 것으로 찾으므로 요청자와 같은 id
+        ReflectionTestUtils.setField(owner, "id", 1L);
         Vehicle vehicle = new Vehicle(owner, "12가3456", "현대", "아반떼", 2023);
         ReflectionTestUtils.setField(vehicle, "id", id);
         return vehicle;
@@ -69,7 +71,7 @@ class MaintenanceRecordServiceTest {
     @DisplayName("사용자 기준 미래 날짜면 저장하지 않는다")
     void registerRejectsFutureDate() {
         LocalDate tomorrow = LocalDate.of(2026, 9, 30);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(createVehicle(10L));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(createVehicle(10L));
         doThrow(new InvalidRequestException(ErrorCode.FUTURE_DATE, "serviceDate: 오늘 이후 날짜는 입력할 수 없습니다."))
                 .when(userToday).rejectOutOfRange(1L, tomorrow, "serviceDate");
 
@@ -86,7 +88,7 @@ class MaintenanceRecordServiceTest {
         Vehicle vehicle = createVehicle(10L);
         MaintenanceRecord record = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, null,
                 50000, "KRW", 40000, LocalDate.of(2026, 1, 1));
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(record));
         doThrow(new InvalidRequestException(ErrorCode.FUTURE_DATE, "serviceDate: 오늘 이후 날짜는 입력할 수 없습니다."))
                 .when(userToday).rejectOutOfRange(1L, tomorrow, "serviceDate");
@@ -102,7 +104,7 @@ class MaintenanceRecordServiceTest {
     void registerTakesOwnerCurrency() {
         Vehicle vehicle = createVehicle(10L);
         vehicle.getOwner().changeCurrency("USD");
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.save(any(MaintenanceRecord.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -119,7 +121,7 @@ class MaintenanceRecordServiceTest {
     @DisplayName("정비 이력 등록 성공")
     void registerSuccess() {
         Vehicle vehicle = createVehicle(10L);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.save(any(MaintenanceRecord.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -138,7 +140,7 @@ class MaintenanceRecordServiceTest {
         Vehicle vehicle = createVehicle(10L);
         MaintenanceRecord record = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, "기존 메모",
                 50000, "KRW", 40000, LocalDate.of(2026, 1, 1));
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R100", 10L)).thenReturn(Optional.of(record));
 
         MaintenanceRecordUpdateRequest request = new MaintenanceRecordUpdateRequest(
@@ -161,7 +163,7 @@ class MaintenanceRecordServiceTest {
                 50000, "KRW", null, LocalDate.of(2026, 1, 1));
         // 기록을 넣은 뒤 통화를 바꿈
         vehicle.getOwner().changeCurrency("USD");
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(noCost));
         when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R2", 10L)).thenReturn(Optional.of(priced));
 
@@ -179,7 +181,7 @@ class MaintenanceRecordServiceTest {
     @DisplayName("다른 차량 소속의 정비 이력 id로 접근하면 ResourceNotFoundException")
     void updateRecordNotBelongingToVehicle() {
         Vehicle vehicle = createVehicle(10L);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R999", 10L)).thenReturn(Optional.empty());
 
         MaintenanceRecordUpdateRequest request = new MaintenanceRecordUpdateRequest(
@@ -203,7 +205,7 @@ class MaintenanceRecordServiceTest {
     void registerLiftsVehicleOdometer() {
         Vehicle vehicle = createVehicle(10L);
         vehicle.updateOdometer(30000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.save(any(MaintenanceRecord.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -219,7 +221,7 @@ class MaintenanceRecordServiceTest {
     void registerDoesNotLowerVehicleOdometer() {
         Vehicle vehicle = createVehicle(10L);
         vehicle.updateOdometer(50000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.save(any(MaintenanceRecord.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -237,7 +239,7 @@ class MaintenanceRecordServiceTest {
         vehicle.updateOdometer(30000);
         MaintenanceRecord existing = record(100L, vehicle, ServiceType.ENGINE_OIL, 30000,
                 LocalDate.of(2026, 9, 1));
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R100", 10L))
                 .thenReturn(Optional.of(existing));
 
@@ -255,7 +257,7 @@ class MaintenanceRecordServiceTest {
         // 타던 차를 등록하며 "석 달 전에 오일 갈았다" 만 기억하는 경우
         Vehicle vehicle = createVehicle(10L);
         vehicle.updateOdometer(85000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.save(any(MaintenanceRecord.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -275,7 +277,7 @@ class MaintenanceRecordServiceTest {
         Vehicle vehicle = createVehicle(10L);
         MaintenanceRecord existing = record(100L, vehicle, ServiceType.ENGINE_OIL, 30000,
                 LocalDate.of(2026, 9, 1));
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R100", 10L))
                 .thenReturn(Optional.of(existing));
 
@@ -334,7 +336,7 @@ class MaintenanceRecordServiceTest {
     @Test
     @DisplayName("목록은 허용 목록 밖의 정렬을 400 으로 거절한다 — 연관을 타고 들어가는 정렬 차단")
     void listRejectsUnknownSort() {
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(createVehicle(10L));
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(createVehicle(10L));
 
         assertThatThrownBy(() -> maintenanceRecordService.findByVehicle(1L, "V10", null, null,
                 PageRequest.of(0, 10, Sort.by("vehicle.owner.password"))))
@@ -345,7 +347,7 @@ class MaintenanceRecordServiceTest {
     @Test
     @DisplayName("만든 종류는 기타(OTHER)로만 적는다 — 다른 종류와 함께 오면 400")
     void customTypeRequiresOther() {
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(createVehicle(10L));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(createVehicle(10L));
 
         assertThatThrownBy(() -> maintenanceRecordService.register(1L, "V10", new MaintenanceRecordRegisterRequest(
                 ServiceType.TIRE, "TYPE00000001", null, null, null, LocalDate.of(2026, 6, 1))))
@@ -359,7 +361,7 @@ class MaintenanceRecordServiceTest {
     void registerAndDetachCustomType() {
         Vehicle vehicle = createVehicle(10L);
         CustomServiceType dashcam = new CustomServiceType(vehicle.getOwner(), "블랙박스 점검", null, 12);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(customServiceTypeService.findForRecord(1L, "TYPE00000001")).thenReturn(dashcam);
         when(maintenanceRecordRepository.save(any(MaintenanceRecord.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -381,7 +383,7 @@ class MaintenanceRecordServiceTest {
         Vehicle vehicle = createVehicle(10L);
         MaintenanceRecord record = new MaintenanceRecord(vehicle, ServiceType.OTHER, null, null, "KRW", null,
                 LocalDate.of(2026, 6, 1));
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.findByPublicIdAndVehicleId("R100", 10L)).thenReturn(Optional.of(record));
 
         assertThatThrownBy(() -> maintenanceRecordService.update(1L, "V10", "R100", new MaintenanceRecordUpdateRequest(

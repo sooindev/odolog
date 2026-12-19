@@ -46,7 +46,7 @@ public class NextServiceQueryService {
 
     /** 전체 종류의 다음 정비 시점. 이력 없는 종류 제외 */
     public List<NextServiceResponse> calculateAll(Long requesterId, String vehicleId) {
-        Vehicle vehicle = vehicleService.findOwnedVehicle(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicle(requesterId, vehicleId);
         LocalDate today = userToday.of(requesterId);
 
         List<MaintenanceRecord> records =

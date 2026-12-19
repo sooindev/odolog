@@ -65,7 +65,7 @@ class VehicleListServiceTest {
     @Test
     @DisplayName("허용 목록 안의 속성은 그대로 통과한다")
     void allowsWhitelistedSort() {
-        when(vehicleRepository.findByOwnerId(eq(1L), any(Pageable.class)))
+        when(vehicleRepository.findAccessibleBy(eq(1L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
 
         assertThatCode(() -> vehicleListService.findMyVehicles(1L,
@@ -76,13 +76,13 @@ class VehicleListServiceTest {
     @Test
     @DisplayName("고른 정렬 뒤에 같은 방향의 id 를 붙인다 — 동점끼리 페이지마다 겹치거나 빠지지 않게")
     void appendsIdTieBreaker() {
-        when(vehicleRepository.findByOwnerId(eq(1L), any(Pageable.class)))
+        when(vehicleRepository.findAccessibleBy(eq(1L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
 
         vehicleListService.findMyVehicles(1L, PageRequest.of(2, 20, Sort.by(Sort.Direction.DESC, "createdAt")));
 
         ArgumentCaptor<Pageable> used = ArgumentCaptor.forClass(Pageable.class);
-        verify(vehicleRepository).findByOwnerId(eq(1L), used.capture());
+        verify(vehicleRepository).findAccessibleBy(eq(1L), used.capture());
         assertThat(used.getValue().getPageNumber()).isEqualTo(2);
         assertThat(used.getValue().getSort())
                 .isEqualTo(Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by(Sort.Direction.DESC, "id")));
@@ -102,16 +102,16 @@ class VehicleListServiceTest {
 
         LocalDate today = LocalDate.of(2026, 9, 17);
         Pageable pageable = PageRequest.of(0, 20);
-        when(vehicleRepository.findByOwnerId(eq(1L), any(Pageable.class)))
+        when(vehicleRepository.findAccessibleBy(eq(1L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(overdueCar, soonCar), pageable, 2));
-        when(maintenanceRecordRepository.findByVehicle_Owner_IdOrderByServiceDateDescIdDesc(1L)).thenReturn(List.of(
+        when(maintenanceRecordRepository.findAllAccessibleBy(1L)).thenReturn(List.of(
                 new MaintenanceRecord(overdueCar, ServiceType.ENGINE_OIL, null, null, "KRW", 40000, LocalDate.of(2025, 1, 1)),
                 // 둘째 차의 5,000km 주기가 새어 오면 지남이 되는 타이어. 기본 주기로는 멀었음
                 new MaintenanceRecord(overdueCar, ServiceType.TIRE, null, null, "KRW", 44000, LocalDate.of(2026, 8, 1)),
                 new MaintenanceRecord(soonCar, ServiceType.ENGINE_OIL, null, null, "KRW", 10000, LocalDate.of(2026, 8, 1)),
                 new MaintenanceRecord(soonCar, ServiceType.TIRE, null, null, "KRW", 10000, LocalDate.of(2026, 8, 1))));
         // 둘째 차의 타이어는 주기를 5,000km 로 줄여 곧. 첫 차에는 영향 없어야 함
-        when(serviceIntervalRepository.findByVehicle_Owner_Id(1L))
+        when(serviceIntervalRepository.findAllAccessibleBy(1L))
                 .thenReturn(List.of(new ServiceInterval(soonCar, ServiceType.TIRE, 5000, null)));
         when(userToday.of(1L)).thenReturn(today);
 

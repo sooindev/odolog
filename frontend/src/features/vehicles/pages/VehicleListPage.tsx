@@ -102,6 +102,8 @@ export function VehicleListPage() {
                     {vehicle.modelYear === null
                       ? t.vehicles.unknownYear
                       : t.vehicles.modelYear(vehicle.modelYear)}
+                    {/* 공유받은 차는 주인을 같이. 지울 수 없는 차라는 것을 목록에서 먼저 말함 */}
+                    {vehicle.ownerNickname !== null && ` · ${t.shares.sharedBy(vehicle.ownerNickname)}`}
                   </p>
                 </div>
 

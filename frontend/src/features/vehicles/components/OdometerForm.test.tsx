@@ -22,6 +22,9 @@ const vehicle: VehicleResponse = {
   odometer: 45000,
   overdueServiceCount: null,
   dueSoonServiceCount: null,
+  role: 'OWNER',
+  ownerNickname: null,
+  currency: 'KRW',
 }
 
 describe('OdometerForm — 앞서 뜬 409 안내', () => {

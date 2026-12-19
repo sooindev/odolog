@@ -35,6 +35,11 @@ public interface MaintenanceRecordRepository extends JpaRepository<MaintenanceRe
     @EntityGraph(attributePaths = "customType")
     List<MaintenanceRecord> findByVehicleIdOrderByServiceDateDescIdDesc(Long vehicleId);
 
+    /** 내 차와 공유받은 차의 전부. 홈 요약·차량 목록용(내보내기는 내 차만) */
+    @EntityGraph(attributePaths = "customType")
+    @Query("select r from MaintenanceRecord r where (r.vehicle.owner.id = :userId or exists (select 1 from VehicleMember m where m.vehicle = r.vehicle and m.user.id = :userId)) order by r.serviceDate desc, r.id desc")
+    List<MaintenanceRecord> findAllAccessibleBy(@Param("userId") Long userId);
+
     /** 한 사용자의 전체 정비 이력. 홈 요약·차량 목록·내보내기가 한 번에 읽음 */
     @EntityGraph(attributePaths = "customType")
     List<MaintenanceRecord> findByVehicle_Owner_IdOrderByServiceDateDescIdDesc(Long ownerId);

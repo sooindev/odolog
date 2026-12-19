@@ -22,19 +22,22 @@ import { RecordPhotos } from '@/features/photos/components/RecordPhotos'
 /** 등록·수정 겸용. record 가 null 이면 등록 */
 export function ExpenseForm({
   vehicleId,
+  currency: vehicleCurrency,
   record,
   onSaved,
   onCancel,
 }: {
   vehicleId: string
+  /** 새 기록 금액의 통화(차 주인의 설정). 없으면 내 통화 */
+  currency?: string
   record: ExpenseResponse | null
   onSaved: () => void
   onCancel: () => void
 }) {
   const { t, timeZone, currency: userCurrency } = useI18n()
 
-  // 수정은 기록의 통화 그대로(서버도 바꾸지 않음), 등록은 지금 사용자 통화
-  const currency = record?.currency ?? userCurrency
+  // 수정은 기록의 통화 그대로(서버도 바꾸지 않음), 등록은 차 주인의 통화
+  const currency = record?.currency ?? vehicleCurrency ?? userCurrency
   // 손대지 않은 금액 칸은 저장값 그대로. 다시 환산하면 소수 통화에서 1 어긋날 수 있음
   const initialAmount = record === null ? '' : String(fromMinor(record.amount, currency))
 

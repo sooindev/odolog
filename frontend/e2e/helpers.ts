@@ -32,6 +32,22 @@ export async function signUpLink(email: string) {
 /** 그 주소로 보낸 가장 최근 주소 변경 링크. 가입 링크와 같은 로그 줄 모양(새 주소로 찍힘) */
 export const emailChangeLink = signUpLink
 
+/** 그 주소로 보낸 가장 최근 공유 초대 링크. 같은 주소의 가입 링크와 섞이지 않게 경로로 거름 */
+export async function shareInviteLink(email: string) {
+  let link: string | null = null
+  await expect
+    .poll(() => {
+      const marker = `(${email}): `
+      const line = readFileSync(BACKEND_LOG, 'utf8')
+        .split('\n')
+        .findLast((entry) => entry.includes(marker) && entry.includes('/vehicle-invitations/accept'))
+      link = line === undefined ? null : line.slice(line.indexOf(marker) + marker.length).trim()
+      return link
+    }, { timeout: 15_000 })
+    .not.toBeNull()
+  return link as unknown as string
+}
+
 /** 주소만 넣고 링크 요청. 버튼 이름 대신 submit 으로 찾아 언어와 무관하게 */
 export async function requestSignUp(page: Page, email: string) {
   await page.goto('/signup')

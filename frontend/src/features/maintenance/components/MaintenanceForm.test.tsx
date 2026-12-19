@@ -9,7 +9,7 @@ import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 vi.mock('@/features/maintenance/api/endpoints', () => ({
   registerRecord: vi.fn(),
   updateRecord: vi.fn(),
-  fetchCustomServiceTypes: vi.fn(async () => [{ id: 'typeAAAAAAAA', name: '블랙박스 점검', intervalKm: null, intervalMonths: 12 }]),
+  fetchVehicleServiceTypes: vi.fn(async () => [{ id: 'typeAAAAAAAA', name: '블랙박스 점검', intervalKm: null, intervalMonths: 12 }]),
 }))
 
 const { registerRecord, updateRecord } = await import('@/features/maintenance/api/endpoints')

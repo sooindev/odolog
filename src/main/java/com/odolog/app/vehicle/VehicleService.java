@@ -2,6 +2,7 @@ package com.odolog.app.vehicle;
 
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ConflictException;
+import com.odolog.app.common.exception.type.ForbiddenAccessException;
 import com.odolog.app.common.exception.type.ResourceNotFoundException;
 import com.odolog.app.common.validation.InputText;
 import com.odolog.app.user.UserRepository;
@@ -10,6 +11,7 @@ import com.odolog.app.vehicle.domain.Vehicle;
 import com.odolog.app.vehicle.dto.request.UpdateOdometerRequest;
 import com.odolog.app.vehicle.dto.request.VehicleRegisterRequest;
 import com.odolog.app.vehicle.dto.request.VehicleUpdateRequest;
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,10 +23,13 @@ import java.util.Optional;
 public class VehicleService {
 
     private final VehicleRepository vehicleRepository;
+    private final VehicleMemberRepository vehicleMemberRepository;
     private final UserRepository userRepository;
 
-    public VehicleService(VehicleRepository vehicleRepository, UserRepository userRepository) {
+    public VehicleService(VehicleRepository vehicleRepository, VehicleMemberRepository vehicleMemberRepository,
+                          UserRepository userRepository) {
         this.vehicleRepository = vehicleRepository;
+        this.vehicleMemberRepository = vehicleMemberRepository;
         this.userRepository = userRepository;
     }
 
@@ -90,7 +95,10 @@ public class VehicleService {
     @Transactional
     public Vehicle updateOdometer(Long requesterId, String vehicleId, UpdateOdometerRequest request) {
         // 잠금. 주유가 그 사이 올린 값을 보고 판정(감소면 409. 현재 값은 화면이 차량을 다시 읽어 보여 줌)
-        Vehicle vehicle = findOwnedVehicleForUpdate(requesterId, vehicleId);
+        // 올리기는 공유받은 사람도. 줄이는 정정은 주인만
+        Vehicle vehicle = request.forced()
+                ? findOwnedVehicleForUpdate(requesterId, vehicleId)
+                : findAccessibleVehicleForUpdate(requesterId, vehicleId);
 
         // 기본은 감소 금지. force 일 때만 정정
         if (request.forced()) {
@@ -115,8 +123,8 @@ public class VehicleService {
     }
 
     /**
-     * 남의 차량도 없는 차량과 같은 404·같은 문구
-     * 403 은 존재를 드러냄
+     * 주인만의 일(차량 정보·주기·삭제·공유). 공유받은 사람은 403, 그 밖의 사람은 없는 차량과 같은 404·같은 문구
+     * 403 은 존재를 드러내므로 이미 차를 볼 수 있는 사람에게만
      */
     public Vehicle findOwnedVehicle(Long requesterId, String vehicleId) {
         // 공개 id 로 조회. 예전 숫자 주소는 없는 차량
@@ -124,7 +132,7 @@ public class VehicleService {
     }
 
     /**
-     * 위와 같고 행을 잠금. 차량 수정·주행거리, 기록 등록·수정·삭제, 차량 삭제
+     * 위와 같고 행을 잠금. 차량 수정·주기·삭제·공유 관리
      * 트랜잭션의 첫 조회여야 함. 대기 뒤에 앞선 쓰기의 결과가 보이게(REPEATABLE READ 스냅숏)
      */
     @Transactional
@@ -132,12 +140,36 @@ public class VehicleService {
         return owned(requesterId, vehicleId, vehicleRepository.findLockedByPublicId(vehicleId));
     }
 
+    /** 주인과 공유받은 사람. 기록 읽기·쓰기. 그 밖의 사람은 404 */
+    public Vehicle findAccessibleVehicle(Long requesterId, String vehicleId) {
+        return accessible(requesterId, vehicleId, vehicleRepository.findByPublicId(vehicleId));
+    }
+
+    /** 위와 같고 행을 잠금. 기록 등록·수정·삭제, 주행거리 올리기. 첫 조회여야 함 */
+    @Transactional
+    public Vehicle findAccessibleVehicleForUpdate(Long requesterId, String vehicleId) {
+        return accessible(requesterId, vehicleId, vehicleRepository.findLockedByPublicId(vehicleId));
+    }
+
     private Vehicle owned(Long requesterId, String vehicleId, Optional<Vehicle> found) {
-        Vehicle vehicle = found.orElseThrow(() -> notFound(vehicleId));
+        Vehicle vehicle = accessible(requesterId, vehicleId, found);
 
         if (!vehicle.getOwner().getId().equals(requesterId)) {
+            throw new ForbiddenAccessException(ErrorCode.FORBIDDEN, "차량 주인만 할 수 있습니다: " + vehicleId);
+        }
+
+        return vehicle;
+    }
+
+    private Vehicle accessible(Long requesterId, String vehicleId, Optional<Vehicle> found) {
+        Vehicle vehicle = found.orElseThrow(() -> notFound(vehicleId));
+
+        if (!vehicle.getOwner().getId().equals(requesterId)
+                && !vehicleMemberRepository.existsByVehicleIdAndUserId(vehicle.getId(), requesterId)) {
             throw notFound(vehicleId);
         }
+        // 응답의 역할·통화가 트랜잭션 밖에서 주인을 읽음(open-in-view 꺼짐)
+        Hibernate.initialize(vehicle.getOwner());
 
         return vehicle;
     }

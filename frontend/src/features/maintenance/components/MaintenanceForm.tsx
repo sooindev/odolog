@@ -19,7 +19,7 @@ import { fromMinor, inputStep, maxMajor, toMinor } from '@/shared/lib/money'
 import { looksBigJump, looksPast } from '@/shared/lib/odometer'
 import { fromKm, toKm } from '@/shared/lib/units'
 import { queryKeys } from '@/shared/api/queryKeys'
-import { fetchCustomServiceTypes, registerRecord, updateRecord } from '@/features/maintenance/api/endpoints'
+import { fetchVehicleServiceTypes, registerRecord, updateRecord } from '@/features/maintenance/api/endpoints'
 import { SERVICE_TYPE_GROUPS } from '@/features/maintenance/api/types'
 import type {
   MaintenanceRecordResponse,
@@ -31,6 +31,8 @@ import { RecordPhotos } from '@/features/photos/components/RecordPhotos'
 
 interface Props {
   vehicleId: string
+  /** 새 기록 금액의 통화(차 주인의 설정). 없으면 내 통화 */
+  currency?: string
   /** null 이면 등록, 값이 있으면 수정 */
   record: MaintenanceRecordResponse | null
   /** 등록 시 주행거리 기본값(차량의 현재 값, km) */
@@ -40,14 +42,14 @@ interface Props {
   onCancel: () => void
 }
 
-export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, onCancel }: Props) {
+export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, defaultOdometer, onSaved, onCancel }: Props) {
   const { t, f, unitSystem, timeZone, currency: userCurrency } = useI18n()
   const dialog = useDialog()
 
   // 판정 기준(km). 열어 둔 사이 차량 값이 바뀌면 아래에서 칸과 함께 따라감
   const [baseOdometer, setBaseOdometer] = useState(defaultOdometer)
   // 금액이 있는 기록은 그 통화, 금액이 비어 있던 기록·등록은 지금 사용자 통화. 서버도 같은 규칙
-  const currency = record != null && record.cost !== null ? record.currency : userCurrency
+  const currency = record != null && record.cost !== null ? record.currency : (vehicleCurrency ?? userCurrency)
 
   // 입력칸은 화면 단위(마일·달러). 처음 값 문자열을 기억해 손대지 않은 칸은 저장값 그대로 전송
   // 비용·주행거리는 모르면 빈칸(null). 등록은 주행거리만 차량 값으로 미리 채움
@@ -61,10 +63,10 @@ export function MaintenanceForm({ vehicleId, record, defaultOdometer, onSaved, o
 
   const initialChoice = record === null ? 'ENGINE_OIL' : choiceOf(record.type, record.customTypeId)
   const [type, setType] = useState<TypeChoice>(initialChoice)
-  // 내가 만든 종류. 못 읽어도 기본 종류로는 적을 수 있어 오류를 띄우지 않음
+  // 만든 종류(공유받은 차면 주인의 것). 못 읽어도 기본 종류로는 적을 수 있어 오류를 띄우지 않음
   const { data: customTypes = [] } = useQuery({
-    queryKey: queryKeys.serviceTypes(),
-    queryFn: fetchCustomServiceTypes,
+    queryKey: queryKeys.vehicleServiceTypes(vehicleId),
+    queryFn: () => fetchVehicleServiceTypes(vehicleId),
   })
   // 고치는 기록의 종류가 목록에 아직 없으면(읽는 중) 선택지를 잃지 않게 그 이름으로 둠
   const customOptions =

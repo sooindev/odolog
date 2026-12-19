@@ -20,6 +20,10 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     /** 한 차량 전부. 가져오기의 중복 판정용 */
     List<Expense> findByVehicleId(Long vehicleId);
 
+    /** 내 차와 공유받은 차의 전부. 홈 요약·차량 목록용(내보내기는 내 차만) */
+    @Query("select r from Expense r where (r.vehicle.owner.id = :userId or exists (select 1 from VehicleMember m where m.vehicle = r.vehicle and m.user.id = :userId)) order by r.expenseDate desc, r.id desc")
+    List<Expense> findAllAccessibleBy(@Param("userId") Long userId);
+
     /** 한 사용자의 전체 지출. 홈 요약·내보내기가 한 번에 읽음 */
     List<Expense> findByVehicle_Owner_IdOrderByExpenseDateDescIdDesc(Long ownerId);
 

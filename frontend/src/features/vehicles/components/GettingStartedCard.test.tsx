@@ -29,6 +29,9 @@ const vehicle: VehicleResponse = {
   odometer: 30000,
   overdueServiceCount: null,
   dueSoonServiceCount: null,
+  role: 'OWNER',
+  ownerNickname: null,
+  currency: 'KRW',
 }
 
 function page(totalElements: number) {

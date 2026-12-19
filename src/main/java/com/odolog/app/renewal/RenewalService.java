@@ -31,7 +31,7 @@ public class RenewalService {
 
     /** 마감 이른 순. 판정은 사용자의 오늘 */
     public List<RenewalResponse> findByVehicle(Long requesterId, String vehicleId) {
-        Vehicle vehicle = vehicleService.findOwnedVehicle(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicle(requesterId, vehicleId);
         LocalDate today = userToday.of(requesterId);
         return renewalRepository.findByVehicleIdOrderByDueDateAscIdAsc(vehicle.getId()).stream()
                 .map(renewal -> RenewalResponse.of(renewal, today))
@@ -41,7 +41,7 @@ public class RenewalService {
     @Transactional
     public RenewalResponse register(Long requesterId, String vehicleId, RenewalRequest request) {
         // 차량 행 잠금. 삭제 중인 차에 끼어들면 차량 DELETE 가 FK 로 500
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         LocalDate today = userToday.of(requesterId);
         Renewal.rejectOutOfRange(today, request.dueDate(), "dueDate");
 
@@ -52,7 +52,7 @@ public class RenewalService {
 
     @Transactional
     public RenewalResponse update(Long requesterId, String vehicleId, String renewalId, RenewalRequest request) {
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         Renewal renewal = findInVehicle(vehicle.getId(), renewalId);
         LocalDate today = userToday.of(requesterId);
         Renewal.rejectOutOfRange(today, request.dueDate(), "dueDate");
@@ -65,7 +65,7 @@ public class RenewalService {
     /** 했음. 반복이면 다음 마감으로, 한 번뿐이면 지움. seenDueDate 가 있으면 지금 마감일과 같을 때만 */
     @Transactional
     public void complete(Long requesterId, String vehicleId, String renewalId, LocalDate seenDueDate) {
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         Renewal renewal = findInVehicle(vehicle.getId(), renewalId);
         // 차량 잠금 뒤에 비교. 앞선 했음이 넘긴 마감일이 보임
         if (seenDueDate != null && !seenDueDate.equals(renewal.getDueDate())) {
@@ -82,7 +82,7 @@ public class RenewalService {
 
     @Transactional
     public void delete(Long requesterId, String vehicleId, String renewalId) {
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         renewalRepository.delete(findInVehicle(vehicle.getId(), renewalId));
     }
 

@@ -36,6 +36,9 @@ class VehicleServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private VehicleMemberRepository vehicleMemberRepository;
+
     @InjectMocks
     private VehicleService vehicleService;
 

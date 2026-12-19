@@ -20,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -52,6 +53,7 @@ public class MaintenanceRecordService {
     public void changeInterval(Long requesterId, String vehicleId, ServiceType type,
                                Integer intervalKm, Integer intervalMonths) {
 
+        // 주기는 차의 설정이라 주인만
         Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
 
         serviceIntervalRepository.findByVehicleIdAndType(vehicle.getId(), type).ifPresentOrElse(
@@ -71,10 +73,11 @@ public class MaintenanceRecordService {
 
     @Transactional
     public MaintenanceRecord register(Long requesterId, String vehicleId, MaintenanceRecordRegisterRequest request) {
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         userToday.rejectOutOfRange(requesterId, request.serviceDate(), "serviceDate");
 
-        CustomServiceType customType = customTypeOf(requesterId, request.type(), request.customTypeId());
+        // 만든 종류는 차 주인의 것. 공유받은 사람도 주인의 종류로 적음
+        CustomServiceType customType = customTypeOf(vehicle.getOwner().getId(), request.type(), request.customTypeId());
 
         // 통화는 기록 시점의 사용자 설정
         MaintenanceRecord record = new MaintenanceRecord(vehicle, request.type(), customType,
@@ -94,10 +97,16 @@ public class MaintenanceRecordService {
     private static final Set<String> SORTABLE =
             Set.of("serviceDate", "id", "cost", "serviceOdometer", "type");
 
+    /** 이 차에 적을 수 있는 만든 종류. 차 주인의 것(공유받은 사람의 폼도 이것을 씀) */
+    public List<CustomServiceType> findServiceTypes(Long requesterId, String vehicleId) {
+        Vehicle vehicle = vehicleService.findAccessibleVehicle(requesterId, vehicleId);
+        return customServiceTypeService.findMine(vehicle.getOwner().getId());
+    }
+
     /** 둘 다 null 이면 전체. 만든 종류가 있으면 그것으로. 소유권 검사·정렬 가드 한 곳 유지 */
     public Page<MaintenanceRecord> findByVehicle(Long requesterId, String vehicleId,
                                                  ServiceType type, String customTypeId, Pageable pageable) {
-        Long id = vehicleService.findOwnedVehicle(requesterId, vehicleId).getId();
+        Long id = vehicleService.findAccessibleVehicle(requesterId, vehicleId).getId();
         Pageable guarded = SortGuard.allowOnly(PageGuard.rejectOverflow(pageable), SORTABLE);
 
         if (customTypeId != null) {
@@ -111,12 +120,12 @@ public class MaintenanceRecordService {
     @Transactional
     public MaintenanceRecord update(Long requesterId, String vehicleId, String recordId,
                                      MaintenanceRecordUpdateRequest request) {
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         MaintenanceRecord record = findRecordInVehicle(vehicle.getId(), recordId);
         userToday.rejectOutOfRange(requesterId, request.serviceDate(), "serviceDate");
 
         if (request.type() != null) {
-            record.changeType(request.type(), customTypeOf(requesterId, request.type(), request.customTypeId()));
+            record.changeType(request.type(), customTypeOf(vehicle.getOwner().getId(), request.type(), request.customTypeId()));
         } else if (request.customTypeId() != null) {
             throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED,
                     "customTypeId: 종류(type)와 함께 보내야 합니다.", "customTypeId");
@@ -146,7 +155,7 @@ public class MaintenanceRecordService {
 
     @Transactional
     public void delete(Long requesterId, String vehicleId, String recordId) {
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         MaintenanceRecord record = findRecordInVehicle(vehicle.getId(), recordId);
 
         maintenanceRecordRepository.delete(record);
@@ -160,7 +169,7 @@ public class MaintenanceRecordService {
     }
 
     /** 만든 종류는 기타(OTHER)에만. 남의 종류·없는 종류는 404 */
-    private CustomServiceType customTypeOf(Long requesterId, ServiceType type, String customTypeId) {
+    private CustomServiceType customTypeOf(Long ownerId, ServiceType type, String customTypeId) {
         if (customTypeId == null) {
             return null;
         }
@@ -168,7 +177,7 @@ public class MaintenanceRecordService {
             throw new InvalidRequestException(ErrorCode.VALIDATION_FAILED,
                     "customTypeId: 만든 종류는 기타(OTHER)로만 적습니다.", "customTypeId");
         }
-        return customServiceTypeService.findForRecord(requesterId, customTypeId);
+        return customServiceTypeService.findForRecord(ownerId, customTypeId);
     }
 
     private MaintenanceRecord findRecordInVehicle(Long vehicleId, String recordId) {

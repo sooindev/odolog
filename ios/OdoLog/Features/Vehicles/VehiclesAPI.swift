@@ -17,8 +17,16 @@ nonisolated struct VehicleResponse: Codable, Identifiable, Hashable {
     /// 목록 조회에서만 채움
     let overdueServiceCount: Int?
     let dueSoonServiceCount: Int?
+    /// OWNER · MEMBER(공유받음). 옛 서버면 없음(내 차)
+    var role: String? = nil
+    /// 공유받은 차의 주인 닉네임. 내 차면 nil
+    var ownerNickname: String? = nil
+    /// 새 기록 금액의 통화(주인 설정). 옛 서버면 없음
+    var currency: String? = nil
 
     var displayName: String { "\(manufacturer) \(modelName)" }
+    /// 공유받은 차. 차량 정보·주기·삭제·공유는 주인만
+    var isShared: Bool { role == "MEMBER" }
 }
 
 /// 동력에 따라 달라지는 것. 모르는 값은 연료처럼

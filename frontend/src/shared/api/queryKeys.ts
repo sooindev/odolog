@@ -25,6 +25,10 @@ export const queryKeys = {
   gettingStarted: (vehicleId: string) => ['vehicles', vehicleId, 'getting-started'] as const,
   /** 만든 정비 종류. 사용자 단위라 차량 밖. 바뀌면 모든 차량의 캐시도 버림(이름·주기가 기록과 다음 정비에 실림) */
   serviceTypes: () => ['service-types'] as const,
+  /** 한 차의 폼이 고르는 종류(공유받은 차면 주인의 것). serviceTypes 아래라 종류를 바꾸면 함께 무효화 */
+  vehicleServiceTypes: (vehicleId: string) => ['service-types', 'vehicle', vehicleId] as const,
+  /** 주인이 보는 공유 상태 */
+  shares: (vehicleId: string) => ['vehicles', vehicleId, 'shares'] as const,
   /**
    * 여러 차량을 합친 화면(홈·차량 목록). 어느 차의 기록이 바뀌어도 달라져서 화면을 떠나면 바로 버림(gcTime 0)
    * 남겨 두면 다시 열 때 옛 숫자가 먼저 보임

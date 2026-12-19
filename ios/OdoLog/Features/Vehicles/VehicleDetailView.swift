@@ -25,7 +25,7 @@ struct VehicleDetailView: View {
     }
 
     enum Sheet: Identifiable {
-        case odometer, editVehicle, newMaintenance, newFuel, newExpense, quickService, newRenewal
+        case odometer, editVehicle, newMaintenance, newFuel, newExpense, quickService, newRenewal, share
         case editMaintenance(MaintenanceRecordResponse)
         case editFuel(FuelRecordResponse)
         case editExpense(ExpenseResponse)
@@ -41,6 +41,7 @@ struct VehicleDetailView: View {
             case .newExpense: return "newExpense"
             case .quickService: return "quickService"
             case .newRenewal: return "newRenewal"
+            case .share: return "share"
             case let .editRenewal(renewal): return "r" + renewal.id
             case let .editMaintenance(record): return "m" + record.id
             case let .editFuel(record): return "f" + record.id
@@ -61,6 +62,7 @@ struct VehicleDetailView: View {
     @State private var offlineVehicle: VehicleResponse?
     @State private var sheet: Sheet?
     @State private var confirmDelete = false
+    @State private var confirmLeave = false
     @State private var actionError: String?
 
     /// 지우기 전에 묻는 기록
@@ -97,13 +99,23 @@ struct VehicleDetailView: View {
             }
         }
         .toolbar {
-            if loader.value != nil {
+            if let vehicle = loader.value?.vehicle {
                 ToolbarItem(placement: .primaryAction) {
+                    // 공유받은 차는 기록만. 차량 정보·공유·삭제는 주인만(서버 403)
                     Menu {
-                        Button("차량 정보 수정", systemImage: "pencil") { sheet = .editVehicle }
+                        if !vehicle.isShared {
+                            Button("차량 정보 수정", systemImage: "pencil") { sheet = .editVehicle }
+                        }
                         Button("주행거리 갱신", systemImage: "gauge.with.dots.needle.67percent") { sheet = .odometer }
+                        if !vehicle.isShared {
+                            Button("함께 쓰기", systemImage: "person.2") { sheet = .share }
+                        }
                         Divider()
-                        Button("차량 삭제", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                        if vehicle.isShared {
+                            Button("공유 그만두기", systemImage: "person.crop.circle.badge.minus", role: .destructive) { confirmLeave = true }
+                        } else {
+                            Button("차량 삭제", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                        }
                     } label: {
                         Label("더 보기", systemImage: "ellipsis")
                     }
@@ -131,6 +143,12 @@ struct VehicleDetailView: View {
             if let vehicle = loader.value?.vehicle ?? offlineVehicle {
                 sheetView(sheet, vehicle: vehicle)
             }
+        }
+        .confirmationDialog("이 차의 공유를 그만둘까요?", isPresented: $confirmLeave, titleVisibility: .visible) {
+            Button("공유 그만두기", role: .destructive, action: leaveShare)
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("다시 보려면 새 초대가\u{00A0}필요합니다.\n적은 기록은 차에\u{00A0}남습니다.")
         }
         .confirmationDialog("이 차량을 삭제할까요?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("차량 삭제", role: .destructive, action: deleteVehicle)
@@ -178,7 +196,10 @@ struct VehicleDetailView: View {
             // 차량 식별은 번호판
             eyebrow: vehicle.plateNumber,
             title: vehicle.displayName,
-            description: vehicle.modelYear.map { String(localized: "\(String($0))년식", bundle: .app) } ?? String(localized: "연식 미상", bundle: .app)
+            description: [
+                vehicle.modelYear.map { String(localized: "\(String($0))년식", bundle: .app) } ?? String(localized: "연식 미상", bundle: .app),
+                vehicle.ownerNickname.map { String(localized: "\($0) 님이 공유함", bundle: .app) },
+            ].compactMap { $0 }.joined(separator: " · ")
         ) {
             VStack(alignment: .leading, spacing: 40) {
                 OdometerHero(odometer: vehicle.odometer) { sheet = .odometer }
@@ -205,7 +226,8 @@ struct VehicleDetailView: View {
                         title: "자동 계산",
                         hint: "아래에 적은 정비·주유 기록으로\u{00A0}계산합니다.\n적을 칸은 없고, 정비 주기 조정과 연비 초기화만 할 수\u{00A0}있습니다."
                     )
-                    NextServiceCard(services: detail.nextServices) { sheet = .interval($0) }
+                    // 주기는 차의 설정이라 주인만
+                    NextServiceCard(services: detail.nextServices, editInterval: vehicle.isShared ? nil : { sheet = .interval($0) })
                     if vehicle.takesFuel {
                         FuelSummaryCard(vehicleId: vehicleId, summary: detail.fuel, plugIn: vehicle.isPlugIn) { Task { await reload() } }
                     }
@@ -245,12 +267,21 @@ struct VehicleDetailView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Button("차량 삭제", role: .destructive) { confirmDelete = true }
-                        .buttonStyle(.ghost(.small, role: .destructive))
-                        .padding(.leading, -14)
-                    Text("삭제하면 정비 이력과 주유·지출 기록도 함께\u{00A0}사라집니다.")
-                        .type(.caption)
-                        .foregroundStyle(Odo.muted)
+                    if let owner = vehicle.ownerNickname, vehicle.isShared {
+                        Button("공유 그만두기", role: .destructive) { confirmLeave = true }
+                            .buttonStyle(.ghost(.small, role: .destructive))
+                            .padding(.leading, -14)
+                        Text("\(owner) 님이 공유한 차입니다.\n그만두면 내 목록에서 사라지고, 적은 기록은 차에\u{00A0}남습니다.")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
+                    } else {
+                        Button("차량 삭제", role: .destructive) { confirmDelete = true }
+                            .buttonStyle(.ghost(.small, role: .destructive))
+                            .padding(.leading, -14)
+                        Text("삭제하면 정비 이력과 주유·지출 기록도 함께\u{00A0}사라집니다.")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
+                    }
                 }
             }
         }
@@ -432,6 +463,8 @@ struct VehicleDetailView: View {
         case .quickService:
             // 저장된 종류가 정비 목록·다음 정비·주행거리를 같이 바꿈
             QuickServiceView(vehicle: base) { _ = refresh() }
+        case .share:
+            ShareView(vehicleId: vehicleId)
         case let .interval(service):
             IntervalSheet(vehicleId: vehicleId, service: service) { _ = refresh() }
         case .newRenewal:
@@ -516,6 +549,17 @@ struct VehicleDetailView: View {
                 actionError = error.displayMessage
                 // 다른 곳에서 먼저 처리됐으면(409) 지금 마감일을 보여 줌
                 await reload()
+            }
+        }
+    }
+
+    private func leaveShare() {
+        Task {
+            do throws(APIError) {
+                try await SharesAPI.leave(vehicleId)
+                dismiss()
+            } catch {
+                actionError = error.displayMessage
             }
         }
     }

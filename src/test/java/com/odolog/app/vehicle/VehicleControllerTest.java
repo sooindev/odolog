@@ -132,7 +132,7 @@ class VehicleControllerTest {
         Vehicle vehicle = new Vehicle(owner, "12가3456", "현대", "아반떼", 2023);
         ReflectionTestUtils.setField(vehicle, "id", 10L);
 
-        when(vehicleService.findOwnedVehicle(1L, "10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "10")).thenReturn(vehicle);
 
         mockMvc.perform(get("/api/vehicles/10").session(loginSessionOf(1L)))
                 .andExpect(status().isOk())
@@ -142,7 +142,7 @@ class VehicleControllerTest {
     @Test
     @DisplayName("존재하지 않는 차량을 조회하면 404")
     void findOneNotFound() throws Exception {
-        when(vehicleService.findOwnedVehicle(1L, "999"))
+        when(vehicleService.findAccessibleVehicle(1L, "999"))
                 .thenThrow(new ResourceNotFoundException(ErrorCode.VEHICLE_NOT_FOUND, "존재하지 않는 차량입니다: 999"));
 
         mockMvc.perform(get("/api/vehicles/999").session(loginSessionOf(1L)))
@@ -183,7 +183,7 @@ class VehicleControllerTest {
         ReflectionTestUtils.setField(owner, "id", 1L);
         Vehicle vehicle = new Vehicle(owner, "12가3456", "현대", "아반떼", 2023);
         ReflectionTestUtils.setField(vehicle, "id", 10L);
-        when(vehicleService.findOwnedVehicle(1L, "10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "10")).thenReturn(vehicle);
 
         mockMvc.perform(get("/api/vehicles/10").session(loginSessionOf(1L)))
                 .andExpect(status().isOk())
@@ -287,7 +287,7 @@ class VehicleControllerTest {
     @Test
     @DisplayName("처리하지 못한 예외는 500 이되 본문은 우리 모양 — 화면이 문구를 띄울 수 있게")
     void unexpectedExceptionKeeps500WithMessage() throws Exception {
-        when(vehicleService.findOwnedVehicle(1L, "10")).thenThrow(new IllegalStateException("내부 사정 — 밖으로 나가면 안 됨"));
+        when(vehicleService.findAccessibleVehicle(1L, "10")).thenThrow(new IllegalStateException("내부 사정 — 밖으로 나가면 안 됨"));
 
         mockMvc.perform(get("/api/vehicles/10").session(loginSessionOf(1L)))
                 .andExpect(status().isInternalServerError())

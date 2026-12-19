@@ -38,7 +38,7 @@ public class ExpenseService {
     @Transactional
     public Expense register(Long requesterId, String vehicleId, ExpenseRegisterRequest request) {
         // 차량 행 잠금. 삭제 중인 차에 기록이 끼어들면 차량 DELETE 가 FK 로 500
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         userToday.rejectOutOfRange(requesterId, request.expenseDate(), "expenseDate");
 
         // 통화는 기록 시점의 사용자 설정
@@ -47,14 +47,14 @@ public class ExpenseService {
     }
 
     public Page<Expense> findByVehicle(Long requesterId, String vehicleId, Pageable pageable) {
-        Long id = vehicleService.findOwnedVehicle(requesterId, vehicleId).getId();
+        Long id = vehicleService.findAccessibleVehicle(requesterId, vehicleId).getId();
         return expenseRepository.findByVehicleId(id,
                 SortGuard.allowOnly(PageGuard.rejectOverflow(pageable), SORTABLE));
     }
 
     @Transactional
     public Expense update(Long requesterId, String vehicleId, String expenseId, ExpenseUpdateRequest request) {
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         Expense expense = findInVehicle(vehicle.getId(), expenseId);
         userToday.rejectOutOfRange(requesterId, request.expenseDate(), "expenseDate");
 
@@ -75,7 +75,7 @@ public class ExpenseService {
 
     @Transactional
     public void delete(Long requesterId, String vehicleId, String expenseId) {
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         expenseRepository.delete(findInVehicle(vehicle.getId(), expenseId));
     }
 

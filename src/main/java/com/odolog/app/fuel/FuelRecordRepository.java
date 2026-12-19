@@ -38,6 +38,10 @@ public interface FuelRecordRepository extends JpaRepository<FuelRecord, Long> {
     /** 요약용 전체 조회 */
     List<FuelRecord> findAllByVehicleIdOrderByOdometerAscIdAsc(Long vehicleId);
 
+    /** 내 차와 공유받은 차의 전부. 홈 요약·차량 목록용(내보내기는 내 차만) */
+    @Query("select r from FuelRecord r where (r.vehicle.owner.id = :userId or exists (select 1 from VehicleMember m where m.vehicle = r.vehicle and m.user.id = :userId)) order by r.odometer asc, r.id asc")
+    List<FuelRecord> findAllAccessibleBy(@Param("userId") Long userId);
+
     /** 한 사용자의 전체 주유 기록. 오름차순 */
     List<FuelRecord> findByVehicle_Owner_IdOrderByOdometerAscIdAsc(Long ownerId);
 

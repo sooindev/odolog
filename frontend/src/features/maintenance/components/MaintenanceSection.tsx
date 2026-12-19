@@ -14,7 +14,7 @@ import { useShownPage } from '@/shared/lib/hooks/useShownPage'
 import { useRecordList } from '@/shared/lib/hooks/useRecordList'
 import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterMaintenance, queryKeys } from '@/shared/api/queryKeys'
-import { deleteRecord, fetchCustomServiceTypes, fetchRecords } from '@/features/maintenance/api/endpoints'
+import { deleteRecord, fetchRecords, fetchVehicleServiceTypes } from '@/features/maintenance/api/endpoints'
 import { SERVICE_TYPES } from '@/features/maintenance/api/types'
 import { serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 import { controlClassName } from '@/shared/ui/form/control'
@@ -27,6 +27,8 @@ import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
 interface Props {
   vehicleId: string
+  /** 새 기록 금액의 통화(차 주인의 설정). 없으면 내 통화 */
+  currency?: string
   currentOdometer: number
   /** 페이지·필터. 부모가 쥐고 있어 다른 카드의 저장에도 열린 폼은 그대로 */
   view: MaintenanceView
@@ -37,7 +39,7 @@ interface Props {
   ref?: Ref<RecordListHandle>
 }
 
-export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewChange, onChanged, ref }: Props) {
+export function MaintenanceSection({ vehicleId, currency, currentOdometer, view, onViewChange, onChanged, ref }: Props) {
   const { t, f } = useI18n()
   const photoCounts = usePhotoCounts(vehicleId)
   const queryClient = useQueryClient()
@@ -59,10 +61,10 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
     placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[5] === filter ? previous : undefined),
   })
   usePageInRange(data ?? null, setPage)
-  // 거르기 목록에 내가 만든 종류도. 못 읽으면 기본 종류만
+  // 거르기 목록에 만든 종류도(공유받은 차면 주인의 것). 못 읽으면 기본 종류만
   const { data: customTypes = [] } = useQuery({
-    queryKey: queryKeys.serviceTypes(),
-    queryFn: fetchCustomServiceTypes,
+    queryKey: queryKeys.vehicleServiceTypes(vehicleId),
+    queryFn: () => fetchVehicleServiceTypes(vehicleId),
   })
   const filterName =
     filter === null
@@ -171,6 +173,7 @@ export function MaintenanceSection({ vehicleId, currentOdometer, view, onViewCha
               <MaintenanceForm
                 key={editing === 'new' ? 'new' : editing.id}
                 vehicleId={vehicleId}
+                currency={currency}
                 record={editing === 'new' ? null : editing}
                 defaultOdometer={currentOdometer}
                 onSaved={(type) => handleSaved(type, editing === 'new')}

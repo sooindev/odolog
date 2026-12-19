@@ -75,11 +75,11 @@ public class HomeSummaryService {
     /** currency: 합계에 넣을 통화(사용자 설정). 다른 통화 기록은 금액 합계에서만 제외 */
     public HomeSummaryResponse summarize(Long ownerId, LocalDate today, String currency) {
         // 쿼리 6번(차량·정비·주유·지출·주기·일정)
-        List<Vehicle> vehicles = vehicleRepository.findAllByOwnerId(ownerId);
+        List<Vehicle> vehicles = vehicleRepository.findAllAccessibleBy(ownerId);
         List<MaintenanceRecord> records =
-                maintenanceRecordRepository.findByVehicle_Owner_IdOrderByServiceDateDescIdDesc(ownerId);
-        List<FuelRecord> fuels = fuelRecordRepository.findByVehicle_Owner_IdOrderByOdometerAscIdAsc(ownerId);
-        List<Expense> expenses = expenseRepository.findByVehicle_Owner_IdOrderByExpenseDateDescIdDesc(ownerId);
+                maintenanceRecordRepository.findAllAccessibleBy(ownerId);
+        List<FuelRecord> fuels = fuelRecordRepository.findAllAccessibleBy(ownerId);
+        List<Expense> expenses = expenseRepository.findAllAccessibleBy(ownerId);
 
         // 통화가 다른 금액은 더할 수 없음. 건수·연비·지남은 전체 기준
         // 금액이 빈 기록은 통화와 무관하게 남김. 빼면 월별·종류별 건수에서 말없이 사라짐
@@ -105,7 +105,7 @@ public class HomeSummaryService {
         long fuelCost = pricedFuels.stream().mapToLong(FuelRecord::totalCostOrZero).sum();
         long expenseCost = pricedExpenses.stream().mapToLong(Expense::getAmount).sum();
 
-        List<ServiceInterval> overrides = serviceIntervalRepository.findByVehicle_Owner_Id(ownerId);
+        List<ServiceInterval> overrides = serviceIntervalRepository.findAllAccessibleBy(ownerId);
         // 차량마다 한 번 계산해 차량 줄과 다가오는 정비가 같이 씀
         Map<Long, List<NextService>> nextByVehicle = new LinkedHashMap<>();
         for (Vehicle vehicle : vehicles) {
@@ -116,7 +116,7 @@ public class HomeSummaryService {
         }
         List<UpcomingService> upcoming = upcoming(vehicles, nextByVehicle, today);
         // 마감 이른 순으로 읽음. 지난 것이 자연히 먼저
-        List<Renewal> renewals = renewalRepository.findByVehicle_Owner_IdOrderByDueDateAscIdAsc(ownerId);
+        List<Renewal> renewals = renewalRepository.findAllAccessibleBy(ownerId);
 
         return new HomeSummaryResponse(
                 vehicles.size(),
@@ -131,7 +131,7 @@ public class HomeSummaryService {
                 monthly(pricedRecords, pricedFuels, pricedExpenses, today),
                 byType(pricedRecords),
                 byCategory(pricedExpenses),
-                vehicleLines(vehicles, records, fuels, nextByVehicle),
+                vehicleLines(ownerId, vehicles, records, fuels, nextByVehicle),
                 recent(records, fuels, expenses, vehicles),
                 upcoming.stream().limit(UPCOMING_LIMIT).toList(),
                 upcoming.size(),
@@ -330,7 +330,7 @@ public class HomeSummaryService {
         return estimated == null ? days : Math.min(days, estimated);
     }
 
-    private List<VehicleLine> vehicleLines(List<Vehicle> vehicles, List<MaintenanceRecord> records,
+    private List<VehicleLine> vehicleLines(Long userId, List<Vehicle> vehicles, List<MaintenanceRecord> records,
                                            List<FuelRecord> fuels, Map<Long, List<NextService>> nextByVehicle) {
         List<VehicleLine> lines = new ArrayList<>(vehicles.size());
 
@@ -353,7 +353,8 @@ public class HomeSummaryService {
                     FuelEfficiency.of(Energy.FUEL, myFuels).average(),
                     overdue, dueSoon,
                     vehicle.getPowertrain().name(),
-                    FuelEfficiency.of(Energy.ELECTRIC, myFuels).average()));
+                    FuelEfficiency.of(Energy.ELECTRIC, myFuels).average(),
+                    vehicle.getOwner().getId().equals(userId) ? null : vehicle.getOwner().getNickname()));
         }
 
         return lines;

@@ -279,6 +279,11 @@ struct OdometerSheet: View {
             errorMessage = String(localized: "주행거리가 너무 큽니다.", bundle: .app)
             return
         }
+        // 줄이는 정정은 주인만(서버 403). 보내기 전에 알림
+        if vehicle.isShared, km < vehicle.odometer {
+            errorMessage = String(localized: "주행거리를 줄이는 정정은 차 주인만 할 수\u{00A0}있습니다.", bundle: .app)
+            return
+        }
         if !jumpConfirmed, OdometerCheck.looksBigJump(km, base: vehicle.odometer) {
             pendingJump = OdometerJump(from: vehicle.odometer, to: km)
             return

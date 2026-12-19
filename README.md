@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 49개 · 화면 14 라우트가 동작하고, 테스트 843개(백엔드 618 · 프론트 225)와 실제 브라우저 E2E 32개가 통과한다.
+백엔드 API 57개 · 화면 15 라우트가 동작하고, 테스트 849개(백엔드 624 · 프론트 225)와 실제 브라우저 E2E 33개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -116,7 +116,7 @@ sequenceDiagram
 3. **실패는 예외로 던지고 `GlobalExceptionHandler` 가 HTTP 응답으로 바꾼다.** 응답 본문은 늘 `{code, message, field?, retryAfterMinutes?}` 이고,
    화면은 `code` 로 자기 언어의 문구를 고른다
 
-### 3. 데이터 모델 — 표 열둘
+### 3. 데이터 모델 — 표 열넷
 
 ```mermaid
 erDiagram
@@ -133,6 +133,9 @@ erDiagram
     maintenance_records ||--o{ record_photos : "영수증 사진"
     fuel_records ||--o{ record_photos : "영수증 사진"
     expenses ||--o{ record_photos : "영수증 사진"
+    vehicles ||--o{ vehicle_members : "함께 쓰는 사람"
+    users ||--o{ vehicle_members : "공유받은 차"
+    vehicles ||--o{ vehicle_invitations : "보낸 공유 초대"
 
     users {
         bigint id PK
@@ -425,6 +428,14 @@ flowchart TB
 3. 링크를 열고 **버튼을 눌러야** 바뀐다(메일 보안 검사기가 링크를 미리 열어도 바뀌지 않게). 로그인은 필요 없다 — 링크는 다른 기기의 메일 앱에서 열리기 쉽다.
    바뀌면 그 계정의 다른 세션을 끊고(링크를 연 브라우저의 세션은 남김), 옛 주소로 보낸 재설정 링크도 지우고, 옛 주소에 완료 알림을 보낸다
 
+### 11-2. 차 한 대를 함께 쓸 때
+
+1. 주인이 차량 상세의 `함께 쓰기` 카드에 상대의 이메일을 넣는다. 가입한 주소든 아니든 응답은 같은 204 — 그 주소로 7일짜리 링크가 간다(`VehicleShareService.invite`)
+2. 받은 사람이 링크를 열면 로그인(없으면 가입)한 뒤 어느 차를 누가 공유하는지 보고 `수락하기`를 누른다. 링크를 가진 사람이 그 주소의 주인이라 어느 계정으로 받든 된다
+3. 그 뒤로 둘 다 그 차의 정비·주유·지출·일정을 읽고 적는다. 목록·홈에는 "○○ 님이 공유함" 이 붙는다.
+   **차량 정보·주기·삭제·공유 관리·주행거리를 줄이는 정정은 주인만**이고, 공유받은 사람이 하면 403(화면은 그 버튼을 아예 숨긴다). 공유받지 않은 사람에게는 지금처럼 404다
+4. 주인은 `내보내기`, 받은 사람은 `공유 그만두기`. 적은 기록은 차에 남는다. 차를 지우거나 누가 탈퇴하면 공유는 DB 가 함께 지운다(ON DELETE CASCADE)
+
 ### 12. 로그아웃·탈퇴
 
 - **로그아웃**: 서버 세션을 지운다. 서버에 닿지 못하면 화면도 로그인 상태를 유지하고 알린다 — 공용 PC 에서 로그아웃된 줄 알고 떠나지 않게
@@ -469,7 +480,8 @@ flowchart TB
 |---|---|
 | 하는 일 | 차량 등록·상세·정보 수정·주행거리 갱신 |
 | 엔티티 | `Vehicle`(`@Version` — 두 탭에서 동시에 고치면 늦은 쪽이 409) |
-| 주요 파일 | `VehicleService`(`findOwnedVehicle`·`findOwnedVehicleForUpdate` — 다른 기능이 "내 차인가"를 물을 때 쓰는 입구) |
+| 주요 파일 | `VehicleService` — 다른 기능이 차를 물을 때 쓰는 입구. `findAccessibleVehicle*`(주인 + 공유받은 사람 — 기록 읽기·쓰기), `findOwnedVehicle*`(주인만 — 공유받은 사람은 403) |
+| 공유받은 사람 | `VehicleMember`(`vehicle_members`). 권한 검사가 이 패키지에 있어서 여기 둔다. 목록·홈은 공유받은 차까지, 응답에 `role`·`ownerNickname`·`currency`(주인 통화 — 기록이 그 통화로 저장된다) |
 | API | `POST /api/vehicles`, `GET·PATCH /api/vehicles/{id}`, `PATCH /api/vehicles/{id}/odometer` |
 
 지키는 규칙:
@@ -601,6 +613,22 @@ flowchart TB
 - DB 에 둔 이유: 파일 저장소를 따로 두면 배포할 것이 늘고 백업이 둘로 갈린다. 대신 목록 조회는 내용 칸을 읽지 않는 프로젝션만 쓴다
 - **내보내기·가져오기에는 넣지 않는다** — 파일이 커지므로. 내 정보의 백업 안내에 밝혀 두었다
 
+### `share` — 차량 공유
+
+| | |
+|---|---|
+| 하는 일 | 주소로 초대 · 링크로 수락 · 내보내기 · 그만두기 |
+| 엔티티 | `VehicleInvitation`(`vehicle_invitations` — 링크 해시, 7일, 같은 차·같은 주소는 하나) |
+| 주요 파일 | `VehicleShareService`, `VehicleInvitationMailer`(주인의 언어) |
+| API | `GET /api/vehicles/{id}/shares` · `POST …/shares/invitations` · `DELETE …/shares/invitations/{id}`·`…/members/{id}`·`…/shares/me` · `POST /api/vehicle-invitations/preview`·`…/accept` |
+
+지키는 규칙:
+- **초대는 받는 주소의 가입 여부를 말하지 않는다** — 늘 204, 가입 전 주소에도 같은 메일. 자기 주소만 400(`SHARE_SELF`)
+- 수락은 **차량 행 → 초대 행** 순서로 잠근다(보내기와 같은 순서). 같은 링크를 두 번 눌러도 한 번만 들어간다
+- 링크 실패는 404 `SHARE_LINK_INVALID` — 로그인한 채로 여는 링크라, 401 이면 화면이 세션 만료로 읽는다
+- 차 한 대에 10명(보낸 초대 포함), 초대 시도는 계정마다 `share-invite:` 키로 센다
+- 만든 정비 종류·사진 총량은 **주인의 계정** 기준이다 — 공유받은 사람의 폼은 `…/maintenance-records/service-types` 로 주인의 종류를 받는다
+
 ### `garage` — 조율 층 ⓪: 차량 목록·삭제·다음 정비
 
 URL 은 `/api/vehicles` 인데 패키지는 `garage` 다. 차량 목록은 차마다 "정비 N건 지남/곧"을 붙여야 해서 정비를 알아야 하고,
@@ -649,7 +677,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | 폴더 | 하는 일 |
 |---|---|
 | `main.tsx` | 진입점. 테마 → 조회 캐시 → 라우터 → 로그인 상태 → 언어 순으로 감싼다 |
-| `app/` | 라우트 14개(`App.tsx`), 홈 갈림(`HomePage`), 랜딩·약관, `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
+| `app/` | 라우트 15개(`App.tsx`), 홈 갈림(`HomePage`), 랜딩·약관, `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
 | `features/auth/` | 로그인·가입·재설정 화면, `AuthContext`(세션 복구·로그인·로그아웃·탈퇴·401 처리) |
 | `features/account/` | 프로필(`/me`) — 계정·이메일 주소·비밀번호·홈 화면 설치·언어/단위/통화/시간대·화면 테마·내보내기/가져오기·탈퇴 |
 | `features/vehicles/` | 차량 목록·등록·상세. 상세가 정비·주유 카드를 얹는다. 주행거리·차량 정보 폼, 시작하기 카드 |
@@ -657,6 +685,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `features/fuel/` | 주유 목록·폼, 연비 카드(자기 라우트 없음) |
 | `features/expenses/` | 기타 지출 목록·폼(자기 라우트 없음) |
 | `features/renewals/` | 날짜로 돌아오는 일 카드·폼(자기 라우트 없음). 마감일 칸만 앞날을 받는다 |
+| `features/shares/` | 차량 공유 — 주인의 공유 카드, 공유받은 차의 그만두기, 수락 화면(`/vehicle-invitations/accept`) |
 | `features/photos/` | 영수증 사진(자기 라우트 없음). 기록 수정 폼의 사진 구역과 목록 행의 카메라 표시 |
 | `features/summary/` | 홈 대시보드와 차트(라이브러리 없이 HTML/CSS) |
 | `shared/api/` | `client.ts`(fetch 래퍼 — 쿠키 포함, CSRF 헤더, 오류를 `ApiError` 로, 401 전역 처리), `queryKeys.ts`(캐시 키와 "저장 뒤 다시 읽을 것") |
@@ -679,7 +708,7 @@ MariaDB 12.3 (`mariadb-java-client`) · **Flyway** · **Spring Session JDBC** ·
 **프론트엔드** — React 19 / TypeScript 7 / Vite 8 · Tailwind CSS v4 + shadcn/ui · **TanStack Query** ·
 vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니라 **oxlint**
 
-**iOS 앱**(`ios/`) — Swift 6 / SwiftUI · Swift Charts · iOS 26 이상 · 외부 라이브러리 없음. 웹의 기능 전부(가입·재설정·홈·차량·시작하기와 빠른 정비·정비·주유·연비·설정·내보내기/가져오기·탈퇴)에 더해 위젯·정비 알림·앱 아이콘 빠른 동작·탭 바 위 `새 기록 적기`·Siri/단축어·제어 센터 버튼(모두 같은 `odolog://` 링크로 폼을 연다), 연결 없이 적은 새 기록을 기기에 두었다 연결되면 보내는 오프라인 저장. 웹과 같은 `/api` 를 부른다 —
+**iOS 앱**(`ios/`) — Swift 6 / SwiftUI · Swift Charts · iOS 26 이상 · 외부 라이브러리 없음. 웹의 기능 전부(가입·재설정·홈·차량·시작하기와 빠른 정비·정비·주유·연비·설정·내보내기/가져오기·탈퇴)에 더해 위젯·정비 알림·앱 아이콘 빠른 동작·탭 바 위 `새 기록 적기`·Siri/단축어·제어 센터 버튼(모두 같은 `odolog://` 링크로 폼을 연다), 연결 없이 적은 새 기록을 기기에 두었다 연결되면 보내는 오프라인 저장, 차량 공유(초대·수락 링크·그만두기). 웹과 같은 `/api` 를 부른다 —
 로그인 유지도 웹과 같은 세션 쿠키(`JSESSIONID`), 쓰기 요청엔 `XSRF-TOKEN` 쿠키 값을 헤더로 되돌린다
 
 **일부러 안 쓴 것 넷**이 이 저장소의 성격을 말해 준다.
@@ -773,7 +802,7 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 618개
+./gradlew test                  # 백엔드 624개
 cd frontend && npm run test     # 프론트 225개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 32개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
@@ -896,6 +925,9 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
 | 일정 수정/삭제 | `PATCH`(전체 교체), `DELETE …/renewals/{renewalId}` |
 | 일정 했음 | `POST …/renewals/{renewalId}/complete?dueDate=` — 반복이면 다음 마감, 한 번뿐이면 삭제. `dueDate` 는 화면이 본 마감일로, 그사이 넘어갔으면 409(두 번 눌러도 한 주기만) |
 | 영수증 사진 올리기 | `POST …/{maintenance-records·fuel-records·expenses}/{recordId}/photos` — 본문은 `image/jpeg` 바이트, 기록당 3장(넘으면 409 `PHOTO_LIMIT`), 2MB |
+| 차량 공유 (주인) | `GET /api/vehicles/{vehicleId}/shares` · `POST …/shares/invitations`(늘 204) · `DELETE …/shares/invitations/{id}` · `DELETE …/shares/members/{id}` |
+| 공유 수락 / 그만두기 | `POST /api/vehicle-invitations/preview`·`/accept`(본문에 토큰, 로그인 필요) · `DELETE /api/vehicles/{vehicleId}/shares/me` |
+| 이 차의 정비 종류 | `GET …/maintenance-records/service-types` — 공유받은 차면 주인이 만든 종류 |
 | 영수증 사진 목록/내용/삭제 | `GET /api/vehicles/{vehicleId}/photos`(공개 id 와 기록 id) · `GET`, `DELETE …/photos/{photoId}` — 내용은 JPEG, ETag 로 304 |
 
 ### 공통 규약

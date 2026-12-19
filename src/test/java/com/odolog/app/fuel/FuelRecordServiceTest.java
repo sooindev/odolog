@@ -90,7 +90,7 @@ class FuelRecordServiceTest {
     @DisplayName("사용자 기준 미래 날짜면 저장하지 않는다")
     void registerRejectsFutureDate() {
         LocalDate tomorrow = LocalDate.of(2026, 9, 30);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle(0));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle(0));
         doThrow(new InvalidRequestException(ErrorCode.FUTURE_DATE, "fueledAt: 오늘 이후 날짜는 입력할 수 없습니다."))
                 .when(userToday).rejectOutOfRange(1L, tomorrow, "fueledAt");
 
@@ -107,7 +107,7 @@ class FuelRecordServiceTest {
         Vehicle vehicle = vehicle(10000);
         FuelRecord existing = record(1L, vehicle, 10000, "30.00", 60000);
         LocalDate before = existing.getFueledAt();
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(existing));
         doThrow(new InvalidRequestException(ErrorCode.FUTURE_DATE, "fueledAt: 오늘 이후 날짜는 입력할 수 없습니다."))
                 .when(userToday).rejectOutOfRange(1L, tomorrow, "fueledAt");
@@ -122,7 +122,7 @@ class FuelRecordServiceTest {
     @DisplayName("직전 기록이 없으면 연비와 주행거리가 null 이다")
     void firstRecordHasNoEfficiency() {
         Vehicle vehicle = vehicle(0);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(i -> i.getArgument(0));
         when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.empty());
 
@@ -142,7 +142,7 @@ class FuelRecordServiceTest {
         Vehicle vehicle = vehicle(10000);
         FuelRecord previous = record(1L, vehicle, 10000, "30.00", 60000);
         FuelRecord[] saved = new FuelRecord[1];
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(i -> {
             saved[0] = i.getArgument(0);
             ReflectionTestUtils.setField(saved[0], "id", 2L);
@@ -165,7 +165,7 @@ class FuelRecordServiceTest {
     @DisplayName("주유 기록의 주행거리가 더 크면 차량의 주행거리도 따라 올라간다")
     void registerUpdatesVehicleOdometer() {
         Vehicle vehicle = vehicle(9000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(i -> i.getArgument(0));
         when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.empty());
 
@@ -179,7 +179,7 @@ class FuelRecordServiceTest {
     @DisplayName("과거 주유를 뒤늦게 입력해도 차량의 주행거리는 내려가지 않는다")
     void registerDoesNotLowerVehicleOdometer() {
         Vehicle vehicle = vehicle(50000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(i -> i.getArgument(0));
         when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.empty());
 
@@ -193,7 +193,7 @@ class FuelRecordServiceTest {
     @DisplayName("목록의 마지막 행만 직전 기록을 따로 조회한다 — 행마다 조회하면 N+1")
     void listQueriesPreviousOnlyOnce() {
         Vehicle vehicle = vehicle(11000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
 
         // 11000 → 10500 이 한 페이지. 10500 의 짝(10000)은 다음 페이지
         FuelRecord first = record(1L, vehicle, 10000, "30.00", 60000);
@@ -223,7 +223,7 @@ class FuelRecordServiceTest {
     @DisplayName("주유량·금액을 안 적은 기록은 연비도 단가도 0 이 아니라 null 이다")
     void bareRecordHasNoDerivedValues() {
         Vehicle vehicle = vehicle(11000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
 
         Pageable pageable = PageRequest.of(0, 2);
         when(fuelRecordRepository.findByVehicleId(eq(10L), any(Pageable.class)))
@@ -247,7 +247,7 @@ class FuelRecordServiceTest {
     void blankMemoBecomesNull() {
         // 빈 문자열은 null
         Vehicle vehicle = vehicle(10000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(call -> call.getArgument(0));
 
         fuelRecordService.register(1L, "V10", new FuelRecordRegisterRequest(
@@ -263,7 +263,7 @@ class FuelRecordServiceTest {
     void totalCostDoesNotOverflow() {
         // int 누적 시 40억 원이 음수로 넘침. long 합산 확인
         Vehicle vehicle = vehicle(11000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(
                 record(1L, vehicle, 10000, "10.00", 2_000_000_000),
                 record(2L, vehicle, 10500, "10.00", 2_000_000_000)));
@@ -278,7 +278,7 @@ class FuelRecordServiceTest {
         FuelRecord blankDollar = record(2L, vehicle, 10500, "25.00", 4567);
         ReflectionTestUtils.setField(blankDollar, "currency", "USD");
         ReflectionTestUtils.setField(blankDollar, "totalCost", null);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(
                 record(1L, vehicle, 10000, "30.00", 60000), blankDollar));
 
@@ -291,7 +291,7 @@ class FuelRecordServiceTest {
         Vehicle vehicle = vehicle(11000);
         FuelRecord dollar = record(2L, vehicle, 10500, "25.00", 4567);
         ReflectionTestUtils.setField(dollar, "currency", "USD");
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(
                 record(1L, vehicle, 10000, "30.00", 60000), dollar));
 
@@ -308,7 +308,7 @@ class FuelRecordServiceTest {
     @DisplayName("요약의 합계는 적힌 것만 더한다 — 안 적은 기록이 0 으로 섞이지 않는다")
     void summarySkipsUnrecordedValues() {
         Vehicle vehicle = vehicle(11000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(
                 record(1L, vehicle, 10000, "30.00", 60000),
                 bare(2L, vehicle, 10500),
@@ -326,7 +326,7 @@ class FuelRecordServiceTest {
     @DisplayName("금액·주유량을 하나도 안 적었으면 합계는 0 이 아니라 null — 화면이 0원·0L 대신 — 로")
     void summaryTotalsAreNullWhenNothingRecorded() {
         Vehicle vehicle = vehicle(11000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(
                 bare(1L, vehicle, 10000), bare(2L, vehicle, 10500)));
 
@@ -341,7 +341,7 @@ class FuelRecordServiceTest {
     @DisplayName("같은 주행거리로 나눠 넣은 주유는 목록 행에서도 합쳐 나눈다 — 묶음이 쪽 경계에 걸려도")
     void listMergesSplitFillAcrossPages() {
         Vehicle vehicle = vehicle(41000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
 
         // 40,500km 에서 30L + 15L
         List<FuelRecord> ascending = List.of(
@@ -369,7 +369,7 @@ class FuelRecordServiceTest {
     @DisplayName("주행거리는 더 큰데 날짜가 직전 기록보다 이르면 그 행에 표시한다")
     void listMarksDateBeforePrevious() {
         Vehicle vehicle = vehicle(51500);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
 
         FuelRecord older = record(1L, vehicle, 51000, "40.00", 70000);
         older.changeFueledAt(LocalDate.of(2026, 10, 1));
@@ -392,7 +392,7 @@ class FuelRecordServiceTest {
     @DisplayName("주행거리가 같은 직전 기록보다 날짜가 이른 것은 표시하지 않는다 — 같은 자리의 순서는 넣은 순서일 뿐")
     void sameOdometerEarlierDateNotMarked() {
         Vehicle vehicle = vehicle(40500);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
 
         FuelRecord first = record(1L, vehicle, 40500, "30.00", 50000);
         first.changeFueledAt(LocalDate.of(2026, 10, 5));
@@ -413,7 +413,7 @@ class FuelRecordServiceTest {
     @DisplayName("기록이 빠진 것으로 보이는 구간은 목록 행에 표시된다")
     void listMarksMissingRecordSegment() {
         Vehicle vehicle = vehicle(12000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
 
         // 평소 400km/40L(10km/L), 마지막 구간만 800km
         List<FuelRecord> ascending = List.of(
@@ -446,7 +446,7 @@ class FuelRecordServiceTest {
     @DisplayName("기준을 페이지가 아니라 이력 전체에서 잡는다 — 같은 행이 페이지마다 달리 판정되면 안 된다")
     void baselineComesFromWholeHistory() {
         Vehicle vehicle = vehicle(12000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
 
         List<FuelRecord> ascending = List.of(
                 record(1L, vehicle, 10000, "40.00", 60000),
@@ -470,7 +470,7 @@ class FuelRecordServiceTest {
     @DisplayName("평균 연비는 첫 주유량을 뺀 나머지로 나눈다")
     void averageEfficiencyExcludesFirstFill() {
         Vehicle vehicle = vehicle(11000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(
                 record(1L, vehicle, 10000, "30.00", 60000),
                 record(2L, vehicle, 10500, "25.00", 50000),
@@ -490,7 +490,7 @@ class FuelRecordServiceTest {
     @DisplayName("기록이 1건뿐이면 평균 연비를 낼 수 없다")
     void averageEfficiencyNeedsTwoRecords() {
         Vehicle vehicle = vehicle(10000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
                 .thenReturn(List.of(record(1L, vehicle, 10000, "30.00", 60000)));
 
@@ -506,7 +506,7 @@ class FuelRecordServiceTest {
     void updateLiftsVehicleOdometer() {
         Vehicle vehicle = vehicle(10000);
         FuelRecord existing = record(1L, vehicle, 10000, "30.00", 60000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(existing));
         when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.empty());
 
@@ -523,7 +523,7 @@ class FuelRecordServiceTest {
     void updateDoesNotLowerVehicleOdometer() {
         Vehicle vehicle = vehicle(50000);
         FuelRecord existing = record(1L, vehicle, 20000, "30.00", 60000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(existing));
         when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.empty());
 
@@ -544,7 +544,7 @@ class FuelRecordServiceTest {
     @DisplayName("연비 초기화 이후 구간만으로 평균을 낸다")
     void averageEfficiencySinceResetPoint() {
         Vehicle vehicle = vehicle(30000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(
                 // 초기화 이전. 주행거리 오입력 구간
                 record(1L, vehicle, 10000, "90.00", 180000),
@@ -574,7 +574,7 @@ class FuelRecordServiceTest {
     @DisplayName("기준점이 가장 마지막 기록이면 평균 연비를 낼 수 없다 — 다음 주유부터 계산된다")
     void resetPointAtLatestLeavesNoAverage() {
         Vehicle vehicle = vehicle(20000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(
                 record(1L, vehicle, 10000, "30.00", 60000),
                 resetPointAt(2L, vehicle, 20000, "30.00", 60000)));
@@ -592,7 +592,7 @@ class FuelRecordServiceTest {
         Vehicle vehicle = vehicle(20000);
         FuelRecord existing = record(2L, vehicle, 20000, "25.00", 50000);
         FuelRecord previous = record(1L, vehicle, 19500, "30.00", 60000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R2", 10L)).thenReturn(Optional.of(existing));
         when(fuelRecordRepository.findPrevious(eq(10L), any(), anyInt(), any())).thenReturn(Optional.of(previous));
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(previous, existing));
@@ -616,7 +616,7 @@ class FuelRecordServiceTest {
         Vehicle vehicle = vehicle(30000);
         FuelRecord older = resetPointAt(1L, vehicle, 20000, "30.00", 60000);
         FuelRecord latest = record(2L, vehicle, 25000, "30.00", 60000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R2", 10L)).thenReturn(Optional.of(latest));
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(older, latest));
 
@@ -638,7 +638,7 @@ class FuelRecordServiceTest {
         Vehicle vehicle = vehicle(30000);
         FuelRecord current = resetPointAt(1L, vehicle, 25000, "30.00", 60000);
         FuelRecord other = record(2L, vehicle, 20000, "30.00", 60000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R2", 10L)).thenReturn(Optional.of(other));
         lenient().when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
                 .thenReturn(List.of(other, current));
@@ -654,7 +654,7 @@ class FuelRecordServiceTest {
     @DisplayName("기준점보다 앞선 행에는 '기록 빠짐?' 을 붙이지 않는다 — 평균 밖이라 '평균에서 뺐다' 는 말이 거짓")
     void noMissingRecordFlagBeforeResetPoint() {
         Vehicle vehicle = vehicle(12400);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
 
         // 평소 400km/40L, 11,600 구간만 800km. 그 뒤 12,000 에서 초기화
         FuelRecord jump = record(4L, vehicle, 11600, "40.00", 60000);
@@ -687,7 +687,7 @@ class FuelRecordServiceTest {
         FuelRecord priced = record(2L, vehicle, 20500, "30.00", 60000);
         // 기록을 넣은 뒤 통화를 바꿈
         vehicle.getOwner().changeCurrency("USD");
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(noCost));
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R2", 10L)).thenReturn(Optional.of(priced));
 
@@ -705,7 +705,7 @@ class FuelRecordServiceTest {
     void clearWinsOverValueOnUpdate() {
         Vehicle vehicle = vehicle(30000);
         FuelRecord record = record(1L, vehicle, 20000, "30.00", 60000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByPublicIdAndVehicleId("R1", 10L)).thenReturn(Optional.of(record));
 
         FuelRecordResponse response = fuelRecordService.update(1L, "V10", "R1",
@@ -721,7 +721,7 @@ class FuelRecordServiceTest {
     @DisplayName("덜 채운 주유 행은 연비 없이 가득 여부만, 다음 가득 행은 직전 가득부터의 거리·연비")
     void partialFillRowsInList() {
         Vehicle vehicle = vehicle(10600);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         FuelRecord first = record(1L, vehicle, 10000, "40.00", 60000);
         FuelRecord partial = record(2L, vehicle, 10300, "10.00", 15000);
         partial.changeFullTank(false);
@@ -748,7 +748,7 @@ class FuelRecordServiceTest {
     @DisplayName("가득 여부를 안 보내면 가득으로 등록한다 — 지금까지의 기록과 같은 뜻")
     void registerDefaultsToFullTank() {
         Vehicle vehicle = vehicle(10000);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(i -> i.getArgument(0));
 
         FuelRecordResponse full = fuelRecordService.register(1L, "V10",
@@ -764,7 +764,7 @@ class FuelRecordServiceTest {
     @DisplayName("목록은 요청의 sort 를 버리고 주행거리·id 내림차순으로 고정한다 — 연비 계산의 전제")
     void listIgnoresRequestedSort() {
         Vehicle vehicle = vehicle(11000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findByVehicleId(eq(10L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
 
@@ -791,7 +791,7 @@ class FuelRecordServiceTest {
     @Test
     @DisplayName("전기차는 에너지를 안 보내면 충전으로 적고 kWh 를 충전량 칸에 둔다")
     void electricVehicleDefaultsToCharge() {
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(electricVehicle(Powertrain.ELECTRIC));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(electricVehicle(Powertrain.ELECTRIC));
         when(fuelRecordRepository.save(any(FuelRecord.class))).thenAnswer(i -> i.getArgument(0));
 
         FuelRecordResponse response = fuelRecordService.register(1L, "V10", chargeRequest(null, null, "30.00"));
@@ -806,13 +806,13 @@ class FuelRecordServiceTest {
     @Test
     @DisplayName("동력이 받지 않는 기록은 400 이다 — 전기차에 주유, 연료차에 충전")
     void rejectsEnergyNotAllowed() {
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(electricVehicle(Powertrain.ELECTRIC));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(electricVehicle(Powertrain.ELECTRIC));
 
         assertThatThrownBy(() -> fuelRecordService.register(1L, "V10", chargeRequest(Energy.FUEL, "30.00", null)))
                 .isInstanceOf(InvalidRequestException.class)
                 .extracting("field").isEqualTo("energy");
 
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V11")).thenReturn(vehicle(10000));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V11")).thenReturn(vehicle(10000));
         assertThatThrownBy(() -> fuelRecordService.register(1L, "V11", chargeRequest(Energy.ELECTRIC, null, "30.00")))
                 .isInstanceOf(InvalidRequestException.class)
                 .extracting("field").isEqualTo("energy");
@@ -822,7 +822,7 @@ class FuelRecordServiceTest {
     @Test
     @DisplayName("에너지와 맞지 않는 양 칸은 400 이다 — 충전에 리터, 주유에 kWh")
     void rejectsAmountInWrongUnit() {
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(electricVehicle(Powertrain.PLUG_IN_HYBRID));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(electricVehicle(Powertrain.PLUG_IN_HYBRID));
 
         assertThatThrownBy(() -> fuelRecordService.register(1L, "V10", chargeRequest(Energy.ELECTRIC, "30.00", null)))
                 .isInstanceOf(InvalidRequestException.class)
@@ -846,7 +846,7 @@ class FuelRecordServiceTest {
         ReflectionTestUtils.setField(charge2, "id", 3L);
         ReflectionTestUtils.setField(charge2, "publicId", "R3");
         FuelRecord fuel2 = record(4L, vehicle, 10600, "25.00", 50000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
                 .thenReturn(List.of(fuel1, charge1, charge2, fuel2));
 

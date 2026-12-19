@@ -80,7 +80,7 @@ class NextServiceQueryServiceTest {
     void estimatesWithFuelRecords() {
         Vehicle vehicle = createVehicle(10L);
         vehicle.updateOdometer(21000);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         // 정비 하나로는 두 점이 안 됨. 주유 둘이 하루 50km 를 만듦
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
                 .thenReturn(List.of(record(1L, vehicle, ServiceType.TIMING_BELT, 20000, TODAY.minusDays(20))));
@@ -98,7 +98,7 @@ class NextServiceQueryServiceTest {
     @DisplayName("기록이 한 점뿐이면 예상 날짜를 말하지 않는다")
     void noEstimateWithoutPace() {
         Vehicle vehicle = createVehicle(10L);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
                 .thenReturn(List.of(record(1L, vehicle, ServiceType.TIMING_BELT, 20000, TODAY.minusDays(20))));
 
@@ -109,7 +109,7 @@ class NextServiceQueryServiceTest {
     @DisplayName("전체 조회는 이력이 있는 종류만, 종류별 최신 1건으로 돌려준다")
     void calculateAllNextServices() {
         Vehicle vehicle = createVehicle(10L);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         // 정렬된 목록이라 같은 종류는 앞이 최신
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
                 .thenReturn(List.of(
@@ -134,7 +134,7 @@ class NextServiceQueryServiceTest {
     @DisplayName("이력이 하나도 없으면 전체 조회 결과가 빈 목록이다")
     void calculateAllNextServicesEmpty() {
         Vehicle vehicle = createVehicle(10L);
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
                 .thenReturn(List.of());
 
@@ -143,7 +143,7 @@ class NextServiceQueryServiceTest {
 
     /** 종류 하나짜리 목록 헬퍼 */
     private NextServiceResponse onlyType(Vehicle vehicle, MaintenanceRecord record) {
-        when(vehicleService.findOwnedVehicle(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicle(1L, "V10")).thenReturn(vehicle);
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
                 .thenReturn(List.of(record));
 

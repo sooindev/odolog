@@ -26,7 +26,8 @@ struct FuelFormView: View {
 
     private var currency: String {
         if let record, record.totalCost != nil { return record.currency }
-        return f.currency
+        // 새 기록은 차 주인의 통화(공유받은 차)
+        return vehicle.currency ?? f.currency
     }
 
     private var isCharge: Bool { energy == "ELECTRIC" }

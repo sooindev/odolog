@@ -45,6 +45,9 @@ public final class InputLimits {
     /** 계정 하나가 만드는 정비 종류 수. 가져오기가 받는 수와 같아야 자기 백업을 넣을 수 있음 */
     public static final int MAX_CUSTOM_SERVICE_TYPES = 200;
 
+    /** 차 한 대를 함께 쓰는 사람 수(보낸 초대 포함). 주인은 빼고 셈 */
+    public static final int MAX_VEHICLE_MEMBERS = 10;
+
     /** 차량별 정비 주기 상한. 주기 변경·가져오기 공용, 화면 limits.ts 와 같은 값 */
     public static final int MAX_INTERVAL_KM = 500_000;
     public static final int MAX_INTERVAL_MONTHS = 120;

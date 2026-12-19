@@ -3,10 +3,16 @@ import SwiftUI
 /// 다음 정비 시점 카드. 지난 것과 곧 할 것이 위(서버 정렬)
 struct NextServiceCard: View {
     let services: [NextServiceResponse]
-    let editInterval: (NextServiceResponse) -> Void
+    /// nil 이면 주기를 못 바꿈(공유받은 차)
+    let editInterval: ((NextServiceResponse) -> Void)?
 
     var body: some View {
-        Card(title: "다음 정비 시점", description: "종류별 권장 주기와 마지막 정비로\u{00A0}계산합니다.\n줄을 누르면 이 차의 주기를\u{00A0}바꿉니다.") {
+        Card(
+            title: "다음 정비 시점",
+            description: editInterval == nil
+                ? "종류별 권장 주기와 마지막 정비로\u{00A0}계산합니다."
+                : "종류별 권장 주기와 마지막 정비로\u{00A0}계산합니다.\n줄을 누르면 이 차의 주기를\u{00A0}바꿉니다."
+        ) {
             if services.isEmpty {
                 Text("아직 계산할 이력이\u{00A0}없습니다.\n정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려\u{00A0}드립니다.")
                     .type(.caption)
@@ -14,7 +20,7 @@ struct NextServiceCard: View {
             } else {
                 RowList(data: services) { service in
                     // 만든 종류의 주기는 내 정보에서(모든 차 공통). 차량별 덮어쓰기 없음
-                    if service.customTypeId == nil {
+                    if service.customTypeId == nil, let editInterval {
                         Button { editInterval(service) } label: { NextServiceRow(service: service) }
                             .buttonStyle(.row)
                     } else {

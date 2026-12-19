@@ -33,6 +33,9 @@ const VehicleListPage = lazy(() =>
 const VehicleNewPage = lazy(() =>
   import('@/features/vehicles/pages/VehicleNewPage').then((m) => ({ default: m.VehicleNewPage })),
 )
+const AcceptInvitationPage = lazy(() =>
+  import('@/features/shares/AcceptInvitationPage').then((m) => ({ default: m.AcceptInvitationPage })),
+)
 const VehicleDetailPage = lazy(() =>
   import('@/features/vehicles/pages/VehicleDetailPage').then((m) => ({ default: m.VehicleDetailPage })),
 )
@@ -101,6 +104,8 @@ function App() {
                   <Route path="/vehicles/new" element={<VehicleNewPage />} />
                   <Route path="/vehicles/:vehicleId" element={<VehicleDetailByKey />} />
                   <Route path="/me" element={<ProfilePage />} />
+                  {/* 공유 초대 링크. 로그인한 뒤 돌아와 수락 */}
+                  <Route path="/vehicle-invitations/accept" element={<AcceptInvitationPage />} />
                 </Route>
 
                 {/* 없는 주소는 소개 화면으로 */}

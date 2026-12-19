@@ -56,6 +56,8 @@ export interface VehicleLine {
   powertrain: string
   /** 충전 구간 평균 전비(km/kWh). 없으면 null */
   averageElectricEfficiency: number | null
+  /** 공유받은 차의 주인 닉네임. 내 차면 null */
+  ownerNickname: string | null
 }
 
 /**

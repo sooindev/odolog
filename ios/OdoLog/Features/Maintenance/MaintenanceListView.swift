@@ -79,7 +79,7 @@ struct MaintenanceListView: View {
             loaded = false
             await reload()
         }
-        .task { customTypes = (try? await ServiceTypesAPI.list()) ?? [] }
+        .task { customTypes = (try? await ServiceTypesAPI.list(vehicleId: vehicle.id)) ?? [] }
         .refreshable { await reload() }
         // 사진은 저장과 따로 올라가므로 취소로 닫아도 수를 다시 셈
         .sheet(item: $editing, onDismiss: { Task { photoCounts = await PhotosAPI.counts(vehicle.id) } }) { record in

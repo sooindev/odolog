@@ -84,10 +84,10 @@ class HomeSummaryServiceTest {
     }
 
     private void given(List<Vehicle> vehicles, List<MaintenanceRecord> records, List<FuelRecord> fuels) {
-        when(vehicleRepository.findAllByOwnerId(1L)).thenReturn(vehicles);
-        when(maintenanceRecordRepository.findByVehicle_Owner_IdOrderByServiceDateDescIdDesc(1L))
+        when(vehicleRepository.findAllAccessibleBy(1L)).thenReturn(vehicles);
+        when(maintenanceRecordRepository.findAllAccessibleBy(1L))
                 .thenReturn(records);
-        when(fuelRecordRepository.findByVehicle_Owner_IdOrderByOdometerAscIdAsc(1L)).thenReturn(fuels);
+        when(fuelRecordRepository.findAllAccessibleBy(1L)).thenReturn(fuels);
     }
 
     @Test
@@ -464,7 +464,7 @@ class HomeSummaryServiceTest {
             ReflectionTestUtils.setField(renewal, "publicId", "N" + (day + 1));
             all.add(renewal);
         }
-        when(renewalRepository.findByVehicle_Owner_IdOrderByDueDateAscIdAsc(1L)).thenReturn(all);
+        when(renewalRepository.findAllAccessibleBy(1L)).thenReturn(all);
 
         HomeSummaryResponse summary = homeSummaryService.summarize(1L, TODAY, "KRW");
 
@@ -498,7 +498,7 @@ class HomeSummaryServiceTest {
     void includesExpenses() {
         Vehicle car = vehicle(10L, "12가3456", 50000);
         given(List.of(car), List.of(record(1L, car, ServiceType.ENGINE_OIL, 80000, TODAY)), List.of());
-        when(expenseRepository.findByVehicle_Owner_IdOrderByExpenseDateDescIdDesc(1L)).thenReturn(List.of(
+        when(expenseRepository.findAllAccessibleBy(1L)).thenReturn(List.of(
                 expense(3L, car, ExpenseCategory.TOLL, 3000, "KRW", TODAY),
                 expense(2L, car, ExpenseCategory.INSURANCE, 900000, "KRW", TODAY.minusMonths(1)),
                 expense(1L, car, ExpenseCategory.PARKING, 500, "USD", TODAY)));

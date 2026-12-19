@@ -138,7 +138,9 @@ public record HomeSummaryResponse(
             /** 동력. 화면이 연비·전비 중 무엇을 보일지 */
             String powertrain,
             /** 평균 전비(km/kWh). 충전 구간이 없으면 null */
-            BigDecimal averageElectricEfficiency
+            BigDecimal averageElectricEfficiency,
+            /** 공유받은 차의 주인 닉네임. 내 차면 null */
+            String ownerNickname
     ) {
     }
 

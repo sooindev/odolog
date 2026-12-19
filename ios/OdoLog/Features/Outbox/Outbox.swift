@@ -84,7 +84,8 @@ final class Outbox {
     func add(_ payload: OutboxEntry.Payload, vehicle: VehicleResponse, user: UserResponse) {
         entries.append(OutboxEntry(
             id: UUID(), owner: user.email, vehicleId: vehicle.id, vehicleName: vehicle.displayName,
-            currency: user.currency, createdAt: Date(), payload: payload
+            // 기록의 통화는 차 주인의 설정(공유받은 차)
+            currency: vehicle.currency ?? user.currency, createdAt: Date(), payload: payload
         ))
         save()
     }
@@ -127,8 +128,8 @@ final class Outbox {
         let ids = entries.filter { $0.owner == user.email && $0.state == .waiting }.map(\.id)
         sendLoop: for id in ids {
             guard let entry = entries.first(where: { $0.id == id }), entry.state == .waiting else { continue }
-            // 서버는 지금 통화로 받음. 그사이 바꿨으면 금액이 다른 돈이 됨
-            if entry.hasMoney, entry.currency != user.currency {
+            // 서버는 차 주인의 지금 통화로 받음. 그사이 바꿨으면 금액이 다른 돈이 됨
+            if entry.hasMoney, entry.currency != (OfflineCache.vehicle(entry.vehicleId)?.currency ?? user.currency) {
                 mark(id, .rejected, status: nil, code: Self.currencyChanged, field: nil)
                 continue
             }
@@ -186,7 +187,8 @@ extension VehicleResponse {
         VehicleResponse(
             id: id, plateNumber: plateNumber, manufacturer: manufacturer, modelName: modelName, modelYear: modelYear,
             odometer: odometer, color: color, powertrain: powertrain,
-            overdueServiceCount: overdueServiceCount, dueSoonServiceCount: dueSoonServiceCount
+            overdueServiceCount: overdueServiceCount, dueSoonServiceCount: dueSoonServiceCount,
+            role: role, ownerNickname: ownerNickname, currency: currency
         )
     }
 }

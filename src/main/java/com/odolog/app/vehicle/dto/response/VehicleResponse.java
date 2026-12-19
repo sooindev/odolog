@@ -20,15 +20,26 @@ public record VehicleResponse(
          */
         Integer overdueServiceCount,
         /** 곧 해야 할 정비 종류 수. 지난 것은 빼고 셈. 목록에서만 채움 */
-        Integer dueSoonServiceCount
+        Integer dueSoonServiceCount,
+        /** OWNER · MEMBER(공유받음). 화면이 주인만의 동작을 가림 */
+        String role,
+        /** 공유받은 차의 주인 닉네임. 내 차면 null */
+        String ownerNickname,
+        /** 새 기록 금액의 통화. 기록의 통화는 주인 설정을 따름 */
+        String currency
 ) {
 
-    /** 목록 밖 단건 응답. 지남 수 미집계 */
-    public static VehicleResponse from(Vehicle vehicle) {
-        return of(vehicle, null, null);
+    public static final String OWNER = "OWNER";
+    public static final String MEMBER = "MEMBER";
+
+    /** 목록 밖 단건 응답. 지남 수 미집계. 트랜잭션 안에서(주인 LAZY) */
+    public static VehicleResponse of(Vehicle vehicle, Long requesterId) {
+        return of(vehicle, requesterId, null, null);
     }
 
-    public static VehicleResponse of(Vehicle vehicle, Integer overdueServiceCount, Integer dueSoonServiceCount) {
+    public static VehicleResponse of(Vehicle vehicle, Long requesterId,
+                                     Integer overdueServiceCount, Integer dueSoonServiceCount) {
+        boolean mine = vehicle.getOwner().getId().equals(requesterId);
         return new VehicleResponse(
                 // 공개 id
                 vehicle.getPublicId(),
@@ -40,7 +51,10 @@ public record VehicleResponse(
                 vehicle.getColor() == null ? null : vehicle.getColor().name(),
                 vehicle.getPowertrain().name(),
                 overdueServiceCount,
-                dueSoonServiceCount
+                dueSoonServiceCount,
+                mine ? OWNER : MEMBER,
+                mine ? null : vehicle.getOwner().getNickname(),
+                vehicle.getOwner().getCurrency()
         );
     }
 }

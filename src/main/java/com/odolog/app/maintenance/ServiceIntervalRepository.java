@@ -16,6 +16,10 @@ public interface ServiceIntervalRepository extends JpaRepository<ServiceInterval
 
     Optional<ServiceInterval> findByVehicleIdAndType(Long vehicleId, ServiceType type);
 
+    /** 내 차와 공유받은 차의 전부. 홈 요약·차량 목록용(내보내기는 내 차만) */
+    @Query("select r from ServiceInterval r where (r.vehicle.owner.id = :userId or exists (select 1 from VehicleMember m where m.vehicle = r.vehicle and m.user.id = :userId))")
+    List<ServiceInterval> findAllAccessibleBy(@Param("userId") Long userId);
+
     /** 한 사용자의 전체 주기. 차량별 조회 방지 */
     List<ServiceInterval> findByVehicle_Owner_Id(Long ownerId);
 

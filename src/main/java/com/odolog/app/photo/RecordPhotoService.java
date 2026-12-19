@@ -52,7 +52,7 @@ public class RecordPhotoService {
         rejectInvalid(content);
         // 사용자 행 → 차량 행 순서로 잠금(규칙 13). 사용자는 계정 총량, 차량은 기록 삭제·기록당 장수와 순서를 맞춤
         userService.findByIdForUpdate(requesterId);
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
 
         RecordPhoto photo = switch (target) {
             case MAINTENANCE -> {
@@ -76,7 +76,8 @@ public class RecordPhotoService {
         };
 
         // 남의 차량이면 위에서 404. 총량은 소유가 확인된 뒤에만 말함
-        if (recordPhotoRepository.countByVehicle_Owner_Id(requesterId) >= InputLimits.MAX_PHOTOS_PER_USER) {
+        // 총량은 차 주인의 계정 기준. 공유받은 사람이 올린 사진도 주인의 차에 쌓임
+        if (recordPhotoRepository.countByVehicle_Owner_Id(vehicle.getOwner().getId()) >= InputLimits.MAX_PHOTOS_PER_USER) {
             throw new ConflictException(ErrorCode.PHOTO_TOTAL_LIMIT,
                     "사진은 계정 하나에 %d장까지입니다.".formatted(InputLimits.MAX_PHOTOS_PER_USER));
         }
@@ -85,19 +86,19 @@ public class RecordPhotoService {
     }
 
     public List<RecordPhotoResponse> findByVehicle(Long requesterId, String vehicleId) {
-        Long id = vehicleService.findOwnedVehicle(requesterId, vehicleId).getId();
+        Long id = vehicleService.findAccessibleVehicle(requesterId, vehicleId).getId();
         return recordPhotoRepository.findListByVehicleId(id);
     }
 
     public byte[] findContent(Long requesterId, String vehicleId, String photoId) {
-        Long id = vehicleService.findOwnedVehicle(requesterId, vehicleId).getId();
+        Long id = vehicleService.findAccessibleVehicle(requesterId, vehicleId).getId();
         return recordPhotoRepository.findContent(photoId, id)
                 .orElseThrow(() -> notFound(ErrorCode.PHOTO_NOT_FOUND, photoId));
     }
 
     @Transactional
     public void delete(Long requesterId, String vehicleId, String photoId) {
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         if (recordPhotoRepository.deleteByPublicIdAndVehicleId(photoId, vehicle.getId()) == 0) {
             throw notFound(ErrorCode.PHOTO_NOT_FOUND, photoId);
         }

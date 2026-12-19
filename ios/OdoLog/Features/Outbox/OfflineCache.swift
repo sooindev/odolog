@@ -23,7 +23,8 @@ enum OfflineCache {
             VehicleResponse(
                 id: $0.id, plateNumber: $0.plateNumber, manufacturer: $0.manufacturer, modelName: $0.modelName, modelYear: nil,
                 odometer: $0.odometer, color: $0.color, powertrain: $0.powertrain,
-                overdueServiceCount: nil, dueSoonServiceCount: nil
+                overdueServiceCount: nil, dueSoonServiceCount: nil,
+                role: $0.ownerNickname == nil ? nil : "MEMBER", ownerNickname: $0.ownerNickname
             )
         }
     }

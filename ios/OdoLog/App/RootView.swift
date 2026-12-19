@@ -9,12 +9,14 @@ struct RootView: View {
         case signUp(String)
         case resetPassword(String)
         case emailChange(String)
+        case shareInvitation(String)
 
         var id: String {
             switch self {
             case let .signUp(token): return "s" + token
             case let .resetPassword(token): return "r" + token
             case let .emailChange(token): return "e" + token
+            case let .shareInvitation(token): return "v" + token
             }
         }
     }
@@ -111,6 +113,7 @@ struct RootView: View {
             case let .signUp(token): SignUpCompleteView(token: token)
             case let .resetPassword(token): ResetPasswordView(token: token)
             case let .emailChange(token): EmailChangeConfirmView(token: token)
+            case let .shareInvitation(token): AcceptInvitationView(token: token)
             }
         }
     }
@@ -127,7 +130,7 @@ struct RootView: View {
         }
     }
 
-    /// 웹 링크(https://…/signup/complete?token=)와 odolog://signup/complete?token= 둘 다. 주소 변경은 odolog://email-change/confirm?token=
+    /// 웹 링크(https://…/signup/complete?token=)와 odolog://signup/complete?token= 둘 다. 주소 변경은 odolog://email-change/confirm?token=, 공유 초대는 odolog://vehicle-invitations/accept?token=
     private func open(_ url: URL) {
         let path = url.scheme == "odolog" ? "/" + (url.host() ?? "") + url.path() : url.path()
 
@@ -155,6 +158,7 @@ struct RootView: View {
         case "/signup/complete": linkSheet = .signUp(token)
         case "/reset-password": linkSheet = .resetPassword(token)
         case "/email-change/confirm": linkSheet = .emailChange(token)
+        case "/vehicle-invitations/accept": linkSheet = .shareInvitation(token)
         default: break
         }
     }

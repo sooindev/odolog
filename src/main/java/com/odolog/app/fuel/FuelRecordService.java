@@ -58,7 +58,7 @@ public class FuelRecordService {
     @Transactional
     public FuelRecordResponse register(Long requesterId, String vehicleId,
                                        FuelRecordRegisterRequest request) {
-        Vehicle vehicle = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         Long id = vehicle.getId();
         userToday.rejectOutOfRange(requesterId, request.fueledAt(), "fueledAt");
 
@@ -90,7 +90,7 @@ public class FuelRecordService {
      */
     public Page<FuelRecordResponse> findByVehicle(Long requesterId, String vehicleId, Pageable pageable) {
         PageGuard.rejectOverflow(pageable);
-        Long id = vehicleService.findOwnedVehicle(requesterId, vehicleId).getId();
+        Long id = vehicleService.findAccessibleVehicle(requesterId, vehicleId).getId();
 
         Page<FuelRecord> page = fuelRecordRepository.findByVehicleId(id,
                 PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), FIXED_SORT));
@@ -186,7 +186,7 @@ public class FuelRecordService {
     }
 
     public FuelSummaryResponse summary(Long requesterId, String vehicleId) {
-        Vehicle vehicle = vehicleService.findOwnedVehicle(requesterId, vehicleId);
+        Vehicle vehicle = vehicleService.findAccessibleVehicle(requesterId, vehicleId);
         Long id = vehicle.getId();
         String currency = vehicle.getOwner().getCurrency();
 
@@ -340,7 +340,7 @@ public class FuelRecordService {
     }
 
     private FuelRecord findRecordInVehicle(Long requesterId, String vehicleId, String recordId) {
-        Long id = vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId).getId();
+        Long id = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId).getId();
 
         return fuelRecordRepository.findByPublicIdAndVehicleId(recordId, id)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.FUEL_RECORD_NOT_FOUND, "존재하지 않는 주유 기록입니다: " + recordId));

@@ -6,6 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +18,23 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
     // 한 사용자의 전체 차량. 내보내기·홈 요약용. 페이지로 나누면 첫 장만 담김
     List<Vehicle> findAllByOwnerId(Long ownerId);
+
+    /** 내 차와 공유받은 차. 차량 목록용(정렬은 SortGuard 가 거른 것) */
+    @Query(value = "select v from Vehicle v where v.owner.id = :userId"
+            + " or exists (select 1 from VehicleMember m where m.vehicle = v and m.user.id = :userId)",
+            countQuery = "select count(v) from Vehicle v where v.owner.id = :userId"
+                    + " or exists (select 1 from VehicleMember m where m.vehicle = v and m.user.id = :userId)")
+    Page<Vehicle> findAccessibleBy(@Param("userId") Long userId, Pageable pageable);
+
+    /** 위와 같은 범위 전부. 홈 요약용 */
+    @Query("select v from Vehicle v where v.owner.id = :userId"
+            + " or exists (select 1 from VehicleMember m where m.vehicle = v and m.user.id = :userId)"
+            + " order by v.id")
+    List<Vehicle> findAllAccessibleBy(@Param("userId") Long userId);
+
+    /** 공유 초대 수락. 초대 행보다 먼저 차량 행을 잠금(초대 보내기와 같은 순서) */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Vehicle> findLockedById(Long id);
 
     /** URL 의 공개 id 로 조회 */
     Optional<Vehicle> findByPublicId(String publicId);

@@ -17,6 +17,8 @@ import { FuelSection } from '@/features/fuel/components/FuelSection'
 import { ExpenseSection } from '@/features/expenses/components/ExpenseSection'
 import { RenewalCard } from '@/features/renewals/components/RenewalCard'
 import { FuelSummaryCard } from '@/features/fuel/components/FuelSummaryCard'
+import { ShareCard } from '@/features/shares/components/ShareCard'
+import { MemberNotice } from '@/features/shares/components/MemberNotice'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { Page } from '@/shared/ui/layout/page'
@@ -117,9 +119,22 @@ export function VehicleDetailPage() {
     setOdometerConflict(null)
   }
 
+  // 공유받은 차는 기록만. 차량 정보·주기·삭제·공유는 주인만(서버 403)
+  const isOwner = vehicle.role !== 'MEMBER'
+
   // 되돌릴 수 없는 동작은 괘선 아래 맨 끝. 채우지 않은 빨간 버튼
   // 한 열로 쌓이면 왼쪽 열 끝이 기록 카드들 위라, 그때는 페이지 맨 아래에 둠(둘 중 하나만 보임)
-  const deleteSection = (
+  // 공유받은 차는 그 자리에 그만두기
+  const deleteSection = !isOwner ? (
+    <MemberNotice
+      vehicleId={vehicle.id}
+      ownerNickname={vehicle.ownerNickname ?? ''}
+      onLeft={() => {
+        navigate('/vehicles', { replace: true })
+        queryClient.removeQueries({ queryKey: queryKeys.vehicle(id) })
+      }}
+    />
+  ) : (
     <div className="flex flex-col gap-4 border-t border-border pt-8">
       {actionError !== null && <ErrorText message={actionError} />}
 
@@ -181,7 +196,12 @@ export function VehicleDetailPage() {
       title={`${vehicle.manufacturer} ${vehicle.modelName}`}
       glow={[vehicle.color]}
       description={
-        vehicle.modelYear === null ? t.vehicles.unknownYear : t.vehicles.modelYear(vehicle.modelYear)
+        [
+          vehicle.modelYear === null ? t.vehicles.unknownYear : t.vehicles.modelYear(vehicle.modelYear),
+          vehicle.ownerNickname === null ? null : t.shares.sharedBy(vehicle.ownerNickname),
+        ]
+          .filter((part) => part !== null)
+          .join(' · ')
       }
     >
       {error !== null && <ErrorText message={errorMessage(error, t, t.vehicles.detail.loadFailed)} />}
@@ -221,7 +241,9 @@ export function VehicleDetailPage() {
           />
 
           {/* 응답으로 바로 교체. 재조회 불필요 */}
-          <VehicleInfoForm vehicle={vehicle} onUpdated={replaceVehicle} />
+          {isOwner && <VehicleInfoForm vehicle={vehicle} onUpdated={replaceVehicle} />}
+
+          {isOwner && <ShareCard vehicleId={vehicle.id} />}
 
           {/* 넓은 화면은 왼쪽 열 끝 */}
           <div className="hidden lg:block">{deleteSection}</div>
@@ -253,7 +275,7 @@ export function VehicleDetailPage() {
             title={t.vehicles.detail.autoGroup}
             hint={t.vehicles.detail.autoGroupHint}
           >
-            <NextServiceCard vehicleId={vehicle.id} />
+            <NextServiceCard vehicleId={vehicle.id} canEditIntervals={isOwner} />
             <FuelSummaryCard vehicleId={vehicle.id} powertrain={vehicle.powertrain} />
           </Group>
 
@@ -278,6 +300,7 @@ export function VehicleDetailPage() {
               <MaintenanceSection
                 ref={maintenanceRef}
                 vehicleId={vehicle.id}
+                currency={vehicle.currency}
                 currentOdometer={vehicle.odometer}
                 view={maintenanceView}
                 onViewChange={setMaintenanceView}
@@ -292,12 +315,13 @@ export function VehicleDetailPage() {
                 ref={fuelRef}
                 vehicleId={vehicle.id}
                 powertrain={vehicle.powertrain}
+                currency={vehicle.currency}
                 currentOdometer={vehicle.odometer}
                 onChanged={clearOdometerConflict}
               />
             </div>
             <div id="expense-section" tabIndex={-1} className="scroll-mt-28 outline-none">
-              <ExpenseSection ref={expenseRef} vehicleId={vehicle.id} />
+              <ExpenseSection ref={expenseRef} vehicleId={vehicle.id} currency={vehicle.currency} />
             </div>
           </Group>
 

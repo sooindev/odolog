@@ -48,20 +48,20 @@ public class VehicleListService {
     }
 
     public Page<VehicleResponse> findMyVehicles(Long ownerId, Pageable pageable) {
-        Page<Vehicle> page = vehicleRepository.findByOwnerId(ownerId,
+        Page<Vehicle> page = vehicleRepository.findAccessibleBy(ownerId,
                 SortGuard.allowOnly(PageGuard.rejectOverflow(pageable), SORTABLE));
         if (page.isEmpty()) {
-            return page.map(vehicle -> VehicleResponse.of(vehicle, 0, 0));
+            return page.map(vehicle -> VehicleResponse.of(vehicle, ownerId, 0, 0));
         }
 
         List<MaintenanceRecord> records =
-                maintenanceRecordRepository.findByVehicle_Owner_IdOrderByServiceDateDescIdDesc(ownerId);
-        List<ServiceInterval> intervals = serviceIntervalRepository.findByVehicle_Owner_Id(ownerId);
+                maintenanceRecordRepository.findAllAccessibleBy(ownerId);
+        List<ServiceInterval> intervals = serviceIntervalRepository.findAllAccessibleBy(ownerId);
         LocalDate today = userToday.of(ownerId);
 
         return page.map(vehicle -> {
             NextService.Counts counts = countsOf(vehicle, records, intervals, today);
-            return VehicleResponse.of(vehicle, counts.overdue(), counts.dueSoon());
+            return VehicleResponse.of(vehicle, ownerId, counts.overdue(), counts.dueSoon());
         });
     }
 

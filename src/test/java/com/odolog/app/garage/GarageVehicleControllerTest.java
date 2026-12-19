@@ -1,6 +1,7 @@
 package com.odolog.app.garage;
 
 import com.odolog.app.common.auth.SessionConst;
+import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.domain.Vehicle;
 import com.odolog.app.vehicle.dto.response.VehicleResponse;
 import org.junit.jupiter.api.DisplayName;
@@ -52,11 +53,13 @@ class GarageVehicleControllerTest {
     @Test
     @DisplayName("차량 목록은 페이지 형태로 반환한다")
     void findMyVehiclesPaged() throws Exception {
-        Vehicle vehicle = new Vehicle(null, "12가3456", "현대", "아반떼", 2023);
+        User owner = new User("a@b.com", "hash", "닉");
+        ReflectionTestUtils.setField(owner, "id", 1L);
+        Vehicle vehicle = new Vehicle(owner, "12가3456", "현대", "아반떼", 2023);
         ReflectionTestUtils.setField(vehicle, "id", 10L);
 
         when(vehicleListService.findMyVehicles(eq(1L), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(VehicleResponse.of(vehicle, 2, 1)),
+                .thenReturn(new PageImpl<>(List.of(VehicleResponse.of(vehicle, 1L, 2, 1)),
                         PageRequest.of(0, 20), 1));
 
         mockMvc.perform(get("/api/vehicles").session(loginSessionOf(1L)))

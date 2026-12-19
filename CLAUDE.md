@@ -195,8 +195,9 @@
     "요청에 실패했습니다 (HTTP 500)" 밖에 말하지 못한다. 예외 문구는 내보내지 않는다(내부 사정이 실린다).
     **남의 자원에는 403 이 아니라 404 를 준다.** 403 은 "권한이 없다"와 동시에 **"있긴 하다"** 를 말한다.
     **문구까지 같아야 한다** — 상태 코드만 맞추고 메시지가 다르면 그 메시지가 대신 알려준다.
-    그래서 지금 `ForbiddenAccessException` 을 던지는 곳은 없다. 타입과 핸들러는 남겨 뒀다 —
-    소유자가 아니어도 볼 수는 있는 자원(예: 공유받은 차량)이 생기면 그때가 진짜 403 이다.
+    **진짜 403 은 공유받은 차 하나다**(`VehicleService`). 공유받은 사람은 이미 그 차를 보므로 403 이 존재를 새로 알려 주지 않는다 —
+    차량 정보 수정·삭제·주기 변경·공유 관리·줄이는 정정은 `findOwnedVehicle*`(주인만, 공유받은 사람 403·그 밖 404),
+    기록 읽기·쓰기는 `findAccessibleVehicle*`(주인 + 공유받은 사람). 기록 쪽 기능은 뒤의 것만 부른다.
 12. **예외는 전용 타입으로 던진다.** `IllegalArgumentException` 같은 JDK 범용 예외를 핸들러에
     매핑하지 않는다. 우리가 안 던진 예외까지 잡혀서 500이어야 할 것이 조용히 4xx로 나간다.
     상태 코드 하나당 예외 클래스 하나(`InvalidRequestException`(400)/`AuthenticationFailedException`(401)/
@@ -269,7 +270,7 @@
       헤더 한 줄로 제한을 빠져나가게 만들 뿐이다. IPv6 는 **앞 64비트로 묶어** 센다(`ClientIp`).
     - **리미터 키에는 반드시 용도 접두사를 붙인다.** 접두사가 없던 로그인 키에 `password-check:1` 을 넣어
       남의 비밀번호 변경·탈퇴를 잠글 수 있었다. 지금은 `login:`·`login-ip:`·`password-reset:`·`password-reset-ip:`·
-      `signup:`·`signup-ip:`·`password-check:`·`email-change:` 여덟이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
+      `signup:`·`signup-ip:`·`password-check:`·`email-change:`·`share-invite:`(세션 사용자 id) 아홉이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
       **이메일 키는 IP 와의 짝(`login:이메일 IP`, 구분자는 이메일에 못 오는 공백)으로 10번, 계정 전체는 다섯 배**다 — 남의 주소로 한 곳에서 틀려도 잠기는 건
       그 짝뿐이고, 계정 전체를 잠그려면 다섯 곳 이상이 필요하다. **짝 구분자는 이메일에 올 수 없는 공백**이다 — `|` 였을 때는
       이메일 칸에 `주소|IP` 를 적어 남의 짝 키를 올릴 수 있었다. 재설정 요청·가입 링크 요청도 같다(셋 다 `acquirePaired`).
@@ -368,7 +369,9 @@
     user/          회원가입(SignUpService — 메일 링크 → 계정)·로그인(LoginService)·프로필·설정 넷(언어·시간대·통화·단위)·비밀번호 변경·재설정·UserToday.
                    이메일 주소 변경(EmailChangeService — 비밀번호 확인 → 새 주소 링크 → 버튼으로 확정).
                    메일 링크 토큰(256비트·SHA-256)은 재설정·가입·주소 변경이 LinkToken 하나를 쓴다
-    vehicle/       차량 등록·조회·수정·주행거리·동력(Powertrain — 연료·전기·플러그인). user 밖의 기능을 모른다. Vehicle 에 @Version(동시 수정 409)
+    vehicle/       차량 등록·조회·수정·주행거리·동력(Powertrain — 연료·전기·플러그인). user 밖의 기능을 모른다. Vehicle 에 @Version(동시 수정 409).
+                   공유받은 사람(VehicleMember)도 여기 — 권한 검사(주인만 / 주인 + 공유받은 사람)가 VehicleService 한 곳이라.
+                   목록·홈은 공유받은 차까지(findAccessibleBy), 응답에 role·ownerNickname·currency(주인 통화 — 기록이 그 통화로 저장된다)
     maintenance/   정비 이력 · 정비 종류 15종(ServiceType) · 차량별 권장 주기(ServiceInterval) · 다음 정비/지남/곧(NextService) ·
                    사용자가 만든 종류(CustomServiceType, /api/service-types — 이름 + 주기, 모든 차 공통이라 차량별 덮어쓰기 없음. 계정당 200개 = 가져오기가 받는 수).
                    기록은 OTHER + 그 종류를 가리키고, 종류를 지우면 기록은 기타로 남고 이름은 메모로(detachCustomType). 이름이 같은지는 DB 가(409 SERVICE_TYPE_DUPLICATE)
@@ -377,6 +380,8 @@
     expense/       기타 지출(보험·세금·주차 등 열 종류, ExpenseCategory). 금액 필수, 통화는 기록마다. 주행거리와 무관
     renewal/       날짜로 돌아오는 일(정기검사·보험 만기·자동차세·기타, RenewalKind). 마감일 + 반복 개월, 했음(complete — 화면이 본 마감일을 받아 다르면 409, 연타가 두 주기를 넘기지 않게)이 원래 날에서
                    개월 배수로 오늘 뒤까지 넘기고 한 번뿐이면 지운다. 마감일 당일은 지남이 아니다. 정비 판정·차량 목록 수와는 따로
+    share/         차량 공유 — 초대(주소로 링크, 가입 여부와 무관하게 204, 7일)·수락(로그인 필요, 차량 행 → 초대 행 순으로 잠금)·내보내기·그만두기. 차 한 대 10명.
+                   멤버·초대 FK 는 ON DELETE CASCADE 라 차량 삭제·탈퇴가 공유를 모른다. 링크 실패는 404 SHARE_LINK_INVALID(로그인한 채로 열어 401 이면 세션 만료로 읽힘)
     photo/         영수증 사진(RecordPhoto, 기록당 3장·계정당 500장·한 장 2MB·JPEG 만. 올릴 때 사용자 행 → 차량 행 순으로 잠금). 정비·주유·지출 기록 셋을 리포지토리로 찾아 소유를 확인해서
                    조율 층과 같은 자리(기록 쪽 기능은 사진을 모른다). 기록이 지워지면 DB 의 ON DELETE CASCADE 가 사진을 지운다
     garage/        조율 ⓪ — 차량 목록(지남·곧 수, 리포지토리 주입) · 차량 삭제(정비·주유·지출·일정 → 차량 순서, 서비스 주입) ·
@@ -449,7 +454,7 @@
                                              DB_USERNAME·DB_PASSWORD·APP_BASE_URL·CORS_ALLOWED_ORIGINS 는 기본값이 없어 빠지면 기동 실패
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens). 다음은 V15
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations). 다음은 V16
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -457,10 +462,10 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 618개):
+테스트 종류 (`./gradlew test`, 624개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
-- **`@SpringBootTest` 열셋** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
+- **`@SpringBootTest` 열넷** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
   진짜 서비스가 돌지 않는다. 트랜잭션·잠금·FK·데드락·마이그레이션은 이것들만 본다. 잠금 테스트들은 **잠금을 빼고 돌려
   실패하는 것까지 확인**하고 넣었다. **세션 쿠키를 보는 `LoginSessionFlowTest` 는 실제 포트로 띄운다**(`RANDOM_PORT`) —
   웹 서버 없이 뜨면 `server.servlet.session.cookie.*` 가 세션 쿠키에 안 붙어 이름이 `SESSION` 이 된다(운영은 붙는다)
@@ -477,7 +482,7 @@
 
     main.tsx        진입점. ThemeProvider > QueryClientProvider > BrowserRouter > AuthProvider > I18nProvider > App
     index.css       디자인 토큰 전부(docs/DESIGN.md). 테스트 파일은 @source not 으로 Tailwind 스캔에서 뺀다
-    app/            조립층 — 라우트 14개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
+    app/            조립층 — 라우트 15개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
                     LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider(사용자를 알아야 해서 여기), layout/(Header·Footer·AuthLayout·LanguageMenu)
     features/
       auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정·주소 변경 확정(/email-change/confirm, 로그인 무관) 화면, AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
@@ -487,6 +492,8 @@
       fuel/         주유·충전 목록·폼·연비/전비 카드(자기 라우트 없음). sort 를 보내지 않는다. 동력은 vehicles 를 import 하지 않으려고 `VehiclePowertrain` 을 따로 둔다
       expenses/     기타 지출 목록·폼(자기 라우트 없음). 차량 상세의 내 기록 맨 아래
       renewals/     날짜로 돌아오는 일 카드·폼(자기 라우트 없음). 차량 상세의 `일정` 묶음. 마감일 칸만 앞날을 받는다(`DateInput yearsAhead`)
+      shares/       차량 공유. 주인의 `ShareCard`·공유받은 차의 `MemberNotice`(삭제 자리에 그만두기)·수락 화면(`/vehicle-invitations/accept`, 보호 라우트).
+                    공유받은 차(`vehicle.role === 'MEMBER'`)에서는 차량 정보 카드·주기 버튼·삭제를 빼고, 세 기록 폼은 `vehicle.currency`(주인 통화)로 금액을 받는다
       photos/       영수증 사진(자기 라우트 없음). 기록 수정 폼에 얹는 `RecordPhotos`(고르면 바로 캔버스로 JPEG 로 다시 그려 올림)·행의 `PhotoBadge`.
                     차량의 사진 목록 하나(`queryKeys.photos`)를 세 카드가 나눠 쓰고, 기록을 지우면 `invalidateAfter*` 가 그 목록도 다시 읽는다. 크게 보기는 Blob URL 새 탭(data: 는 크롬이 막는다)
       summary/      홈 대시보드(Dashboard)·차트(HomeCharts·niceMax). GET /api/summary 한 번 — 계산은 서버가 한다
@@ -565,7 +572,7 @@
 테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 225개(파일 35개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`.
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 32개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 33개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)
@@ -592,7 +599,7 @@
 - 주행거리 급증(3배 이상이면서 1만km 이상)은 저장 전에 묻는다 — `OdometerCheck`(웹 `odometer.ts` 의 사본)와 `.odometerJumpConfirm`. 주행거리 갱신·정비·주유·빠른 정비 넷이 쓴다
 - **사전 점검**: 명령줄 빌드(`xcodebuild`)는 새 문구를 `Localizable.xcstrings` 에 넣지 않는다. 문구를 더하면 사전에 네 언어를 직접 넣고, 한글 리터럴이 전부 키로 있는지 대조한다(키는 `\(…)` 가 `%@`, 정수는 `%lld`)
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400
-- 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://email-change/confirm?token=`·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance`·`services`(시작하기의 빠른 정비) 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
+- 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://email-change/confirm?token=`·`odolog://vehicle-invitations/accept?token=`(공유 수락 시트)·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance`·`services`(시작하기의 빠른 정비) 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
   **앱 아이콘 빠른 동작**(`App/QuickActions`)이 이 링크를 쓴다 — 홈 요약의 차량으로 위젯과 같은 때에 다시 만들고(한 대면 주유·정비, 여러 대면 차마다 주유, 넷까지), 로그아웃하면 지운다. 웹 https 링크도 같은 경로로 받게 돼 있어 Universal Links 만 붙이면 된다
 - **화면 문구는 `OdoLog/Localizable.xcstrings`**(원문 한국어 + en·ja·zh-Hans). 언어는 웹과 같은 순서 — 계정 언어 > 로그인 전에 고른 언어(`odolog-language`) > 기기 언어.
   `AppLocalization` 이 `Bundle.main` 의 조회를 그 언어로 돌린다. **`String(localized:)` 는 그 조회를 안 거치므로 반드시 `bundle: .app`** 을 넘긴다(빠지면 그 문구만 한국어로 남는다).
@@ -635,12 +642,13 @@
     백엔드:  account → garage
              {account, garage, summary} → {fuel, maintenance, expense, renewal, vehicle, user},  전부 common 을 쓴다
              photo → {fuel, maintenance, expense, vehicle, user}
+             share → vehicle → user
              fuel → vehicle → user
              expense → vehicle → user
              renewal → vehicle → user
              maintenance → vehicle → user
     프론트:  app → features → shared
-             기능 사이: vehicles → {maintenance, fuel, expenses, renewals}, {maintenance, fuel, expenses} → photos, account → {auth, maintenance}, summary → {maintenance, expenses, renewals}(종류 타입·일정 문구만)
+             기능 사이: vehicles → {maintenance, fuel, expenses, renewals, shares}, {maintenance, fuel, expenses} → photos, account → {auth, maintenance}, summary → {maintenance, expenses, renewals}(종류 타입·일정 문구만)
 
 **이 방향은 테스트가 지킨다** — 백엔드 `DependencyDirectionTest`, 프론트 `src/dependency-direction.test.ts` 가 import 를 훑어
 허용 목록 밖이면 실패한다. **새 패키지·기능을 만들면 허용 목록에 먼저 더한다** — 등록 안 된 패키지가 있으면 그 자체로 실패한다.

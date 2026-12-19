@@ -26,6 +26,7 @@ import { RecordPhotos } from '@/features/photos/components/RecordPhotos'
 export function FuelForm({
   vehicleId,
   powertrain,
+  currency: vehicleCurrency,
   record,
   defaultOdometer,
   onSaved,
@@ -34,6 +35,8 @@ export function FuelForm({
   vehicleId: string
   /** 차량 동력. 플러그인만 새 기록에서 주유·충전을 고름 */
   powertrain: VehiclePowertrain
+  /** 새 기록 금액의 통화(차 주인의 설정). 없으면 내 통화 */
+  currency?: string
   record: FuelRecordResponse | null
   /** 차량의 현재 주행거리(km) */
   defaultOdometer: number
@@ -55,7 +58,7 @@ export function FuelForm({
   const volumeScale = 10 ** volumeDecimals
 
   // 금액이 있는 기록은 그 통화, 금액이 비어 있던 기록·등록은 지금 사용자 통화. 서버도 같은 규칙
-  const currency = record != null && record.totalCost !== null ? record.currency : userCurrency
+  const currency = record != null && record.totalCost !== null ? record.currency : (vehicleCurrency ?? userCurrency)
 
   // 입력칸은 화면 단위(마일·갤런·달러). 처음 값 문자열을 기억해 손대지 않은 칸은 저장값 그대로
   const [initialOdometerKm, setInitialOdometerKm] = useState(record?.odometer ?? defaultOdometer)

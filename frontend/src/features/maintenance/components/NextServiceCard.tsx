@@ -26,7 +26,14 @@ import { MAX_INTERVAL_KM, MAX_INTERVAL_MONTHS } from '@/shared/lib/limits'
  * 종류별 다음 정비 시점. 요청 1번, 이력 있는 종류만
  * 정비·주유·주행거리 변경 시 캐시 무효화로 재조회
  */
-export function NextServiceCard({ vehicleId }: { vehicleId: string }) {
+export function NextServiceCard({
+  vehicleId,
+  canEditIntervals = true,
+}: {
+  vehicleId: string
+  /** 주기는 차의 설정이라 주인만. 공유받은 차는 고치는 버튼을 숨김 */
+  canEditIntervals?: boolean
+}) {
   const i18n = useI18n()
   const { t } = i18n
   const queryClient = useQueryClient()
@@ -113,7 +120,7 @@ export function NextServiceCard({ vehicleId }: { vehicleId: string }) {
                       {describeNext(result, i18n)}
                     </span>
                     {/* 만든 종류의 주기는 종류 자체에서(모든 차 공통). 차량별 덮어쓰기 없음 */}
-                    {result.customTypeId !== null ? (
+                    {!canEditIntervals ? null : result.customTypeId !== null ? (
                       <Link
                         to="/me#service-types"
                         className="shrink-0 whitespace-nowrap text-unit text-muted-foreground underline-offset-4 transition-opacity duration-200 ease-apple hover:opacity-70 hover:underline"

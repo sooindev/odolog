@@ -13,7 +13,7 @@ vi.mock('@/features/maintenance/api/endpoints', () => ({
   deleteRecord: vi.fn(),
   registerRecord: vi.fn(),
   updateRecord: vi.fn(),
-  fetchCustomServiceTypes: vi.fn(async () => []),
+  fetchVehicleServiceTypes: vi.fn(async () => []),
 }))
 
 const { fetchRecords, deleteRecord, updateRecord } = await import('@/features/maintenance/api/endpoints')

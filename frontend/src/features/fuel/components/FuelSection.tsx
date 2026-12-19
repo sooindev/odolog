@@ -21,6 +21,8 @@ import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
 interface Props {
   vehicleId: string
+  /** 새 기록 금액의 통화(차 주인의 설정). 없으면 내 통화 */
+  currency?: string
   /** 차량 동력. 제목·문구와 폼의 주유·충전 고르기 */
   powertrain: VehiclePowertrain
   currentOdometer: number
@@ -30,7 +32,7 @@ interface Props {
   ref?: Ref<RecordListHandle>
 }
 
-export function FuelSection({ vehicleId, powertrain, currentOdometer, onChanged, ref }: Props) {
+export function FuelSection({ vehicleId, powertrain, currency, currentOdometer, onChanged, ref }: Props) {
   const { t, f } = useI18n()
   const photoCounts = usePhotoCounts(vehicleId)
   const queryClient = useQueryClient()
@@ -113,6 +115,7 @@ export function FuelSection({ vehicleId, powertrain, currentOdometer, onChanged,
                 key={editing === 'new' ? 'new' : editing.id}
                 vehicleId={vehicleId}
                 powertrain={powertrain}
+                currency={currency}
                 record={editing === 'new' ? null : editing}
                 defaultOdometer={currentOdometer}
                 onSaved={() => void list.saved(editing === 'new')}

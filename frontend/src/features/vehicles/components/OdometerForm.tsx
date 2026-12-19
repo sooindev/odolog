@@ -63,6 +63,11 @@ export function OdometerForm({
     }
 
     let force = false
+    // 줄이는 정정은 주인만(서버 403). 공유받은 사람에게는 보내기 전에 알림
+    if (next < vehicle.odometer && vehicle.role === 'MEMBER') {
+      await dialog.alert(t.shares.decreaseOwnerOnly)
+      return
+    }
     if (next < vehicle.odometer) {
       const confirmed = await dialog.confirm(t.vehicles.odometer.decrease(f.distance(vehicle.odometer)))
       if (!confirmed) {

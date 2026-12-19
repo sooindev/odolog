@@ -32,7 +32,7 @@ function home(upcoming: UpcomingService[], upcomingTotal = upcoming.length): Hom
     vehicles: [{
       id: 'V1', plateNumber: '12가3456', manufacturer: '기아', modelName: '카니발', color: null, odometer: 47700,
       maintenanceCount: 1, lastServiceDate: null, averageEfficiency: null, overdueServiceCount: 0, dueSoonServiceCount: 0,
-      powertrain: 'COMBUSTION', averageElectricEfficiency: null,
+      powertrain: 'COMBUSTION', averageElectricEfficiency: null, ownerNickname: null,
     }],
     upcoming,
     upcomingTotal,

@@ -83,6 +83,8 @@ nonisolated struct HomeSummary: Decodable {
         let averageElectricEfficiency: Double?
         /// COMBUSTION · ELECTRIC · PLUG_IN_HYBRID. 옛 서버면 없음
         let powertrain: String?
+        /// 공유받은 차의 주인 닉네임. 내 차면 nil
+        var ownerNickname: String? = nil
 
         var isElectric: Bool { powertrain == "ELECTRIC" }
     }

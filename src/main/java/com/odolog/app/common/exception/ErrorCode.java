@@ -16,6 +16,7 @@ public enum ErrorCode {
     UNSUPPORTED_CURRENCY,
     SAME_PASSWORD,
     SAME_EMAIL,
+    SHARE_SELF,
     IMPORT_TOO_LARGE,
     PHOTO_INVALID,
     PHOTO_TOO_LARGE,
@@ -41,6 +42,9 @@ public enum ErrorCode {
     RENEWAL_NOT_FOUND,
     SERVICE_TYPE_NOT_FOUND,
     PHOTO_NOT_FOUND,
+    SHARE_NOT_FOUND,
+    // 로그인한 채로 여는 링크라 401(세션 만료로 읽힘)이 아니라 404
+    SHARE_LINK_INVALID,
     NOT_FOUND,
 
     // 405·415
@@ -57,6 +61,7 @@ public enum ErrorCode {
     PHOTO_LIMIT,
     PHOTO_TOTAL_LIMIT,
     SERVICE_TYPE_LIMIT,
+    SHARE_MEMBER_LIMIT,
     ODOMETER_DECREASE,
     DUPLICATE_VALUE,
     CONCURRENT_UPDATE,
@@ -67,6 +72,7 @@ public enum ErrorCode {
     TOO_MANY_RESET_REQUESTS,
     TOO_MANY_PASSWORD_ATTEMPTS,
     TOO_MANY_EMAIL_CHANGE_REQUESTS,
+    TOO_MANY_SHARE_INVITES,
 
     // 500
     SAVE_FAILED,

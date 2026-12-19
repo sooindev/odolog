@@ -52,4 +52,12 @@ export interface VehicleResponse {
   overdueServiceCount: number | null
   /** 곧 해야 할 정비 종류 수(지난 것 제외). 목록에서만 */
   dueSoonServiceCount: number | null
+  /** OWNER · MEMBER(공유받음). 공유받은 차는 차량 정보·주기·삭제·공유를 못 함 */
+  role: VehicleRole
+  /** 공유받은 차의 주인 닉네임. 내 차면 null */
+  ownerNickname: string | null
+  /** 새 기록 금액의 통화. 기록은 주인의 통화를 따름 */
+  currency: string
 }
+
+export type VehicleRole = 'OWNER' | 'MEMBER'

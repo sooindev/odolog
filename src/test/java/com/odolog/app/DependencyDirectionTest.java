@@ -34,6 +34,7 @@ class DependencyDirectionTest {
             Map.entry("expense", Set.of("common", "user", "vehicle")),
             Map.entry("renewal", Set.of("common", "user", "vehicle")),
             // 조율 층. 여러 기능을 동시에 알아도 되는 자리
+            Map.entry("share", Set.of("common", "user", "vehicle")),
             Map.entry("photo", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense")),
             Map.entry("garage", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal")),
             Map.entry("summary", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal")),

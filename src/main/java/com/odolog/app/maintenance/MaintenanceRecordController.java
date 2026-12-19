@@ -7,6 +7,7 @@ import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.maintenance.dto.request.MaintenanceRecordRegisterRequest;
 import com.odolog.app.maintenance.dto.request.MaintenanceRecordUpdateRequest;
 import com.odolog.app.maintenance.dto.request.ServiceIntervalRequest;
+import com.odolog.app.maintenance.dto.response.CustomServiceTypeResponse;
 import com.odolog.app.maintenance.dto.response.MaintenanceRecordResponse;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
@@ -24,6 +25,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 
 @RestController
@@ -60,6 +63,15 @@ public class MaintenanceRecordController {
                         .map(MaintenanceRecordResponse::from));
 
         return ResponseEntity.ok(records);
+    }
+
+    /** 이 차의 폼이 고를 만든 종류. 공유받은 차면 주인의 종류 */
+    @GetMapping("/service-types")
+    public ResponseEntity<List<CustomServiceTypeResponse>> findServiceTypes(@PathVariable String vehicleId,
+                                                                            @LoginUser Long requesterId) {
+        return ResponseEntity.ok(maintenanceRecordService.findServiceTypes(requesterId, vehicleId).stream()
+                .map(CustomServiceTypeResponse::from)
+                .toList());
     }
 
     /**

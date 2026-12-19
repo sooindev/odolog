@@ -26,7 +26,8 @@ struct MaintenanceFormView: View {
     /// 금액이 있던 기록은 그 통화, 비어 있던 기록·새 기록은 지금 통화
     private var currency: String {
         if let record, record.cost != nil { return record.currency }
-        return f.currency
+        // 새 기록은 차 주인의 통화(공유받은 차)
+        return vehicle.currency ?? f.currency
     }
 
     var body: some View {
@@ -84,7 +85,7 @@ struct MaintenanceFormView: View {
             .odometerJumpConfirm($pendingJump) { save(jumpConfirmed: true) }
             .onAppear(perform: fill)
             // 못 읽어도 기본 종류로는 적을 수 있어 오류를 띄우지 않음
-            .task { customTypes = (try? await ServiceTypesAPI.list()) ?? [] }
+            .task { customTypes = (try? await ServiceTypesAPI.list(vehicleId: vehicle.id)) ?? [] }
         }
     }
 

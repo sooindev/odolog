@@ -19,8 +19,8 @@ struct ExpenseFormView: View {
     @State private var saving = false
     @State private var errorMessage: String?
 
-    /// 수정은 기록의 통화 그대로(서버도 바꾸지 않음), 등록은 지금 통화
-    private var currency: String { record?.currency ?? f.currency }
+    /// 수정은 기록의 통화 그대로(서버도 바꾸지 않음), 등록은 차 주인의 통화
+    private var currency: String { record?.currency ?? vehicle.currency ?? f.currency }
 
     var body: some View {
         NavigationStack {

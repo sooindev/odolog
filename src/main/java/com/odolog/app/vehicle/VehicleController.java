@@ -35,13 +35,13 @@ public class VehicleController {
     public ResponseEntity<VehicleResponse> register(@Valid @RequestBody VehicleRegisterRequest request,
                                                       @LoginUser Long ownerId) {
         Vehicle vehicle = vehicleService.register(ownerId, request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(VehicleResponse.from(vehicle));
+        return ResponseEntity.status(HttpStatus.CREATED).body(VehicleResponse.of(vehicle, ownerId));
     }
 
     @GetMapping("/{vehicleId}")
     public ResponseEntity<VehicleResponse> findOne(@PathVariable String vehicleId, @LoginUser Long requesterId) {
-        Vehicle vehicle = vehicleService.findOwnedVehicle(requesterId, vehicleId);
-        return ResponseEntity.ok(VehicleResponse.from(vehicle));
+        Vehicle vehicle = vehicleService.findAccessibleVehicle(requesterId, vehicleId);
+        return ResponseEntity.ok(VehicleResponse.of(vehicle, requesterId));
     }
 
     // 주행거리는 별도 엔드포인트. 감소 금지 규칙
@@ -50,7 +50,7 @@ public class VehicleController {
                                                     @Valid @RequestBody VehicleUpdateRequest request,
                                                     @LoginUser Long requesterId) {
         Vehicle vehicle = vehicleService.update(requesterId, vehicleId, request);
-        return ResponseEntity.ok(VehicleResponse.from(vehicle));
+        return ResponseEntity.ok(VehicleResponse.of(vehicle, requesterId));
     }
 
     @PatchMapping("/{vehicleId}/odometer")
@@ -58,6 +58,6 @@ public class VehicleController {
                                                             @Valid @RequestBody UpdateOdometerRequest request,
                                                             @LoginUser Long requesterId) {
         Vehicle vehicle = vehicleService.updateOdometer(requesterId, vehicleId, request);
-        return ResponseEntity.ok(VehicleResponse.from(vehicle));
+        return ResponseEntity.ok(VehicleResponse.of(vehicle, requesterId));
     }
 }

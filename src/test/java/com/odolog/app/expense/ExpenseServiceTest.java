@@ -57,7 +57,7 @@ class ExpenseServiceTest {
     void registerLocksVehicleAndTakesOwnerCurrency() {
         Vehicle vehicle = createVehicle(10L);
         vehicle.getOwner().changeCurrency("USD");
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(expenseRepository.save(any(Expense.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Expense saved = expenseService.register(1L, "V10", new ExpenseRegisterRequest(
@@ -74,7 +74,7 @@ class ExpenseServiceTest {
     @DisplayName("사용자 기준 범위 밖 날짜면 저장하지 않는다")
     void registerRejectsOutOfRangeDate() {
         LocalDate tomorrow = LocalDate.of(2026, 9, 30);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(createVehicle(10L));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(createVehicle(10L));
         doThrow(new InvalidRequestException(ErrorCode.FUTURE_DATE, "expenseDate: 오늘 이후 날짜는 입력할 수 없습니다."))
                 .when(userToday).rejectOutOfRange(1L, tomorrow, "expenseDate");
 
@@ -91,7 +91,7 @@ class ExpenseServiceTest {
         vehicle.getOwner().changeCurrency("USD");
         Expense expense = new Expense(vehicle, ExpenseCategory.WASH, 10000, "KRW",
                 LocalDate.of(2026, 1, 1), "손세차");
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(expenseRepository.findByPublicIdAndVehicleId("E1", 10L)).thenReturn(Optional.of(expense));
 
         expenseService.update(1L, "V10", "E1", new ExpenseUpdateRequest(null, 15000, null, null));
@@ -109,7 +109,7 @@ class ExpenseServiceTest {
         Vehicle vehicle = createVehicle(10L);
         Expense expense = new Expense(vehicle, ExpenseCategory.WASH, 10000, "KRW",
                 LocalDate.of(2026, 1, 1), "손세차");
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
         when(expenseRepository.findByPublicIdAndVehicleId("E1", 10L)).thenReturn(Optional.of(expense));
 
         expenseService.update(1L, "V10", "E1", new ExpenseUpdateRequest(null, null, null, ""));
@@ -120,7 +120,7 @@ class ExpenseServiceTest {
     @Test
     @DisplayName("다른 차량 경로의 지출은 404 — 공개 id 를 알아도 못 건드린다")
     void deleteOtherVehicleExpenseNotFound() {
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(createVehicle(10L));
+        when(vehicleService.findAccessibleVehicleForUpdate(1L, "V10")).thenReturn(createVehicle(10L));
         when(expenseRepository.findByPublicIdAndVehicleId("E1", 10L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> expenseService.delete(1L, "V10", "E1"))
