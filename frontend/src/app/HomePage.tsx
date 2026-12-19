@@ -1,9 +1,10 @@
+import { Suspense, lazy } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate } from 'react-router'
 
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { LandingPage } from '@/app/LandingPage'
-import { Dashboard, DashboardSkeleton } from '@/features/summary/components/Dashboard'
+import { DashboardSkeleton } from '@/features/summary/components/DashboardSkeleton'
 import { fetchSummary } from '@/features/summary/api/endpoints'
 import { Button } from '@/shared/ui/base/button'
 import { GaugeMark } from '@/shared/ui/mark'
@@ -12,6 +13,11 @@ import { ErrorText, LoadingText } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { queryKeys } from '@/shared/api/queryKeys'
+
+// 통계 화면(차트 포함)은 로그인 뒤에만. 소개 화면만 보는 첫 방문자가 받지 않게
+const Dashboard = lazy(() =>
+  import('@/features/summary/components/Dashboard').then((m) => ({ default: m.Dashboard })),
+)
 
 /**
  * '/' 의 세 얼굴: 비로그인 → 소개, 0대 → 등록 권유, 1대 이상 → 통계
@@ -59,7 +65,11 @@ function SignedInHome({ nickname }: { nickname: string }) {
     return <EmptyGarage />
   }
 
-  return <Dashboard data={data} nickname={nickname} />
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <Dashboard data={data} nickname={nickname} />
+    </Suspense>
+  )
 }
 
 /** 로그인 + 차량 0대. 앱을 시작하는 자리의 문구 */

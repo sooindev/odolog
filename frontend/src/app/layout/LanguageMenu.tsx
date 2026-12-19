@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Menu } from '@base-ui/react/menu'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, ChevronDown, Globe } from 'lucide-react'
+import { Check } from 'lucide-react'
 
+import { LANGUAGE_TRIGGER_CLASS } from '@/app/layout/languageTriggerClass'
+import { LanguageTriggerContent } from '@/app/layout/LanguageTrigger'
 import { updateProfile } from '@/features/account/api/endpoints'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { queryKeys } from '@/shared/api/queryKeys'
@@ -49,15 +51,9 @@ export function LanguageMenu({ className }: { className?: string }) {
         aria-label={`${t.header.language}: ${t.languages[language]}`}
         title={t.header.language}
         disabled={saving}
-        className={cn(
-          // 테마 버튼과 같은 36px 높이. 폰은 지구본만, 넓은 화면은 지금 언어 이름까지
-          'glass press flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full border border-border bg-glass-control px-2.5 text-caption font-medium text-foreground shadow-glass outline-none hover:bg-glass-control-hover hover:text-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60 sm:px-3.5',
-          className,
-        )}
+        className={cn(LANGUAGE_TRIGGER_CLASS, className)}
       >
-        <Globe className="size-4 shrink-0 sm:size-3.5 sm:text-muted-foreground" strokeWidth={2} aria-hidden="true" />
-        <span className="hidden sm:inline">{t.languages[language]}</span>
-        <ChevronDown className="hidden size-3.5 shrink-0 text-muted-foreground sm:block" strokeWidth={2} aria-hidden="true" />
+        <LanguageTriggerContent />
       </Menu.Trigger>
 
       <Menu.Portal>

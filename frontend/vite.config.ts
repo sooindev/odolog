@@ -78,6 +78,22 @@ export default defineConfig(({ mode }) => ({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              // 모든 화면이 쓰고 배포마다 거의 안 바뀌는 바탕. 따로 두면 배포 뒤에도 브라우저 캐시에서 그대로 씀
+              // node_modules 전체로 잡지 않는 이유는 지연 조각만 쓰는 라이브러리(메뉴 위치 계산 등)까지 첫 화면에 끌려오기 때문
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack[\\/][^\\/]+)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   // npm run preview 용 /api 프록시
   preview: {
     proxy: {

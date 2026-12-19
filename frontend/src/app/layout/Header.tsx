@@ -1,7 +1,9 @@
+import { Component, Suspense, lazy } from 'react'
+import type { ReactNode } from 'react'
 import { WifiOff } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 
-import { LanguageMenu } from '@/app/layout/LanguageMenu'
+import { LanguageMenuPlaceholder } from '@/app/layout/LanguageTrigger'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { useDialog } from '@/shared/ui/dialog/dialog-context'
@@ -12,6 +14,22 @@ import { ThemeToggle } from '@/shared/theme/ThemeToggle'
 import { Button } from '@/shared/ui/base/button'
 import { cn } from '@/shared/ui/cn'
 import { GaugeMark } from '@/shared/ui/mark'
+
+// 메뉴는 팝업 위치 계산 라이브러리를 끌고 와서 첫 번들 밖으로. 받는 동안은 같은 모양의 자리 버튼
+const LanguageMenu = lazy(() => import('@/app/layout/LanguageMenu').then((m) => ({ default: m.LanguageMenu })))
+
+/** 메뉴 조각을 못 받아도 헤더 전체가 깨지지 않게. 자리 버튼만 남김 */
+class LanguageMenuBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
 
 /**
  * 위에 떠 있는 유리 캡슐. 바닥색 80% + 흐림, 화면 가장자리에서 떨어져 내용 폭에 맞춤
@@ -77,7 +95,11 @@ export function Header() {
           <ThemeQuickToggle className="shrink-0 sm:hidden" />
 
           {/* 로그인 전후 같은 자리. 전에는 브라우저에, 뒤에는 계정 설정에 저장 */}
-          <LanguageMenu className="shrink-0" />
+          <LanguageMenuBoundary fallback={<LanguageMenuPlaceholder className="shrink-0" />}>
+            <Suspense fallback={<LanguageMenuPlaceholder className="shrink-0" />}>
+              <LanguageMenu className="shrink-0" />
+            </Suspense>
+          </LanguageMenuBoundary>
 
           {user === null && !onAuthPage && (
             <Button variant="ghost" size="sm" className="shrink-0 text-foreground" render={<Link to="/login" />}>

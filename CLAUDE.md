@@ -66,7 +66,9 @@
 - 린터는 ESLint가 아니라 **oxlint** (Vite 템플릿 기본값, Rust 기반)
 - 개발 서버 `http://localhost:5173` — 백엔드 CORS 허용 주소(`odolog.cors.allowed-origins`)와 짝이다
 - 저장소 루트의 `frontend/`. 백엔드(Gradle)와 완전히 분리되어 있고 서로 빌드에 관여하지 않는다
-- 화면은 라우트 단위로 나눠 받는다(`App.tsx` 의 `lazy`). 소개·홈·로그인만 첫 번들에 있다 — 한 덩어리면 500kB 를 넘는다
+- 화면은 라우트 단위로 나눠 받는다(`App.tsx` 의 `lazy`). 소개·홈 갈림·로그인만 첫 번들에 있다 — 한 덩어리면 500kB 를 넘는다.
+  로그인 뒤의 통계(`Dashboard`, 차트 포함)와 헤더의 언어 메뉴(Base UI Menu 가 팝업 위치 계산 라이브러리를 끌고 옴)도 지연 조각이다 — 메뉴는 받는 동안 같은 모양의 자리 버튼(`LanguageMenuPlaceholder`).
+  react·react-router·TanStack Query 는 `vite.config.ts` 의 `react-vendor` 조각으로 따로 — 배포 뒤에도 캐시에서 쓴다. `node_modules` 전체로 넓히면 지연 조각만 쓰는 라이브러리까지 첫 화면에 끌려온다
 
 ## 개발 환경
 
