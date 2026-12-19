@@ -52,6 +52,7 @@ enum APIError: Error {
         case "FUTURE_DATE": return String(localized: "오늘 이후 날짜는 입력할 수\u{00A0}없습니다.", bundle: .app)
         case "UNSUPPORTED_TIME_ZONE": return String(localized: "지원하지 않는 시간대입니다.", bundle: .app)
         case "UNSUPPORTED_CURRENCY": return String(localized: "지원하지 않는 통화입니다.", bundle: .app)
+        case "SAME_EMAIL": return String(localized: "지금 쓰는 이메일 주소와\u{00A0}같습니다.", bundle: .app)
         case "SAME_PASSWORD": return String(localized: "새 비밀번호가 현재 비밀번호와\u{00A0}같습니다.", bundle: .app)
         case "IMPORT_TOO_LARGE":
             return String(localized: "파일이 너무 큽니다.\n한 번에 차량 50대, 차량당 정비·주유 각 5,000건, 모두 합쳐 기록 20,000건까지 가져올 수\u{00A0}있습니다.", bundle: .app)
@@ -63,6 +64,7 @@ enum APIError: Error {
         case "WRONG_PASSWORD": return String(localized: "현재 비밀번호가 올바르지\u{00A0}않습니다.", bundle: .app)
         case "RESET_LINK_INVALID": return String(localized: "링크가 만료되었거나 이미\u{00A0}사용되었습니다.\n다시 요청해 주세요.", bundle: .app)
         case "SIGNUP_LINK_INVALID": return String(localized: "가입 링크가 만료되었거나 이미\u{00A0}사용되었습니다.\n다시 가입해 주세요.", bundle: .app)
+        case "EMAIL_CHANGE_LINK_INVALID": return String(localized: "주소 변경 링크가 만료되었거나 이미\u{00A0}사용되었습니다.\n내 정보에서 다시 요청해\u{00A0}주세요.", bundle: .app)
         case "FORBIDDEN": return String(localized: "권한이 없습니다.", bundle: .app)
         case "CSRF_REJECTED": return String(localized: "요청을 확인할 수\u{00A0}없습니다.\n앱을 다시 열고 시도해\u{00A0}주세요.", bundle: .app)
         case "VEHICLE_NOT_FOUND": return String(localized: "존재하지 않는 차량입니다.", bundle: .app)
@@ -89,6 +91,7 @@ enum APIError: Error {
         case "TOO_MANY_SIGNUP_ATTEMPTS": return String(localized: "회원가입 시도가 너무\u{00A0}많습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         case "TOO_MANY_RESET_REQUESTS": return String(localized: "비밀번호 재설정 요청이 너무\u{00A0}많습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         case "TOO_MANY_PASSWORD_ATTEMPTS": return String(localized: "비밀번호를 너무 많이\u{00A0}틀렸습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
+        case "TOO_MANY_EMAIL_CHANGE_REQUESTS": return String(localized: "이메일 변경 요청이 너무\u{00A0}많습니다.\n\(minutes)분 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         case "SAVE_FAILED": return String(localized: "저장하지 못했습니다.\n잠시 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         case "SERVER_ERROR": return String(localized: "서버에서 요청을 처리하지\u{00A0}못했습니다.\n잠시 후 다시 시도해\u{00A0}주세요.", bundle: .app)
         default: return nil
@@ -99,6 +102,7 @@ enum APIError: Error {
     private static func fieldName(_ field: String) -> String {
         switch field {
         case "email": return String(localized: "이메일", bundle: .app)
+        case "newEmail": return String(localized: "새 이메일 주소", bundle: .app)
         case "password", "newPassword": return String(localized: "비밀번호", bundle: .app)
         case "currentPassword": return String(localized: "현재 비밀번호", bundle: .app)
         case "nickname": return String(localized: "닉네임", bundle: .app)

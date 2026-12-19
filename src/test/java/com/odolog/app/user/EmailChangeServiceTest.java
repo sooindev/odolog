@@ -1,0 +1,247 @@
+package com.odolog.app.user;
+
+import com.odolog.app.common.auth.LoginAttemptLimiter;
+import com.odolog.app.common.exception.ErrorCode;
+import com.odolog.app.common.exception.type.AuthenticationFailedException;
+import com.odolog.app.common.exception.type.ConflictException;
+import com.odolog.app.common.exception.type.InvalidRequestException;
+import com.odolog.app.common.exception.type.TooManyRequestsException;
+import com.odolog.app.user.domain.EmailChangeToken;
+import com.odolog.app.user.domain.Language;
+import com.odolog.app.user.domain.User;
+import com.odolog.app.user.dto.request.EmailChangeRequest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.PlatformTransactionManager;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class EmailChangeServiceTest {
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private EmailChangeTokenRepository tokenRepository;
+
+    @Mock
+    private PasswordResetTokenRepository passwordResetTokenRepository;
+
+    @Mock
+    private EmailChangeMailer mailer;
+
+    @Mock
+    private LoginAttemptLimiter rateLimiter;
+
+    /** 콜백을 그냥 실행하는 가짜. 실제 트랜잭션·잠금은 EmailChangeFlowTest 가 봄 */
+    @Mock
+    private PlatformTransactionManager transactionManager;
+
+    /** 다른 스레드 대신 넘겨받은 작업을 모아 두는 실행기 */
+    private final List<Runnable> scheduled = new ArrayList<>();
+
+    private EmailChangeService service;
+    private User user;
+
+    private static final Instant FIXED = Instant.parse("2026-12-17T00:00:00Z");
+    private static final LocalDateTime NOW = LocalDateTime.ofInstant(FIXED, ZoneOffset.UTC);
+    private static final String TOKEN = "raw-token";
+
+    @BeforeEach
+    void setUp() {
+        service = new EmailChangeService(userService, userRepository, tokenRepository, passwordResetTokenRepository,
+                mailer, rateLimiter, scheduled::add, transactionManager, Clock.fixed(FIXED, ZoneOffset.UTC));
+        user = new User("me@odolog.com", "hash", "나");
+        user.changeLanguage(Language.EN);
+        ReflectionTestUtils.setField(user, "id", 1L);
+    }
+
+    // 링크 요청
+
+    @Test
+    @DisplayName("요청 스레드는 횟수·비밀번호만 본다 — 새 주소의 가입 여부 조회·저장·메일은 실행기로")
+    void requestVerifiesPasswordThenSchedules() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+        when(userService.verifyPassword(1L, "password1234")).thenReturn("hash");
+
+        service.request(1L, new EmailChangeRequest("new@odolog.com", "password1234"));
+
+        verify(rateLimiter).acquire(eq("email-change:1"), eq(ErrorCode.TOO_MANY_EMAIL_CHANGE_REQUESTS), any());
+        verifyNoInteractions(tokenRepository, mailer);
+        assertThat(scheduled).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("지금 주소와 같으면 400 SAME_EMAIL 이고 비밀번호까지 가지 않는다")
+    void requestSameEmail() {
+        when(userRepository.findByEmail("ME@odolog.com")).thenReturn(Optional.of(user));
+
+        assertThatThrownBy(() -> service.request(1L, new EmailChangeRequest("ME@odolog.com", "password1234")))
+                .isInstanceOfSatisfying(InvalidRequestException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.SAME_EMAIL));
+        verify(userService, never()).verifyPassword(any(), any());
+        assertThat(scheduled).isEmpty();
+    }
+
+    @Test
+    @DisplayName("비밀번호가 틀리면 401 이고 메일 작업을 맡기지 않는다")
+    void requestWrongPassword() {
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+        when(userService.verifyPassword(1L, "wrong"))
+                .thenThrow(new AuthenticationFailedException(ErrorCode.WRONG_PASSWORD, "틀림"));
+
+        assertThatThrownBy(() -> service.request(1L, new EmailChangeRequest("new@odolog.com", "wrong")))
+                .isInstanceOf(AuthenticationFailedException.class);
+        assertThat(scheduled).isEmpty();
+    }
+
+    @Test
+    @DisplayName("한도에 걸리면 429 이고 비밀번호를 맞춰 보지 않는다")
+    void requestLimited() {
+        doThrow(new TooManyRequestsException(ErrorCode.TOO_MANY_EMAIL_CHANGE_REQUESTS, "잠김", 10))
+                .when(rateLimiter).acquire(any(), any(), any());
+
+        assertThatThrownBy(() -> service.request(1L, new EmailChangeRequest("new@odolog.com", "password1234")))
+                .isInstanceOf(TooManyRequestsException.class);
+        verifyNoInteractions(userService);
+    }
+
+    // 발급
+
+    @Test
+    @DisplayName("새 주소가 비어 있으면 옛 링크를 지우고 해시만 저장한 뒤 새 주소엔 링크, 옛 주소엔 요청 알림")
+    void issueForFreeAddress() {
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+
+        service.issue(1L, "hash", "new@odolog.com");
+
+        verify(tokenRepository).deleteByUserId(1L);
+        ArgumentCaptor<EmailChangeToken> saved = ArgumentCaptor.forClass(EmailChangeToken.class);
+        verify(tokenRepository).save(saved.capture());
+        ArgumentCaptor<String> mailed = ArgumentCaptor.forClass(String.class);
+        verify(mailer).sendVerification(eq("new@odolog.com"), mailed.capture(),
+                eq(EmailChangeService.VALID_HOURS), eq(Language.EN));
+        verify(mailer).sendRequested("me@odolog.com", "new@odolog.com", Language.EN);
+
+        assertThat(saved.getValue().getNewEmail()).isEqualTo("new@odolog.com");
+        assertThat(saved.getValue().getExpiresAt()).isEqualTo(NOW.plusHours(EmailChangeService.VALID_HOURS));
+        // DB 에는 원본이 아니라 해시
+        assertThat(saved.getValue().getTokenHash()).isEqualTo(LinkToken.hash(mailed.getValue()));
+    }
+
+    @Test
+    @DisplayName("새 주소가 남의 계정이면 링크 없이 그 계정의 언어로 안내만 — 옛 주소의 알림은 똑같이 간다")
+    void issueForTakenAddress() {
+        User other = new User("taken@odolog.com", "x", "남");
+        other.changeLanguage(Language.JA);
+        ReflectionTestUtils.setField(other, "id", 2L);
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail("taken@odolog.com")).thenReturn(Optional.of(other));
+
+        service.issue(1L, "hash", "taken@odolog.com");
+
+        verify(mailer).sendAddressInUse("taken@odolog.com", Language.JA);
+        verify(mailer).sendRequested("me@odolog.com", "taken@odolog.com", Language.EN);
+        verify(mailer, never()).sendVerification(anyString(), anyString(), anyInt(), any());
+        verify(tokenRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("확인 뒤 비밀번호가 바뀌었으면 아무것도 보내지 않는다 — 재설정이 변경을 막는 길")
+    void issueSkipsWhenPasswordChanged() {
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+
+        service.issue(1L, "older-hash", "new@odolog.com");
+
+        verifyNoInteractions(mailer, tokenRepository);
+    }
+
+    // 확정
+
+    @Test
+    @DisplayName("링크를 열면 주소가 바뀌고 그 사용자의 변경·재설정 링크가 지워지며 옛 주소로 완료 알림")
+    void confirmChangesEmail() {
+        EmailChangeToken token = new EmailChangeToken(user, "new@odolog.com", LinkToken.hash(TOKEN), NOW.plusHours(1));
+        when(tokenRepository.findUsableOwnerId(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.of(1L));
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        when(tokenRepository.findByTokenHash(LinkToken.hash(TOKEN))).thenReturn(Optional.of(token));
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.empty());
+
+        Long changed = service.confirm(TOKEN);
+
+        assertThat(changed).isEqualTo(1L);
+        assertThat(user.getEmail()).isEqualTo("new@odolog.com");
+        verify(tokenRepository).deleteByUserId(1L);
+        verify(passwordResetTokenRepository).deleteByUserId(1L);
+        verify(mailer).sendChanged("me@odolog.com", "new@odolog.com", Language.EN);
+    }
+
+    @Test
+    @DisplayName("쓸 수 없는 링크면 401 EMAIL_CHANGE_LINK_INVALID")
+    void confirmInvalidLink() {
+        when(tokenRepository.findUsableOwnerId(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.confirm(TOKEN))
+                .isInstanceOfSatisfying(AuthenticationFailedException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.EMAIL_CHANGE_LINK_INVALID));
+        verify(userRepository, never()).findLockedById(any());
+    }
+
+    @Test
+    @DisplayName("기다리는 사이 링크가 지워졌으면(재발급·비밀번호 변경) 401 이고 주소는 그대로")
+    void confirmTokenGoneWhileWaiting() {
+        when(tokenRepository.findUsableOwnerId(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.of(1L));
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        when(tokenRepository.findByTokenHash(LinkToken.hash(TOKEN))).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.confirm(TOKEN)).isInstanceOf(AuthenticationFailedException.class);
+        assertThat(user.getEmail()).isEqualTo("me@odolog.com");
+    }
+
+    @Test
+    @DisplayName("그 사이 새 주소로 다른 계정이 생겼으면 409 EMAIL_DUPLICATE 이고 주소는 그대로")
+    void confirmAddressTakenMeanwhile() {
+        User other = new User("new@odolog.com", "x", "남");
+        ReflectionTestUtils.setField(other, "id", 2L);
+        EmailChangeToken token = new EmailChangeToken(user, "new@odolog.com", LinkToken.hash(TOKEN), NOW.plusHours(1));
+        when(tokenRepository.findUsableOwnerId(LinkToken.hash(TOKEN), NOW)).thenReturn(Optional.of(1L));
+        when(userRepository.findLockedById(1L)).thenReturn(Optional.of(user));
+        when(tokenRepository.findByTokenHash(LinkToken.hash(TOKEN))).thenReturn(Optional.of(token));
+        when(userRepository.findByEmail("new@odolog.com")).thenReturn(Optional.of(other));
+
+        assertThatThrownBy(() -> service.confirm(TOKEN))
+                .isInstanceOfSatisfying(ConflictException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ErrorCode.EMAIL_DUPLICATE));
+        assertThat(user.getEmail()).isEqualTo("me@odolog.com");
+        verify(mailer, never()).sendChanged(any(), any(), any());
+    }
+}

@@ -31,6 +31,8 @@ final class APIClient {
         "PATCH /api/users/me/password",
         "PATCH /api/users/password-reset",
         "POST /api/users",
+        "POST /api/users/me/email-change",
+        "POST /api/users/email-change/confirm",
     ]
 
     /// 세션 만료 콜백. AuthStore 가 등록

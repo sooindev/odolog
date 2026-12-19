@@ -42,6 +42,10 @@ nonisolated struct PasswordResetConfirmRequest: Encodable {
     let newPassword: String
 }
 
+nonisolated struct EmailChangeConfirmRequest: Encodable {
+    let token: String
+}
+
 /// 회원 관련 엔드포인트
 enum AuthAPI {
     /// 세션 복구용. 401 이 정상 응답
@@ -75,6 +79,11 @@ enum AuthAPI {
     /// 204. 성공 시 토큰 즉시 만료
     static func confirmPasswordReset(_ request: PasswordResetConfirmRequest) async throws(APIError) {
         try await APIClient.shared.send("PATCH", "/api/users/password-reset", json: request)
+    }
+
+    /// 204. 로그인과 무관. 서버가 그 사용자의 다른 세션을 끊음(이 기기의 세션은 남김)
+    static func confirmEmailChange(_ request: EmailChangeConfirmRequest) async throws(APIError) {
+        try await APIClient.shared.send("POST", "/api/users/email-change/confirm", json: request)
     }
 }
 

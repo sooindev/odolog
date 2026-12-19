@@ -1,6 +1,6 @@
 import { expect, test, type Browser } from '@playwright/test'
 
-import { PASSWORD, errorGuard, registerVehicle, requestSignUp, signUp, signUpLink, uniqueEmail } from './helpers.ts'
+import { PASSWORD, emailChangeLink, errorGuard, registerVehicle, requestSignUp, signUp, signUpLink, uniqueEmail } from './helpers.ts'
 
 // 확인 창은 전부 "확인". 취소 경로는 각 테스트에서 따로
 // 콘솔 오류·처리 안 된 예외가 하나라도 나면 실패(확인 목록 A-3 "콘솔에 빨간 줄이 새로 생기지 않는다")
@@ -248,6 +248,45 @@ test('로그인한 채 가입·로그인 주소를 열면 폼 대신 목록으�
     await expect(page).toHaveURL(/\/vehicles$/)
     await expect(page.locator('#password')).toHaveCount(0)
   }
+})
+
+test('이메일 주소를 바꾸면 새 주소로만 로그인되고 다른 기기의 로그인은 끊긴다', async ({ page, browser }) => {
+  const oldEmail = uniqueEmail('email-old')
+  const newEmail = uniqueEmail('email-new')
+  await signUp(page, oldEmail)
+
+  // 같은 계정으로 로그인한 다른 기기
+  const other = await guard.open(browser)
+  await other.goto('/login')
+  await other.locator('#email').fill(oldEmail)
+  await other.locator('#password').fill(PASSWORD)
+  await other.getByRole('button', { name: '로그인', exact: true }).last().click()
+  await expect(other).toHaveURL(/\/vehicles$/)
+
+  await page.goto('/me')
+  await page.locator('#new-email').fill(newEmail)
+  await page.locator('#email-current-password').fill(PASSWORD)
+  await page.getByRole('button', { name: '확인 링크 보내기' }).click()
+  await expect(page.getByRole('status').filter({ hasText: newEmail })).toBeVisible()
+  // 링크를 열기 전에는 그대로
+  await expect(page.locator('#email')).toHaveValue(oldEmail)
+
+  // 링크는 열기만 해서는 안 바뀌고 버튼을 눌러야
+  await page.goto(await emailChangeLink(newEmail))
+  await page.getByRole('button', { name: '주소 바꾸기' }).click()
+  await page.getByText('내 정보로').click()
+  await expect(page.locator('#email')).toHaveValue(newEmail)
+
+  // 다른 기기는 다음 요청에서 로그인 화면으로
+  await other.goto('/vehicles')
+  await expect(other).toHaveURL(/\/login$/)
+  await other.locator('#email').fill(oldEmail)
+  await other.locator('#password').fill(PASSWORD)
+  await other.getByRole('button', { name: '로그인', exact: true }).last().click()
+  await expect(other.getByText('이메일 또는 비밀번호가 올바르지 않습니다.')).toBeVisible()
+  await other.locator('#email').fill(newEmail)
+  await other.getByRole('button', { name: '로그인', exact: true }).last().click()
+  await expect(other).toHaveURL(/\/vehicles$/)
 })
 
 test('현재 비밀번호를 틀려도 로그아웃되지 않는다', async ({ page }) => {

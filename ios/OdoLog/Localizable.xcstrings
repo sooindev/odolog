@@ -4876,6 +4876,34 @@
         }
       }
     },
+    "버튼을 누르면 계정의 이메일 주소가 이 링크를 받은 주소로 바뀝니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press the button to make the address that got this link your account email."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボタンを押すと、アカウントのメールアドレスがこのリンクを受け取ったアドレスに変わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버튼을 누르면 계정의 이메일 주소가 이 링크를 받은 주소로 바뀝니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按下按钮后，账户邮箱会改为收到此链接的地址。"
+          }
+        }
+      }
+    },
     "보낸 내용이 너무 큽니다.\n파일 크기를 확인해 주세요." : {
       "localizations" : {
         "en" : {
@@ -6020,6 +6048,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新密码与当前密码相同。"
+          }
+        }
+      }
+    },
+    "새 이메일 주소" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New email"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいメールアドレス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 이메일 주소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新邮箱地址"
+          }
+        }
+      }
+    },
+    "새 주소로 보낸 링크를 열어야 바뀝니다.\n지금 주소로도 알림 메일이 갑니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It changes once you open the link sent to the new address.\nYour current address gets a notice too."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいアドレスに送ったリンクを開くと変更されます。\n現在のアドレスにもお知らせが届きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 주소로 보낸 링크를 열어야 바뀝니다.\n지금 주소로도 알림 메일이 갑니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开发往新地址的链接后才会更改。\n当前地址也会收到通知。"
           }
         }
       }
@@ -8824,6 +8908,90 @@
         }
       }
     },
+    "이메일 변경 요청이 너무 많습니다.\n%lld분 후 다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many email change requests.\nTry again in %lld min."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールアドレス変更の申し込みが多すぎます。\n%lld分後にもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일 변경 요청이 너무 많습니다.\n%lld분 후 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮箱更改申请过多。\n请在 %lld 分钟后重试。"
+          }
+        }
+      }
+    },
+    "이메일 주소 변경" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change email"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールアドレスの変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일 주소 변경"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改邮箱地址"
+          }
+        }
+      }
+    },
+    "이메일 주소를 바꿨습니다.\n다음부터는 새 주소로 로그인합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your email has been changed.\nLog in with the new address from now on."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールアドレスを変更しました。\n次回から新しいアドレスでログインします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일 주소를 바꿨습니다.\n다음부터는 새 주소로 로그인합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮箱地址已更改。\n今后请用新地址登录。"
+          }
+        }
+      }
+    },
     "이미 가입된 이메일입니다." : {
       "localizations" : {
         "en" : {
@@ -11232,6 +11400,62 @@
         }
       }
     },
+    "주소 바꾸기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change email"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスを変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소 바꾸기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改邮箱"
+          }
+        }
+      }
+    },
+    "주소 변경 링크가 만료되었거나 이미 사용되었습니다.\n내 정보에서 다시 요청해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This email change link has expired or was already used.\nRequest a new one from My account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレス変更リンクの有効期限が切れているか、すでに使われています。\nマイページからもう一度申し込んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소 변경 링크가 만료되었거나 이미 사용되었습니다.\n내 정보에서 다시 요청해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮箱更改链接已过期或已被使用。\n请在我的信息中重新申请。"
+          }
+        }
+      }
+    },
     "주유" : {
       "localizations" : {
         "en" : {
@@ -12040,6 +12264,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前值: %@"
+          }
+        }
+      }
+    },
+    "지금 쓰는 이메일 주소와 같습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s already your email."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のメールアドレスと同じです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 쓰는 이메일 주소와 같습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与当前邮箱相同。"
           }
         }
       }
@@ -14924,6 +15176,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "确认"
+          }
+        }
+      }
+    },
+    "확인 링크 보내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send confirmation link"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認リンクを送る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인 링크 보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送确认链接"
+          }
+        }
+      }
+    },
+    "확인 링크를 %@ 주소로 보냈습니다.\n24시간 안에 링크를 열면 주소가 바뀝니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We sent a confirmation link to %@.\nOpen it within 24 hours to switch."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に確認リンクを送りました。\n24時間以内にリンクを開くと変更されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인 링크를 %@ 주소로 보냈습니다.\n24시간 안에 링크를 열면 주소가 바뀝니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已向 %@ 发送确认链接。\n24 小时内打开链接即可更改。"
           }
         }
       }

@@ -87,6 +87,7 @@ export const zh: Messages = {
       UNSUPPORTED_TIME_ZONE: '不支持该时区。',
       UNSUPPORTED_CURRENCY: '不支持该货币。',
       SAME_PASSWORD: '新密码与当前密码相同。',
+      SAME_EMAIL: '与当前邮箱相同。',
       IMPORT_TOO_LARGE: '文件太大。一次最多可导入 50 辆车，每辆车保养、加油各 5,000 条，合计 20,000 条记录。',
       PHOTO_INVALID: '照片格式不正确。',
       PHOTO_TOO_LARGE: '照片太大。每张最多 2 MB。',
@@ -96,6 +97,7 @@ export const zh: Messages = {
       WRONG_PASSWORD: '当前密码不正确。',
       RESET_LINK_INVALID: '链接已过期或已被使用。请重新申请。',
       SIGNUP_LINK_INVALID: '注册链接已过期或已被使用。请重新注册。',
+      EMAIL_CHANGE_LINK_INVALID: '邮箱更改链接已过期或已被使用。请在我的信息中重新申请。',
       FORBIDDEN: '没有权限。',
       CSRF_REJECTED: '无法验证请求。请刷新后重试。',
       VEHICLE_NOT_FOUND: '车辆不存在。',
@@ -122,6 +124,7 @@ export const zh: Messages = {
       TOO_MANY_SIGNUP_ATTEMPTS: (minutes: number) => `注册尝试次数过多。请在 ${minutes} 分钟后重试。`,
       TOO_MANY_RESET_REQUESTS: (minutes: number) => `重置密码的请求过多。请在 ${minutes} 分钟后重试。`,
       TOO_MANY_PASSWORD_ATTEMPTS: (minutes: number) => `密码输错次数过多。请在 ${minutes} 分钟后重试。`,
+      TOO_MANY_EMAIL_CHANGE_REQUESTS: (minutes: number) => `邮箱更改申请过多。请在 ${minutes} 分钟后重试。`,
       SAVE_FAILED: '无法保存。请稍后重试。',
       SERVER_ERROR: '服务器无法处理请求。请稍后重试。',
     },
@@ -206,6 +209,20 @@ export const zh: Messages = {
     failed: '无法完成注册。',
   },
 
+  emailChange: {
+    title: '更改邮箱地址',
+    description: '按下按钮后，账户邮箱会改为收到此链接的地址。',
+    noTokenDescription: '只能通过邮件中的链接进入。',
+    invalidLink: '邮箱更改链接无效。',
+    invalidLinkDetail: '请直接打开邮件中的链接。如果链接已过期，在我的信息中重新申请即可收到新链接。',
+    submit: '更改邮箱',
+    submitting: '更改中…',
+    done: '邮箱地址已更改。今后请用新地址登录。其他设备已退出登录。',
+    toProfile: '前往我的信息',
+    toLogin: '登录',
+    failed: '无法更改邮箱。',
+  },
+
   forgotPassword: {
     title: '重置密码',
     description: '我们会向注册时使用的邮箱发送重置链接。',
@@ -235,8 +252,18 @@ export const zh: Messages = {
     title: '我的信息',
     account: {
       title: '账户',
-      description: '可以更改昵称。邮箱无法更改。',
+      description: '可以更改昵称。邮箱在下方更改。',
       failed: '保存失败。',
+    },
+    email: {
+      title: '邮箱地址',
+      description: '打开发往新地址的链接后才会更改。当前地址也会收到通知。',
+      newEmail: '新邮箱地址',
+      submit: '发送确认链接',
+      submitting: '发送中…',
+      sent: (email: string) =>
+        `已向 ${email} 发送确认链接。24 小时内打开链接即可更改。没有收到邮件的话，请检查地址。`,
+      failed: '无法发送确认链接。',
     },
     password: {
       title: '密码',
@@ -263,6 +290,15 @@ export const zh: Messages = {
       mode: '显示模式',
       followsSystem: (dark: boolean) => `跟随设备设置。当前为${dark ? '深色' : '浅色'}。`,
       fixed: (dark: boolean) => `已固定为${dark ? '深色' : '浅色'}。`,
+    },
+    install: {
+      title: '添加到主屏幕',
+      description: '像应用一样从图标直接打开，没有地址栏，占满整个屏幕。记录始终从服务器读取。',
+      promptDetail: '可以直接在此浏览器中安装。',
+      submit: '安装',
+      iosBefore: '点按 Safari 的共享按钮',
+      shareButton: '共享',
+      iosAfter: '，然后选择“添加到主屏幕”。',
     },
     data: {
       title: '我的记录',

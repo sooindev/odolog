@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
@@ -43,9 +45,34 @@ function contentSecurityPolicy(apiBaseUrl: string): Plugin {
   }
 }
 
+/**
+ * 빌드한 sw.js 의 캐시 이름에 빌드 표시. 화면 파일이 바뀌면 워커 내용도 바뀌어 브라우저가 새 워커를 깔고 옛 캐시를 지움
+ * 표시는 만든 파일 이름(내용 해시 포함)의 해시라 같은 코드면 같은 값
+ */
+function serviceWorkerBuildStamp(): Plugin {
+  let outDir = 'dist'
+  return {
+    name: 'odolog-sw-stamp',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir
+    },
+    writeBundle(_options, bundle) {
+      const stamp = createHash('sha256').update(Object.keys(bundle).sort().join('\n')).digest('hex').slice(0, 12)
+      const file = resolve(outDir, 'sw.js')
+      writeFileSync(file, readFileSync(file, 'utf8').replace('__ODOLOG_BUILD__', stamp))
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), contentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE_URL ?? '')],
+  plugins: [
+    react(),
+    tailwindcss(),
+    contentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE_URL ?? ''),
+    serviceWorkerBuildStamp(),
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

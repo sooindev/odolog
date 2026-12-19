@@ -27,8 +27,9 @@
    순백 위의 흰 카드, 순검정 위의 검은 카드는 둘 다 배경과 구분되지 않아 레이아웃이 평평해진다.
    특히 다크는 순검정(`#000000`)에 흰색 3%를 얹으면 카드가 `#080808` 이라 사실상 같은 색이었다
    — 2026-09-13에 바닥을 올리고 면 α 도 함께 올렸다.
-   **다크 배경색은 세 곳에 중복이다**: `index.css`(`--background`) · `index.html`의
-   `theme-color` · `ThemeProvider.tsx`. 한 곳만 고치면 모바일 주소창만 옛 색으로 남는다.
+   **다크 배경색은 네 곳에 중복이다**: `index.css`(`--background`) · `index.html`의
+   `theme-color` · `ThemeProvider.tsx` · `public/manifest.webmanifest`(`background_color` — 설치 앱의 시작 화면).
+   라이트 바닥색 `#f4f4f6` 도 `index.html`·`ThemeProvider.tsx`·매니페스트(`theme_color`)에 있다. 한 곳만 고치면 모바일 주소창이나 설치 앱의 시작 화면만 옛 색으로 남는다.
 3. **Accent 는 흰색 하나.** 브랜드 색을 두지 않는다. 강조는 "흰색을 얼마나 얹느냐"로만 한다.
    한 화면에 채워진 흰 버튼은 **하나만** 둔다. 두 개면 무엇이 기본 동작인지 사라진다.
    빨강(`--destructive`)은 유일한 예외 — 장식이 아니라 "실패"라는 뜻을 나르는 기능색이다.

@@ -14,6 +14,12 @@ nonisolated struct ChangePasswordRequest: Encodable {
     let newPassword: String
 }
 
+/// 새 주소로 확인 링크. 링크를 열어야 바뀜
+nonisolated struct EmailChangeRequest: Encodable {
+    let newEmail: String
+    let currentPassword: String
+}
+
 /// 본인 재확인용 비밀번호. URL 이 아니라 본문에
 nonisolated struct WithdrawRequest: Encodable {
     let password: String
@@ -39,6 +45,11 @@ enum AccountAPI {
 
     static func changePassword(_ request: ChangePasswordRequest) async throws(APIError) {
         try await APIClient.shared.send("PATCH", "/api/users/me/password", json: request)
+    }
+
+    /// 204. 새 주소가 가입돼 있든 아니든 같은 응답
+    static func requestEmailChange(_ request: EmailChangeRequest) async throws(APIError) {
+        try await APIClient.shared.send("POST", "/api/users/me/email-change", json: request)
     }
 
     /// 내보낸 JSON 그대로. 앱이 모양을 해석하지 않음

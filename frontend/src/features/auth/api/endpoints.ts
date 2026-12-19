@@ -1,5 +1,6 @@
 import { api } from '@/shared/api/client'
 import type {
+  EmailChangeConfirmRequest,
   PasswordResetConfirmRequest,
   PasswordResetRequest,
   LoginRequest,
@@ -47,4 +48,9 @@ export function requestPasswordReset(request: PasswordResetRequest) {
 // 204. 성공 시 토큰 즉시 만료
 export function confirmPasswordReset(request: PasswordResetConfirmRequest) {
   return api.patch<void>('/api/users/password-reset', request)
+}
+
+// 204. 로그인과 무관. 서버가 그 사용자의 다른 세션을 끊음(지금 세션은 남김)
+export function confirmEmailChange(request: EmailChangeConfirmRequest) {
+  return api.post<void>('/api/users/email-change/confirm', request)
 }

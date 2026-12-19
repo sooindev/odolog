@@ -89,6 +89,7 @@ export const ko = {
       UNSUPPORTED_TIME_ZONE: '지원하지 않는 시간대입니다.',
       UNSUPPORTED_CURRENCY: '지원하지 않는 통화입니다.',
       SAME_PASSWORD: '새 비밀번호가 현재 비밀번호와 같습니다.',
+      SAME_EMAIL: '지금 쓰는 이메일 주소와 같습니다.',
       IMPORT_TOO_LARGE: '파일이 너무 큽니다. 한 번에 차량 50대, 차량당 정비·주유 각 5,000건, 모두 합쳐 기록 20,000건까지 가져올 수 있습니다.',
       PHOTO_INVALID: '사진 형식이 올바르지 않습니다.',
       PHOTO_TOO_LARGE: '사진이 너무 큽니다. 한 장에 2MB까지입니다.',
@@ -98,6 +99,7 @@ export const ko = {
       WRONG_PASSWORD: '현재 비밀번호가 올바르지 않습니다.',
       RESET_LINK_INVALID: '링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요.',
       SIGNUP_LINK_INVALID: '가입 링크가 만료되었거나 이미 사용되었습니다. 다시 가입해 주세요.',
+      EMAIL_CHANGE_LINK_INVALID: '주소 변경 링크가 만료되었거나 이미 사용되었습니다. 내 정보에서 다시 요청해 주세요.',
       FORBIDDEN: '권한이 없습니다.',
       CSRF_REJECTED: '요청을 확인할 수 없습니다. 새로고침 후 다시 시도해 주세요.',
       VEHICLE_NOT_FOUND: '존재하지 않는 차량입니다.',
@@ -128,6 +130,8 @@ export const ko = {
         `비밀번호 재설정 요청이 너무 많습니다. ${minutes}분 후 다시 시도해 주세요.`,
       TOO_MANY_PASSWORD_ATTEMPTS: (minutes: number) =>
         `비밀번호를 너무 많이 틀렸습니다. ${minutes}분 후 다시 시도해 주세요.`,
+      TOO_MANY_EMAIL_CHANGE_REQUESTS: (minutes: number) =>
+        `이메일 변경 요청이 너무 많습니다. ${minutes}분 후 다시 시도해 주세요.`,
       SAVE_FAILED: '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
       SERVER_ERROR: '서버에서 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',
     },
@@ -215,6 +219,20 @@ export const ko = {
     failed: '가입을 마치지 못했습니다.',
   },
 
+  emailChange: {
+    title: '이메일 주소 바꾸기',
+    description: '버튼을 누르면 계정의 이메일 주소가 이 링크를 받은 주소로 바뀝니다.',
+    noTokenDescription: '메일로 받은 링크에서만 들어올 수 있습니다.',
+    invalidLink: '주소 변경 링크가 올바르지 않습니다.',
+    invalidLinkDetail: '메일에 있는 링크를 그대로 눌러 주세요. 링크가 만료됐다면 내 정보에서 다시 요청하면 새 링크를 보냅니다.',
+    submit: '주소 바꾸기',
+    submitting: '바꾸는 중…',
+    done: '이메일 주소를 바꿨습니다. 다음부터는 새 주소로 로그인합니다. 다른 기기의 로그인은 끊겼습니다.',
+    toProfile: '내 정보로',
+    toLogin: '로그인하기',
+    failed: '주소를 바꾸지 못했습니다.',
+  },
+
   forgotPassword: {
     title: '비밀번호 재설정',
     description: '가입할 때 쓴 주소로 재설정 링크를 보냅니다.',
@@ -246,8 +264,18 @@ export const ko = {
     title: '내 정보',
     account: {
       title: '계정',
-      description: '닉네임을 바꿀 수 있습니다. 이메일은 변경할 수 없습니다.',
+      description: '닉네임을 바꿀 수 있습니다. 이메일 주소는 아래에서 바꿉니다.',
       failed: '저장에 실패했습니다.',
+    },
+    email: {
+      title: '이메일 주소',
+      description: '새 주소로 보낸 링크를 열어야 바뀝니다. 지금 주소로도 알림 메일이 갑니다.',
+      newEmail: '새 이메일 주소',
+      submit: '확인 링크 보내기',
+      submitting: '보내는 중…',
+      sent: (email: string) =>
+        `확인 링크를 ${email} 주소로 보냈습니다. 24시간 안에 링크를 열면 주소가 바뀝니다. 메일이 오지 않으면 주소를 다시 확인해 주세요.`,
+      failed: '확인 링크를 보내지 못했습니다.',
     },
     password: {
       title: '비밀번호',
@@ -276,6 +304,15 @@ export const ko = {
       mode: '화면 모드',
       followsSystem: (dark: boolean) => `기기 설정을 따릅니다. 지금은 ${dark ? '다크' : '라이트'}입니다.`,
       fixed: (dark: boolean) => `${dark ? '다크' : '라이트'}로 고정되어 있습니다.`,
+    },
+    install: {
+      title: '홈 화면에 추가',
+      description: '앱처럼 아이콘으로 바로 열고, 주소창 없이 화면 전체를 씁니다. 기록은 늘 서버에서 읽습니다.',
+      promptDetail: '이 브라우저에서 바로 설치할 수 있습니다.',
+      submit: '설치',
+      iosBefore: '사파리 아래쪽의 공유 버튼',
+      shareButton: '공유',
+      iosAfter: '을 누르고 "홈 화면에 추가" 를 고르세요.',
     },
     data: {
       title: '내 기록',

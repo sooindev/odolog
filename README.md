@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 47개 · 화면 13 라우트가 동작하고, 테스트 802개(백엔드 591 · 프론트 211)와 실제 브라우저 E2E 31개가 통과한다.
+백엔드 API 49개 · 화면 14 라우트가 동작하고, 테스트 843개(백엔드 618 · 프론트 225)와 실제 브라우저 E2E 32개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -116,12 +116,13 @@ sequenceDiagram
 3. **실패는 예외로 던지고 `GlobalExceptionHandler` 가 HTTP 응답으로 바꾼다.** 응답 본문은 늘 `{code, message, field?, retryAfterMinutes?}` 이고,
    화면은 `code` 로 자기 언어의 문구를 고른다
 
-### 3. 데이터 모델 — 표 열하나
+### 3. 데이터 모델 — 표 열둘
 
 ```mermaid
 erDiagram
     users ||--o{ vehicles : "가진다"
     users ||--o{ password_reset_tokens : "재설정 링크"
+    users ||--o{ email_change_tokens : "주소 변경 링크"
     users ||--o{ custom_service_types : "만든 정비 종류"
     custom_service_types |o--o{ maintenance_records : "그 종류의 기록"
     vehicles ||--o{ maintenance_records : "정비 이력"
@@ -235,6 +236,13 @@ erDiagram
     signup_tokens {
         bigint id PK
         varchar email "계정이 생기기 전이라 주소로 묶음"
+        varchar token_hash UK "SHA-256"
+        datetime expires_at "24시간, 쓰면 행을 지움"
+    }
+    email_change_tokens {
+        bigint id PK
+        bigint user_id FK
+        varchar new_email "링크를 보낸 새 주소"
         varchar token_hash UK "SHA-256"
         datetime expires_at "24시간, 쓰면 행을 지움"
     }
@@ -408,10 +416,19 @@ flowchart TB
 3. 링크로 새 비밀번호를 정하면 그 계정의 **모든 세션을 끊는다**. 자동 로그인하지 않고 로그인 화면으로 보낸다.
    이미 쓴 링크나 만료된 링크는 비밀번호 해시(BCrypt)를 만들기 전에 거절한다 — 쓴 링크 하나로 서버를 계속 바쁘게 만들 수 없게
 
+### 11-1. 이메일 주소를 바꿀 때
+
+1. 내 정보에서 새 주소와 **현재 비밀번호**를 넣는다. 비밀번호가 맞으면 늘 같은 응답(204)이고, 새 주소가 이미 다른 계정의 것이어도 화면은 같다 —
+   그 주소의 주인에게만 "이미 가입된 주소" 메일이 간다(`EmailChangeService.request`). 조회·저장·메일은 가입처럼 다른 스레드가 한다
+2. 새 주소로 24시간·한 번 쓰는 링크가 가고, **옛 주소에는 "변경 요청이 들어왔다" 알림**이 간다. 본인이 아니면 비밀번호를 재설정하라고 적혀 있고,
+   재설정(또는 비밀번호 변경)을 하면 진행 중인 변경 링크가 지워진다
+3. 링크를 열고 **버튼을 눌러야** 바뀐다(메일 보안 검사기가 링크를 미리 열어도 바뀌지 않게). 로그인은 필요 없다 — 링크는 다른 기기의 메일 앱에서 열리기 쉽다.
+   바뀌면 그 계정의 다른 세션을 끊고(링크를 연 브라우저의 세션은 남김), 옛 주소로 보낸 재설정 링크도 지우고, 옛 주소에 완료 알림을 보낸다
+
 ### 12. 로그아웃·탈퇴
 
 - **로그아웃**: 서버 세션을 지운다. 서버에 닿지 못하면 화면도 로그인 상태를 유지하고 알린다 — 공용 PC 에서 로그아웃된 줄 알고 떠나지 않게
-- **탈퇴**: 비밀번호를 한 번 더 확인하고, 정비·주유·주기 → 차량 → 재설정 토큰 → 사용자 순서로 지운 뒤 모든 세션을 끊는다(`AccountWithdrawalService`).
+- **탈퇴**: 비밀번호를 한 번 더 확인하고, 정비·주유·주기 → 차량 → 재설정·주소 변경 토큰 → 사용자 순서로 지운 뒤 모든 세션을 끊는다(`AccountWithdrawalService`).
   순서가 중요한 이유는 외래키다 — 차를 먼저 지우면 그 차를 가리키는 기록 때문에 DB 가 거절한다
 
 ## 기능별 설명
@@ -434,10 +451,10 @@ flowchart TB
 
 | | |
 |---|---|
-| 하는 일 | 가입(메일 링크 확인), 로그인, 내 정보·설정 넷(언어·시간대·통화·단위) 조회·수정, 비밀번호 변경, 비밀번호 재설정 |
-| 엔티티 | `User`, `PasswordResetToken`. enum `Language`·`UnitSystem` 은 `@Convert` 로 문자열 저장 |
-| 주요 파일 | `SignUpService`·`SignUpMailer`(가입 링크 → 계정 생성), `UserService`(로그인 검증·변경), `LoginService`(세션 만들기), `PasswordResetService`·`PasswordResetMailer`(재설정), `UserToday`(사용자 시간대의 오늘) |
-| API | `POST /api/users`, `POST /api/users/login`·`logout`, `GET·PATCH /api/users/me`, `PATCH /api/users/me/password`, `POST·PATCH /api/users/password-reset` |
+| 하는 일 | 가입(메일 링크 확인), 로그인, 내 정보·설정 넷(언어·시간대·통화·단위) 조회·수정, 비밀번호 변경, 비밀번호 재설정, 이메일 주소 변경(새 주소의 링크 확인) |
+| 엔티티 | `User`, `PasswordResetToken`, `SignUpToken`, `EmailChangeToken`. enum `Language`·`UnitSystem` 은 `@Convert` 로 문자열 저장 |
+| 주요 파일 | `SignUpService`·`SignUpMailer`(가입 링크 → 계정 생성), `UserService`(로그인 검증·변경), `LoginService`(세션 만들기), `PasswordResetService`·`PasswordResetMailer`(재설정), `EmailChangeService`·`EmailChangeMailer`(주소 변경), `UserToday`(사용자 시간대의 오늘) |
+| API | `POST /api/users`, `POST /api/users/login`·`logout`, `GET·PATCH /api/users/me`, `PATCH /api/users/me/password`, `POST·PATCH /api/users/password-reset`, `POST /api/users/me/email-change`, `POST /api/users/email-change/confirm` |
 
 지키는 규칙:
 - **BCrypt 는 트랜잭션 밖에서 돌린다.** 한 번에 수십 ms 걸리는데 그동안 DB 커넥션(풀 10개)을 쥐고 있으면 틀린 로그인 몇 개로 다른 API 가 멈춘다
@@ -632,9 +649,9 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | 폴더 | 하는 일 |
 |---|---|
 | `main.tsx` | 진입점. 테마 → 조회 캐시 → 라우터 → 로그인 상태 → 언어 순으로 감싼다 |
-| `app/` | 라우트 13개(`App.tsx`), 홈 갈림(`HomePage`), 랜딩·약관, `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
+| `app/` | 라우트 14개(`App.tsx`), 홈 갈림(`HomePage`), 랜딩·약관, `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
 | `features/auth/` | 로그인·가입·재설정 화면, `AuthContext`(세션 복구·로그인·로그아웃·탈퇴·401 처리) |
-| `features/account/` | 프로필(`/me`) — 계정·비밀번호·언어/단위/통화/시간대·화면 테마·내보내기/가져오기·탈퇴 |
+| `features/account/` | 프로필(`/me`) — 계정·이메일 주소·비밀번호·홈 화면 설치·언어/단위/통화/시간대·화면 테마·내보내기/가져오기·탈퇴 |
 | `features/vehicles/` | 차량 목록·등록·상세. 상세가 정비·주유 카드를 얹는다. 주행거리·차량 정보 폼, 시작하기 카드 |
 | `features/maintenance/` | 정비 이력 목록·폼, 빠른 정비, 다음 정비 카드, 주기 폼(자기 라우트 없음) |
 | `features/fuel/` | 주유 목록·폼, 연비 카드(자기 라우트 없음) |
@@ -644,7 +661,8 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `features/summary/` | 홈 대시보드와 차트(라이브러리 없이 HTML/CSS) |
 | `shared/api/` | `client.ts`(fetch 래퍼 — 쿠키 포함, CSRF 헤더, 오류를 `ApiError` 로, 401 전역 처리), `queryKeys.ts`(캐시 키와 "저장 뒤 다시 읽을 것") |
 | `shared/i18n/` | 사전 네 벌(`messages/ko.ts`·`en.ts`·`ja.ts`·`zh.ts` — 일본어·중국어는 고를 때 받음), 언어 표(`languages.ts`), `useI18n`(`t` 문구, `f` 숫자·날짜·거리·연비·금액 표기), `errorMessage`(오류 코드 → 문구) |
-| `shared/lib/` | 단위 변환(`units`), 통화 소수 자리(`money`), 표기(`format`), 상한(`limits` — 서버와 같은 숫자), 훅(`useRecordList`·`useShownPage` 등) |
+| `shared/lib/` | 단위 변환(`units`), 통화 소수 자리(`money`), 표기(`format`), 상한(`limits` — 서버와 같은 숫자), 홈 화면 설치 상태(`install`), 훅(`useRecordList`·`useShownPage` 등) |
+| `public/` | 아이콘, PWA 매니페스트(`manifest.webmanifest`), 서비스 워커(`sw.js` — 앱 껍데기만 캐시하고 API 는 건드리지 않는다. 연결이 없어도 화면은 열리고 기록은 못 읽는다) |
 | `shared/theme/`·`shared/ui/` | 라이트/다크/시스템 테마, 버튼·입력칸·카드 같은 공용 부품(shadcn 기반) |
 
 화면 코드에서 자주 보게 될 것 셋:
@@ -755,9 +773,9 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 591개
-cd frontend && npm run test     # 프론트 211개 (vitest)
-cd frontend && npm run e2e      # 실제 브라우저 31개 (Playwright). 처음엔 npx playwright install chromium
+./gradlew test                  # 백엔드 618개
+cd frontend && npm run test     # 프론트 225개 (vitest)
+cd frontend && npm run e2e      # 실제 브라우저 32개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)
 ```
@@ -768,7 +786,7 @@ cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단�
 `npm run e2e` 는 백엔드(`./gradlew bootTestRun`, 테스트 설정, 18080)와 화면(Vite, 5174)을 **따로 띄운다.**
 평소 서버(8080·5173)는 운영 DB 를 쓰므로 재사용하지 않는다. 콘솔 오류가 하나라도 나면 실패한다.
 
-### 메일 — 가입 링크·비밀번호 재설정
+### 메일 — 가입 링크·비밀번호 재설정·주소 변경
 
 ```
 MAIL_USERNAME=<보내는 주소>
@@ -779,8 +797,8 @@ MAIL_HOST=<SMTP 서버>            # 없으면 smtp.gmail.com
 
 **운영에는 필수다** — 가입은 메일 링크를 눌러야 끝나므로, 메일 설정이 없으면 아무도 가입할 수 없다.
 안 넣어도 앱은 뜬다. 발송만 실패하고 로그에 `ERROR` 로 남는다 — 실패를 올려보내면 가입된 주소에서만 500 이 나서
-가입 여부를 알려 주게 된다. 로컬에서는 보내지 못한 링크가 `WARN [개발용] 보내지 못한 재설정 링크: …`·`보내지 못한 가입 링크 (주소): …` 로 찍혀
-메일 없이도 흐름을 끝까지 볼 수 있다(`dev` 프로파일에서만). E2E 는 그 줄을 `build/e2e-backend.log` 에서 읽어 가입을 마친다. SMTP 연결·읽기·쓰기에는 5초 제한이 있다.
+가입 여부를 알려 주게 된다. 로컬에서는 보내지 못한 링크가 `WARN [개발용] 보내지 못한 재설정 링크: …`·`보내지 못한 가입 링크 (주소): …`·`보내지 못한 주소 변경 링크 (새 주소): …` 로 찍혀
+메일 없이도 흐름을 끝까지 볼 수 있다(`dev` 프로파일에서만). E2E 는 그 줄을 `build/e2e-backend.log` 에서 읽어 가입·주소 변경을 마친다. SMTP 연결·읽기·쓰기에는 5초 제한이 있다.
 
 ### 프로파일 — dev · 기본 · prod
 
@@ -857,6 +875,7 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
 | 내 정보 조회/수정 | `GET`, `PATCH /api/users/me` |
 | 비밀번호 변경 | `PATCH /api/users/me/password` |
 | 비밀번호 재설정 요청/확정 | `POST`, `PATCH /api/users/password-reset` |
+| 이메일 주소 변경 요청 / 확정 | `POST /api/users/me/email-change`(새 주소 + 현재 비밀번호, 늘 204) · `POST /api/users/email-change/confirm`(링크의 토큰, 로그인 불필요, 204) |
 | 내 기록 내보내기 / 가져오기 | `GET /api/users/me/export` · `POST /api/users/me/restore` |
 | 회원 탈퇴 | `DELETE /api/users/me` |
 | 홈 요약 (통계·차트·최근 활동) | `GET /api/summary` |
@@ -923,12 +942,13 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 |---|---|
 | 비밀번호 | BCrypt 해시만 저장. 상한은 글자 수가 아니라 **UTF-8 72바이트**(BCrypt 한계, `@MaxBytes`) — 가입·변경·재설정이 같다 |
 | 세션 | 사용자 id 만 담고 로그인 때 `changeSessionId()`(고정 공격 방어). `HttpOnly`·`SameSite=Lax`·운영에서 `secure`, 14일. **DB 에 보관**(Spring Session JDBC) — 재시작해도 유지 |
-| 세션 끊기 | 비밀번호 변경은 지금 세션만 남기고 나머지를, 재설정·탈퇴는 전부 끊는다. 로그인은 세션 저장 뒤 비밀번호가 그대로인지 다시 본다(그 사이 재설정이 끝난 경우) |
+| 세션 끊기 | 비밀번호 변경·이메일 주소 변경은 지금 세션만 남기고 나머지를, 재설정·탈퇴는 전부 끊는다. 로그인은 세션 저장 뒤 비밀번호가 그대로인지 다시 본다(그 사이 재설정이 끝난 경우) |
 | CSRF | double submit 쿠키 — `XSRF-TOKEN` 쿠키와 `X-XSRF-TOKEN` 헤더 비교. **경로와 무관하게** 모든 쓰기 요청. 세션 보관 방식을 안 쓴 이유: 비로그인 방문자에게도 세션이 생긴다. 한계: 하위 도메인이 장악되면 쿠키를 심을 수 있다 |
-| 시도 제한 | 10분 안 10회 초과 시 10분 잠금. 키는 용도 접두사 + 대상: `login:`이메일 + 공백 + IP 짝(10회, 구분자가 이메일에 올 수 없는 글자라 이메일로 남의 짝 키를 흉내 낼 수 없다)과 `login:`이메일 계정 전체(5배) · `login-ip:`IP(5배, 성공한 로그인은 빼고 셈) · `password-reset:` 도 로그인과 같은 짝·계정 전체 · `password-reset-ip:`IP · `signup:` 도 같은 짝·계정 전체 · `signup-ip:`IP · `password-check:`사용자 id. 남의 주소로 틀려도 잠기는 건 그 IP 의 짝뿐이고, 계정 쪽 잠금으로 거절된 시도는 짝과 IP 키(`login-ip:`·`password-reset-ip:`·`signup-ip:`)에 세지 않는다. 시도는 비교 **전에** 센다. IPv6 는 앞 64비트. `X-Forwarded-For` 는 읽지 않는다 |
-| 사용자 열거 | 로그인 실패 문구 통일, 없는 계정도 BCrypt 한 번(응답 시간 맞춤)·횟수 집계. 재설정은 늘 204, 토큰·메일은 다른 스레드(대기 200개 상한). 남의 차량은 404(문구까지 같게). 회원가입도 늘 204 이고, 이미 가입된 주소에는 안내 메일만 간다. 이메일은 출력 가능한 ASCII 만 |
-| 재설정 토큰 | 256비트 난수를 메일로, DB 에는 SHA-256 해시. 30분·1회용, 재발급·비밀번호 변경 시 삭제. 쓴·만료된 토큰은 BCrypt 전에 거절. 성공해도 자동 로그인하지 않는다 |
+| 시도 제한 | 10분 안 10회 초과 시 10분 잠금. 키는 용도 접두사 + 대상: `login:`이메일 + 공백 + IP 짝(10회, 구분자가 이메일에 올 수 없는 글자라 이메일로 남의 짝 키를 흉내 낼 수 없다)과 `login:`이메일 계정 전체(5배) · `login-ip:`IP(5배, 성공한 로그인은 빼고 셈) · `password-reset:` 도 로그인과 같은 짝·계정 전체 · `password-reset-ip:`IP · `signup:` 도 같은 짝·계정 전체 · `signup-ip:`IP · `password-check:`사용자 id · `email-change:`사용자 id(주소 변경 메일 폭주 방지). 남의 주소로 틀려도 잠기는 건 그 IP 의 짝뿐이고, 계정 쪽 잠금으로 거절된 시도는 짝과 IP 키(`login-ip:`·`password-reset-ip:`·`signup-ip:`)에 세지 않는다. 시도는 비교 **전에** 센다. IPv6 는 앞 64비트. `X-Forwarded-For` 는 읽지 않는다 |
+| 사용자 열거 | 로그인 실패 문구 통일, 없는 계정도 BCrypt 한 번(응답 시간 맞춤)·횟수 집계. 재설정은 늘 204, 토큰·메일은 다른 스레드(대기 200개 상한). 남의 차량은 404(문구까지 같게). 회원가입도 늘 204 이고, 이미 가입된 주소에는 안내 메일만 간다. 이메일 주소 변경도 같다(새 주소가 남의 계정이면 그 주소에 안내 메일만). 이메일은 출력 가능한 ASCII 만 |
+| 재설정 토큰 | 256비트 난수를 메일로, DB 에는 SHA-256 해시. 30분·1회용, 재발급·비밀번호 변경·이메일 주소 변경 시 삭제. 쓴·만료된 토큰은 BCrypt 전에 거절. 성공해도 자동 로그인하지 않는다 |
 | 가입 토큰 | 재설정과 같은 256비트 난수·SHA-256(`LinkToken`). 24시간·1회용, 재요청 시 그 주소의 옛 링크 삭제. 비밀번호는 링크를 연 뒤에 받는다(남이 자기 비밀번호를 건 링크를 보내지 못하게). 만료된 토큰은 BCrypt 전에 거절. 성공하면 그대로 로그인 |
+| 주소 변경 토큰 | 같은 `LinkToken`. 현재 비밀번호를 확인한 뒤에만 발급, 새 주소로만 보낸다. 24시간·1회용·사용자당 하나. 비밀번호 변경·재설정·탈퇴 때 삭제 — 훔친 비밀번호로 건 변경을 비밀번호를 바꿔 막을 수 있게. 옛 주소에 요청·완료 알림 |
 | 본문 크기 | 10MB(`RequestSizeLimitFilter`) — 검증 애노테이션은 Jackson 이 다 읽은 뒤에야 돌아서 그 앞에서 끊는다 |
 | 응답 헤더 | `nosniff` · `X-Frame-Options: DENY` · `Referrer-Policy: no-referrer` · HSTS(`request.isSecure()` 일 때만). CORS 바로 뒤에서 붙여 앞에서 끝나는 413·CSRF 403 에도 나간다. 프런트 `index.html` 에도 `no-referrer` 메타. 빌드한 `index.html` 에는 CSP 메타(`vite.config.ts` — 인라인 테마 스크립트는 해시로만, API 출처는 `VITE_API_BASE_URL`) |
 | 숫자 id | URL·API 에는 12자 무작위 공개 id 만 나간다 — 연속 id 는 서비스 규모와 등록 순서를 말한다 |
@@ -944,7 +964,7 @@ Spring Security 를 안 쓰므로 아래가 전부 직접 만든 것이다. 근�
 
 **배포는 아직 하지 않는다.** 남은 것:
 - 사람이 정할 것 — 약관·개인정보처리방침의 운영자 정보(지금은 자리표시자와 "공개 전 초안" 표시), 메일 발송 서비스
-- 배포 준비 — HTTPS·프록시 설정, 시도 잠금 기록을 메모리 밖으로, CI 의 DB 정렬 규칙을 운영과 맞추기, 백업
+- 배포 준비 — HTTPS·프록시 설정(`sw.js` 는 캐시 없이 내줄 것 — 오래 캐시하면 새 빌드가 늦게 깔린다), 시도 잠금 기록을 메모리 밖으로, CI 의 DB 정렬 규칙을 운영과 맞추기, 백업
 - 그 전에 이 README 와 코드를 함께 읽으며 구조를 이해하는 단계를 먼저 둔다(2026-10-24 결정)
 
 체크리스트와 백로그는 `docs/QA.md`, 완료한 작업과 그 근거는 `HISTORY.md`.

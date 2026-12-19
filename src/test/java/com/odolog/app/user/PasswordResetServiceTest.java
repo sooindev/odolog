@@ -51,6 +51,9 @@ class PasswordResetServiceTest {
     private PasswordResetTokenRepository tokenRepository;
 
     @Mock
+    private EmailChangeTokenRepository emailChangeTokenRepository;
+
+    @Mock
     private PasswordResetMailer mailer;
 
     @Mock
@@ -73,7 +76,7 @@ class PasswordResetServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PasswordResetService(userRepository, tokenRepository, mailer, rateLimiter, sessionRegistry,
+        service = new PasswordResetService(userRepository, tokenRepository, emailChangeTokenRepository, mailer, rateLimiter, sessionRegistry,
                 scheduled::add, transactionManager, new BCryptPasswordEncoder(), Clock.fixed(FIXED, ZoneOffset.UTC));
 
         user = new User("me@odolog.com", "old-hash", "닉네임");

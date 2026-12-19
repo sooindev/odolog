@@ -1,19 +1,23 @@
 import { useAuth } from '@/features/auth/context/AuthContext'
+import { EmailForm } from '@/features/account/components/EmailForm'
 import { PasswordForm } from '@/features/account/components/PasswordForm'
 import { ProfileForm } from '@/features/account/components/ProfileForm'
 import { RegionForm } from '@/features/account/components/RegionForm'
 import { AppearanceCard } from '@/features/account/components/AppearanceCard'
+import { InstallCard } from '@/features/account/components/InstallCard'
 import { ExportCard } from '@/features/account/components/ExportCard'
 import { WithdrawCard } from '@/features/account/components/WithdrawCard'
 import { CustomServiceTypes } from '@/features/maintenance/components/CustomServiceTypes'
 import { Page } from '@/shared/ui/layout/page'
 import { Section } from '@/shared/ui/layout/section'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { useInstallState } from '@/shared/lib/hooks/useInstallState'
 
 /** /me. 프로필(auth)과 계정 기록 전체(account)를 한 화면에. 백엔드도 account → user */
 export function ProfilePage() {
   const { user } = useAuth()
   const { t } = useI18n()
+  const install = useInstallState()
 
   // null 은 여기서 거르고 폼에는 확정된 user 전달
   if (user === null) {
@@ -24,6 +28,10 @@ export function ProfilePage() {
     <Page eyebrow={t.eyebrows.account} title={t.profile.title}>
       <Section title={t.profile.account.title} description={t.profile.account.description}>
         <ProfileForm user={user} />
+      </Section>
+
+      <Section title={t.profile.email.title} description={t.profile.email.description}>
+        <EmailForm />
       </Section>
 
       {/* 계정 성격이라 화면 설정보다 앞 */}
@@ -40,6 +48,13 @@ export function ProfilePage() {
       <Section title={t.profile.appearance.title} description={t.profile.appearance.description}>
         <AppearanceCard />
       </Section>
+
+      {/* 설치할 길이 있을 때만. 이미 홈 화면 앱이거나 설치할 수 없는 브라우저면 구역째 없음 */}
+      {(install === 'prompt' || install === 'ios') && (
+        <Section title={t.profile.install.title} description={t.profile.install.description}>
+          <InstallCard state={install} />
+        </Section>
+      )}
 
       {/* 모든 차가 함께 쓰는 종류라 차량 화면이 아니라 계정에 */}
       <Section title={t.maintenance.custom.title} description={t.maintenance.custom.description}>

@@ -102,6 +102,11 @@ public class User extends BaseTimeEntity {
         return unitSystem;
     }
 
+    /** 새 주소로 보낸 링크를 연 뒤에만(EmailChangeService). 형식 검증은 요청 DTO */
+    public void changeEmail(String email) {
+        this.email = email;
+    }
+
     public void changeNickname(String nickname) {
         this.nickname = nickname;
     }

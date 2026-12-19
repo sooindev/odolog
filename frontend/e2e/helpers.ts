@@ -29,6 +29,9 @@ export async function signUpLink(email: string) {
   return link as unknown as string
 }
 
+/** 그 주소로 보낸 가장 최근 주소 변경 링크. 가입 링크와 같은 로그 줄 모양(새 주소로 찍힘) */
+export const emailChangeLink = signUpLink
+
 /** 주소만 넣고 링크 요청. 버튼 이름 대신 submit 으로 찾아 언어와 무관하게 */
 export async function requestSignUp(page: Page, email: string) {
   await page.goto('/signup')

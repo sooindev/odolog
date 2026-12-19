@@ -18,8 +18,10 @@ import com.odolog.app.photo.domain.RecordPhoto;
 import com.odolog.app.renewal.RenewalRepository;
 import com.odolog.app.renewal.domain.Renewal;
 import com.odolog.app.renewal.domain.RenewalKind;
+import com.odolog.app.user.EmailChangeTokenRepository;
 import com.odolog.app.user.PasswordResetTokenRepository;
 import com.odolog.app.user.UserRepository;
+import com.odolog.app.user.domain.EmailChangeToken;
 import com.odolog.app.user.domain.PasswordResetToken;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.VehicleRepository;
@@ -87,6 +89,9 @@ class AccountWithdrawalServiceTransactionTest {
     private RecordPhotoRepository recordPhotoRepository;
 
     @Autowired
+    private EmailChangeTokenRepository emailChangeTokenRepository;
+
+    @Autowired
     private JdbcTemplate jdbcTemplate;
 
     // UserServiceTransactionTest 와 같은 덮어쓰기라 스프링 컨텍스트를 같이 씀
@@ -98,6 +103,7 @@ class AccountWithdrawalServiceTransactionTest {
         recordPhotoRepository.deleteAllInBatch();
         // 실패했을 때의 잔여분. 자식 먼저
         passwordResetTokenRepository.deleteAll();
+        emailChangeTokenRepository.deleteAll();
         renewalRepository.deleteAll();
         expenseRepository.deleteAll();
         fuelRecordRepository.deleteAll();
@@ -133,6 +139,8 @@ class AccountWithdrawalServiceTransactionTest {
                 null, null, "KRW", null, LocalDate.of(2026, 5, 4)));
         passwordResetTokenRepository.save(new PasswordResetToken(user, "a".repeat(64),
                 LocalDateTime.now().plusMinutes(30)));
+        emailChangeTokenRepository.save(new EmailChangeToken(user, "next@odolog.com", "b".repeat(64),
+                LocalDateTime.now().plusHours(24)));
 
         accountWithdrawalService.withdraw(user.getId(), new WithdrawRequest("password1234"));
 
@@ -145,6 +153,7 @@ class AccountWithdrawalServiceTransactionTest {
         assertThat(renewalRepository.count()).isZero();
         assertThat(customServiceTypeRepository.count()).isZero();
         assertThat(passwordResetTokenRepository.count()).isZero();
+        assertThat(emailChangeTokenRepository.count()).isZero();
         assertThat(recordPhotoRepository.count()).isZero();
     }
 
@@ -166,7 +175,7 @@ class AccountWithdrawalServiceTransactionTest {
     }
 
     @Test
-    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 여덟뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
+    @DisplayName("사용자·차량을 가리키는 자식 테이블은 위 탈퇴 테스트가 채우는 아홉뿐이다 — 새 표가 생기면 탈퇴와 위 테스트에 더할 것")
     void childTablesAreAllCovered() {
         List<String> children = jdbcTemplate.queryForList("""
                 SELECT CONCAT(TABLE_NAME, ' -> ', REFERENCED_TABLE_NAME)
@@ -177,6 +186,7 @@ class AccountWithdrawalServiceTransactionTest {
 
         assertThat(children).containsExactlyInAnyOrder(
                 "password_reset_tokens -> users",
+                "email_change_tokens -> users",
                 "maintenance_records -> vehicles",
                 "service_intervals -> vehicles",
                 "fuel_records -> vehicles",

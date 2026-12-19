@@ -13,6 +13,11 @@ export interface ChangePasswordRequest {
   newPassword: string
 }
 
+export interface EmailChangeRequest {
+  newEmail: string
+  currentPassword: string
+}
+
 /** 계정 기록 전체. 백업용이라 계산값(연비·단가) 없음 */
 export interface AccountExport {
   exportedAt: string

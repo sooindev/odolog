@@ -43,3 +43,7 @@ export interface PasswordResetConfirmRequest {
   token: string
   newPassword: string
 }
+
+export interface EmailChangeConfirmRequest {
+  token: string
+}

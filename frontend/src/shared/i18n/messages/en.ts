@@ -92,6 +92,7 @@ export const en: Messages = {
       UNSUPPORTED_TIME_ZONE: 'That time zone isn’t supported.',
       UNSUPPORTED_CURRENCY: 'That currency isn’t supported.',
       SAME_PASSWORD: 'Your new password is the same as the current one.',
+      SAME_EMAIL: 'That’s already your email.',
       IMPORT_TOO_LARGE: 'That file is too large. One import can hold up to 50 vehicles, 5,000 service and 5,000 fuel records per vehicle, and 20,000 records in total.',
       PHOTO_INVALID: 'That photo format isn’t supported.',
       PHOTO_TOO_LARGE: 'That photo is too large. Each photo can be up to 2 MB.',
@@ -101,6 +102,7 @@ export const en: Messages = {
       WRONG_PASSWORD: 'Your current password is incorrect.',
       RESET_LINK_INVALID: 'This link has expired or was already used. Please request a new one.',
       SIGNUP_LINK_INVALID: 'This sign-up link has expired or was already used. Please sign up again.',
+      EMAIL_CHANGE_LINK_INVALID: 'This email change link has expired or was already used. Request a new one from My account.',
       FORBIDDEN: 'You don’t have access to that.',
       CSRF_REJECTED: 'We couldn’t verify this request. Refresh the page and try again.',
       VEHICLE_NOT_FOUND: 'Vehicle not found.',
@@ -131,6 +133,8 @@ export const en: Messages = {
         `Too many reset requests. Try again in ${minutes} ${plural(minutes, 'minute', 'minutes')}.`,
       TOO_MANY_PASSWORD_ATTEMPTS: (minutes: number) =>
         `Too many wrong passwords. Try again in ${minutes} ${plural(minutes, 'minute', 'minutes')}.`,
+      TOO_MANY_EMAIL_CHANGE_REQUESTS: (minutes: number) =>
+        `Too many email change requests. Try again in ${minutes} ${plural(minutes, 'minute', 'minutes')}.`,
       SAVE_FAILED: 'Couldn’t save. Please try again shortly.',
       SERVER_ERROR: 'Something went wrong on our end. Please try again shortly.',
     },
@@ -216,6 +220,20 @@ export const en: Messages = {
     failed: 'Couldn’t finish signing up.',
   },
 
+  emailChange: {
+    title: 'Change your email',
+    description: 'Press the button to make the address that got this link your account email.',
+    noTokenDescription: 'You can only get here from the link in the email.',
+    invalidLink: 'This email change link isn’t valid.',
+    invalidLinkDetail: 'Open the link exactly as it is in the email. If it expired, request a new one from My account.',
+    submit: 'Change email',
+    submitting: 'Changing…',
+    done: 'Your email has been changed. Log in with the new address from now on. Other devices were logged out.',
+    toProfile: 'Go to My account',
+    toLogin: 'Log in',
+    failed: 'Couldn’t change your email.',
+  },
+
   forgotPassword: {
     title: 'Reset password',
     description: 'We’ll email a reset link to the address you signed up with.',
@@ -246,8 +264,18 @@ export const en: Messages = {
     title: 'My account',
     account: {
       title: 'Account',
-      description: 'You can change your name. Your email can’t be changed.',
+      description: 'You can change your name. Change your email below.',
       failed: 'Couldn’t save.',
+    },
+    email: {
+      title: 'Email',
+      description: 'It changes once you open the link we send to the new address. Your current address gets a notice too.',
+      newEmail: 'New email',
+      submit: 'Send confirmation link',
+      submitting: 'Sending…',
+      sent: (email: string) =>
+        `We sent a confirmation link to ${email}. Open it within 24 hours to switch. No email? Check the address.`,
+      failed: 'Couldn’t send the confirmation link.',
     },
     password: {
       title: 'Password',
@@ -275,6 +303,15 @@ export const en: Messages = {
       mode: 'Theme',
       followsSystem: (dark: boolean) => `Following your device. Currently ${dark ? 'dark' : 'light'}.`,
       fixed: (dark: boolean) => `Always ${dark ? 'dark' : 'light'}.`,
+    },
+    install: {
+      title: 'Add to Home Screen',
+      description: 'Open it from an icon like an app, full screen without the address bar. Your records are always read from the server.',
+      promptDetail: 'You can install it right from this browser.',
+      submit: 'Install',
+      iosBefore: 'Tap the Share button',
+      shareButton: 'Share',
+      iosAfter: 'in Safari, then choose “Add to Home Screen”.',
     },
     data: {
       title: 'My data',

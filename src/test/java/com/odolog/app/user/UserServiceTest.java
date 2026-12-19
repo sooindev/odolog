@@ -41,6 +41,9 @@ class UserServiceTest {
     private PasswordResetTokenRepository passwordResetTokenRepository;
 
     @Mock
+    private EmailChangeTokenRepository emailChangeTokenRepository;
+
+    @Mock
     private LoginAttemptLimiter loginAttemptLimiter;
 
     /** 콜백을 그냥 실행하는 가짜. 트랜잭션 자체는 *TransactionTest 들이 봄 */
@@ -51,7 +54,7 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository, passwordResetTokenRepository, loginAttemptLimiter,
+        userService = new UserService(userRepository, passwordResetTokenRepository, emailChangeTokenRepository, loginAttemptLimiter,
                 new BCryptPasswordEncoder(), transactionManager);
     }
 
@@ -243,7 +246,7 @@ class UserServiceTest {
     @DisplayName("남의 주소로 한 곳에서 열 번 틀려도 그 사람은 다른 곳에서 로그인된다 — 잠기는 건 그 IP 의 짝뿐")
     void failuresFromOneIpDoNotLockTheAccountElsewhere() {
         LoginAttemptLimiter realLimiter = new LoginAttemptLimiter(10);
-        UserService service = new UserService(userRepository, passwordResetTokenRepository, realLimiter,
+        UserService service = new UserService(userRepository, passwordResetTokenRepository, emailChangeTokenRepository, realLimiter,
                 new BCryptPasswordEncoder(4), transactionManager);
         User victim = new User("victim@odolog.com", new BCryptPasswordEncoder(4).encode("password1234"), "피해자");
         when(userRepository.findByEmail("victim@odolog.com")).thenReturn(Optional.of(victim));

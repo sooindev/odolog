@@ -24,6 +24,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final EmailChangeTokenRepository emailChangeTokenRepository;
     private final LoginAttemptLimiter loginAttemptLimiter;
     private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate transactionTemplate;
@@ -39,11 +40,13 @@ public class UserService {
 
     public UserService(UserRepository userRepository,
                        PasswordResetTokenRepository passwordResetTokenRepository,
+                       EmailChangeTokenRepository emailChangeTokenRepository,
                        LoginAttemptLimiter loginAttemptLimiter,
                        PasswordEncoder passwordEncoder,
                        PlatformTransactionManager transactionManager) {
         this.userRepository = userRepository;
         this.passwordResetTokenRepository = passwordResetTokenRepository;
+        this.emailChangeTokenRepository = emailChangeTokenRepository;
         this.loginAttemptLimiter = loginAttemptLimiter;
         this.passwordEncoder = passwordEncoder;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
@@ -149,8 +152,9 @@ public class UserService {
 
     @Transactional
     public void delete(Long userId) {
-        // 재설정 토큰 먼저 삭제. FK 제약
+        // 재설정·주소 변경 토큰 먼저 삭제. FK 제약
         passwordResetTokenRepository.deleteByUserId(userId);
+        emailChangeTokenRepository.deleteByUserId(userId);
         userRepository.delete(findById(userId));
     }
 
@@ -177,6 +181,8 @@ public class UserService {
             user.changePassword(newHash);
             // 발급된 재설정 링크 폐기. 남겨 두면 바꾼 비밀번호를 30분 동안 링크로 덮어쓸 수 있음
             passwordResetTokenRepository.deleteByUserId(userId);
+            // 진행 중인 주소 변경도 취소. 훔친 비밀번호로 건 변경을 비밀번호를 바꿔 막을 수 있게
+            emailChangeTokenRepository.deleteByUserId(userId);
         });
     }
 

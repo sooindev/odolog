@@ -49,6 +49,7 @@ public class PasswordResetService {
 
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository tokenRepository;
+    private final EmailChangeTokenRepository emailChangeTokenRepository;
     private final PasswordResetMailer mailer;
     private final LoginAttemptLimiter rateLimiter;
     private final LoginSessionRegistry sessionRegistry;
@@ -63,18 +64,20 @@ public class PasswordResetService {
     @Autowired
     public PasswordResetService(UserRepository userRepository,
                                 PasswordResetTokenRepository tokenRepository,
+                                EmailChangeTokenRepository emailChangeTokenRepository,
                                 PasswordResetMailer mailer,
                                 LoginAttemptLimiter rateLimiter,
                                 LoginSessionRegistry sessionRegistry,
                                 @Qualifier(TaskExecutionAutoConfiguration.APPLICATION_TASK_EXECUTOR_BEAN_NAME) TaskExecutor taskExecutor,
                                 PlatformTransactionManager transactionManager,
                                 PasswordEncoder passwordEncoder) {
-        this(userRepository, tokenRepository, mailer, rateLimiter, sessionRegistry,
+        this(userRepository, tokenRepository, emailChangeTokenRepository, mailer, rateLimiter, sessionRegistry,
                 taskExecutor, transactionManager, passwordEncoder, Clock.systemDefaultZone());
     }
 
     PasswordResetService(UserRepository userRepository,
                          PasswordResetTokenRepository tokenRepository,
+                         EmailChangeTokenRepository emailChangeTokenRepository,
                          PasswordResetMailer mailer,
                          LoginAttemptLimiter rateLimiter,
                          LoginSessionRegistry sessionRegistry,
@@ -84,6 +87,7 @@ public class PasswordResetService {
                          Clock clock) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
+        this.emailChangeTokenRepository = emailChangeTokenRepository;
         this.mailer = mailer;
         this.rateLimiter = rateLimiter;
         this.sessionRegistry = sessionRegistry;
@@ -206,6 +210,8 @@ public class PasswordResetService {
 
         user.changePassword(newHash);
         token.markUsed(now);
+        // 진행 중인 주소 변경 취소. 변경 요청 알림 메일이 권하는 탈출구
+        emailChangeTokenRepository.deleteByUserId(userId);
 
         // 잠금 해제·세션 종료는 커밋 뒤. 세션 표는 별도 트랜잭션이라 안에서 지우면 롤백돼도 사라짐
         String loginKey = UserService.LOGIN_KEY_PREFIX + user.getEmail();

@@ -213,7 +213,7 @@
     **예외는 BCrypt 를 도는 경로다.** `user/LoginService` 는 트랜잭션을 걸지 않는다 — 로그인은 세션을 저장한 **뒤**
     비밀번호가 그대로인지 다시 보는데, 그 재확인이 **새 트랜잭션**이어야 그 사이 커밋된 재설정·변경·탈퇴가 보인다
     (REPEATABLE READ 는 첫 조회 때 스냅숏을 잡는다). `UserService` 의 `login`·`verifyPassword`·`changePassword`,
-    `AccountWithdrawalService.withdraw`, `PasswordResetService` 의 `request`·`confirm`, `SignUpService` 의 `request`·`complete` 는 `Propagation.NOT_SUPPORTED` — BCrypt(수십 ms) 동안 커넥션(풀 10)·사용자 행 잠금을 쥐지 않게.
+    `AccountWithdrawalService.withdraw`, `PasswordResetService` 의 `request`·`confirm`, `SignUpService` 의 `request`·`complete`, `EmailChangeService` 의 `request`·`confirm` 은 `Propagation.NOT_SUPPORTED` — BCrypt(수십 ms) 동안 커넥션(풀 10)·사용자 행 잠금을 쥐지 않게.
     비밀번호 변경과 탈퇴는 BCrypt 를 먼저 하고 `TransactionTemplate` 안에서 `lockIfPasswordUnchanged` 로 잠그며 **맞춰 본 해시가 그대로인지만**
     본다(재설정 확정도 새 해시를 잠그기 전에 만든다). BCrypt 를 부를 때 트랜잭션이 없는지는 `UserServiceTransactionTest` 가 본다.
     **잠금이 필요한 경로는 첫 조회를 잠금 조회로 한다**(`findOwnedVehicleForUpdate`·`findByIdForUpdate`·`findLockedBy…`).
@@ -269,7 +269,7 @@
       헤더 한 줄로 제한을 빠져나가게 만들 뿐이다. IPv6 는 **앞 64비트로 묶어** 센다(`ClientIp`).
     - **리미터 키에는 반드시 용도 접두사를 붙인다.** 접두사가 없던 로그인 키에 `password-check:1` 을 넣어
       남의 비밀번호 변경·탈퇴를 잠글 수 있었다. 지금은 `login:`·`login-ip:`·`password-reset:`·`password-reset-ip:`·
-      `signup:`·`signup-ip:`·`password-check:` 일곱이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
+      `signup:`·`signup-ip:`·`password-check:`·`email-change:` 여덟이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
       **이메일 키는 IP 와의 짝(`login:이메일 IP`, 구분자는 이메일에 못 오는 공백)으로 10번, 계정 전체는 다섯 배**다 — 남의 주소로 한 곳에서 틀려도 잠기는 건
       그 짝뿐이고, 계정 전체를 잠그려면 다섯 곳 이상이 필요하다. **짝 구분자는 이메일에 올 수 없는 공백**이다 — `|` 였을 때는
       이메일 칸에 `주소|IP` 를 적어 남의 짝 키를 올릴 수 있었다. 재설정 요청·가입 링크 요청도 같다(셋 다 `acquirePaired`).
@@ -281,6 +281,10 @@
     - **로그인은 세션을 저장한 뒤 비밀번호가 그대로인지 다시 본다**(`LoginService`, 규칙 13 의 예외). 맞춰 보는 60ms 사이에
       재설정·변경·탈퇴가 끝나면 그쪽의 세션 끊기를 이미 지나친 세션이 14일 남는다. 그래서 세션은 `flush-mode: immediate`.
     - 비밀번호 변경은 **지금 세션만 남기고**, 재설정·탈퇴는 **전부** 끊는다(`LoginSessionRegistry`). 변경하면 재설정 링크도 지운다.
+    - **이메일 주소 변경**(`user/EmailChangeService`)은 현재 비밀번호를 확인한 뒤 새 주소로 링크를 보내고, 링크를 열고 버튼을 눌러야 바뀐다(로그인 불필요 — 다른 기기의 메일 앱).
+      새 주소가 남의 계정이어도 늘 204 이고 그 주소에는 안내 메일만 간다(가입과 같은 비노출). 옛 주소에는 요청·완료 알림.
+      **비밀번호 변경·재설정·탈퇴는 진행 중인 주소 변경 링크를 지운다** — 요청 알림 메일이 "본인이 아니면 재설정하라"고 권하는 근거다.
+      바뀌면 지금 세션만 남기고 끊고, 옛 주소로 보낸 재설정 링크도 지운다. 그 사이 새 주소로 다른 계정이 생겼으면 409 `EMAIL_DUPLICATE`
       세션 종료·잠금 해제는 **커밋 뒤**(`afterCommit`) — Spring Session JDBC 는 세션 표를 별도 트랜잭션으로 다룬다.
 16. **오류는 코드로 말한다.** 우리 예외는 전부 `ApiException` 을 이어받고
     생성자가 `ErrorCode` 를 **필수로** 받는다. 응답은 `{ code, message, field?, retryAfterMinutes? }` 이고
@@ -362,7 +366,8 @@
 
     OdoLogApplication.java   컴포넌트 스캔 기점. 앱 시간대 Asia/Seoul 고정(run() 보다 먼저 — 커넥션 풀이 뜰 때 읽는다)
     user/          회원가입(SignUpService — 메일 링크 → 계정)·로그인(LoginService)·프로필·설정 넷(언어·시간대·통화·단위)·비밀번호 변경·재설정·UserToday.
-                   메일 링크 토큰(256비트·SHA-256)은 재설정·가입이 LinkToken 하나를 쓴다
+                   이메일 주소 변경(EmailChangeService — 비밀번호 확인 → 새 주소 링크 → 버튼으로 확정).
+                   메일 링크 토큰(256비트·SHA-256)은 재설정·가입·주소 변경이 LinkToken 하나를 쓴다
     vehicle/       차량 등록·조회·수정·주행거리·동력(Powertrain — 연료·전기·플러그인). user 밖의 기능을 모른다. Vehicle 에 @Version(동시 수정 409)
     maintenance/   정비 이력 · 정비 종류 15종(ServiceType) · 차량별 권장 주기(ServiceInterval) · 다음 정비/지남/곧(NextService) ·
                    사용자가 만든 종류(CustomServiceType, /api/service-types — 이름 + 주기, 모든 차 공통이라 차량별 덮어쓰기 없음. 계정당 200개 = 가져오기가 받는 수).
@@ -410,9 +415,9 @@
   주행거리 올리기, 통화 판정, `InputText.optional`)을 그 안에서 다시 적용한다. **등록 규칙을 바꾸면 여기도 같이 본다.**
   첫 조회가 사용자 행 잠금, 이미 있던 기록과만 **개수로** 비교(파일 안끼리는 비교하지 않음), 정비는 날짜 오름차순으로 넣는다.
   주행거리는 새 차면 파일의 차량 값 그대로(기록보다 작으면 정정한 값), 있던 차면 넣은 기록만 따라 올린다
-- **재설정·가입 메일**(`PasswordResetMailer`·`SignUpMailer`): 링크는 프런트 주소(`odolog.app.base-url`). 발송은 커밋 뒤 다른 스레드, SMTP 시간 제한 5초.
+- **재설정·가입·주소 변경 메일**(`PasswordResetMailer`·`SignUpMailer`·`EmailChangeMailer`): 링크는 프런트 주소(`odolog.app.base-url`). 발송은 커밋 뒤 다른 스레드, SMTP 시간 제한 5초.
   실패 시 `odolog.mail.log-link-on-failure` 가 켜져 있으면 링크를 WARN 으로(`dev` 프로파일과 E2E 만 true — 토큰이 로그에 남으면 안 된다).
-  가입 링크 줄에는 주소가 같이 찍힌다 — **E2E 가 `build/e2e-backend.log` 에서 그 줄을 찾아 가입을 마친다**(`TestOdoLogApplication` 이 로그 파일을 켠다)
+  가입·주소 변경 링크 줄에는 (새) 주소가 같이 찍힌다 — **E2E 가 `build/e2e-backend.log` 에서 그 줄을 찾아 가입·주소 변경을 마친다**(`TestOdoLogApplication` 이 로그 파일을 켠다)
 - **차량 행 잠금**: 정비·주유의 등록·수정·삭제, 주기 변경, 차량 정보 수정·주행거리 갱신, 차량 삭제가 첫 조회로
   `findOwnedVehicleForUpdate` 를 부른다. 안 잠그면 삭제 중에 들어온 기록 때문에 마지막 차량 DELETE 가 FK 로 500 이다.
   **사용자 행 잠금**(`findByIdForUpdate`): 비밀번호 변경·탈퇴·가져오기의 첫 조회
@@ -444,7 +449,7 @@
                                              DB_USERNAME·DB_PASSWORD·APP_BASE_URL·CORS_ALLOWED_ORIGINS 는 기본값이 없어 빠지면 기동 실패
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos). 다음은 V14
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens). 다음은 V15
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -452,10 +457,10 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 591개):
+테스트 종류 (`./gradlew test`, 618개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
-- **`@SpringBootTest` 열둘** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
+- **`@SpringBootTest` 열셋** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
   진짜 서비스가 돌지 않는다. 트랜잭션·잠금·FK·데드락·마이그레이션은 이것들만 본다. 잠금 테스트들은 **잠금을 빼고 돌려
   실패하는 것까지 확인**하고 넣었다. **세션 쿠키를 보는 `LoginSessionFlowTest` 는 실제 포트로 띄운다**(`RANDOM_PORT`) —
   웹 서버 없이 뜨면 `server.servlet.session.cookie.*` 가 세션 쿠키에 안 붙어 이름이 `SESSION` 이 된다(운영은 붙는다)
@@ -472,11 +477,11 @@
 
     main.tsx        진입점. ThemeProvider > QueryClientProvider > BrowserRouter > AuthProvider > I18nProvider > App
     index.css       디자인 토큰 전부(docs/DESIGN.md). 테스트 파일은 @source not 으로 Tailwind 스캔에서 뺀다
-    app/            조립층 — 라우트 13개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
+    app/            조립층 — 라우트 14개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
                     LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider(사용자를 알아야 해서 여기), layout/(Header·Footer·AuthLayout·LanguageMenu)
     features/
-      auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정 화면, AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
-      account/      프로필 화면(/me)과 그 구역 — 계정·비밀번호·언어/단위·화면·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
+      auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정·주소 변경 확정(/email-change/confirm, 로그인 무관) 화면, AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
+      account/      프로필 화면(/me)과 그 구역 — 계정·이메일 주소·비밀번호·홈 화면 설치(설치할 길이 있을 때만)·언어/단위·화면·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
       vehicles/     목록·등록·상세. 상세가 정비·주유 카드를 얹는다. OdometerHero·OdometerForm·VehicleInfoForm·GettingStartedCard
       maintenance/  정비 이력 목록·폼·빠른 정비·다음 정비 카드·내 정비 종류(자기 라우트 없음). 종류 선택값은 `ServiceType | 'custom:공개 id'`(`serviceTypeName.ts`)
       fuel/         주유·충전 목록·폼·연비/전비 카드(자기 라우트 없음). sort 를 보내지 않는다. 동력은 vehicles 를 import 하지 않으려고 `VehiclePowertrain` 을 따로 둔다
@@ -547,12 +552,20 @@
   `RegionForm` 은 헤더에서 바뀐 언어를 따라간다(안 따라가면 다음 저장이 옛 언어로 되돌린다) 로그인하면 계정 언어를 그 키에 기억한다 — 로그아웃해도 언어가 안 바뀌게.
   가입 화면·링크 화면은 이 언어를 가입 메일과 계정 설정으로 보낸다
 - `index.html` 의 테마 스크립트와 `ThemeContext.ts` 가 `'odolog-theme'` 를, `index.css`·`index.html`·`ThemeProvider.tsx` 가
-  다크 배경색을 중복으로 가진다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
+  다크 배경색을 중복으로 가진다. `public/manifest.webmanifest` 도 다크 배경(설치 앱의 시작 화면)과 라이트 바닥색(`theme_color`)을 가진다 —
+  매니페스트는 정적이라 테마를 따라가지 못하고, 열린 뒤에는 `theme-color` 메타가 덮는다. **한쪽만 고치면 안 된다**(docs/DESIGN.md)
+- **PWA**(홈 화면 설치): `public/manifest.webmanifest` + `public/sw.js` + `shared/lib/install.ts`. 워커는 **앱 껍데기만** 캐시한다 —
+  화면 이동은 늘 네트워크 먼저(연결이 없을 때만 저장된 `index.html`), `/assets/` 는 캐시 먼저(이름에 내용 해시), **API 는 손대지 않는다**
+  (같은 출처 `/api/` 도) — 앞 계정의 기록이 캐시에서 나오면 안 된다. 캐시 이름의 빌드 표시는 `vite.config.ts` 의 `serviceWorkerBuildStamp` 가
+  빌드마다 찍어, 새 빌드면 새 워커가 옛 캐시를 지운다. **워커 등록은 빌드에서만**(`import.meta.env.PROD`) — 개발 서버·E2E 는 워커 없이 돈다.
+  설치 제안(`beforeinstallprompt`)은 첫 화면보다 먼저 올 수 있어 `main.tsx` 가 그리기 전에 받아 두고, 내 정보의 `홈 화면에 추가` 구역은
+  설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
+  `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 211개(파일 32개) — 순수 함수, 사전 누락,
-의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`.
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 225개(파일 35개) — 순수 함수, 사전 누락,
+의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`.
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 31개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 32개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)
@@ -579,7 +592,7 @@
 - 주행거리 급증(3배 이상이면서 1만km 이상)은 저장 전에 묻는다 — `OdometerCheck`(웹 `odometer.ts` 의 사본)와 `.odometerJumpConfirm`. 주행거리 갱신·정비·주유·빠른 정비 넷이 쓴다
 - **사전 점검**: 명령줄 빌드(`xcodebuild`)는 새 문구를 `Localizable.xcstrings` 에 넣지 않는다. 문구를 더하면 사전에 네 언어를 직접 넣고, 한글 리터럴이 전부 키로 있는지 대조한다(키는 `\(…)` 가 `%@`, 정수는 `%lld`)
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400
-- 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance`·`services`(시작하기의 빠른 정비) 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
+- 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://email-change/confirm?token=`·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance`·`services`(시작하기의 빠른 정비) 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
   **앱 아이콘 빠른 동작**(`App/QuickActions`)이 이 링크를 쓴다 — 홈 요약의 차량으로 위젯과 같은 때에 다시 만들고(한 대면 주유·정비, 여러 대면 차마다 주유, 넷까지), 로그아웃하면 지운다. 웹 https 링크도 같은 경로로 받게 돼 있어 Universal Links 만 붙이면 된다
 - **화면 문구는 `OdoLog/Localizable.xcstrings`**(원문 한국어 + en·ja·zh-Hans). 언어는 웹과 같은 순서 — 계정 언어 > 로그인 전에 고른 언어(`odolog-language`) > 기기 언어.
   `AppLocalization` 이 `Bundle.main` 의 조회를 그 언어로 돌린다. **`String(localized:)` 는 그 조회를 안 거치므로 반드시 `bundle: .app`** 을 넘긴다(빠지면 그 문구만 한국어로 남는다).
@@ -591,6 +604,7 @@
   날짜로 정한 정비는 그날 0시를 함께 실어 위젯 타임라인이 스스로 `지남` 으로 바꾼다(서버와 같은 판정). `곧` 은 기준이 서버에만 있어 앱이 다시 써야 바뀐다
   위젯 색(`WidgetColor`)은 `Tokens.swift` 의 사본이라 토큰을 바꾸면 같이 고친다
 - 아이콘은 `ios/Tools/AppIcon.swift` 가 웹 `favicon.svg` 와 같은 좌표로 그린다 — favicon 을 바꾸면 이것도 같이 고쳐 `swift ios/Tools/AppIcon.swift ios/OdoLog/Assets.xcassets/AppIcon.appiconset` 로 다시 만든다.
+  웹 홈 화면 아이콘(`frontend/public/icons/`)도 이 PNG 에서 나온다 — `sips -s format png -z 512 512 AppIcon.png --out frontend/public/icons/icon-512.png`(192·180 도 같은 식)
   실행 화면 바탕(`LaunchBackground`)은 `Tokens.swift` 의 `background` 와 같은 값
 - **단축어·Siri·제어 센터**(`WidgetShared/RecordIntents`): `NewRecordIntent`(종류 + 차)는 `OpenURLIntent` 로 빠른 동작과 같은 링크(`odolog://vehicles/{id}?new=`)를 연다 — 앱 코드를 부르지 않아 위젯 확장(제어 센터 버튼 `RecordControl`)에서도 같은 동작이다.
   고를 차는 서버에 묻지 않고 App Group 의 `Garage`(앱이 홈 요약을 받을 때마다 `QuickActions.update` 가 씀, 로그아웃이면 비움)에서 읽는다. 차를 안 골랐으면 한 대일 때만 그 차, 여러 대면 Siri 가 묻고, 0대면 `odolog://vehicles`(차량 탭).
@@ -659,7 +673,7 @@ Windows 글꼴(H-14)이다**(`docs/QA.md` 6-B).
 폰 넷(C-17·C-19·C-21·D-4)은 2026-10-22 에 휴대폰 흉내로 봤다(iOS Safari 는 못 봄). 맥 브라우저로 보는 R-1~R-22 는 2026-10-20 에 끝났고, 그때 찾은 6-F 56 은 2026-10-21 에 고쳤다.
 H-9 와 6-G 는 2026-10-16 에 끝냈다.
 2026-10-17 두 번째 점검에서 찾은 것(그날 고친 것의 회귀 둘 포함)은 `docs/QA.md` 백로그의 "2026-10-17 점검에서 남은 것" 에 있다.
-배포 준비(PWA·프록시·CI 정렬 규칙·시도 잠금 저장소)는 프로젝트를 완성한 뒤에 따로 한다(사용자 결정). **운영 메일(SMTP) 설정은 배포의 필수 항목이다** — 없으면 가입을 끝낼 수 없다(2026-12-13 가입 메일 확인).
+배포 준비(프록시·CI 정렬 규칙·시도 잠금 저장소)는 프로젝트를 완성한 뒤에 따로 한다(사용자 결정). **운영 메일(SMTP) 설정은 배포의 필수 항목이다** — 없으면 가입을 끝낼 수 없다(2026-12-13 가입 메일 확인).
 **배포 전에 "이해하기" 단계를 둔다**(2026-10-24). 사용자가 구성·코드를 아직 이해하지 못한 상태라, 새 기능 없이 README 의 지도와
 흐름을 따라 기존 코드를 함께 읽는다 — 진행 방식(파일 1~2개, 한 줄씩 설명, 대안 비교)을 이 단계에서 다시 지킨다.
 운영 DB 는 V1~V7 적용까지 확인을 마쳤다(V1~V4 는 2026-10-10, V5·V6 은 2026-10-17, V7 은 2026-12-13). **V8(기타 지출)·V9(차체 색)·V10(일정)·V11(만든 정비 종류)·V12(전기차 충전)·V13(영수증 사진)은 아직 운영에 적용하지 않았다** — 다음 운영 기동 때 Flyway 가 돈다.

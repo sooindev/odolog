@@ -87,6 +87,7 @@ export const ja: Messages = {
       UNSUPPORTED_TIME_ZONE: '対応していないタイムゾーンです。',
       UNSUPPORTED_CURRENCY: '対応していない通貨です。',
       SAME_PASSWORD: '新しいパスワードが現在のパスワードと同じです。',
+      SAME_EMAIL: '現在のメールアドレスと同じです。',
       IMPORT_TOO_LARGE: 'ファイルが大きすぎます。一度に取り込めるのは車両50台、車両ごとに整備・給油それぞれ5,000件、合計20,000件までです。',
       PHOTO_INVALID: '写真の形式が正しくありません。',
       PHOTO_TOO_LARGE: '写真が大きすぎます。1枚2MBまでです。',
@@ -96,6 +97,7 @@ export const ja: Messages = {
       WRONG_PASSWORD: '現在のパスワードが正しくありません。',
       RESET_LINK_INVALID: 'リンクの有効期限が切れているか、すでに使われています。もう一度リクエストしてください。',
       SIGNUP_LINK_INVALID: '登録リンクの有効期限が切れているか、すでに使われています。もう一度登録してください。',
+      EMAIL_CHANGE_LINK_INVALID: 'アドレス変更リンクの有効期限が切れているか、すでに使われています。マイページからもう一度申し込んでください。',
       FORBIDDEN: '権限がありません。',
       CSRF_REJECTED: 'リクエストを確認できませんでした。再読み込みしてから、もう一度お試しください。',
       VEHICLE_NOT_FOUND: '存在しない車両です。',
@@ -126,6 +128,8 @@ export const ja: Messages = {
         `パスワード再設定のリクエストが多すぎます。${minutes}分後にもう一度お試しください。`,
       TOO_MANY_PASSWORD_ATTEMPTS: (minutes: number) =>
         `パスワードの入力ミスが多すぎます。${minutes}分後にもう一度お試しください。`,
+      TOO_MANY_EMAIL_CHANGE_REQUESTS: (minutes: number) =>
+        `メールアドレス変更の申し込みが多すぎます。${minutes}分後にもう一度お試しください。`,
       SAVE_FAILED: '保存できませんでした。しばらくしてから、もう一度お試しください。',
       SERVER_ERROR: 'サーバーでリクエストを処理できませんでした。しばらくしてから、もう一度お試しください。',
     },
@@ -211,6 +215,20 @@ export const ja: Messages = {
     failed: '登録を完了できませんでした。',
   },
 
+  emailChange: {
+    title: 'メールアドレスの変更',
+    description: 'ボタンを押すと、アカウントのメールアドレスがこのリンクを受け取ったアドレスに変わります。',
+    noTokenDescription: 'メールで届いたリンクからのみ開けます。',
+    invalidLink: 'アドレス変更リンクが正しくありません。',
+    invalidLinkDetail: 'メールのリンクをそのまま開いてください。有効期限が切れた場合は、マイページからもう一度申し込むと新しいリンクを送ります。',
+    submit: 'アドレスを変更',
+    submitting: '変更中…',
+    done: 'メールアドレスを変更しました。次回から新しいアドレスでログインします。他の端末のログインは解除されました。',
+    toProfile: 'マイページへ',
+    toLogin: 'ログイン',
+    failed: 'アドレスを変更できませんでした。',
+  },
+
   forgotPassword: {
     title: 'パスワードの再設定',
     description: '登録したアドレスに再設定リンクを送ります。',
@@ -241,8 +259,18 @@ export const ja: Messages = {
     title: 'マイページ',
     account: {
       title: 'アカウント',
-      description: 'ニックネームを変更できます。メールアドレスは変更できません。',
+      description: 'ニックネームを変更できます。メールアドレスは下で変更します。',
       failed: '保存に失敗しました。',
+    },
+    email: {
+      title: 'メールアドレス',
+      description: '新しいアドレスに送ったリンクを開くと変更されます。現在のアドレスにもお知らせが届きます。',
+      newEmail: '新しいメールアドレス',
+      submit: '確認リンクを送る',
+      submitting: '送信中…',
+      sent: (email: string) =>
+        `${email} に確認リンクを送りました。24時間以内にリンクを開くと変更されます。メールが届かない場合はアドレスをご確認ください。`,
+      failed: '確認リンクを送れませんでした。',
     },
     password: {
       title: 'パスワード',
@@ -271,6 +299,15 @@ export const ja: Messages = {
       mode: '表示モード',
       followsSystem: (dark: boolean) => `端末の設定に従います。現在は${dark ? 'ダーク' : 'ライト'}です。`,
       fixed: (dark: boolean) => `${dark ? 'ダーク' : 'ライト'}に固定されています。`,
+    },
+    install: {
+      title: 'ホーム画面に追加',
+      description: 'アプリのようにアイコンから開き、アドレスバーなしで画面全体を使います。記録は常にサーバーから読み込みます。',
+      promptDetail: 'このブラウザからそのままインストールできます。',
+      submit: 'インストール',
+      iosBefore: 'Safari の共有ボタン',
+      shareButton: '共有',
+      iosAfter: 'をタップし、「ホーム画面に追加」を選んでください。',
     },
     data: {
       title: 'マイ記録',

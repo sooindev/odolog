@@ -3,6 +3,7 @@ import type {
   AccountExport,
   AccountRestoreResult,
   ChangePasswordRequest,
+  EmailChangeRequest,
   UpdateProfileRequest,
 } from '@/features/account/api/types'
 import type { UserResponse } from '@/features/auth/api/types'
@@ -16,6 +17,11 @@ export function updateProfile(request: UpdateProfileRequest) {
 // 204. 세션 유지
 export function changePassword(request: ChangePasswordRequest) {
   return api.patch<void>('/api/users/me/password', request)
+}
+
+// 204. 새 주소가 가입돼 있든 아니든 같은 응답. 링크를 열어야 바뀜
+export function requestEmailChange(request: EmailChangeRequest) {
+  return api.post<void>('/api/users/me/email-change', request)
 }
 
 /** 기록 내보내기. 파일 생성은 화면 담당 */

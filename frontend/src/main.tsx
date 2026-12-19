@@ -9,10 +9,14 @@ import { AuthProvider } from '@/features/auth/context/AuthProvider'
 import { ThemeProvider } from '@/shared/theme/ThemeProvider'
 import { DialogProvider } from '@/shared/ui/dialog/DialogProvider'
 import { createQueryClient } from '@/shared/api/queryClient'
+import { startInstallSupport } from '@/shared/lib/install'
 import '@/index.css'
 
 // 앱 수명 동안 하나. 계정이 바뀌면 AuthProvider 가 비움
 const queryClient = createQueryClient()
+
+// 홈 화면 설치 제안은 첫 화면보다 먼저 올 수 있어 그리기 전에. 서비스 워커는 빌드에서만
+startInstallSupport(import.meta.env.PROD)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

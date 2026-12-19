@@ -31,6 +31,7 @@ struct ProfileView: View {
                     }
 
                     Section("보안") {
+                        NavigationLink("이메일 주소 변경") { ChangeEmailView(currentEmail: user.email) }
                         NavigationLink("비밀번호 변경") { ChangePasswordView() }
                     }
 
@@ -188,6 +189,67 @@ private struct PreferencesSection: View {
             do throws(APIError) {
                 auth.update(try await AccountAPI.updateProfile(request))
                 saved = true
+            } catch {
+                errorMessage = error.displayMessage
+            }
+        }
+    }
+}
+
+/// 이메일 주소 변경 요청. 새 주소로 보낸 링크를 열어야 바뀌므로 여기서는 사용자 정보를 고치지 않음
+struct ChangeEmailView: View {
+    let currentEmail: String
+
+    @State private var newEmail = ""
+    @State private var password = ""
+    @State private var sending = false
+    @State private var sentTo: String?
+    @State private var errorMessage: String?
+
+    var body: some View {
+        OdoForm {
+            if let sentTo {
+                Section {
+                    Label("확인 링크를 \(sentTo) 주소로\u{00A0}보냈습니다.\n24시간 안에 링크를 열면 주소가\u{00A0}바뀝니다.", systemImage: "envelope.badge")
+                }
+            }
+
+            Section {
+                LabeledContent("이메일", value: currentEmail)
+                TextField("새 이메일 주소", text: $newEmail)
+                    .keyboardType(.emailAddress)
+                    .textContentType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                SecureField("현재 비밀번호", text: $password)
+                    .textContentType(.password)
+            } footer: {
+                VStack(alignment: .leading) {
+                    Text("새 주소로 보낸 링크를 열어야\u{00A0}바뀝니다.\n지금 주소로도 알림 메일이\u{00A0}갑니다.")
+                    FormError(message: errorMessage)
+                }
+            }
+
+            Section {
+                Button("확인 링크 보내기", action: send)
+                    .disabled(newEmail.trimmed.isEmpty || password.isEmpty || sending)
+            }
+        }
+        .navigationTitle("이메일 주소 변경")
+    }
+
+    private func send() {
+        sending = true
+        sentTo = nil
+        errorMessage = nil
+        let address = newEmail.trimmed
+        Task {
+            defer { sending = false }
+            do throws(APIError) {
+                try await AccountAPI.requestEmailChange(.init(newEmail: address, currentPassword: password))
+                sentTo = address
+                newEmail = ""
+                password = ""
             } catch {
                 errorMessage = error.displayMessage
             }
