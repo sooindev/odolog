@@ -54,3 +54,8 @@ export function confirmPasswordReset(request: PasswordResetConfirmRequest) {
 export function confirmEmailChange(request: EmailChangeConfirmRequest) {
   return api.post<void>('/api/users/email-change/confirm', request)
 }
+
+/** 알림 메일의 수신 거부. 로그인 무관, 없는 토큰도 204 */
+export function unsubscribeReminder(token: string) {
+  return api.post<void>('/api/reminders/unsubscribe', { token })
+}

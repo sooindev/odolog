@@ -148,6 +148,23 @@ class UserServiceTest {
     }
 
     @Test
+    @DisplayName("알림을 켜면 수신 거부 토큰이 생기고, 껐다 다시 켜도 같은 토큰이다 — 보낸 메일의 링크가 계속 듣게")
+    void reminderEmailToggleKeepsToken() {
+        User user = new User("test@odolog.com", "encoded", "닉네임");
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        userService.updateProfile(1L, new UpdateProfileRequest(null, null, null, null, null, true));
+        String token = user.getReminderToken();
+        userService.updateProfile(1L, new UpdateProfileRequest(null, null, null, null, null, false));
+        assertThat(user.isReminderEmail()).isFalse();
+        userService.updateProfile(1L, new UpdateProfileRequest(null, null, null, null, null, true));
+
+        assertThat(user.isReminderEmail()).isTrue();
+        assertThat(token).hasSize(43);
+        assertThat(user.getReminderToken()).isEqualTo(token);
+    }
+
+    @Test
     @DisplayName("현재 비밀번호가 맞으면 새 비밀번호가 암호화되어 저장된다")
     void changePasswordSuccess() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();

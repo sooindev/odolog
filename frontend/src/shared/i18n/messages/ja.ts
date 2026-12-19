@@ -220,6 +220,17 @@ export const ja: Messages = {
     failed: '登録を完了できませんでした。',
   },
 
+  reminderUnsubscribe: {
+    title: 'お知らせメールを止める',
+    description: 'ボタンを押すと、整備・予定のお知らせメールを送らなくなります。',
+    submit: 'お知らせメールを止める',
+    submitting: '止めています…',
+    done: 'お知らせメールを止めました。',
+    failed: 'お知らせメールを止められませんでした。しばらくしてからもう一度お試しください。',
+    invalidLink: 'リンクが正しくありません。',
+    settingsHint: 'ログイン後、マイページのお知らせメールでもオン・オフできます。',
+    toProfile: 'マイページへ',
+  },
   emailChange: {
     title: 'メールアドレスの変更',
     description: 'ボタンを押すと、アカウントのメールアドレスがこのリンクを受け取ったアドレスに変わります。',
@@ -297,6 +308,14 @@ export const ja: Messages = {
         'すでに入力した記録は元の通貨のまま残ります。合計には現在の通貨の記録だけが入ります。',
       timeZoneHint: (browser: string) => `この端末のタイムゾーン: ${browser}`,
       failed: '設定を保存できませんでした。',
+    },
+    reminder: {
+      title: 'お知らせメール',
+      description: '整備の時期を過ぎた、またはまもなくの週だけ、月曜の朝9時ごろに1通送ります。',
+      toggle: '整備・予定のお知らせメールを受け取る',
+      on: (email: string) => `${email} に送ります。メールのリンクからも止められます。`,
+      off: '今は送っていません。',
+      failed: 'お知らせの設定を保存できませんでした。',
     },
     appearance: {
       title: '表示',

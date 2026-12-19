@@ -224,6 +224,17 @@ export const ko = {
     failed: '가입을 마치지 못했습니다.',
   },
 
+  reminderUnsubscribe: {
+    title: '알림 메일 끄기',
+    description: '버튼을 누르면 정비·일정 알림 메일을 더 보내지 않습니다.',
+    submit: '알림 메일 끄기',
+    submitting: '끄는 중…',
+    done: '알림 메일을 껐습니다.',
+    failed: '알림 메일을 끄지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+    invalidLink: '링크가 올바르지 않습니다.',
+    settingsHint: '로그인한 뒤 내 정보의 알림 메일에서도 켜고 끌 수 있습니다.',
+    toProfile: '내 정보로',
+  },
   emailChange: {
     title: '이메일 주소 바꾸기',
     description: '버튼을 누르면 계정의 이메일 주소가 이 링크를 받은 주소로 바뀝니다.',
@@ -302,6 +313,14 @@ export const ko = {
         '이미 적은 기록은 원래 통화로 남습니다. 합계에는 지금 통화의 기록만 들어갑니다.',
       timeZoneHint: (browser: string) => `이 기기의 시간대: ${browser}`,
       failed: '설정을 저장하지 못했습니다.',
+    },
+    reminder: {
+      title: '알림 메일',
+      description: '정비가 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을 보냅니다.',
+      toggle: '정비·일정 알림 메일 받기',
+      on: (email: string) => `${email} 로 보냅니다. 메일의 링크로도 끌 수 있습니다.`,
+      off: '지금은 보내지 않습니다.',
+      failed: '알림 설정을 저장하지 못했습니다.',
     },
     appearance: {
       title: '화면',

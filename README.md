@@ -8,7 +8,7 @@ Spring Boot 4.2 + MariaDB 백엔드에 React 19 SPA 를 붙인 구성이고, 인
 **이미 타던 차**를 등록하는 경우를 기본으로 본다 — 현재 주행거리와 기억나는 정비 몇 가지만 적으면
 다음 정비 시점이 바로 뜨고, 이후 주유·정비를 적을 때마다 기록이 쌓인다.
 
-백엔드 API 57개 · 화면 15 라우트가 동작하고, 테스트 849개(백엔드 624 · 프론트 225)와 실제 브라우저 E2E 33개가 통과한다.
+백엔드 API 58개 · 화면 16 라우트가 동작하고, 테스트 862개(백엔드 634 · 프론트 228)와 실제 브라우저 E2E 33개가 통과한다.
 플랫폼은 웹 하나다(근거는 `HISTORY.md` 의 2026-09-16 항목). 개인 학습 프로젝트라
 **로컬에서 완전히 동작하는 것**까지가 범위이고 배포는 아직 하지 않았다 — "올린다면"은 운영 프로파일로 준비해 뒀다.
 
@@ -146,6 +146,8 @@ erDiagram
         varchar time_zone "오늘 판정 기준"
         varchar currency "새 기록에 붙는 통화"
         varchar unit_system "KM_PER_L 등 넷"
+        bit reminder_email "주 1회 알림 메일"
+        varchar reminder_token UK "메일의 수신 거부 링크"
     }
     vehicles {
         bigint id PK
@@ -264,6 +266,8 @@ flowchart TB
         direction TB
         ACC["account<br/>탈퇴·내보내기·가져오기"] --> GAR["garage<br/>차량 목록·삭제·다음 정비"]
         SUM["summary<br/>홈 요약"]
+        RMD["reminder<br/>주 1회 알림 메일"] --> SUM
+        SHA["share<br/>차량 공유"] --> VEH
         PHO["photo<br/>영수증 사진"] --> FUEL & MNT & EXP
         GAR --> FUEL["fuel"] & MNT["maintenance"] & EXP["expense"] & REN["renewal"] & VEH
         ACC --> FUEL & MNT & EXP & REN & VEH
@@ -296,6 +300,8 @@ flowchart TB
 | `photo` | `common` · `user` · `vehicle` · `maintenance` · `fuel` · `expense` |
 | `garage` · `summary` | `common` · `user` · `vehicle` · `maintenance` · `fuel` · `expense` · `renewal` |
 | `account` | 위 전부 + `garage` |
+| `share` | `common` · `user` · `vehicle` |
+| `reminder` | `common` · `user` · `maintenance` · `renewal` · `summary` |
 
 프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals`(상세 화면이 네 카드를 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
 "회원 탈퇴"처럼 차·정비·주유를 모두 지워야 하는 일을 `UserService` 에 넣으면 거꾸로 가는 화살표가 생긴다 — 그래서 그런 일은
@@ -435,6 +441,14 @@ flowchart TB
 3. 그 뒤로 둘 다 그 차의 정비·주유·지출·일정을 읽고 적는다. 목록·홈에는 "○○ 님이 공유함" 이 붙는다.
    **차량 정보·주기·삭제·공유 관리·주행거리를 줄이는 정정은 주인만**이고, 공유받은 사람이 하면 403(화면은 그 버튼을 아예 숨긴다). 공유받지 않은 사람에게는 지금처럼 404다
 4. 주인은 `내보내기`, 받은 사람은 `공유 그만두기`. 적은 기록은 차에 남는다. 차를 지우거나 누가 탈퇴하면 공유는 DB 가 함께 지운다(ON DELETE CASCADE)
+
+### 11-3. 정비 알림 메일을 받을 때
+
+1. 내 정보의 `알림 메일`에서 `정비·일정 알림 메일 받기` 를 켠다(`PATCH /api/users/me` 의 `reminderEmail`). 처음 켤 때 수신 거부 토큰이 하나 생긴다
+2. 서버의 예약 작업이 매시 5분에 돈다. 그 사용자의 시간대로 **월요일 9시가 지났고 이번 주에 아직 안 봤으면**, 그날을 먼저 차지(`reminder_sent_on`)한 뒤
+   홈 요약과 같은 계산으로 지남·곧인 정비와 일정을 고른다(`ReminderService`). 하나도 없으면 보내지 않는다
+3. 메일은 계정 언어·단위로, 끝에 수신 거부 링크가 붙는다. 링크를 열고 버튼을 누르면 꺼진다 — 로그인은 필요 없다
+4. 메일 설정(`MAIL_USERNAME`)이 없으면 예약 작업이 뜨지 않는다
 
 ### 12. 로그아웃·탈퇴
 
@@ -629,6 +643,21 @@ flowchart TB
 - 차 한 대에 10명(보낸 초대 포함), 초대 시도는 계정마다 `share-invite:` 키로 센다
 - 만든 정비 종류·사진 총량은 **주인의 계정** 기준이다 — 공유받은 사람의 폼은 `…/maintenance-records/service-types` 로 주인의 종류를 받는다
 
+### `reminder` — 주 1회 정비 알림 메일
+
+| | |
+|---|---|
+| 하는 일 | 켠 사용자에게 월요일 아침 지남·곧인 정비·일정을 메일로 · 수신 거부 |
+| 엔티티 | 없음 — `users` 의 칸 셋(`reminder_email`·`reminder_token`·`reminder_sent_on`, V16) |
+| 주요 파일 | `ReminderScheduler`(매시 5분), `ReminderService`, `ReminderMailer`(언어 넷) |
+| API | `POST /api/reminders/unsubscribe`(본문에 토큰, 로그인 불필요, 늘 204). 켜기는 `PATCH /api/users/me` |
+
+지키는 규칙:
+- **판정은 홈 요약을 그대로 부른다** — 메일만의 계산을 두면 홈과 메일이 다른 말을 한다. 그래서 홈과 같이 급한 순 5건까지
+- **보내기 전에 그날을 차지한다**(`UPDATE … WHERE reminder_sent_on < 오늘`) — 같은 주에 두 번, 서버 둘이 함께 보내지 않게. 메일이 실패하면 다음 주에 다시
+- 수신 거부 화면은 **버튼을 눌러야** 끈다 — 메일 보안 검사기가 링크를 미리 열어도 꺼지지 않게
+- 토큰은 알림을 끄는 일만 하므로 해시하지 않고, 껐다 켜도 같다(이미 받은 메일의 링크가 계속 듣게)
+
 ### `garage` — 조율 층 ⓪: 차량 목록·삭제·다음 정비
 
 URL 은 `/api/vehicles` 인데 패키지는 `garage` 다. 차량 목록은 차마다 "정비 N건 지남/곧"을 붙여야 해서 정비를 알아야 하고,
@@ -677,7 +706,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | 폴더 | 하는 일 |
 |---|---|
 | `main.tsx` | 진입점. 테마 → 조회 캐시 → 라우터 → 로그인 상태 → 언어 순으로 감싼다 |
-| `app/` | 라우트 15개(`App.tsx`), 홈 갈림(`HomePage`), 랜딩·약관, `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
+| `app/` | 라우트 16개(`App.tsx`), 홈 갈림(`HomePage`), 랜딩·약관, `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
 | `features/auth/` | 로그인·가입·재설정 화면, `AuthContext`(세션 복구·로그인·로그아웃·탈퇴·401 처리) |
 | `features/account/` | 프로필(`/me`) — 계정·이메일 주소·비밀번호·홈 화면 설치·언어/단위/통화/시간대·화면 테마·내보내기/가져오기·탈퇴 |
 | `features/vehicles/` | 차량 목록·등록·상세. 상세가 정비·주유 카드를 얹는다. 주행거리·차량 정보 폼, 시작하기 카드 |
@@ -802,9 +831,9 @@ npm run dev     # http://localhost:5173
 ### 4. 검사
 
 ```
-./gradlew test                  # 백엔드 624개
-cd frontend && npm run test     # 프론트 225개 (vitest)
-cd frontend && npm run e2e      # 실제 브라우저 32개 (Playwright). 처음엔 npx playwright install chromium
+./gradlew test                  # 백엔드 634개
+cd frontend && npm run test     # 프론트 228개 (vitest)
+cd frontend && npm run e2e      # 실제 브라우저 33개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint
 cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단위로 나눠 받는다)
 ```
@@ -815,7 +844,7 @@ cd frontend && npm run build    # tsc -b + vite build (화면은 라우트 단�
 `npm run e2e` 는 백엔드(`./gradlew bootTestRun`, 테스트 설정, 18080)와 화면(Vite, 5174)을 **따로 띄운다.**
 평소 서버(8080·5173)는 운영 DB 를 쓰므로 재사용하지 않는다. 콘솔 오류가 하나라도 나면 실패한다.
 
-### 메일 — 가입 링크·비밀번호 재설정·주소 변경
+### 메일 — 가입 링크·비밀번호 재설정·주소 변경·공유 초대·알림
 
 ```
 MAIL_USERNAME=<보내는 주소>
@@ -825,6 +854,7 @@ MAIL_HOST=<SMTP 서버>            # 없으면 smtp.gmail.com
 ```
 
 **운영에는 필수다** — 가입은 메일 링크를 눌러야 끝나므로, 메일 설정이 없으면 아무도 가입할 수 없다.
+주 1회 정비 알림도 `MAIL_USERNAME` 이 있어야 돈다 — 없으면 예약 작업이 아예 뜨지 않는다(`odolog.reminder.enabled=false` 로도 끈다).
 안 넣어도 앱은 뜬다. 발송만 실패하고 로그에 `ERROR` 로 남는다 — 실패를 올려보내면 가입된 주소에서만 500 이 나서
 가입 여부를 알려 주게 된다. 로컬에서는 보내지 못한 링크가 `WARN [개발용] 보내지 못한 재설정 링크: …`·`보내지 못한 가입 링크 (주소): …`·`보내지 못한 주소 변경 링크 (새 주소): …` 로 찍혀
 메일 없이도 흐름을 끝까지 볼 수 있다(`dev` 프로파일에서만). E2E 는 그 줄을 `build/e2e-backend.log` 에서 읽어 가입·주소 변경을 마친다. SMTP 연결·읽기·쓰기에는 5초 제한이 있다.
@@ -901,7 +931,8 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
 |---|---|
 | 회원가입 링크 요청 / 가입 완료 | `POST /api/users/signup-verification`(늘 204) · `POST /api/users`(링크의 토큰 + 비밀번호·닉네임, 201 + 세션) |
 | 로그인 / 로그아웃 | `POST /api/users/login` · `POST /api/users/logout` |
-| 내 정보 조회/수정 | `GET`, `PATCH /api/users/me` |
+| 내 정보 조회/수정 | `GET`, `PATCH /api/users/me` — 알림 메일 켜기·끄기(`reminderEmail`)도 여기 |
+| 알림 메일 수신 거부 | `POST /api/reminders/unsubscribe`(메일 링크의 토큰, 로그인 불필요, 늘 204) |
 | 비밀번호 변경 | `PATCH /api/users/me/password` |
 | 비밀번호 재설정 요청/확정 | `POST`, `PATCH /api/users/password-reset` |
 | 이메일 주소 변경 요청 / 확정 | `POST /api/users/me/email-change`(새 주소 + 현재 비밀번호, 늘 204) · `POST /api/users/email-change/confirm`(링크의 토큰, 로그인 불필요, 204) |

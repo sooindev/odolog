@@ -20,6 +20,9 @@ const SignUpCompletePage = lazy(() =>
 const EmailChangeConfirmPage = lazy(() =>
   import('@/features/auth/pages/EmailChangeConfirmPage').then((m) => ({ default: m.EmailChangeConfirmPage })),
 )
+const UnsubscribePage = lazy(() =>
+  import('@/features/auth/pages/UnsubscribePage').then((m) => ({ default: m.UnsubscribePage })),
+)
 const ForgotPasswordPage = lazy(() =>
   import('@/features/auth/pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })),
 )
@@ -96,6 +99,7 @@ function App() {
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                   {/* 로그인 여부와 무관. 링크는 다른 기기의 메일 앱에서 열리기 쉬움 */}
                   <Route path="/email-change/confirm" element={<EmailChangeConfirmPage />} />
+                  <Route path="/reminders/unsubscribe" element={<UnsubscribePage />} />
                 </Route>
 
                 <Route element={<ProtectedRoute />}>

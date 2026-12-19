@@ -38,6 +38,8 @@ class DependencyDirectionTest {
             Map.entry("photo", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense")),
             Map.entry("garage", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal")),
             Map.entry("summary", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal")),
+            // 주 1회 알림. 홈 요약의 판정을 그대로 씀
+            Map.entry("reminder", Set.of("common", "user", "maintenance", "renewal", "summary")),
             Map.entry("account", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal", "garage")));
 
     private static final Pattern IMPORT = Pattern.compile(

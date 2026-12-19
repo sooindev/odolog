@@ -3,6 +3,7 @@ import { EmailForm } from '@/features/account/components/EmailForm'
 import { PasswordForm } from '@/features/account/components/PasswordForm'
 import { ProfileForm } from '@/features/account/components/ProfileForm'
 import { RegionForm } from '@/features/account/components/RegionForm'
+import { ReminderCard } from '@/features/account/components/ReminderCard'
 import { AppearanceCard } from '@/features/account/components/AppearanceCard'
 import { InstallCard } from '@/features/account/components/InstallCard'
 import { ExportCard } from '@/features/account/components/ExportCard'
@@ -42,6 +43,11 @@ export function ProfilePage() {
       {/* 저장하면 화면 언어·단위가 바로 바뀜 */}
       <Section title={t.profile.region.title} description={t.profile.region.description}>
         <RegionForm user={user} />
+      </Section>
+
+      {/* 지남·곧이 있는 주에만 월요일 아침에 한 통 */}
+      <Section title={t.profile.reminder.title} description={t.profile.reminder.description}>
+        <ReminderCard user={user} />
       </Section>
 
       {/* 헤더 토글과 같은 상태 공유. 여기서는 현재 설정 확인용 */}

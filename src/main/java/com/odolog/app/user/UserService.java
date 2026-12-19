@@ -194,6 +194,11 @@ public class UserService {
             user.changeNickname(InputText.required(request.nickname(), "nickname"));
         }
         applySettings(user, request.language(), request.timeZone(), request.currency(), request.unitSystem());
+        if (Boolean.TRUE.equals(request.reminderEmail())) {
+            user.turnOnReminderEmail(LinkToken.generate());
+        } else if (Boolean.FALSE.equals(request.reminderEmail())) {
+            user.turnOffReminderEmail();
+        }
 
         return user;
     }

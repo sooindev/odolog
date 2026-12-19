@@ -9,6 +9,8 @@ nonisolated struct UserResponse: Codable, Equatable {
     let timeZone: String
     let currency: String
     let unitSystem: String
+    /// 주 1회 정비 알림 메일. 옛 서버면 없음
+    var reminderEmail: Bool? = nil
 }
 
 nonisolated struct LoginRequest: Encodable {

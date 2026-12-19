@@ -14,15 +14,16 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.time.LocalDate;
 import java.time.ZoneId;
 
 @Entity
 @Table(
         name = "users",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uk_users_email",
-                columnNames = "email"
-        )
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_users_email", columnNames = "email"),
+                @UniqueConstraint(name = "uk_users_reminder_token", columnNames = "reminder_token")
+        }
 )
 public class User extends BaseTimeEntity {
 
@@ -60,6 +61,19 @@ public class User extends BaseTimeEntity {
     @ColumnDefault("'KM_PER_L'")
     @Column(name = "unit_system", nullable = false, length = 20)
     private UnitSystem unitSystem = UnitSystem.KM_PER_L;
+
+    /** 주 1회 정비 알림 메일. 기본은 끔 */
+    @ColumnDefault("false")
+    @Column(name = "reminder_email", nullable = false)
+    private boolean reminderEmail = false;
+
+    /** 메일의 수신 거부 링크(로그인 불필요). 알림을 끄는 일만 하므로 해시하지 않음. 처음 켤 때 만들고 유지 */
+    @Column(name = "reminder_token", length = 43)
+    private String reminderToken;
+
+    /** 마지막으로 알림을 확인한 날(사용자 시간대). 같은 주에 두 번 보내지 않게 */
+    @Column(name = "reminder_sent_on")
+    private LocalDate reminderSentOn;
 
     protected User() {
     }
@@ -100,6 +114,30 @@ public class User extends BaseTimeEntity {
 
     public UnitSystem getUnitSystem() {
         return unitSystem;
+    }
+
+    public boolean isReminderEmail() {
+        return reminderEmail;
+    }
+
+    public String getReminderToken() {
+        return reminderToken;
+    }
+
+    public LocalDate getReminderSentOn() {
+        return reminderSentOn;
+    }
+
+    /** 켜기. 수신 거부 토큰은 처음 켤 때만 받음(이미 보낸 메일의 링크가 계속 듣게) */
+    public void turnOnReminderEmail(String newToken) {
+        this.reminderEmail = true;
+        if (this.reminderToken == null) {
+            this.reminderToken = newToken;
+        }
+    }
+
+    public void turnOffReminderEmail() {
+        this.reminderEmail = false;
     }
 
     /** 새 주소로 보낸 링크를 연 뒤에만(EmailChangeService). 형식 검증은 요청 DTO */

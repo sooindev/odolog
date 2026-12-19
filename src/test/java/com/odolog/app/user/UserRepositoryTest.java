@@ -14,6 +14,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.Optional;
 
+import java.time.LocalDate;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -83,5 +85,26 @@ class UserRepositoryTest {
                     // 핸들러가 이 이름으로 EMAIL_DUPLICATE 를 고름(규칙 6 의 이름 붙이기 덕)
                     assertThat(violation.getConstraintName()).isEqualTo("uk_users_email");
                 });
+    }
+
+    @Test
+    @DisplayName("알림 차지는 그날 한 번만 1 을 주고, 끈 사용자는 차지하지 못한다")
+    void claimReminderOncePerDay() {
+        User on = new User("on@odolog.com", "encoded-pw", "켬");
+        on.turnOnReminderEmail("token-on");
+        User off = new User("off@odolog.com", "encoded-pw", "끔");
+        em.persist(on);
+        em.persist(off);
+        em.flush();
+        em.clear();
+        LocalDate monday = LocalDate.of(2026, 12, 21);
+
+        assertThat(userRepository.findReminderRecipientIds()).containsExactly(on.getId());
+        assertThat(userRepository.claimReminder(on.getId(), monday)).isEqualTo(1);
+        assertThat(userRepository.claimReminder(on.getId(), monday)).isZero();
+        assertThat(userRepository.claimReminder(off.getId(), monday)).isZero();
+        // 다음 주에는 다시
+        assertThat(userRepository.claimReminder(on.getId(), monday.plusWeeks(1))).isEqualTo(1);
+        assertThat(userRepository.findByReminderToken("token-on")).map(User::getId).contains(on.getId());
     }
 }

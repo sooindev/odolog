@@ -7,6 +7,7 @@ nonisolated struct UpdateProfileRequest: Encodable {
     var timeZone: String?
     var currency: String?
     var unitSystem: String?
+    var reminderEmail: Bool?
 }
 
 nonisolated struct ChangePasswordRequest: Encodable {

@@ -23,6 +23,14 @@ public record UpdateProfileRequest(
         @Size(max = 3)
         String currency,
 
-        UnitSystem unitSystem
+        UnitSystem unitSystem,
+
+        /** 주 1회 정비 알림 메일 */
+        Boolean reminderEmail
 ) {
+
+    /** 알림 설정을 건드리지 않는 수정 */
+    public UpdateProfileRequest(String nickname, Language language, String timeZone, String currency, UnitSystem unitSystem) {
+        this(nickname, language, timeZone, currency, unitSystem, null);
+    }
 }

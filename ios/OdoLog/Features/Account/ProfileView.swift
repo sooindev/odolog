@@ -22,6 +22,7 @@ struct ProfileView: View {
                     PreferencesSection(user: user)
                     AppearanceSection()
                     ReminderSection(user: user)
+                    EmailReminderSection(user: user)
 
                     // 모든 차가 함께 쓰는 종류라 차량 화면이 아니라 계정에
                     Section {
@@ -383,6 +384,39 @@ private struct AppearanceSection: View {
 }
 
 /// 정비 예정일 알림. 이 기기에만 저장. 켤 때 권한을 묻고, 거절됐으면 설정 앱으로
+/// 주 1회 정비 알림 메일(서버가 보냄). 바꾸는 즉시 저장
+private struct EmailReminderSection: View {
+    let user: UserResponse
+    @Environment(AuthStore.self) private var auth
+    @State private var saving = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Section {
+            Toggle("정비·일정 알림 메일", isOn: Binding(get: { user.reminderEmail ?? false }, set: change))
+                .disabled(saving)
+        } footer: {
+            VStack(alignment: .leading) {
+                Text("정비가 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을\u{00A0}보냅니다.\n메일의 링크로도 끌 수\u{00A0}있습니다.")
+                FormError(message: errorMessage)
+            }
+        }
+    }
+
+    private func change(_ on: Bool) {
+        saving = true
+        errorMessage = nil
+        Task {
+            defer { saving = false }
+            do throws(APIError) {
+                auth.update(try await AccountAPI.updateProfile(.init(reminderEmail: on)))
+            } catch {
+                errorMessage = error.displayMessage
+            }
+        }
+    }
+}
+
 private struct ReminderSection: View {
     let user: UserResponse
     @AppStorage(ServiceReminders.storageKey) private var enabled = false

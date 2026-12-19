@@ -382,6 +382,9 @@
                    개월 배수로 오늘 뒤까지 넘기고 한 번뿐이면 지운다. 마감일 당일은 지남이 아니다. 정비 판정·차량 목록 수와는 따로
     share/         차량 공유 — 초대(주소로 링크, 가입 여부와 무관하게 204, 7일)·수락(로그인 필요, 차량 행 → 초대 행 순으로 잠금)·내보내기·그만두기. 차 한 대 10명.
                    멤버·초대 FK 는 ON DELETE CASCADE 라 차량 삭제·탈퇴가 공유를 모른다. 링크 실패는 404 SHARE_LINK_INVALID(로그인한 채로 열어 401 이면 세션 만료로 읽힘)
+    reminder/      주 1회 정비 알림 메일. 매시 5분 예약 작업이 사용자 시간대의 월요일 9시 이후 첫 확인에서 홈 요약(summarize)의 지남·곧만 골라 보낸다.
+                   보내기 전 reminder_sent_on 을 UPDATE 로 차지(1 이면 이 실행이 보냄 — 두 번·두 서버 방지). MAIL_USERNAME 이 없으면 예약 작업째 안 뜬다.
+                   수신 거부는 로그인 무관(POST /api/reminders/unsubscribe, 없는 토큰도 204). 토큰은 알림 끄기만 하므로 해시하지 않고 껐다 켜도 같다
     photo/         영수증 사진(RecordPhoto, 기록당 3장·계정당 500장·한 장 2MB·JPEG 만. 올릴 때 사용자 행 → 차량 행 순으로 잠금). 정비·주유·지출 기록 셋을 리포지토리로 찾아 소유를 확인해서
                    조율 층과 같은 자리(기록 쪽 기능은 사진을 모른다). 기록이 지워지면 DB 의 ON DELETE CASCADE 가 사진을 지운다
     garage/        조율 ⓪ — 차량 목록(지남·곧 수, 리포지토리 주입) · 차량 삭제(정비·주유·지출·일정 → 차량 순서, 서비스 주입) ·
@@ -454,7 +457,7 @@
                                              DB_USERNAME·DB_PASSWORD·APP_BASE_URL·CORS_ALLOWED_ORIGINS 는 기본값이 없어 빠지면 기동 실패
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations). 다음은 V16
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on). 다음은 V17
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -462,7 +465,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 624개):
+테스트 종류 (`./gradlew test`, 634개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 열넷** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -482,11 +485,11 @@
 
     main.tsx        진입점. ThemeProvider > QueryClientProvider > BrowserRouter > AuthProvider > I18nProvider > App
     index.css       디자인 토큰 전부(docs/DESIGN.md). 테스트 파일은 @source not 으로 Tailwind 스캔에서 뺀다
-    app/            조립층 — 라우트 15개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
+    app/            조립층 — 라우트 16개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
                     LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider(사용자를 알아야 해서 여기), layout/(Header·Footer·AuthLayout·LanguageMenu)
     features/
-      auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정·주소 변경 확정(/email-change/confirm, 로그인 무관) 화면, AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
-      account/      프로필 화면(/me)과 그 구역 — 계정·이메일 주소·비밀번호·홈 화면 설치(설치할 길이 있을 때만)·언어/단위·화면·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
+      auth/         로그인·가입(주소 → 메일 링크 → /signup/complete)·재설정·주소 변경 확정(/email-change/confirm, 로그인 무관)·알림 메일 끄기(/reminders/unsubscribe, 로그인 무관, 버튼을 눌러야) 화면, AuthContext(세션 복구·로그인·가입 완료·로그아웃·탈퇴·401)
+      account/      프로필 화면(/me)과 그 구역 — 계정·이메일 주소·비밀번호·홈 화면 설치(설치할 길이 있을 때만)·언어/단위·알림 메일(고르는 즉시 저장)·화면·내 정비 종류(maintenance 의 CustomServiceTypes)·내보내기/가져오기·탈퇴
       vehicles/     목록·등록·상세. 상세가 정비·주유 카드를 얹는다. OdometerHero·OdometerForm·VehicleInfoForm·GettingStartedCard
       maintenance/  정비 이력 목록·폼·빠른 정비·다음 정비 카드·내 정비 종류(자기 라우트 없음). 종류 선택값은 `ServiceType | 'custom:공개 id'`(`serviceTypeName.ts`)
       fuel/         주유·충전 목록·폼·연비/전비 카드(자기 라우트 없음). sort 를 보내지 않는다. 동력은 vehicles 를 import 하지 않으려고 `VehiclePowertrain` 을 따로 둔다
@@ -569,7 +572,7 @@
   설치할 길이 있을 때만 보인다(크로미움은 설치 버튼, iOS 사파리는 공유 메뉴 안내). 워커 시험(`shared/lib/serviceWorker.test.ts`)은
   `public/` 에 두면 빌드 결과에 복사되어 `src/` 에 있다. 아이콘 PNG(`public/icons/`)는 iOS 앱 아이콘을 `sips` 로 줄인 것 — 아이콘을 다시 만들면 같이
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 225개(파일 35개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 228개(파일 36개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`.
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
 실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 33개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버가 운영 DB 라서).
@@ -643,6 +646,7 @@
              {account, garage, summary} → {fuel, maintenance, expense, renewal, vehicle, user},  전부 common 을 쓴다
              photo → {fuel, maintenance, expense, vehicle, user}
              share → vehicle → user
+             reminder → {summary, maintenance, renewal, user}   홈 요약의 판정을 그대로 쓴다
              fuel → vehicle → user
              expense → vehicle → user
              renewal → vehicle → user

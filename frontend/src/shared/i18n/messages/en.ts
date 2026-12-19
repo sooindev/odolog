@@ -226,6 +226,17 @@ export const en: Messages = {
     failed: 'Couldn’t finish signing up.',
   },
 
+  reminderUnsubscribe: {
+    title: 'Turn off reminder emails',
+    description: 'Press the button to stop service and reminder emails.',
+    submit: 'Turn off reminder emails',
+    submitting: 'Turning off…',
+    done: 'Reminder emails are off.',
+    failed: "Couldn't turn off reminder emails. Please try again shortly.",
+    invalidLink: 'This link is not valid.',
+    settingsHint: 'You can also turn them on or off under Reminder emails in your profile after signing in.',
+    toProfile: 'Go to profile',
+  },
   emailChange: {
     title: 'Change your email',
     description: 'Press the button to make the address that got this link your account email.',
@@ -302,6 +313,14 @@ export const en: Messages = {
       currencyHint: 'Existing records keep their original currency. Totals only include records in the current one.',
       timeZoneHint: (browser: string) => `This device’s time zone: ${browser}`,
       failed: 'Couldn’t save your settings.',
+    },
+    reminder: {
+      title: 'Reminder emails',
+      description: 'One email around 9 a.m. on Monday, only in weeks when a service is overdue or due soon.',
+      toggle: 'Email me service and reminder alerts',
+      on: (email: string) => `Sent to ${email}. You can also turn this off from the link in the email.`,
+      off: 'Not sending right now.',
+      failed: "Couldn't save your reminder setting.",
     },
     appearance: {
       title: 'Appearance',

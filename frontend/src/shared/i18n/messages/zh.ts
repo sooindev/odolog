@@ -214,6 +214,17 @@ export const zh: Messages = {
     failed: '无法完成注册。',
   },
 
+  reminderUnsubscribe: {
+    title: '关闭提醒邮件',
+    description: '点击按钮后将不再发送保养和日程提醒邮件。',
+    submit: '关闭提醒邮件',
+    submitting: '正在关闭…',
+    done: '已关闭提醒邮件。',
+    failed: '无法关闭提醒邮件，请稍后重试。',
+    invalidLink: '链接无效。',
+    settingsHint: '登录后也可以在个人信息的提醒邮件中开启或关闭。',
+    toProfile: '前往个人信息',
+  },
   emailChange: {
     title: '更改邮箱地址',
     description: '按下按钮后，账户邮箱会改为收到此链接的地址。',
@@ -288,6 +299,14 @@ export const zh: Messages = {
       currencyHint: '已填写的记录保留原来的货币。合计只包含当前货币的记录。',
       timeZoneHint: (browser: string) => `此设备的时区：${browser}`,
       failed: '无法保存设置。',
+    },
+    reminder: {
+      title: '提醒邮件',
+      description: '只在有保养已逾期或即将到期的那一周，于周一上午 9 点左右发送一封。',
+      toggle: '接收保养和日程提醒邮件',
+      on: (email: string) => `将发送到 ${email}。也可以通过邮件中的链接关闭。`,
+      off: '目前不发送。',
+      failed: '无法保存提醒设置。',
     },
     appearance: {
       title: '显示',

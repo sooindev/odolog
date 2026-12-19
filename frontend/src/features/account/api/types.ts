@@ -5,6 +5,8 @@ import type { Preferences } from '@/shared/lib/preferences'
 /** 보낸 필드만 변경 */
 export interface UpdateProfileRequest extends Preferences {
   nickname?: string
+  /** 주 1회 정비 알림 메일 */
+  reminderEmail?: boolean
 }
 
 /** 둘 다 필수 */

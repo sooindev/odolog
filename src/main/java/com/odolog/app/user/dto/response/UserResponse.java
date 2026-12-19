@@ -11,7 +11,9 @@ public record UserResponse(
         Language language,
         String timeZone,
         String currency,
-        UnitSystem unitSystem
+        UnitSystem unitSystem,
+        /** 주 1회 정비 알림 메일 */
+        boolean reminderEmail
 ) {
 
     public static UserResponse from(User user) {
@@ -21,7 +23,8 @@ public record UserResponse(
                 user.getLanguage(),
                 user.getTimeZone(),
                 user.getCurrency(),
-                user.getUnitSystem()
+                user.getUnitSystem(),
+                user.isReminderEmail()
         );
     }
 }

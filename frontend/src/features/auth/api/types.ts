@@ -32,6 +32,8 @@ export interface UserResponse {
   timeZone: string
   currency: string
   unitSystem: UnitSystem
+  /** 주 1회 정비 알림 메일 */
+  reminderEmail: boolean
 }
 
 /** 재설정 링크 요청. 가입 여부와 무관하게 같은 응답 */
